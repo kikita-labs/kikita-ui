@@ -239,13 +239,22 @@ export class KuiPopover implements OnDestroy {
     this._closing.set(false);
     this.open.set(false);
     const trigger = this._triggerEl;
+    const active = this.document.activeElement;
+    // Focus the user already moved elsewhere, for example with a click into a field, stays there.
+    const focusIsFree =
+      !active ||
+      active === this.document.body ||
+      active === trigger ||
+      Boolean(this._overlayRef?.overlayElement.contains(active));
     this._triggerEl = null;
     this._detach();
     // Only restore focus for click/keyboard-opened popovers. A hover-triggered popover's
     // trigger listens for `focusin` to reopen on hover -- focusing it here would immediately
     // reopen the popover that just closed, permanently stuck open until the pointer leaves
     // and re-enters the trigger.
-    if (trigger instanceof HTMLElement && this.effectiveTriggerType() !== 'hover') trigger.focus();
+    if (focusIsFree && trigger instanceof HTMLElement && this.effectiveTriggerType() !== 'hover') {
+      trigger.focus();
+    }
   }
 
   private _doOpen(anchor: Element): void {

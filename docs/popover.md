@@ -116,7 +116,7 @@ All other layout (buttons, forms, images) is developer-provided via `<ng-content
 
 ## Behaviour
 
-- **Click mode:** trigger click toggles open/closed. Click outside or ESC closes. Trigger receives focus back on close.
+- **Click mode:** trigger click toggles open/closed. Click outside or ESC closes. Focus returns to the trigger unless the user already moved it elsewhere.
 - **Hover mode:** `mouseenter` on trigger opens. `mouseleave` starts a `hoverDelay` timer. Mouse entering the panel cancels the timer. `mouseleave` on the panel closes.
 - **Flip:** CDK `FlexibleConnectedPositionStrategy` prefers stated `placement` and flips to the opposite side if needed. `align` is preserved after flip.
 - **No backdrop:** click anywhere outside the panel closes it via document `mousedown` listener.

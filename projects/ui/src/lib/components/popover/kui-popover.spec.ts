@@ -205,6 +205,27 @@ describe('KuiPopover - click trigger', () => {
     expect(getPanel()?.classList.contains('kui-popover--out')).toBe(false);
   });
 
+  it.each([
+    ['returns focus to the trigger when it is still in the panel', false],
+    ['leaves focus where the user moved it', true],
+  ])('%s', (_, movesFocus) => {
+    const fixture = createFixture(ClickHost);
+    const trigger = getTrigger(fixture);
+    const elsewhere = document.createElement('input');
+    document.body.append(elsewhere, fixture.nativeElement);
+
+    trigger.click();
+    fixture.detectChanges();
+    if (movesFocus) elsewhere.focus();
+    fixture.componentInstance.pop().close();
+    fixture.detectChanges();
+    getPanel()?.dispatchEvent(new Event('animationend'));
+
+    expect(document.activeElement).toBe(movesFocus ? elsewhere : trigger);
+    elsewhere.remove();
+    fixture.nativeElement.remove();
+  });
+
   it('sets data-side from placement input', () => {
     const fixture = createFixture(ClickHost);
 
