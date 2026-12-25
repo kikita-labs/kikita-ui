@@ -9,7 +9,6 @@ import {
   computed,
   contentChildren,
   DestroyRef,
-  ElementRef,
   inject,
   input,
   signal,

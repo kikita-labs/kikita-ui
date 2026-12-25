@@ -5,7 +5,6 @@ import { ViewportRuler } from '@angular/cdk/scrolling';
 import { DOCUMENT } from '@angular/common';
 import type { OnDestroy, TemplateRef } from '@angular/core';
 import {
-  booleanAttribute,
   Component,
   computed,
   DestroyRef,

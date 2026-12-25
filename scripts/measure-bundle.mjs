@@ -260,7 +260,7 @@ async function buildOne(root, workspace, name) {
     throw new Error(`The build for ${name} failed:\n${error.stdout ?? ''}${error.stderr ?? ''}`);
   }
 
-  return kikitaBytes(JSON.parse(readFileSync(join(workspace, 'dist/stats.json'), 'utf8')));
+  return kikitaBytes(JSON.parse(readFileSync(join(workspace, 'dist/browser-stats.json'), 'utf8')));
 }
 
 function parseArguments(argv) {

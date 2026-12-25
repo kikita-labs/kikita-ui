@@ -1,6 +1,5 @@
 import type { Signal, TemplateRef } from '@angular/core';
 import {
-  booleanAttribute,
   Component,
   computed,
   contentChild,

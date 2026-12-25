@@ -62,14 +62,16 @@ function loadTypeScript() {
 
   for (const load of loaders) {
     try {
-      return load();
+      const ts = load();
+      // TypeScript 7 has no JavaScript compiler API.
+      if (typeof ts.createSourceFile === 'function') return ts;
     } catch {
       // Try the next location.
     }
   }
 
   throw new SchematicsException(
-    'The "typescript" package could not be resolved. Install it in the workspace and run the migration again.',
+    'A "typescript" package with the compiler API (6.x) could not be resolved. Install it in the workspace and run the migration again.',
   );
 }
 

@@ -61,14 +61,16 @@ function loadTypescript() {
     () => require(require.resolve('typescript', { paths: [process.cwd()] })),
   ]) {
     try {
-      return load();
+      const ts = load();
+      // TypeScript 7 has no JavaScript compiler API.
+      if (typeof ts.createSourceFile === 'function') return ts;
     } catch {
       // Try the next location.
     }
   }
 
   throw new SchematicsException(
-    'The "typescript" package could not be resolved. Install it in the workspace and try again.',
+    'A "typescript" package with the compiler API (6.x) could not be resolved. Install it in the workspace and try again.',
   );
 }
 
