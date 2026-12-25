@@ -145,18 +145,14 @@ Set `defaults.dropdown` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    dropdown: {
-      /* options below */
-    },
+    dropdown: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    dropdown: {
-      /* options below */
-    },
+    dropdown: {/* options below */},
   }),
 ];
 ```

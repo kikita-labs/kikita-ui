@@ -131,18 +131,14 @@ Set `defaults.drawer` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    drawer: {
-      /* options below */
-    },
+    drawer: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    drawer: {
-      /* options below */
-    },
+    drawer: {/* options below */},
   }),
 ];
 ```

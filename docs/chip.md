@@ -86,18 +86,14 @@ Set `defaults.chip` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    chip: {
-      /* options below */
-    },
+    chip: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    chip: {
-      /* options below */
-    },
+    chip: {/* options below */},
   }),
 ];
 ```

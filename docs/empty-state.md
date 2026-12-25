@@ -49,18 +49,14 @@ Set `defaults.emptyState` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    emptyState: {
-      /* options below */
-    },
+    emptyState: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    emptyState: {
-      /* options below */
-    },
+    emptyState: {/* options below */},
   }),
 ];
 ```

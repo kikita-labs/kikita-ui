@@ -1,13 +1,6 @@
 /** The marker shape of a series in `kui-line-chart` and `kui-scatter-chart` with more than one series. */
 export type KuiChartMarkerShape =
-  | 'circle'
-  | 'square'
-  | 'diamond'
-  | 'triangle'
-  | 'triangle-down'
-  | 'plus'
-  | 'cross'
-  | 'star';
+  'circle' | 'square' | 'diamond' | 'triangle' | 'triangle-down' | 'plus' | 'cross' | 'star';
 
 /**
  * Formats a raw numeric value for axis ticks, tooltip text, and legend labels. Not used for the

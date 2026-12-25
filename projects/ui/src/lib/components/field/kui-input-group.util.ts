@@ -37,8 +37,8 @@ export function focusInputGroupControl(group: HTMLElement, target: Element | nul
   }
 
   group
-    .querySelector<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >(KUI_INPUT_GROUP_CONTROL_SELECTOR)
+    .querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+      KUI_INPUT_GROUP_CONTROL_SELECTOR,
+    )
     ?.focus();
 }

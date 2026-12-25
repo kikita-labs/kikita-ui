@@ -133,18 +133,14 @@ Set `defaults.fileUpload` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    fileUpload: {
-      /* options below */
-    },
+    fileUpload: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    fileUpload: {
-      /* options below */
-    },
+    fileUpload: {/* options below */},
   }),
 ];
 ```

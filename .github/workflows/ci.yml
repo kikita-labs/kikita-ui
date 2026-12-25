@@ -104,7 +104,7 @@ jobs:
     # The committed baselines are *-linux.png captured in this exact image. Keep the tag equal to the
     # installed @playwright/test version; scripts/visual-docker.spec.mjs fails when they drift.
     container:
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@v4

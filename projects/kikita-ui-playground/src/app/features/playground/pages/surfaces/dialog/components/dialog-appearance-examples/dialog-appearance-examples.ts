@@ -58,16 +58,14 @@ export class DialogAppearanceExamples {
     })
       .pipe(
         take(1),
-        map(
-          ({ title, body, cancelLabel, confirmLabel }): DialogExampleData => ({
-            title,
-            body,
-            bodyLines: [],
-            showIcon: true,
-            cancelLabel,
-            confirmLabel,
-          }),
-        ),
+        map(({ title, body, cancelLabel, confirmLabel }): DialogExampleData => ({
+          title,
+          body,
+          bodyLines: [],
+          showIcon: true,
+          cancelLabel,
+          confirmLabel,
+        })),
         switchMap((data) => open(data)),
         takeUntilDestroyed(this.destroyRef),
       )

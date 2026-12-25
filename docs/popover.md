@@ -155,18 +155,14 @@ Set `defaults.popover` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    popover: {
-      /* options below */
-    },
+    popover: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    popover: {
-      /* options below */
-    },
+    popover: {/* options below */},
   }),
 ];
 ```

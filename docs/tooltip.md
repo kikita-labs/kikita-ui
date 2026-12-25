@@ -96,18 +96,14 @@ Set `defaults.tooltip` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    tooltip: {
-      /* options below */
-    },
+    tooltip: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    tooltip: {
-      /* options below */
-    },
+    tooltip: {/* options below */},
   }),
 ];
 ```

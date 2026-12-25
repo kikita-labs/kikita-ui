@@ -140,18 +140,14 @@ Set `defaults.datePicker` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    datePicker: {
-      /* options below */
-    },
+    datePicker: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    datePicker: {
-      /* options below */
-    },
+    datePicker: {/* options below */},
   }),
 ];
 ```

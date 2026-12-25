@@ -124,18 +124,14 @@ Set `defaults.avatar` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    avatar: {
-      /* options below */
-    },
+    avatar: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    avatar: {
-      /* options below */
-    },
+    avatar: {/* options below */},
   }),
 ];
 ```
@@ -153,18 +149,14 @@ Set `defaults.avatarGroup` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    avatarGroup: {
-      /* options below */
-    },
+    avatarGroup: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    avatarGroup: {
-      /* options below */
-    },
+    avatarGroup: {/* options below */},
   }),
 ];
 ```

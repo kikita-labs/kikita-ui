@@ -81,18 +81,14 @@ Set `defaults.segmented` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    segmented: {
-      /* options below */
-    },
+    segmented: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    segmented: {
-      /* options below */
-    },
+    segmented: {/* options below */},
   }),
 ];
 ```

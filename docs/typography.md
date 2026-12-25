@@ -117,18 +117,14 @@ Set `defaults.typography` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    typography: {
-      /* options below */
-    },
+    typography: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    typography: {
-      /* options below */
-    },
+    typography: {/* options below */},
   }),
 ];
 ```

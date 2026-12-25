@@ -120,18 +120,14 @@ Set `defaults.tree` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    tree: {
-      /* options below */
-    },
+    tree: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    tree: {
-      /* options below */
-    },
+    tree: {/* options below */},
   }),
 ];
 ```

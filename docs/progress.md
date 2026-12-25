@@ -52,18 +52,14 @@ Set `defaults.progress` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    progress: {
-      /* options below */
-    },
+    progress: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    progress: {
-      /* options below */
-    },
+    progress: {/* options below */},
   }),
 ];
 ```

@@ -55,18 +55,14 @@ Set `defaults.switch` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    switch: {
-      /* options below */
-    },
+    switch: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    switch: {
-      /* options below */
-    },
+    switch: {/* options below */},
   }),
 ];
 ```

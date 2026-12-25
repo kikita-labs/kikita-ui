@@ -35,18 +35,14 @@ Set `defaults.skeleton` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    skeleton: {
-      /* options below */
-    },
+    skeleton: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    skeleton: {
-      /* options below */
-    },
+    skeleton: {/* options below */},
   }),
 ];
 ```

@@ -122,14 +122,7 @@ function sizeOf(host: HTMLElement, id: string): string | null {
 }
 
 type FieldKey =
-  | 'input'
-  | 'textarea'
-  | 'checkbox'
-  | 'radio'
-  | 'switch'
-  | 'colorInput'
-  | 'numberInput'
-  | 'slider';
+  'input' | 'textarea' | 'checkbox' | 'radio' | 'switch' | 'colorInput' | 'numberInput' | 'slider';
 
 const KEYS: readonly FieldKey[] = [
   'input',

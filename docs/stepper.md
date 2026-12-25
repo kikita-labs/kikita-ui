@@ -75,18 +75,14 @@ Set `defaults.stepper` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    stepper: {
-      /* options below */
-    },
+    stepper: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    stepper: {
-      /* options below */
-    },
+    stepper: {/* options below */},
   }),
 ];
 ```

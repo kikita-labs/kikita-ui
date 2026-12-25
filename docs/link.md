@@ -140,18 +140,14 @@ Set `defaults.link` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    link: {
-      /* options below */
-    },
+    link: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    link: {
-      /* options below */
-    },
+    link: {/* options below */},
   }),
 ];
 ```

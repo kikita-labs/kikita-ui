@@ -85,18 +85,14 @@ Set `defaults.group` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    group: {
-      /* options below */
-    },
+    group: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    group: {
-      /* options below */
-    },
+    group: {/* options below */},
   }),
 ];
 ```

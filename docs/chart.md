@@ -457,18 +457,14 @@ Set `defaults.barChart` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    barChart: {
-      /* options below */
-    },
+    barChart: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    barChart: {
-      /* options below */
-    },
+    barChart: {/* options below */},
   }),
 ];
 ```
@@ -487,18 +483,14 @@ Set `defaults.lineChart` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    lineChart: {
-      /* options below */
-    },
+    lineChart: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    lineChart: {
-      /* options below */
-    },
+    lineChart: {/* options below */},
   }),
 ];
 ```
@@ -517,18 +509,14 @@ Set `defaults.donutChart` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    donutChart: {
-      /* options below */
-    },
+    donutChart: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    donutChart: {
-      /* options below */
-    },
+    donutChart: {/* options below */},
   }),
 ];
 ```
@@ -547,18 +535,14 @@ Set `defaults.scatterChart` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    scatterChart: {
-      /* options below */
-    },
+    scatterChart: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    scatterChart: {
-      /* options below */
-    },
+    scatterChart: {/* options below */},
   }),
 ];
 ```

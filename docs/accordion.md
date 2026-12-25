@@ -89,18 +89,14 @@ Set `defaults.accordion` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    accordion: {
-      /* options below */
-    },
+    accordion: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    accordion: {
-      /* options below */
-    },
+    accordion: {/* options below */},
   }),
 ];
 ```

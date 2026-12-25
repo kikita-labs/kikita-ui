@@ -98,18 +98,14 @@ Set `defaults.colorInput` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    colorInput: {
-      /* options below */
-    },
+    colorInput: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    colorInput: {
-      /* options below */
-    },
+    colorInput: {/* options below */},
   }),
 ];
 ```

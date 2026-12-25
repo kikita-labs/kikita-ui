@@ -49,18 +49,14 @@ Set `defaults.textarea` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    textarea: {
-      /* options below */
-    },
+    textarea: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    textarea: {
-      /* options below */
-    },
+    textarea: {/* options below */},
   }),
 ];
 ```

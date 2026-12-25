@@ -87,18 +87,14 @@ Set `defaults.numberInput` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    numberInput: {
-      /* options below */
-    },
+    numberInput: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    numberInput: {
-      /* options below */
-    },
+    numberInput: {/* options below */},
   }),
 ];
 ```

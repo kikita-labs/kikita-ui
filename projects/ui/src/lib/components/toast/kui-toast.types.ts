@@ -9,12 +9,7 @@ export type KuiToastAppearance = 'neutral' | 'success' | 'warning' | 'danger' | 
 
 /** Position of the toast region within the viewport. */
 export type KuiToastPosition =
-  | 'top-start'
-  | 'top-center'
-  | 'top-end'
-  | 'bottom-start'
-  | 'bottom-center'
-  | 'bottom-end';
+  'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
 /** Configuration for a single toast notification. */
 export interface KuiToastConfig {

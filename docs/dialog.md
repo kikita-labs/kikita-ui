@@ -186,18 +186,14 @@ Set `defaults.dialog` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    dialog: {
-      /* options below */
-    },
+    dialog: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    dialog: {
-      /* options below */
-    },
+    dialog: {/* options below */},
   }),
 ];
 ```

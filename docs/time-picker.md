@@ -169,18 +169,14 @@ Set `defaults.timePicker` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    timePicker: {
-      /* options below */
-    },
+    timePicker: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    timePicker: {
-      /* options below */
-    },
+    timePicker: {/* options below */},
   }),
 ];
 ```

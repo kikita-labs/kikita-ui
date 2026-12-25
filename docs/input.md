@@ -85,18 +85,14 @@ Set `defaults.input` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    input: {
-      /* options below */
-    },
+    input: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    input: {
-      /* options below */
-    },
+    input: {/* options below */},
   }),
 ];
 ```

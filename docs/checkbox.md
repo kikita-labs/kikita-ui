@@ -61,18 +61,14 @@ Set `defaults.checkbox` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    checkbox: {
-      /* options below */
-    },
+    checkbox: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    checkbox: {
-      /* options below */
-    },
+    checkbox: {/* options below */},
   }),
 ];
 ```

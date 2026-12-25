@@ -253,18 +253,14 @@ Set `defaults.toast` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    toast: {
-      /* options below */
-    },
+    toast: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    toast: {
-      /* options below */
-    },
+    toast: {/* options below */},
   }),
 ];
 ```

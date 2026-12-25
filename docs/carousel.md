@@ -151,18 +151,14 @@ Set `defaults.carousel` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    carousel: {
-      /* options below */
-    },
+    carousel: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    carousel: {
-      /* options below */
-    },
+    carousel: {/* options below */},
   }),
 ];
 ```

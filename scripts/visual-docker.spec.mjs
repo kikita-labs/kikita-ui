@@ -11,36 +11,36 @@ import {
 
 describe('visual-docker', () => {
   it('pins the image to the given Playwright version', () => {
-    expect(playwrightImage('1.61.1')).toBe('mcr.microsoft.com/playwright:v1.61.1-noble');
+    expect(playwrightImage('1.66.1')).toBe('mcr.microsoft.com/playwright:v1.66.1-noble');
   });
 
   it('runs the suite command without updating snapshots by default', () => {
-    const args = buildDockerArgs({ suite: 'playground', update: false, version: '1.61.1' });
+    const args = buildDockerArgs({ suite: 'playground', update: false, version: '1.66.1' });
     const script = args[args.length - 1];
 
-    expect(args).toContain('mcr.microsoft.com/playwright:v1.61.1-noble');
+    expect(args).toContain('mcr.microsoft.com/playwright:v1.66.1-noble');
     expect(script).toContain(visualSuites.playground.test);
     expect(script).not.toContain('--update-snapshots');
   });
 
   it('appends --update-snapshots when updating baselines', () => {
-    const args = buildDockerArgs({ suite: 'playground', update: true, version: '1.61.1' });
+    const args = buildDockerArgs({ suite: 'playground', update: true, version: '1.66.1' });
 
     expect(args[args.length - 1]).toMatch(/--project=visual --update-snapshots$/);
   });
 
   it('keeps Linux dependencies and build output off the host checkout', () => {
-    const args = buildDockerArgs({ suite: 'playground', update: false, version: '1.61.1' });
+    const args = buildDockerArgs({ suite: 'playground', update: false, version: '1.66.1' });
 
     expect(args).toContain('kikita-ui-node-modules:/work/node_modules');
     expect(args).toContain('kikita-ui-dist:/work/dist');
   });
 
   it('rejects an unknown suite', () => {
-    expect(() => buildDockerArgs({ suite: 'nope', update: false, version: '1.61.1' })).toThrow(
+    expect(() => buildDockerArgs({ suite: 'nope', update: false, version: '1.66.1' })).toThrow(
       /Unknown visual suite "nope"/,
     );
-    expect(() => buildDockerArgs({ suite: 'library', update: false, version: '1.61.1' })).toThrow(
+    expect(() => buildDockerArgs({ suite: 'library', update: false, version: '1.66.1' })).toThrow(
       /Unknown visual suite "library"/,
     );
   });

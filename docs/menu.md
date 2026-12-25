@@ -91,18 +91,14 @@ Set `defaults.menu` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    menu: {
-      /* options below */
-    },
+    menu: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    menu: {
-      /* options below */
-    },
+    menu: {/* options below */},
   }),
 ];
 ```

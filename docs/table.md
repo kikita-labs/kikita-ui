@@ -130,18 +130,14 @@ Set `defaults.table` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    table: {
-      /* options below */
-    },
+    table: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    table: {
-      /* options below */
-    },
+    table: {/* options below */},
   }),
 ];
 ```

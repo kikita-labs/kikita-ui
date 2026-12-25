@@ -178,18 +178,14 @@ Set `defaults.pagination` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    pagination: {
-      /* options below */
-    },
+    pagination: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    pagination: {
-      /* options below */
-    },
+    pagination: {/* options below */},
   }),
 ];
 ```

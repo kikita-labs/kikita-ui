@@ -52,7 +52,7 @@ function bounds(bar: Element): { x: number; y: number; width: number; height: nu
     ys.push(y);
   };
 
-  for (let i = 0; i < tokens.length; ) {
+  for (let i = 0; i < tokens.length;) {
     const command = tokens[i++];
 
     if (command === 'M') {

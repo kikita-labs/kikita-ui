@@ -176,18 +176,14 @@ Set `defaults.calendar` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    calendar: {
-      /* options below */
-    },
+    calendar: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    calendar: {
-      /* options below */
-    },
+    calendar: {/* options below */},
   }),
 ];
 ```

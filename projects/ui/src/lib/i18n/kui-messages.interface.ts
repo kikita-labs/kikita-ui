@@ -700,9 +700,7 @@ export type KuiMessagesLayer = {
  * injection context and returns either. A `Signal` makes the language switchable at runtime.
  */
 export type KuiMessagesSource =
-  | KuiMessagesLayer
-  | Signal<KuiMessagesLayer>
-  | (() => KuiMessagesLayer | Signal<KuiMessagesLayer>);
+  KuiMessagesLayer | Signal<KuiMessagesLayer> | (() => KuiMessagesLayer | Signal<KuiMessagesLayer>);
 
 /**
  * Value accepted for the locale: a BCP 47 tag, a `Signal` of one, or a function that runs in an

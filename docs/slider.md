@@ -138,18 +138,14 @@ Set `defaults.slider` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    slider: {
-      /* options below */
-    },
+    slider: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    slider: {
-      /* options below */
-    },
+    slider: {/* options below */},
   }),
 ];
 ```

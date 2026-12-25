@@ -136,18 +136,14 @@ Set `defaults.otpInput` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    otpInput: {
-      /* options below */
-    },
+    otpInput: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    otpInput: {
-      /* options below */
-    },
+    otpInput: {/* options below */},
   }),
 ];
 ```

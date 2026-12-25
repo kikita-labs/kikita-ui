@@ -161,18 +161,14 @@ Set `defaults.splitter` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    splitter: {
-      /* options below */
-    },
+    splitter: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    splitter: {
-      /* options below */
-    },
+    splitter: {/* options below */},
   }),
 ];
 ```

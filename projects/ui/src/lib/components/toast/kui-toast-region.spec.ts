@@ -162,6 +162,8 @@ describe('KuiToastRegion', () => {
     document.body.append(fixture.nativeElement);
     fixture.componentInstance.addToast({ title: 'Deleted', actionLabel: 'Undo', duration: 1000 });
     fixture.detectChanges();
+    // jsdom keeps a popover hidden, and so not focusable, but has no `showPopover` to open it.
+    fixture.nativeElement.querySelector('.kui-toast-region').removeAttribute('popover');
     const toast = fixture.nativeElement.querySelector('.kui-toast') as HTMLElement;
     const button = toast.querySelector('.kui-button') as HTMLButtonElement;
 

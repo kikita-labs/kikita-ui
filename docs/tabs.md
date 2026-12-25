@@ -105,18 +105,14 @@ Set `defaults.tabs` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    tabs: {
-      /* options below */
-    },
+    tabs: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    tabs: {
-      /* options below */
-    },
+    tabs: {/* options below */},
   }),
 ];
 ```
