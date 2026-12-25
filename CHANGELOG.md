@@ -101,7 +101,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Media Viewer opened with an empty `items` array shows "No photos" (`mediaViewer.empty` message) instead of throwing.
 - Avatar falls back to initials when the server-rendered image failed before hydration.
 - Stacked Bar Chart treats the missing values of a short series as gaps instead of throwing.
-- Date fields accept their own text in locales whose numeric date contains a word, such as `15.05.2020 г.` in Bulgarian.
+- Date fields accept their own text in locales whose numeric date contains a word, such as the year mark after `15.05.2020` in Bulgarian.
 - Pagination, Carousel, Media Viewer, Select and Time Picker controls no longer submit the form around them.
 - Selected options, tree rows, table checkboxes, calendar ranges, carousel dots, avatar status, viewer thumbnails and toast progress stay visible in forced colors.
 - The close button of Drawer and the clear button of Command Palette show the focus ring. Their colour tokens are `--kui-drawer-close-focus-ring-color` and `--kui-command-clear-focus-ring-color`.
@@ -119,6 +119,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Switch: the thumb of a checked switch stays inside the track in a right-to-left page.
 - OTP Input takes the size of its Field.
 - Icon does not ask a resolver while `source` is set, a `kuiMenuFor` without a menu announces no popup, File Upload keeps keyboard focus in the list after a removal, and the Media Viewer error text is centered.
+- Progress: the linear indeterminate bar no longer moves when the user asks for reduced motion.
 
 ## [2.1.0] - 2026-12-25
 

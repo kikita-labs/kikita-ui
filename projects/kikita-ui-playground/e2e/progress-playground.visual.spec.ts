@@ -191,9 +191,7 @@ test('clamps finite values and treats an invalid static value as indeterminate @
   await expect(examples).toHaveScreenshot('progress-values-320.png');
 });
 
-test('records the linear reduced-motion cascade gap and disables circular motion under reduce @visual', async ({
-  page,
-}) => {
+test('stops both indeterminate shapes under reduced motion @visual', async ({ page }) => {
   await expect
     .poll(() => page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches))
     .toBe(true);
@@ -214,17 +212,14 @@ test('records the linear reduced-motion cascade gap and disables circular motion
 
   await expect(linear).toHaveAttribute('data-kui-indeterminate', 'true');
   await expect(circular).toHaveAttribute('data-kui-indeterminate', 'true');
-  // The later, equal-specificity linear indeterminate rule overrides `animation: none`.
   await expect
     .poll(() =>
       linear.evaluate((element) => {
         const fill = element.querySelector('.kui-progress-linear-fill');
-        if (!fill) return null;
-        const style = getComputedStyle(fill);
-        return { name: style.animationName, iterationCount: style.animationIterationCount };
+        return fill ? getComputedStyle(fill).animationName : 'missing';
       }),
     )
-    .toEqual({ name: 'kui-progress-slide', iterationCount: 'infinite' });
+    .toBe('none');
   await expect
     .poll(() =>
       linear.evaluate((element) => {
@@ -234,7 +229,7 @@ test('records the linear reduced-motion cascade gap and disables circular motion
           : -1;
       }),
     )
-    .toBeCloseTo(0.35, 2);
+    .toBeCloseTo(0.5, 2);
   await expect
     .poll(() =>
       circular.evaluate((element) => {
