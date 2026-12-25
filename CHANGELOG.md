@@ -82,6 +82,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Avatar falls back to initials when the server-rendered image failed before hydration.
 - Stacked Bar Chart treats the missing values of a short series as gaps instead of throwing.
 - Date fields accept their own text in locales whose numeric date contains a word, such as `15.05.2020 г.` in Bulgarian.
+- Pagination, Carousel, Media Viewer, Select and Time Picker controls no longer submit the form around them.
 
 ## [2.1.0] - 2026-12-25
 

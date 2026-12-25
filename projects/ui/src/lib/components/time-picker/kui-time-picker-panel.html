@@ -33,8 +33,8 @@
       size="sm"
       [attr.aria-label]="t().period"
     >
-      <button kuiSegment value="AM">{{ pattern().am }}</button>
-      <button kuiSegment value="PM">{{ pattern().pm }}</button>
+      <button type="button" kuiSegment value="AM">{{ pattern().am }}</button>
+      <button type="button" kuiSegment value="PM">{{ pattern().pm }}</button>
     </kui-segmented>
   </div>
 }

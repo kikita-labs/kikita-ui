@@ -6,7 +6,11 @@
       } @else {
         <span kuiChip size="sm" (removed)="removed.emit(item.value)">
           <span class="kui-chip-label">{{ item.label }}</span>
-          <button kuiChipRemove [attr.aria-label]="t().removeItem({ label: item.label })">
+          <button
+            type="button"
+            kuiChipRemove
+            [attr.aria-label]="t().removeItem({ label: item.label })"
+          >
             <svg width="10" height="10" [kuiGlyph]="removeGlyph()" [kuiGlyphStroke]="2"></svg>
           </button>
         </span>
