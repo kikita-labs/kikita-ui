@@ -63,6 +63,9 @@ result is cached for the node's lifetime in this tree instance.
 When the promise is rejected, the node stays collapsed and `loadError` emits `{ node, error }`.
 Expanding the node again calls `loadChildren` again.
 
+Call `resetChildren(id)` on the component when the data changed: it forgets the loaded children and
+collapses the node, so the next expand loads them again. Without an id it resets every loaded node.
+
 ## Inputs
 
 | Input          | Type                                                     | Default              | Notes                                                                                                          |

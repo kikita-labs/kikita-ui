@@ -183,6 +183,19 @@ export class KuiTree implements KuiTreeContext {
     });
   }
 
+  /**
+   * Forgets the children `loadChildren` returned for a node and collapses it, so that the next expand
+   * loads them again. Without an id every loaded node is reset.
+   */
+  resetChildren(id?: string): void {
+    const loaded = new Map(this.loadedChildren());
+    const reset = id === undefined ? [...loaded.keys()] : [id];
+
+    for (const key of reset) loaded.delete(key);
+    this.loadedChildren.set(loaded);
+    this.expandedIds.set(this.expandedIds().filter((key) => !reset.includes(key)));
+  }
+
   hasChildren(node: KuiTreeNode): boolean {
     if (node.lazy && !this.isLoaded(node.id)) return true;
     return this.childrenFor(node).length > 0;

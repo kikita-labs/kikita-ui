@@ -28,6 +28,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dialog and Drawer configs accept `panelClass` for the overlay element, for example to set tokens for one dialog.
 - File Upload emits `rejected` with the files that broke `accept`, `maxSize` or `maxCount` and the reason.
 - OTP Input has an `allowedCharacters` expression that narrows what can be typed or pasted.
+- Tree has `resetChildren(id?)`, which makes the next expand call `loadChildren` again.
 
 ### Changed
 

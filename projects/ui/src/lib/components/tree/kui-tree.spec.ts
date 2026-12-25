@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { KuiTree } from './kui-tree';
 import type { KuiTreeLoadError, KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
@@ -207,6 +208,29 @@ describe('KuiTree', () => {
     rowById('child-a1').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
     fixture.detectChanges();
     expect(document.activeElement).toBe(rowById('child-a2'));
+  });
+
+  it('loads the children again after resetChildren', async () => {
+    let label = 'First';
+    host.loadChildrenImpl = () => Promise.resolve([{ id: 'lazy-1', label }]);
+    const toggle = async (): Promise<void> => {
+      rowById('root-c').querySelector<HTMLElement>('.kui-tree-toggle')!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    await toggle();
+    expect(rowById('lazy-1').textContent).toContain('First');
+
+    label = 'Second';
+    const tree = fixture.debugElement.query(By.directive(KuiTree)).componentInstance as KuiTree;
+    tree.resetChildren('root-c');
+    fixture.detectChanges();
+    expect(rowById('root-c').getAttribute('aria-expanded')).toBe('false');
+    expect(host.expandedIds()).toEqual(['root-a']);
+
+    await toggle();
+    expect(rowById('lazy-1').textContent).toContain('Second');
   });
 
   it('aria-level/aria-setsize/aria-posinset describe depth and position', () => {
