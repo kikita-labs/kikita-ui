@@ -23,6 +23,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The bar, line, scatter and donut charts have a `pointClick` output with the chosen bar, point or slice (a click, a tap, Enter or Space), and a `tableToggle` input and default that hides the Table button.
 - `ng update` to 2.2 reports the deprecated exports, attributes, inputs and tokens a workspace uses, and [Removals planned for 3.0](docs/removals-v3.md) lists them all. Fourteen generated tokens that no component reads are deprecated (chart heights, donut thickness and tooltip, select dropdown and option, skeleton gap, segmented shadow); `--kui-color-input-picker-width` now sets the width of the picker.
 - Menu and every option list (Dropdown, Select, Combobox) move focus to the item that starts with the typed letters; option lists also support `Home` and `End`.
+- Alert has a `live` input (`assertive`, `polite` or `off`) that overrides the announcement chosen by its appearance.
 
 ### Changed
 

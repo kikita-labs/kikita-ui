@@ -27,6 +27,7 @@ import { KuiIconButton } from '../icon-button';
 import { KuiAlertActions } from './kui-alert-actions';
 import type { KuiAlertAppearance } from './kui-alert-appearance.type';
 import { KuiAlertIcon } from './kui-alert-icon';
+import type { KuiAlertLive } from './kui-alert-live.type';
 import { KuiAlertMessage } from './kui-alert-message';
 import type { KuiAlertShape } from './kui-alert-shape.type';
 import type { KuiAlertSize } from './kui-alert-size.type';
@@ -135,6 +136,12 @@ export class KuiAlert {
   /** Accessible label for the close button. Defaults to the `alert.close` message. */
   readonly closeLabel = input<string | undefined>();
 
+  /**
+   * How a screen reader announces the alert. By default `danger` interrupts and every other
+   * appearance waits. Use `off` for an alert that is part of the page from the start.
+   */
+  readonly live = input<KuiAlertLive | undefined>();
+
   /** Label for the inline ghost action button. Ignored when `[kuiAlertActions]` is projected. */
   readonly actionLabel = input<string | undefined>();
 
@@ -227,9 +234,14 @@ export class KuiAlert {
   });
 
   /** Urgent (`danger`) alerts interrupt assistive tech; everything else announces politely. */
-  protected readonly role = computed(() => (this.appearance() === 'danger' ? 'alert' : 'status'));
-
-  protected readonly ariaLive = computed(() =>
-    this.appearance() === 'danger' ? 'assertive' : 'polite',
+  protected readonly ariaLive = computed(
+    () => this.live() ?? (this.appearance() === 'danger' ? 'assertive' : 'polite'),
   );
+
+  protected readonly role = computed(() => {
+    const live = this.ariaLive();
+    if (live === 'off') return 'note';
+
+    return live === 'assertive' ? 'alert' : 'status';
+  });
 }

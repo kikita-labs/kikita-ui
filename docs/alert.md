@@ -102,18 +102,19 @@ gives each one a shared 1px line between them.
 
 ## API
 
-| Input         | Type                 | Default               | Description                                                                                                                                                            |
-| ------------- | -------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `appearance`  | `KuiAlertAppearance` | `'neutral'`           | Semantic type. Same five values as `KuiToastAppearance`.                                                                                                               |
-| `shape`       | `KuiAlertShape`      | `'soft'`              | Visual weight. Uses the `KuiButtonShape` vocabulary (`soft`/`outline`/`solid`).                                                                                        |
-| `size`        | `KuiAlertSize`       | `'md'`                | Padding/gap density. Resolves the local input, then the root `defaults.size` (`sm`/`md` only), then `md`.                                                              |
-| `banner`      | `boolean`            | `false`               | Stretches the alert full-width and removes corner radius.                                                                                                              |
-| `title`       | `string`             | -                     | Optional single-line heading. Ignored when `[kuiAlertTitle]` is projected.                                                                                             |
-| `message`     | `string`             | -                     | Optional supporting text below the title. Ignored when `[kuiAlertMessage]` is projected.                                                                               |
-| `showIcon`    | `boolean`            | `true`                | Shows the built-in appearance icon. `neutral` never shows one regardless of this value. Ignored when `[kuiAlertIcon]` is projected -- a projected icon always renders. |
-| `closable`    | `boolean`            | `true`                | Shows the close button and enables `(closed)`.                                                                                                                         |
-| `closeLabel`  | `string`             | `alert.close` message | Accessible label for the close button.                                                                                                                                 |
-| `actionLabel` | `string`             | -                     | Label for the inline ghost action button. Ignored when `[kuiAlertActions]` is projected.                                                                               |
+| Input         | Type                               | Default               | Description                                                                                                                                                            |
+| ------------- | ---------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appearance`  | `KuiAlertAppearance`               | `'neutral'`           | Semantic type. Same five values as `KuiToastAppearance`.                                                                                                               |
+| `shape`       | `KuiAlertShape`                    | `'soft'`              | Visual weight. Uses the `KuiButtonShape` vocabulary (`soft`/`outline`/`solid`).                                                                                        |
+| `size`        | `KuiAlertSize`                     | `'md'`                | Padding/gap density. Resolves the local input, then the root `defaults.size` (`sm`/`md` only), then `md`.                                                              |
+| `banner`      | `boolean`                          | `false`               | Stretches the alert full-width and removes corner radius.                                                                                                              |
+| `title`       | `string`                           | -                     | Optional single-line heading. Ignored when `[kuiAlertTitle]` is projected.                                                                                             |
+| `message`     | `string`                           | -                     | Optional supporting text below the title. Ignored when `[kuiAlertMessage]` is projected.                                                                               |
+| `showIcon`    | `boolean`                          | `true`                | Shows the built-in appearance icon. `neutral` never shows one regardless of this value. Ignored when `[kuiAlertIcon]` is projected -- a projected icon always renders. |
+| `closable`    | `boolean`                          | `true`                | Shows the close button and enables `(closed)`.                                                                                                                         |
+| `live`        | `'assertive' \| 'polite' \| 'off'` | by appearance         | How a screen reader announces the alert. `off` is for an alert that is part of the page from the start.                                                                |
+| `closeLabel`  | `string`                           | `alert.close` message | Accessible label for the close button.                                                                                                                                 |
+| `actionLabel` | `string`                           | -                     | Label for the inline ghost action button. Ignored when `[kuiAlertActions]` is projected.                                                                               |
 
 | Output   | Payload | Description                                                                               |
 | -------- | ------- | ----------------------------------------------------------------------------------------- |
@@ -200,7 +201,8 @@ Each option resolves as `local input > defaults.alert.<option> > built-in defaul
 - `role="alert"` + `aria-live="assertive"` + `aria-atomic="true"` only for `appearance="danger"`
   (genuinely urgent). Every other appearance uses `role="status"` + `aria-live="polite"` +
   `aria-atomic="true"` -- the same split `kuiToast()` uses, so a screen reader is not interrupted
-  by routine info/success/warning alerts.
+  by routine info/success/warning alerts. `live` overrides the choice: `assertive` gives
+  `role="alert"`, `polite` gives `role="status"`, `off` gives `role="note"` without an announcement.
 - `kui-alert` itself is not in the tab order; only its real controls (action, close) are
   focusable.
 - The close button is a `kuiIconButton` with a required accessible name (`closeLabel`, default

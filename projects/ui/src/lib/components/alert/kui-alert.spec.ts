@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { KuiAlert } from './kui-alert';
 import { KuiAlertActions } from './kui-alert-actions';
 import { KuiAlertIcon } from './kui-alert-icon';
+import type { KuiAlertLive } from './kui-alert-live.type';
 import { KuiAlertMessage } from './kui-alert-message';
 import { KuiAlertTitle } from './kui-alert-title';
 
@@ -103,7 +104,29 @@ class ProjectedContentAlertHost {
   }
 }
 
+@Component({
+  imports: [KuiAlert],
+  template: `<kui-alert appearance="danger" message="Overdue" [live]="live()" />`,
+})
+class LiveAlertHost {
+  readonly live = signal<KuiAlertLive | undefined>(undefined);
+}
+
 describe('KuiAlert', () => {
+  it.each([
+    [undefined, 'alert', 'assertive'],
+    ['polite', 'status', 'polite'],
+    ['off', 'note', 'off'],
+  ] as const)('announces itself as asked with live=%s', (live, role, ariaLive) => {
+    const fixture = createFixture(LiveAlertHost);
+    fixture.componentInstance.live.set(live);
+    fixture.detectChanges();
+
+    const alert = fixture.nativeElement.querySelector('kui-alert') as HTMLElement;
+    expect(alert.getAttribute('role')).toBe(role);
+    expect(alert.getAttribute('aria-live')).toBe(ariaLive);
+  });
+
   it('renders appearance/shape/size, title, message, action, and close button', () => {
     const fixture = createFixture(AlertHost);
 
