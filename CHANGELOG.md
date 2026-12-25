@@ -107,6 +107,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `clip` (deprecated) is replaced by `clip-path` in the visually hidden texts, and `word-break: break-word` by `overflow-wrap: anywhere` in the tooltip.
 - Tooltip and Popover open on the left or right when there is room; the library styles made CDK measure a panel as wide as the window.
 - Tab in an open Menu or standalone Dropdown closes the panel and moves on to the element after the trigger; the focus used to leave the page.
+- Tree: a disabled parent no longer expands or collapses, and children loaded into a checked node are checked with it.
 
 ## [2.1.0] - 2026-12-25
 

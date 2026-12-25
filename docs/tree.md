@@ -56,7 +56,7 @@ protected readonly loadChildren = (node: KuiTreeNode): Promise<KuiTreeNode[]> =>
 ```
 
 Mark a node `lazy: true` with no `children`. The first time it's expanded
-(click, Enter/Space, or ArrowRight), `loadChildren` is called once and the
+(its toggle, ArrowRight, or Space in `display` mode), `loadChildren` is called once and the
 node shows a spinner in place of the toggle chevron until it resolves. The
 result is cached for the node's lifetime in this tree instance.
 
@@ -86,15 +86,15 @@ Expanding the node again calls `loadChildren` again.
 
 ### `KuiTreeNode`
 
-| Field      | Type                     | Notes                                                                    |
-| ---------- | ------------------------ | ------------------------------------------------------------------------ |
-| `id`       | `string`                 | Unique, stable node id.                                                  |
-| `label`    | `string`                 | Visible text; truncated with an ellipsis when it overflows.              |
-| `icon`     | `'folder' \| 'file'`     | Optional built-in glyph. Folder icon reflects expanded/collapsed.        |
-| `children` | `readonly KuiTreeNode[]` | Child nodes.                                                             |
-| `disabled` | `boolean`                | Not expandable, selectable, or checkable; still reachable by arrow keys. |
-| `lazy`     | `boolean`                | Children are fetched via `loadChildren` on first expand.                 |
-| `data`     | `T`                      | Arbitrary consumer payload.                                              |
+| Field      | Type                     | Notes                                                                                 |
+| ---------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| `id`       | `string`                 | Unique, stable node id.                                                               |
+| `label`    | `string`                 | Visible text; truncated with an ellipsis when it overflows.                           |
+| `icon`     | `'folder' \| 'file'`     | Optional built-in glyph. Folder icon reflects expanded/collapsed.                     |
+| `children` | `readonly KuiTreeNode[]` | Child nodes.                                                                          |
+| `disabled` | `boolean`                | Not expandable, collapsible, selectable, or checkable; still reachable by arrow keys. |
+| `lazy`     | `boolean`                | Children are fetched via `loadChildren` on first expand.                              |
+| `data`     | `T`                      | Arbitrary consumer payload.                                                           |
 
 ## Keyboard
 

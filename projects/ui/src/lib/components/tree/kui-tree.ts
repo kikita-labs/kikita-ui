@@ -268,13 +268,13 @@ export class KuiTree implements KuiTreeContext {
       case 'ArrowRight':
         event.preventDefault();
         if (hasKids) {
-          if (!expanded) this.expandOrLoad(node);
-          else this.focusAt(idx + 1);
+          if (expanded) this.focusAt(idx + 1);
+          else this.expandOrLoad(node);
         }
         break;
       case 'ArrowLeft': {
         event.preventDefault();
-        if (hasKids && expanded) {
+        if (hasKids && expanded && !node.disabled) {
           this.collapse(node.id);
         } else {
           const parentId = parents.get(node.id) ?? null;
@@ -300,6 +300,7 @@ export class KuiTree implements KuiTreeContext {
   }
 
   private expandOrLoad(node: KuiTreeNode): void {
+    if (node.disabled) return;
     if (node.lazy && !this.isLoaded(node.id)) {
       void this.loadNode(node);
       return;
@@ -330,6 +331,8 @@ export class KuiTree implements KuiTreeContext {
       const nextLoaded = new Map(this.loadedChildren());
       nextLoaded.set(node.id, children);
       this.loadedChildren.set(nextLoaded);
+      // Checking a node checks everything under it, also what arrives later.
+      if (this.checkedIds().includes(node.id)) this.setChecked(node, true);
       this.expand(node.id);
     } catch (error: unknown) {
       this.collapse(node.id);
@@ -343,7 +346,11 @@ export class KuiTree implements KuiTreeContext {
 
   private toggleCheck(node: KuiTreeNode): void {
     if (node.disabled) return;
-    const nextChecked = !this.isEveryEnabledChecked(node);
+    this.setChecked(node, !this.isEveryEnabledChecked(node));
+  }
+
+  /** Checks or unchecks a node with every enabled descendant. */
+  private setChecked(node: KuiTreeNode, nextChecked: boolean): void {
     const ids = new Set(this.checkedIds());
 
     const cascade = (n: KuiTreeNode): void => {

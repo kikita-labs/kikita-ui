@@ -182,6 +182,27 @@ describe('KuiTree', () => {
     expect(host.selected()).toBeNull();
   });
 
+  it('a disabled parent neither expands nor collapses', () => {
+    const fixture = TestBed.createComponent(TreeHost);
+    const host = fixture.componentInstance;
+    (host as { nodes: KuiTreeNode[] }).nodes = [
+      { id: 'open', label: 'Open', disabled: true, children: [{ id: 'o1', label: 'Child' }] },
+      { id: 'closed', label: 'Closed', disabled: true, children: [{ id: 'c1', label: 'Child' }] },
+    ];
+    host.expandedIds.set(['open']);
+    fixture.detectChanges();
+
+    for (const toggle of fixture.nativeElement.querySelectorAll('.kui-tree-toggle')) toggle.click();
+    for (const id of ['open', 'closed']) {
+      const row = fixture.nativeElement.querySelector(`[data-node-id="${id}"]`) as HTMLElement;
+      for (const key of ['ArrowLeft', ' ', 'ArrowRight']) {
+        row.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      }
+    }
+
+    expect(host.expandedIds()).toEqual(['open']);
+  });
+
   it('disabled node stays reachable by arrow navigation', () => {
     rowById('child-a1').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
     fixture.detectChanges();
@@ -271,6 +292,25 @@ describe('KuiTree', () => {
       checkbox.click();
       fixture.detectChanges();
       expect(host.checkedIds()).toEqual([]);
+    });
+
+    it('checks the children loaded into a checked node, except the disabled ones', async () => {
+      const fixture = TestBed.createComponent(TreeHost);
+      const host = fixture.componentInstance;
+      host.mode.set('checkable');
+      host.checkedIds.set(['root-c']);
+      host.loadChildrenImpl = () =>
+        Promise.resolve([
+          { id: 'lazy-1', label: 'One' },
+          { id: 'lazy-2', label: 'Two', disabled: true },
+        ]);
+      fixture.detectChanges();
+
+      const row = fixture.nativeElement.querySelector('[data-node-id="root-c"]') as HTMLElement;
+      row.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      await fixture.whenStable();
+
+      expect(host.checkedIds()).toEqual(['root-c', 'lazy-1']);
     });
 
     it('disabled node checkbox is disabled and unaffected by parent cascade', () => {
