@@ -40,7 +40,7 @@ export class KuiSplitterPane {
    * explicit `size` split the remaining space evenly among themselves, the same way flex items
    * without an explicit basis share leftover space.
    */
-  readonly size = input<number | undefined>(undefined, {
+  readonly size = input<number | undefined, unknown>(undefined, {
     transform: percentageOrUndefinedAttribute,
   });
 

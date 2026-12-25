@@ -36,7 +36,7 @@ class TwoPaneHost {
   imports: [KuiSplitter, KuiSplitterPane],
   template: `
     <kui-splitter>
-      <kui-splitter-pane [size]="20">A</kui-splitter-pane>
+      <kui-splitter-pane size="20">A</kui-splitter-pane>
       <kui-splitter-pane>B</kui-splitter-pane>
       <kui-splitter-pane>C</kui-splitter-pane>
     </kui-splitter>
