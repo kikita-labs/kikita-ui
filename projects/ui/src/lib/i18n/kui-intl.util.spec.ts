@@ -130,4 +130,21 @@ describe('resolveKuiLocale', () => {
     expect(resolveKuiLocale('not a tag!')).toBe('en-US');
     expect(resolveKuiLocale('tlh')).toBe('en-US');
   });
+
+  it.each(['bg-BG', 'en-US', 'ru-RU', 'ko-KR', 'zh-CN', 'hu-HU', 'ar-EG'])(
+    'reads back the date it writes in %s',
+    (tag) => {
+      const pattern = getKuiDatePattern(tag);
+      const date = new Date(2020, 4, 15);
+
+      expect(parseKuiDate(formatKuiDate(date, pattern), pattern)).toEqual(date);
+    },
+  );
+
+  it('reads a Bulgarian date with and without the year mark, but no other words', () => {
+    const pattern = getKuiDatePattern('bg-BG');
+
+    expect(parseKuiDate('15.05.2020', pattern)).toEqual(new Date(2020, 4, 15));
+    expect(parseKuiDate('15.05.2020 x', pattern)).toBeNull();
+  });
 });
