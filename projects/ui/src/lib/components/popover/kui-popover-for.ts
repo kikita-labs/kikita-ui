@@ -1,4 +1,12 @@
-import { Directive, ElementRef, HostListener, inject, input } from '@angular/core';
+import {
+  Directive,
+  effect,
+  ElementRef,
+  HostListener,
+  inject,
+  input,
+  untracked,
+} from '@angular/core';
 
 import type { KuiPopover } from './kui-popover';
 
@@ -24,6 +32,13 @@ export class KuiPopoverFor {
   readonly kuiPopoverFor = input<KuiPopover | undefined>();
 
   private readonly el = inject(ElementRef<HTMLElement>);
+
+  constructor() {
+    effect((onCleanup) => {
+      const popover = this.kuiPopoverFor();
+      if (popover) onCleanup(untracked(() => popover.registerTrigger(this.el.nativeElement)));
+    });
+  }
 
   protected popover(): KuiPopover | undefined {
     return this.kuiPopoverFor();

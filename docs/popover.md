@@ -62,7 +62,7 @@ import '@kikita-labs/ui/styles';
 | `hoverDelay`  | `number`                | `100`                   | Delay (ms) before closing on mouseleave; lets the mouse travel to the panel.                            |
 | `offset`      | `number`                | `8`                     | Gap in px between anchor and panel. Arrow adds 6 px automatically.                                      |
 | `trapFocus`   | `boolean`               | `false`                 | Trap focus inside the panel and auto-focus the first focusable element on open.                         |
-| `open`        | `boolean` (model)       | `false`                 | Current open state exposed for trigger integrations. Do not use as a standalone controlled API.         |
+| `open`        | `boolean` (model)       | `false`                 | Whether the popover is open. Two-way: write `true` or `false` to open or close it from code.            |
 
 ## KuiPopoverFor
 
@@ -117,6 +117,7 @@ All other layout (buttons, forms, images) is developer-provided via `<ng-content
 ## Behaviour
 
 - **Click mode:** trigger click toggles open/closed. Click outside or ESC closes. Focus returns to the trigger unless the user already moved it elsewhere.
+- **From code:** `[(open)]` opens the panel at its `[kuiPopoverFor]` trigger: the one used last, or the first one. Without a trigger call `openFor(element)`.
 - **Hover mode:** `mouseenter` on trigger opens. `mouseleave` starts a `hoverDelay` timer. Mouse entering the panel cancels the timer. `mouseleave` on the panel closes.
 - **Flip:** CDK `FlexibleConnectedPositionStrategy` prefers stated `placement` and flips to the opposite side if needed. `align` is preserved after flip.
 - **No backdrop:** click anywhere outside the panel closes it via document `mousedown` listener.

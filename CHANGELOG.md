@@ -64,6 +64,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Carousel no longer jumps back a slide when a slow page interrupts its smooth scroll.
 - Dialog, Drawer, Dropdown, Menu and Popover close and emit when their exit animation is switched off or cancelled.
 - Closing a Popover no longer takes focus back after a click into another control.
+- Popover `[(open)]` opens and closes the panel when it is written from code, instead of only reporting the state.
 
 ## [2.1.0] - 2026-12-25
 

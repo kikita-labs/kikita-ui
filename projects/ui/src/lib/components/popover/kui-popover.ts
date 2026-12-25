@@ -6,6 +6,7 @@ import { ViewportRuler } from '@angular/cdk/scrolling';
 import { DOCUMENT } from '@angular/common';
 import type { OnDestroy, TemplateRef } from '@angular/core';
 import {
+  afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
@@ -15,6 +16,7 @@ import {
   model,
   numberAttribute,
   signal,
+  untracked,
   viewChild,
   ViewContainerRef,
   ViewEncapsulation,
@@ -104,7 +106,10 @@ export class KuiPopover implements OnDestroy {
   /** Trap focus inside the panel and auto-focus the first focusable element on open. */
   readonly trapFocus = input(false, { transform: booleanAttribute });
 
-  /** Two-way binding for controlled open state. */
+  /**
+   * Whether the popover is open. Writing `true` opens it at its `[kuiPopoverFor]` trigger (the one used
+   * last, or the first one), writing `false` closes it. Without a trigger use `openFor(element)`.
+   */
   readonly open = model(false);
 
   /** Stable id used by trigger controls for `aria-controls`. */
@@ -171,6 +176,9 @@ export class KuiPopover implements OnDestroy {
   private _overlayRef: OverlayRef | null = null;
   private _openSubs: { unsubscribe: () => void }[] = [];
   private _triggerEl: Element | null = null;
+  private _wasOpen = false;
+  private _lastAnchor: Element | null = null;
+  private readonly _triggers = signal<readonly Element[]>([]);
   private _closeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -178,6 +186,12 @@ export class KuiPopover implements OnDestroy {
       isClosing: this._closing,
       element: () => this._overlayRef?.overlayElement.querySelector<HTMLElement>('.kui-popover'),
       finish: () => this._finishClose(),
+    });
+    // After render, because the panel template has to exist before it can be opened.
+    afterRenderEffect(() => {
+      const open = this.open();
+      const triggers = this._triggers();
+      untracked(() => this._followOpen(open, triggers));
     });
     this.destroyRef.onDestroy(() => {
       this._clearCloseTimer();
@@ -189,15 +203,22 @@ export class KuiPopover implements OnDestroy {
   /** Open the popover anchored to the given element. */
   openFor(anchor: Element): void {
     this._clearCloseTimer();
-    if (this.open()) {
+    if (this._overlayRef) {
       if (this._triggerEl === anchor && !this._closing()) return;
       this._cleanup();
       this._detach();
       this._closing.set(false);
-      this.open.set(false);
     }
     this._triggerEl = anchor;
+    this._lastAnchor = anchor;
     this._doOpen(anchor);
+  }
+
+  /** @internal Makes an element an anchor for `open`. Returns the function that removes it. */
+  registerTrigger(trigger: Element): () => void {
+    this._triggers.update((triggers) => [...triggers, trigger]);
+
+    return () => this._triggers.update((triggers) => triggers.filter((item) => item !== trigger));
   }
 
   /** Toggle the popover for a trigger, reopening immediately if an exit animation is running. */
@@ -207,7 +228,7 @@ export class KuiPopover implements OnDestroy {
 
   /** Close the popover with exit animation. */
   close(): void {
-    if (!this.open() || this._closing()) return;
+    if (!this._overlayRef || this._closing()) return;
     this._clearCloseTimer();
     this._cleanup();
     this._closing.set(true);
@@ -233,6 +254,20 @@ export class KuiPopover implements OnDestroy {
 
   protected onPanelMouseLeave(): void {
     if (this.effectiveTriggerType() === 'hover') this.scheduleClose(this.effectiveHoverDelay());
+  }
+
+  /** Brings the panel in line with a value of `open` that was written from outside. */
+  private _followOpen(open: boolean, triggers: readonly Element[]): void {
+    const reopens = open && this._closing() && !this._wasOpen;
+    this._wasOpen = open;
+
+    if (!open) {
+      this.close();
+    } else if (!this._overlayRef || reopens) {
+      const last = this._lastAnchor;
+      const anchor = last?.isConnected ? last : triggers[0];
+      if (anchor) this.openFor(anchor);
+    }
   }
 
   private _finishClose(): void {
