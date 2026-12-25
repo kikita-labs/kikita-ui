@@ -1,16 +1,28 @@
 import type { Signal } from '@angular/core';
-import { computed } from '@angular/core';
+import { computed, DestroyRef, inject } from '@angular/core';
 
 import type { KuiSize } from '../types';
 import { injectKuiAuthoredAttribute } from './kui-authored-attribute.util';
+
+/** A control as its ancestor `kui-field` knows it. */
+export interface KuiFieldControlRef {
+  /** The control's own id, or `undefined` while it uses the one the field offers. */
+  readonly id: Signal<string | undefined>;
+}
 
 /**
  * What a control reads from its ancestor `kui-field`. `KuiField` satisfies it; the
  * structural type keeps shared helpers from importing a component.
  */
 export interface KuiFieldWiringSource {
-  /** Id the field label points at. */
+  /** Id for the control the label points at, unless that control has its own. */
   readonly controlId: string;
+
+  /** The control the label points at: the first one of the field. */
+  readonly labelledControl: Signal<KuiFieldControlRef | undefined>;
+
+  /** Makes a control known to the field and returns the function that takes it out again. */
+  registerControl(control: KuiFieldControlRef): () => void;
 
   /** Size set explicitly on the field. */
   readonly size: Signal<KuiSize | undefined>;
@@ -48,7 +60,10 @@ export interface KuiFieldWiringOptions {
 
 /** Field-derived host values of a form control. */
 export interface KuiFieldWiring {
-  /** Explicit id, else the id the field label points at, else `null`. */
+  /**
+   * Explicit id, else the id the field label points at when this is the first control of the field,
+   * else `null`. Further controls, such as the other radios of a group, get no id: it must be unique.
+   */
   readonly hostId: Signal<string | null>;
 
   /**
@@ -78,8 +93,12 @@ export function createKuiFieldWiring(options: KuiFieldWiringOptions): KuiFieldWi
   const { field, id, invalid } = options;
   const authoredDescription = injectKuiAuthoredAttribute('aria-describedby');
 
+  const control: KuiFieldControlRef = { id };
+
+  if (field) inject(DestroyRef).onDestroy(field.registerControl(control));
+
   return {
-    hostId: computed(() => id() ?? field?.controlId ?? null),
+    hostId: computed(() => id() ?? (field?.labelledControl() === control ? field.controlId : null)),
     invalid: computed(() =>
       field?.hasSignalFormField()
         ? Boolean(field.invalid())

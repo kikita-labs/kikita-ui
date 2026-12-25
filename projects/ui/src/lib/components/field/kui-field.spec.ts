@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { provideKikitaUi } from '../../root';
 import { kuiProvideFieldOptions } from '../../tokens';
 import { KuiInput } from '../input';
+import { KuiRadio } from '../radio';
 import { KuiField } from './kui-field';
 import { KuiFieldAction, KuiFieldAffix } from './kui-field-affix';
 import { KuiError, KuiHint, KuiLabel } from './kui-field-markers';
@@ -403,5 +404,34 @@ describe('KuiField', () => {
     const control = fixture.nativeElement.querySelector('.kui-field__control') as HTMLElement;
 
     expect(control.classList.contains('kui-input-group')).toBe(false);
+  });
+
+  it('points the label at the real id of the first control and never repeats an id', () => {
+    @Component({
+      imports: [KuiField, KuiInput, KuiLabel, KuiRadio],
+      template: `
+        <kui-field label="Name"><input kuiInput id="name" /></kui-field>
+        <kui-field>
+          <label kuiLabel>City</label>
+          <input kuiInput id="city" />
+        </kui-field>
+        <kui-field label="Plan">
+          <input kuiRadio type="radio" name="plan" />
+          <input kuiRadio type="radio" name="plan" />
+        </kui-field>
+      `,
+    })
+    class IdsHost {}
+    const fixture = TestBed.createComponent(IdsHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const [name, city, plan] = element.querySelectorAll('label');
+    const [first, second] = element.querySelectorAll<HTMLInputElement>('[type="radio"]');
+
+    expect(name.htmlFor).toBe('name');
+    expect(city.htmlFor).toBe('city');
+    expect(plan.htmlFor).toBe(first.id);
+    expect(first.id).not.toBe('');
+    expect(second.id).toBe('');
   });
 });

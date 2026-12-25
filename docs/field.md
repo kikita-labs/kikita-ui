@@ -21,6 +21,8 @@ import { KuiField, KuiInput, KuiInputGroup, provideKuiDefaults } from '@kikita-l
 ```
 
 When `kuiInput` is projected inside `kui-field`, it receives the field id, `aria-describedby`, and invalid state automatically.
+A control with its own `id` keeps it, and the label points at that id. With several controls in one
+field the label points at the first.
 
 Use `kui-field` as the default wrapper for input-like controls whenever a visible label, hint,
 error, or required marker is needed. Do not hand-wire those pieces around Kikita inputs in docs,

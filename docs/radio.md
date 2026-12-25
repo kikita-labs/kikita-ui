@@ -26,7 +26,8 @@ import { KuiRadio } from '@kikita-labs/ui';
 ```
 
 Use a shared native `name` for mutually exclusive radio choices. Use `kui-field` for the
-field-level label, hint, error, and description wiring; keep native labels for each option.
+field-level label, hint, error, and description wiring; keep native labels for each option. Only the
+first radio takes the id the field label points at.
 
 ## Signal Forms
 

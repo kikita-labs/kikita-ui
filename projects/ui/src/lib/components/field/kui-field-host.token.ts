@@ -2,7 +2,10 @@ import type { TemplateRef } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { DestroyRef, inject, InjectionToken } from '@angular/core';
 
-import type { KuiFieldWiringSource } from '../../utils/kui-field-control-wiring.util';
+import type {
+  KuiFieldControlRef,
+  KuiFieldWiringSource,
+} from '../../utils/kui-field-control-wiring.util';
 import type { KuiCalendar } from '../calendar/kui-calendar';
 import type { KuiDropdown } from '../dropdown/kui-dropdown';
 import type { KuiTimePickerPanel } from '../time-picker/kui-time-picker-panel';
@@ -21,6 +24,9 @@ export interface KuiFieldPart<T> {
   /** Phantom member that carries the instance type. It is never set. */
   readonly instanceType?: T;
 }
+
+/** @internal The controls projected into a field. */
+export const KUI_FIELD_CONTROL: KuiFieldPart<KuiFieldControlRef> = { name: 'control' };
 
 /** @internal The `kui-dropdown` projected into a field. */
 export const KUI_FIELD_DROPDOWN: KuiFieldPart<KuiDropdown> = { name: 'dropdown' };
