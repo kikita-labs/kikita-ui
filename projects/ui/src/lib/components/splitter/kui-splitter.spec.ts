@@ -292,5 +292,6 @@ describe('KuiSplitter', () => {
     expect(
       fixture.nativeElement.querySelectorAll('kui-splitter-pane')[0].style.flexBasis,
     ).toContain('* 0.5)');
+    expect(host.lastResizeSizes).toEqual([50, 50]);
   });
 });

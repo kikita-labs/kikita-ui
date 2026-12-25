@@ -318,7 +318,7 @@ test('reports sizes through the output only for changes and shows them as percen
   );
 });
 
-test('documents that cancelling a drag with Escape emits no further sizes', async ({ page }) => {
+test('reports the restored sizes when Escape cancels a drag', async ({ page }) => {
   const example = group(page, 'Splitter resize output example');
   const splitter = example.locator('kui-splitter');
   const gutter = example.getByRole('separator');
@@ -327,13 +327,10 @@ test('documents that cancelling a drag with Escape emits no further sizes', asyn
   await dragGutter(page, gutter, { x: 100, y: 0 }, false);
   await expect(readout.first()).not.toHaveText('None yet');
 
-  const emitted = await readout.first().textContent();
-
   await page.keyboard.press('Escape');
   await page.mouse.up();
   await expectLayout(splitter, 'x', [50, 50]);
-  // Observed contract: the revert is silent, so the consumer's last value is the abandoned drag.
-  await expect(readout.first()).toHaveText(emitted ?? '');
+  await expect(readout.first()).toHaveText('50 / 50');
 });
 
 test('collapses and restores the first pane with the gutter button, Enter, and readouts', async ({

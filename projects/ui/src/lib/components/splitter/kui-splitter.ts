@@ -80,7 +80,7 @@ export class KuiSplitter implements KuiSplitterContext {
   /** Disables every gutter: removed from tab order and ignores drag. Defaults to `false`. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  /** Emits the full sizes array (percentages) on every drag or keyboard resize. */
+  /** Emits the full sizes array (percentages) on every resize, also when Escape restores the sizes from before a drag. */
   readonly sizesChange = output<readonly number[]>();
 
   readonly panes = contentChildren(KuiSplitterPane);
@@ -275,7 +275,7 @@ export class KuiSplitter implements KuiSplitterContext {
       case 'Escape':
         if (this.draggingIndex() === gutterIndex) {
           event.preventDefault();
-          this.sizes.set([...this.dragStartSizes]);
+          this.setSizes([...this.dragStartSizes]);
           this.draggingIndex.set(null);
         }
         break;
@@ -295,8 +295,7 @@ export class KuiSplitter implements KuiSplitterContext {
     const sizes = [...this.sizes()];
     sizes[left] = start[left] + delta;
     sizes[right] = start[right] - delta;
-    this.sizes.set(sizes);
-    this.sizesChange.emit(sizes);
+    this.setSizes(sizes);
   }
 
   private resizeAdjacentPair(gutterIndex: number, requestedDelta: number): void {
@@ -316,6 +315,10 @@ export class KuiSplitter implements KuiSplitterContext {
     const sizes = [...current];
     sizes[left] += delta;
     sizes[right] -= delta;
+    this.setSizes(sizes);
+  }
+
+  private setSizes(sizes: readonly number[]): void {
     this.sizes.set(sizes);
     this.sizesChange.emit(sizes);
   }

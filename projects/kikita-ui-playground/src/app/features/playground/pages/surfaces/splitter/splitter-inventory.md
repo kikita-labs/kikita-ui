@@ -30,13 +30,13 @@ There are no models. `KuiSplitterOrientation` is the only exported type. The pag
 
 ## Keyboard, pointer, and touch behavior
 
-| Key                                         | Behavior (implementation)                                                                                                          | Browser check                                                                                        |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Left/Right (horizontal), Up/Down (vertical) | Move the before-pane edge by 2 points, `Shift` by 10, clamped by both panes' `minSize`; wrong-axis arrows do nothing; no RTL flip. | Per orientation, including wrong-axis arrows, Shift, and clamped steps.                              |
-| `Home`, `End`                               | Before pane to `minSize`, or to `100 - after.minSize`.                                                                             | `aria-valuenow` equals `aria-valuemin` and `aria-valuemax`.                                          |
-| `Enter`                                     | Toggles collapse of the first or last collapsible pane; no-op otherwise.                                                           | Collapsible examples toggle; default and middle-pane gutters ignore it.                              |
-| `Escape`                                    | While a drag is active, reverts to the drag-start sizes and ends the drag; does not emit `sizesChange`.                            | Real mouse drag, `Escape`, release: geometry returns to the start; the readout stays at drag values. |
-| `Tab`                                       | Each gutter in order; the collapse button is `tabindex="-1"`.                                                                      | Three-pane example visits both gutters in order; the disabled gutter is skipped.                     |
+| Key                                         | Behavior (implementation)                                                                                                          | Browser check                                                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Left/Right (horizontal), Up/Down (vertical) | Move the before-pane edge by 2 points, `Shift` by 10, clamped by both panes' `minSize`; wrong-axis arrows do nothing; no RTL flip. | Per orientation, including wrong-axis arrows, Shift, and clamped steps.                                  |
+| `Home`, `End`                               | Before pane to `minSize`, or to `100 - after.minSize`.                                                                             | `aria-valuenow` equals `aria-valuemin` and `aria-valuemax`.                                              |
+| `Enter`                                     | Toggles collapse of the first or last collapsible pane; no-op otherwise.                                                           | Collapsible examples toggle; default and middle-pane gutters ignore it.                                  |
+| `Escape`                                    | While a drag is active, reverts to the drag-start sizes and ends the drag; emits the restored sizes.                               | Real mouse drag, `Escape`, release: geometry returns to the start; the readout shows the restored sizes. |
+| `Tab`                                       | Each gutter in order; the collapse button is `tabindex="-1"`.                                                                      | Three-pane example visits both gutters in order; the disabled gutter is skipped.                         |
 
 Pointer: `pointerdown` captures the pointer, focuses the gutter, records start sizes and the available pixels (splitter `clientWidth` or `clientHeight` minus gutter pixels); `pointermove` applies `(deltaPx / availablePx) * 100` from the drag start; `pointerup` and `lostpointercapture` end the drag. `touch-action: none` on the gutter lets touch events reach the same handlers. The collapse button is a sibling of the separator, so its `pointerdown` never reaches the separator's handlers.
 
@@ -62,7 +62,7 @@ Browser evidence with real input: `page.mouse` drags (horizontal, vertical, nest
 3. **Collapse does not hide the pane.** It moves the pane to its `minSize`. Documented, not a defect.
 4. **`aria-controls` dangled (defect, fixed in Plan 10.3).** The gutter set `aria-controls` to `pane.id`, but the pane never bound `id` to its element, which produced the axe rule `aria-valid-attr-value`. The pane now renders `id`, and the regression is a normal test.
 5. **`nested-interactive` (library markup, fixed in Plan 10.3).** The collapse `button` sat inside the focusable `role="separator"`. The separator is now an inner element of `kui-splitter-gutter` and the button is its sibling. The axe sweep reports no violation for `/components/splitter`.
-6. **`Escape` revert emits no `sizesChange` (open contract question).** The consumer's last emitted sizes stay at the abandoned drag values while the layout returns to the start. Docs do not say. Recorded as observed behavior by a normal test, not fixme.
+6. **`Escape` revert emits `sizesChange`.** The last emitted sizes are the restored ones.
 7. **`sizesChange` JSDoc** says "drag or keyboard"; it also fires for collapse and expand. Not a defect.
 8. **Docs/types mismatch on `size`.** `docs/splitter.md` and the class JSDoc show `size="30"`, but the input is declared `input<number | undefined>(undefined, { transform })`, so the accepted template type is `number | undefined` and a string attribute fails strict template checking (`TS2322`). The page uses `[size]="30"`.
 9. **Touch target.** The interactive strip is 8px (documented known gap). The touch test asserts that touch drag and tap work; it does not claim 44px compliance.
@@ -73,7 +73,6 @@ Browser evidence with real input: `page.mouse` drags (horizontal, vertical, nest
 
 - The `collapsed` and `currentSize` readouts stay on the page and expose finding 2 as real state.
 - Dynamic pane add and remove is omitted.
-- Finding 6 stays documented observed behavior with an open contract question for the parent; no fixme.
 
 ## Catalogue (cards in page order)
 
