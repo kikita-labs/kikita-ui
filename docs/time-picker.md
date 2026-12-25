@@ -137,7 +137,9 @@ shows something other than its value.
 - `showSeconds`: `boolean` (default: `false`). Also auto-wired (push-only).
 - `minTime` / `maxTime`: `Date | undefined` — earliest/latest selectable time-of-day (inclusive;
   only the hours/minutes/seconds fields are read), the same convention `kuiDatePicker`'s
-  `minDate`/`maxDate` use. Disables every out-of-range wheel cell; typing/selecting an
+  `minDate`/`maxDate` use. Disables every wheel cell that holds no available time: with
+  `minTime` 09:30 hour 9 stays available, and picking it moves the minutes to the nearest available
+  one. Typing an
   out-of-range time is not rejected, only marked `aria-invalid` (same as `kuiDatePicker`). Also
   auto-wired (push-only).
 - `disabledHours`: `(() => readonly number[]) | undefined` — returns the hours to disable. For a

@@ -157,6 +157,23 @@ describe('KuiTimePickerPanel', () => {
     expect(fixture.componentInstance.value()?.getHours()).toBe(10); // stepped past disabled 09 -> next enabled is already 10
   });
 
+  it('keeps an hour available while some of its minutes are, also without a value', () => {
+    fixture.componentInstance.value.set(null);
+    fixture.componentInstance.minTime.set(new Date(2026, 0, 1, 9, 30));
+    fixture.detectChanges();
+
+    const isDisabled = (column: number, label: string) =>
+      cellByLabel(columns()[column], label)?.getAttribute('aria-disabled') === 'true';
+    expect(isDisabled(0, '08')).toBe(true);
+    expect(isDisabled(0, '09')).toBe(false);
+    expect(isDisabled(1, '15')).toBe(true);
+    expect(isDisabled(1, '45')).toBe(false);
+
+    cellByLabel(columns()[0], '09')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.value()?.toTimeString()).toContain('09:30:00');
+  });
+
   it('disabledMinutes(hour) disables the given minutes for every hour', () => {
     fixture.componentInstance.disabledMinutes.set(() => [0, 15]);
     fixture.detectChanges();
