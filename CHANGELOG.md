@@ -77,6 +77,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A collapsible Splitter pane is reported as collapsed while it is at its minimum, however it got there, so Enter and the button always do what their label says.
 - Toast emits `action$` once, completes it and closes, as documented. A handler that calls `update()` keeps the toast open.
 - Toast pauses its timer while one of its buttons is focused, so keyboard users have time to use it.
+- A rejected icon resolver no longer breaks `kui-icon`: the next icon set or `src` is used. Failed Lucide requests are repeated instead of being cached.
 
 ## [2.1.0] - 2026-12-25
 

@@ -6,7 +6,12 @@ import { KuiGlyph } from './kui-glyph';
 import type { KuiIconGlyph } from './kui-icon-glyph.type';
 import { KUI_ICONS } from './kui-icon-registry.token';
 import type { KuiIconSizePreset } from './kui-icon-size.type';
-import type { KuiIconContent, KuiIconName, KuiIconRegistry } from './kui-icon-source.type';
+import type {
+  KuiIconContent,
+  KuiIconName,
+  KuiIconRegistry,
+  KuiIconResolver,
+} from './kui-icon-source.type';
 
 const KUI_ICON_SIZE_PRESETS: Record<KuiIconSizePreset, string> = {
   '2xs': 'var(--kui-icon-size-2xs, 0.75rem)',
@@ -159,7 +164,7 @@ export class KuiIcon {
       const iconSet = iconSets[index];
       const icon =
         typeof iconSet === 'function'
-          ? await iconSet(name)
+          ? await resolveSafely(iconSet, name)
           : Object.hasOwn(iconSet, name)
             ? iconSet[name]
             : undefined;
@@ -169,6 +174,18 @@ export class KuiIcon {
       }
     }
 
+    return undefined;
+  }
+}
+
+/** A resolver that throws or rejects did not find the icon: the next set is asked, or nothing is drawn. */
+async function resolveSafely(
+  resolver: KuiIconResolver,
+  name: KuiIconName,
+): Promise<KuiIconContent | undefined> {
+  try {
+    return await resolver(name);
+  } catch {
     return undefined;
   }
 }
