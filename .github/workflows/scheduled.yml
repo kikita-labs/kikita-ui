@@ -1,0 +1,69 @@
+name: Scheduled checks
+
+# What is too slow, or too dependent on the outside world, for every pull request. A red run blocks
+# nothing: GitHub notifies whoever last changed the schedule.
+on:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+
+jobs:
+  vulnerabilities:
+    name: Known vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # What the published package installs, at any severity.
+      - run: pnpm audit --prod
+
+      # The workspace tools never reach a consumer.
+      - run: pnpm audit --audit-level high
+
+  cross-browser:
+    name: Browser behavior (${{ matrix.browser }}, shard ${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build:playground
+      - run: >-
+          pnpm exec playwright test -c playwright.cross.config.ts
+          --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/3 --fully-parallel
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: cross-browser-${{ matrix.browser }}-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
