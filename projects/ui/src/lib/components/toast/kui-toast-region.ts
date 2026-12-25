@@ -225,7 +225,17 @@ export class KuiToastRegion implements OnDestroy {
     this.freezeTimer(id, toast);
   }
 
-  protected resumeTimer(id: number): void {
+  /** The pointer or the focus left the toast. The timer goes on once neither of them is on it. */
+  protected releaseTimer(id: number, event: MouseEvent | FocusEvent): void {
+    const element = event.currentTarget as HTMLElement;
+    const focused = event.type === 'focusout' ? event.relatedTarget : this.document.activeElement;
+    if (element.contains(focused as Node | null)) return;
+    if (event.type === 'focusout' && element.matches(':hover')) return;
+
+    this.resumeTimer(id);
+  }
+
+  private resumeTimer(id: number): void {
     const toast = this._toasts().find((item) => item.id === id);
     if (!toast) return;
     toast.paused.set(false);

@@ -50,7 +50,7 @@ Lifecycle rules:
 - An explicit `persistent` value, even `false`, wins over `duration: Infinity`; a non-finite or
   missing duration then uses the default duration. `ref.update({ duration: undefined })` also uses
   the default duration the toast was opened with.
-- Hovering the toast pauses the timer; leaving resumes it unless the toast is persistent.
+- Hovering or focusing the toast pauses the timer; leaving resumes it unless the toast is persistent.
 - Updates after the toast starts closing are ignored. Closing the toast or destroying the region
   detaches every signal subscription and timer, and completes `closed$` and `action$`.
 - The server renders no toast and starts no timer.
@@ -201,7 +201,7 @@ bottom-start bottom-center bottom-end   <- default
 
 ## Behaviour
 
-- **Auto-dismiss:** 5 s by default. Hover on the toast pauses the timer; mouseleave resumes with remaining time.
+- **Auto-dismiss:** 5 s by default. Hover or keyboard focus on the toast pauses the timer; it goes on with the remaining time once both have left.
 - **Persistent lifecycle:** `persistent: true`, `persistent: signal(true)`, or `duration: Infinity` keeps a toast open until it is closed or its state changes. Persistent toasts can still be evicted when `maxVisible` is exceeded.
 - **Programmatic control:** `KuiToastRef.close()` closes one toast, `update()` changes it in place, and `KuiToast.dismissAll()` closes the service's active toasts.
 - **Action:** clicking the action button emits `action$` once and closes the toast. Call `ref.update()` in the handler to keep it open, for example to show a retry in progress.

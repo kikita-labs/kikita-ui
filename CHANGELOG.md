@@ -76,6 +76,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Splitter emits `sizesChange` with the restored sizes when Escape cancels a drag.
 - A collapsible Splitter pane is reported as collapsed while it is at its minimum, however it got there, so Enter and the button always do what their label says.
 - Toast emits `action$` once, completes it and closes, as documented. A handler that calls `update()` keeps the toast open.
+- Toast pauses its timer while one of its buttons is focused, so keyboard users have time to use it.
 
 ## [2.1.0] - 2026-12-25
 

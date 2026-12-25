@@ -156,6 +156,26 @@ describe('KuiToastRegion', () => {
     expect(fixture.componentInstance._toasts()[0].closing()).toBe(false);
   });
 
+  it('stays while one of its buttons is focused', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(KuiToastRegion);
+    document.body.append(fixture.nativeElement);
+    fixture.componentInstance.addToast({ title: 'Deleted', actionLabel: 'Undo', duration: 1000 });
+    fixture.detectChanges();
+    const toast = fixture.nativeElement.querySelector('.kui-toast') as HTMLElement;
+    const button = toast.querySelector('.kui-button') as HTMLButtonElement;
+
+    button.focus();
+    toast.dispatchEvent(new MouseEvent('mouseleave'));
+    vi.advanceTimersByTime(5000);
+    expect(fixture.componentInstance._toasts()[0].closing()).toBe(false);
+
+    button.blur();
+    vi.advanceTimersByTime(1000);
+    expect(fixture.componentInstance._toasts()[0].closing()).toBe(true);
+    fixture.nativeElement.remove();
+  });
+
   it('dismisses all active toasts', () => {
     vi.useFakeTimers();
     const fixture = TestBed.createComponent(KuiToastRegion);
