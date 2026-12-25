@@ -14,7 +14,6 @@ export function createFieldTokens(): KuiCssVariableMap {
     '--kui-field-spinner-duration-reduced': '2000ms',
     '--kui-input-border-width': '1px',
     '--kui-input-border-width-focus': '1px',
-    '--kui-checkbox-size': '18px',
     '--kui-checkbox-border-width': '1px',
     '--kui-radio-border-width': '1px',
     '--kui-switch-thumb-offset': '2px',

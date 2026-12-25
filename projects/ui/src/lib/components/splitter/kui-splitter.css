@@ -3,7 +3,7 @@
     --_kui-splitter-pane-bg: var(--kui-color-surface);
     --_kui-splitter-pane-border: var(--kui-color-border);
     --_kui-splitter-radius: var(--kui-radius-md);
-    --kui-splitter-gutter-size: var(--kui-space-2);
+    --_kui-splitter-gutter-size: var(--kui-splitter-gutter-size, var(--kui-space-2));
     --_kui-splitter-gutter-line: var(--kui-color-border);
     --_kui-splitter-gutter-line-hover: var(--kui-color-border-strong);
     --_kui-splitter-gutter-line-active: var(--kui-color-primary-indicator);
@@ -49,7 +49,7 @@
 
   .kui-splitter-gutter {
     position: relative;
-    flex: 0 0 var(--kui-splitter-gutter-size);
+    flex: 0 0 var(--_kui-splitter-gutter-size);
     touch-action: none;
   }
 

@@ -25,7 +25,6 @@ import { KuiSplitterGutter } from './kui-splitter-gutter';
 import type { KuiSplitterOrientation } from './kui-splitter-orientation.type';
 import { KuiSplitterPane } from './kui-splitter-pane';
 
-const DEFAULT_GUTTER_PX = 8;
 const ARROW_STEP = 2;
 const ARROW_STEP_LARGE = 10;
 /** Sizes this close, in percent, are the same size after floating point arithmetic. */
@@ -142,7 +141,7 @@ export class KuiSplitter implements KuiSplitterContext {
 
       panes.forEach((pane, i) => {
         const size = sizes[i] ?? 0;
-        const basis = `calc((100% - ${gutterCount} * var(--kui-splitter-gutter-size)) * ${size / 100})`;
+        const basis = `calc((100% - ${gutterCount} * var(--_kui-splitter-gutter-size)) * ${size / 100})`;
         const el = pane.elementRef.nativeElement;
         this.renderer.setStyle(el, 'flex-basis', basis);
         this.renderer.setStyle(el, 'flex-grow', '0');
@@ -350,17 +349,15 @@ export class KuiSplitter implements KuiSplitterContext {
 
   private measureAvailablePx(): number {
     const hostEl = this.hostRef.nativeElement;
-    const total =
-      this.effectiveOrientation() === 'horizontal' ? hostEl.clientWidth : hostEl.clientHeight;
-    const gutterCount = Math.max(0, this.panes().length - 1);
-    const gutterPx = this.resolveGutterSizePx(hostEl);
-    return total - gutterCount * gutterPx;
-  }
+    const horizontal = this.effectiveOrientation() === 'horizontal';
+    const total = horizontal ? hostEl.clientWidth : hostEl.clientHeight;
+    const gutterPx = this.gutterRefs.reduce((sum, ref) => {
+      const gutter = ref.location.nativeElement as HTMLElement;
 
-  private resolveGutterSizePx(hostEl: HTMLElement): number {
-    const raw = getComputedStyle(hostEl).getPropertyValue('--kui-splitter-gutter-size');
-    const parsed = parseFloat(raw);
-    return Number.isFinite(parsed) ? parsed : DEFAULT_GUTTER_PX;
+      return sum + (horizontal ? gutter.offsetWidth : gutter.offsetHeight);
+    }, 0);
+
+    return total - gutterPx;
   }
 
   private rebuildGutters(panes: readonly KuiSplitterPane[]): void {

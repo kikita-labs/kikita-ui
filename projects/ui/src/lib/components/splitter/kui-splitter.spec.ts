@@ -312,6 +312,21 @@ describe('KuiSplitter', () => {
     gutter.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, bubbles: true }));
   });
 
+  it('leaves the measured width of the gutters out of the drag', () => {
+    const fixture = createFixture(TwoPaneHost);
+    const splitterHost = fixture.nativeElement.querySelector('kui-splitter') as HTMLElement;
+    const gutterHost = fixture.nativeElement.querySelector('kui-splitter-gutter') as HTMLElement;
+    Object.defineProperty(splitterHost, 'clientWidth', { value: 1100 });
+    Object.defineProperty(gutterHost, 'offsetWidth', { value: 100 });
+    const gutter = getGutters(fixture)[0];
+    gutter.setPointerCapture = vi.fn();
+
+    gutter.dispatchEvent(new PointerEvent('pointerdown', { clientX: 500, bubbles: true }));
+    gutter.dispatchEvent(new PointerEvent('pointermove', { clientX: 600, bubbles: true }));
+
+    expect(fixture.componentInstance.lastResizeSizes).toEqual([60, 40]);
+  });
+
   it('Escape cancels an active drag and reverts to the pre-drag sizes', () => {
     const fixture = createFixture(TwoPaneHost);
     const host = fixture.componentInstance;

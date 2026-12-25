@@ -114,3 +114,22 @@ for (const { route, selector, hook, property, value } of cases) {
     expect(before).not.toBe(value);
   });
 }
+
+test('size tokens reach a component from an ancestor', async ({ page }) => {
+  await page.goto('/components/checkbox');
+  await page
+    .locator('html')
+    .evaluate((element) => element.style.setProperty('--kui-checkbox-size', '30px'));
+  for (const size of ['sm', 'lg']) {
+    await expect(page.locator(`.kui-checkbox[data-kui-size="${size}"]`).first()).toHaveCSS(
+      'inline-size',
+      '30px',
+    );
+  }
+
+  await page.goto('/components/splitter');
+  await page
+    .locator('html')
+    .evaluate((element) => element.style.setProperty('--kui-splitter-gutter-size', '20px'));
+  await expect(page.locator('kui-splitter-gutter').first()).toHaveCSS('width', '20px');
+});

@@ -159,7 +159,7 @@
   }
 
   .kui-tree-container[data-kui-size='sm'] .kui-checkbox {
-    --kui-checkbox-size: 14px;
+    --_kui-checkbox-size: 14px;
   }
 
   .kui-tree-container[data-kui-size='md'] {
@@ -180,6 +180,6 @@
   }
 
   .kui-tree-container[data-kui-size='lg'] .kui-checkbox {
-    --kui-checkbox-size: 20px;
+    --_kui-checkbox-size: 20px;
   }
 }

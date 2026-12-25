@@ -86,6 +86,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Selected options, tree rows, table checkboxes, calendar ranges, carousel dots, avatar status, viewer thumbnails and toast progress stay visible in forced colors.
 - The close button of Drawer and the clear button of Command Palette show the focus ring. Their colour tokens are `--kui-drawer-close-focus-ring-color` and `--kui-command-clear-focus-ring-color`.
 - Tabs, Segmented, Stepper, Checkbox, Radio, Switch, Combobox and the Media Viewer zoom respect `prefers-reduced-motion`.
+- `--kui-checkbox-size` and `--kui-splitter-gutter-size` work when they are set on an ancestor. The generated theme no longer defines `--kui-checkbox-size`; its default is part of the component, as for the other size tokens.
 
 ## [2.1.0] - 2026-12-25
 
