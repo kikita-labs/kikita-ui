@@ -289,4 +289,57 @@ describe('KuiTable', () => {
     fixture.detectChanges();
     expect(host.selected.map((row) => row.id)).toEqual([1]);
   });
+
+  it('takes the selection and the sort from outside', () => {
+    @Component({
+      imports: [KuiRow, KuiSelectCell, KuiTable, KuiTh],
+      template: `<table
+        kuiTable
+        #table="kuiTable"
+        [data]="rows"
+        [(selected)]="selected"
+        [sort]="sort()"
+      >
+        <thead>
+          <tr>
+            <th kuiTh sortKey="name" [comparator]="byLength">Name</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.sortedData(); track row) {
+            <tr kuiRow [value]="row">
+              <td kuiSelectCell [ariaLabel]="row.name"></td>
+            </tr>
+          }
+        </tbody>
+      </table>`,
+    })
+    class ControlledHost {
+      readonly rows = [{ name: 'aaa' }, { name: 'b' }, { name: 'cc' }];
+      readonly selected = signal<readonly { name: string }[]>([this.rows[0]]);
+      readonly sort = signal<KuiSortState>({ key: 'name', direction: 'asc' });
+      readonly byLength = (a: unknown, b: unknown) =>
+        (a as { name: string }).name.length - (b as { name: string }).name.length;
+    }
+
+    TestBed.configureTestingModule({ imports: [ControlledHost] });
+    const fixture = TestBed.createComponent(ControlledHost);
+    const host = fixture.componentInstance;
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const boxes = () => [...element.querySelectorAll<HTMLInputElement>('.kui-table__cb')];
+
+    expect(boxes().map((box) => box.getAttribute('aria-label'))).toEqual(['b', 'cc', 'aaa']);
+    expect(boxes().map((box) => box.checked)).toEqual([false, false, true]);
+
+    boxes()[0].click();
+    fixture.detectChanges();
+    expect(host.selected()).toEqual([host.rows[0], host.rows[1]]);
+
+    host.selected.set([]);
+    host.sort.set({ key: 'name', direction: 'desc' });
+    fixture.detectChanges();
+    expect(boxes().map((box) => box.getAttribute('aria-label'))).toEqual(['aaa', 'cc', 'b']);
+    expect(boxes().some((box) => box.checked)).toBe(false);
+  });
 });

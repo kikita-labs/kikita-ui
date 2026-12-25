@@ -9,6 +9,7 @@ import {
   input,
   Renderer2,
   signal,
+  untracked,
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
@@ -65,6 +66,15 @@ export class KuiTh implements AfterViewInit, OnDestroy {
   private removeSortListener: (() => void) | null = null;
 
   constructor() {
+    // Registered up front: a sort set through `kuiTable [sort]` needs it before any click.
+    effect(() => {
+      const key = this.sortKey();
+      const comparator = this.comparator();
+      if (key && comparator) {
+        untracked(() => this.table?.registerComparator(key, comparator as never));
+      }
+    });
+
     effect(() => {
       const label = this.sortButtonLabel();
       if (this.sortButton) {
@@ -114,8 +124,6 @@ export class KuiTh implements AfterViewInit, OnDestroy {
     const key = this.sortKey();
     if (!key || !this.table) return;
 
-    const comp = this.comparator();
-    if (comp) this.table.registerComparator(key, comp as never);
     this.table.updateSort(key);
   }
 

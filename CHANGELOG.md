@@ -11,6 +11,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `kui-calendar-range` gains the `dayClass` input that `kui-calendar` has since 2.1.0. `KuiCalendarDayClass` may return `undefined`.
 - Calendar and Calendar Range: `firstDayOfWeek` input and `defaults.calendar.firstDayOfWeek` / `defaults.calendarRange.firstDayOfWeek` choose the first column independently of the locale.
+- Table: `selected` (two-way) and `sort` inputs set the selection and the sort from outside.
 
 ### Fixed
 

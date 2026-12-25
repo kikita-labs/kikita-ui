@@ -1,5 +1,13 @@
 import type { Signal } from '@angular/core';
-import { computed, Directive, inject, InjectionToken, input, signal } from '@angular/core';
+import {
+  computed,
+  Directive,
+  inject,
+  InjectionToken,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 
 import { outputFromObservable } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
@@ -29,6 +37,16 @@ export class KuiTable<T = unknown> {
    * selected when `data` is replaced by fresh copies. Rows are compared by reference without it.
    */
   readonly rowKey = input<((row: T) => unknown) | undefined>();
+  /**
+   * Selected rows. Bind `[(selected)]` to control the selection from outside, or `[selected]` to set
+   * the initial one. A bound value also shows the selection column.
+   */
+  readonly selected = input<readonly T[] | undefined>();
+  /**
+   * Active sort. `[sort]` sets the initial sort and every later change of it; combined with
+   * `(sortChange)`, as in `[(sort)]`, the parent orders the rows.
+   */
+  readonly sort = input<KuiSortState | undefined>();
   /** Table size. Defaults to `defaults.table.size`, then the global `defaults.size`, then md. */
   readonly size = input<KuiSize | undefined>();
 
@@ -39,12 +57,14 @@ export class KuiTable<T = unknown> {
   private readonly _sortChange$ = new Subject<KuiSortState>();
 
   readonly selectionChange = outputFromObservable(this._selectionChange$);
+  /** Emits together with `selectionChange`; the output half of `[(selected)]`. */
+  readonly selectedChange = outputFromObservable(this._selectionChange$);
   readonly sortChange = outputFromObservable(this._sortChange$);
 
   private readonly i18n = inject(KuiI18n);
-  private readonly comparatorMap = new Map<string, (a: T, b: T) => number>();
-  private readonly _sortState = signal<KuiSortState>(null);
-  private readonly _selectedItems = signal<readonly T[]>([]);
+  private readonly comparators = signal<ReadonlyMap<string, (a: T, b: T) => number>>(new Map());
+  private readonly _sortState = linkedSignal<KuiSortState>(() => this.sort() ?? null);
+  private readonly _selectedItems = linkedSignal<readonly T[]>(() => this.selected() ?? []);
   private readonly selectedKeys = computed(
     () => new Set(this._selectedItems().map((row) => this.keyOf(row))),
   );
@@ -59,7 +79,7 @@ export class KuiTable<T = unknown> {
     const state = this._sortState();
     const rows = this.data();
     if (!state || this._sortChange$.observed) return rows;
-    const comp = this.comparatorMap.get(state.key);
+    const comp = this.comparators().get(state.key);
     return [...rows].sort((a, b) => {
       const result = comp
         ? comp(a, b)
@@ -81,7 +101,7 @@ export class KuiTable<T = unknown> {
   );
 
   get selectionObserved(): boolean {
-    return this._selectionChange$.observed;
+    return this.selected() !== undefined || this._selectionChange$.observed;
   }
 
   isSelected(item: T): boolean {
@@ -108,7 +128,8 @@ export class KuiTable<T = unknown> {
   }
 
   registerComparator(key: string, comp: (a: T, b: T) => number): void {
-    this.comparatorMap.set(key, comp);
+    if (this.comparators().get(key) === comp) return;
+    this.comparators.update((current) => new Map(current).set(key, comp));
   }
 
   updateSort(key: string): void {

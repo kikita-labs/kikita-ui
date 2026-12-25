@@ -45,11 +45,13 @@ import {
 
 ## Inputs: `table[kuiTable]`
 
-| Input    | Type                           | Default | Description                                                                             |
-| -------- | ------------------------------ | ------- | --------------------------------------------------------------------------------------- |
-| `data`   | `T[]`                          | `[]`    | Source rows for sorting/selection.                                                      |
-| `rowKey` | `(row: T) => unknown`          | -       | Row identity, for example `(row) => row.id`. Rows are compared by reference without it. |
-| `size`   | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale.                                                     |
+| Input      | Type                           | Default | Description                                                                             |
+| ---------- | ------------------------------ | ------- | --------------------------------------------------------------------------------------- |
+| `data`     | `T[]`                          | `[]`    | Source rows for sorting/selection.                                                      |
+| `rowKey`   | `(row: T) => unknown`          | -       | Row identity, for example `(row) => row.id`. Rows are compared by reference without it. |
+| `selected` | `readonly T[]`                 | -       | Selected rows. Two-way with `[(selected)]`.                                             |
+| `sort`     | `KuiSortState`                 | -       | Active sort, for example the initial one.                                               |
+| `size`     | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale.                                                     |
 
 ## Inputs: `th[kuiTh]`
 
@@ -82,7 +84,13 @@ to the parent. The clear state emits `null`.
 Without a `comparator`, numbers and `Date` values are ordered by value and everything else as text
 of the current library locale. Empty values come first in ascending order.
 
+Set the sort from outside with `[sort]`, for example `[sort]="{ key: 'name', direction: 'asc' }"` as
+the initial one; the table still orders the rows. `[(sort)]` observes `(sortChange)`, so the parent
+orders them.
+
 ## Selection
+
+Bind `[(selected)]` to read and set the selected rows. `(selectionChange)` emits the same rows.
 
 `th[kuiSelectTh]` renders a native checkbox for select-all / indeterminate
 state. `td[kuiSelectCell]` renders a native checkbox for each row. Selected
@@ -92,7 +100,7 @@ The selection covers more than the rows on screen: select-all changes only the r
 rows picked on other pages stay selected. Set `rowKey` when `data` is reloaded from a server; the
 selection then survives the new objects, and `(selectionChange)` emits the fresh copies.
 
-The selection column appears only when `(selectionChange)` is observed.
+The selection column appears only when `selected` is bound or `(selectionChange)` is observed.
 
 The selection checkboxes are named by the `table.selectRow` and `table.selectAllRows` messages (`Select row`, `Select all rows`) and the sort buttons by `sortAscending`, `sortDescending` and `clearSort`. Use `ariaLabel` on selection cells when the row has a human-readable name:
 
