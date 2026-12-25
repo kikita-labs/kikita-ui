@@ -222,4 +222,35 @@ describe('KuiTabs', () => {
     expect(tabs[0].getAttribute('aria-selected')).toBe('false');
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
   });
+
+  it('gives every tab its own id whatever the script of its value', () => {
+    @Component({
+      imports: [KuiTabs, KuiTab, KuiTabPanel],
+      template: `
+        <kui-tabs [value]="values[0]">
+          @for (value of values; track value) {
+            <button kuiTab [value]="value">{{ value }}</button>
+          }
+          @for (value of values; track value) {
+            <div kuiTabPanel [value]="value">{{ value }}</div>
+          }
+        </kui-tabs>
+      `,
+    })
+    class ScriptsHost {
+      readonly values = ['\u041e\u0431', '\u041f\u0440', 'a b', 'a-b', '/a', ''];
+    }
+    const fixture = TestBed.createComponent(ScriptsHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const tabs = [...element.querySelectorAll('[kuiTab]')];
+
+    expect(new Set(tabs.map((tab) => tab.id)).size).toBe(6);
+    for (const tab of tabs) {
+      expect(tab.id).toMatch(/^\S+$/);
+      expect(
+        element.querySelector(`[id="${tab.getAttribute('aria-controls')}"]`)?.textContent,
+      ).toBe(tab.textContent);
+    }
+  });
 });

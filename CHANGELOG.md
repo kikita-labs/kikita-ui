@@ -46,6 +46,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Controls and tooltips keep an `aria-describedby` written in the template and add their own ids to it; buttons and links keep an authored `tabindex`.
 - The `kui-field` label follows an explicit `id` of its control, and several radios in one field no longer share one id.
 - Segmented and File Upload inside `kui-field` are named by its label and described by its hint and error.
+- Tabs whose values have no Latin letters no longer share one id, so `aria-controls` points at the right panel.
 
 ## [2.1.0] - 2026-12-25
 

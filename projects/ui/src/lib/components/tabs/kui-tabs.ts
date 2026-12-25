@@ -247,8 +247,11 @@ export class KuiTabs implements KuiTabsContext {
     }
   }
 
+  /** Escapes every other character by its code, so different values never share an id. */
   private safeIdPart(value: string): string {
-    return value.trim().replace(/[^a-zA-Z0-9_-]+/g, '-') || 'empty';
+    return (
+      value.replace(/[^a-zA-Z0-9-]/gu, (char) => `_${char.codePointAt(0)!.toString(16)}_`) || '_'
+    );
   }
 
   /** @internal */
