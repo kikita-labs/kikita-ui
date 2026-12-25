@@ -354,6 +354,40 @@ describe('KuiCarousel', () => {
     expect(toggle.getAttribute('aria-label')).toBe('Resume autoplay');
   });
 
+  it('keeps the Pause label and the pause while the pointer or focus is inside', () => {
+    vi.useFakeTimers();
+    const fixture = createFixture(AutoplayHost);
+    const region = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    const toggle = getButtons(fixture, /autoplay/i)[0];
+    const running = vi.getTimerCount();
+
+    region.dispatchEvent(new MouseEvent('mouseenter'));
+    toggle.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-label')).toBe('Pause autoplay');
+    expect(vi.getTimerCount()).toBe(running - 1);
+
+    region.dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(vi.getTimerCount()).toBe(running - 1);
+
+    toggle.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    fixture.detectChanges();
+    expect(vi.getTimerCount()).toBe(running);
+  });
+
+  it('stops the autoplay timer on the last slide without loop', () => {
+    vi.useFakeTimers();
+    const fixture = createFixture(AutoplayHost);
+    const running = vi.getTimerCount();
+
+    getButtons(fixture, /next/i)[0].click();
+    getButtons(fixture, /next/i)[0].click();
+    fixture.detectChanges();
+
+    expect(vi.getTimerCount()).toBe(running - 1);
+  });
+
   it('pauses autoplay while focus is on a page dot, which sits outside the slide region', () => {
     vi.useFakeTimers();
     const fixture = createFixture(AutoplayHost);

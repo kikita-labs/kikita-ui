@@ -180,8 +180,10 @@ export class KuiCarousel {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly idBase = kuiNextId('kui-carousel');
 
-  /** True while the pointer, focus, or a touch interaction is inside the region. */
-  protected readonly hoverPaused = signal(false);
+  /** True while the pointer is over the region or a finger is on the track. */
+  protected readonly pointerInside = signal(false);
+  /** True while focus is in the region or in the dot picker. */
+  protected readonly focusInside = signal(false);
   private readonly manuallyPaused = signal(false);
   private autoplayTimer: ReturnType<typeof setInterval> | null = null;
   private scrollSyncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -214,8 +216,18 @@ export class KuiCarousel {
     () => !this.effectiveLoop() && this.clampedIndex() >= this.maxIndex(),
   );
 
+  /** The choice of the user, shown by the Play/Pause control. Hover and focus do not change it. */
+  protected readonly autoplayOn = computed(
+    () => this.effectiveAutoplay() && !this.manuallyPaused(),
+  );
+
+  /** Whether the timer runs: not under the pointer or focus, and not on the last slide without loop. */
   protected readonly effectivePlaying = computed(
-    () => this.effectiveAutoplay() && !this.manuallyPaused() && !this.hoverPaused(),
+    () =>
+      this.autoplayOn() &&
+      !this.pointerInside() &&
+      !this.focusInside() &&
+      (this.effectiveLoop() || this.clampedIndex() < this.maxIndex()),
   );
 
   protected readonly trackCursor = computed(() => {

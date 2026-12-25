@@ -60,6 +60,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The Dialog and Toast examples pass a `DestroyRef` to `takeUntilDestroyed`, so they no longer throw NG0203 when copied.
 - Links, buttons and text fields inside a Carousel slide react to the mouse: a press becomes a drag only after 5px.
 - Carousel no longer changes the slide when arrow keys, Home or End are pressed in a text field inside a slide.
+- Carousel autoplay: the Play/Pause control shows the choice of the user, autoplay stays paused until both the pointer and focus have left, and it stops on the last slide without `loop`.
 
 ## [2.1.0] - 2026-12-25
 

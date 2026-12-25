@@ -51,7 +51,7 @@ already announces that to screen readers.
 ```
 
 How many slides are visible at once. Defaults to `1`. The highest reachable `index` is
-`slideCount - itemsPerView` (clamped to `0`), and the dot picker renders exactly that many dots --
+`slideCount - itemsPerView` (clamped to `0`), and the dot picker renders one dot per position, one more than that --
 not one per slide -- since intermediate positions past that point are unreachable.
 
 ## Loop
@@ -72,7 +72,8 @@ Defaults to `false`, which disables Prev at `index === 0` and Next at the last r
 Defaults to `false`. When enabled, a Play/Pause control is always visible (never hidden behind
 `autoplay`, per the design spec) and autoplay pauses while the pointer, focus, or a touch
 interaction is inside the region -- a deliberate compromise with the general accessibility guidance
-to avoid autoplay entirely. The track's `aria-live` toggles between `off` while autoplay is actually
+to avoid autoplay entirely. Hover and focus are tracked separately and never change the control: it
+says Pause until the user presses it. Without `loop` autoplay stops on the last slide. The track's `aria-live` toggles between `off` while autoplay is actually
 advancing and `polite` whenever it is paused (manually, by hover, or by focus), so manual navigation
 is still announced.
 
