@@ -334,7 +334,7 @@ export class KuiTree implements KuiTreeContext {
 
   private toggleCheck(node: KuiTreeNode): void {
     if (node.disabled) return;
-    const nextChecked = this.checkedState(node) !== 'true';
+    const nextChecked = !this.isEveryEnabledChecked(node);
     const ids = new Set(this.checkedIds());
 
     const cascade = (n: KuiTreeNode): void => {
@@ -346,6 +346,24 @@ export class KuiTree implements KuiTreeContext {
     cascade(node);
 
     this.checkedIds.set([...ids]);
+  }
+
+  /**
+   * Whether every leaf that can change is checked. A disabled leaf keeps its own state, so it must
+   * not stop its parent from being unchecked. Without such a leaf the shown state decides.
+   */
+  private isEveryEnabledChecked(node: KuiTreeNode): boolean {
+    const leaves: KuiTreeNode[] = [];
+    const collect = (current: KuiTreeNode): void => {
+      const children = this.childrenFor(current);
+      if (children.length > 0) children.forEach(collect);
+      else if (!current.disabled) leaves.push(current);
+    };
+    collect(node);
+
+    return leaves.length > 0
+      ? leaves.every((leaf) => this.checkedIds().includes(leaf.id))
+      : this.checkedState(node) === 'true';
   }
 
   private focusAt(position: number): void {

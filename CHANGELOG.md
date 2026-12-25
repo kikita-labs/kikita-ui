@@ -55,6 +55,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Combobox no longer swallows Space and Enter while its list is closed: a space can be typed after Escape and Enter submits the form.
 - The Select chevron is no longer an extra tab stop after the input.
 - `clearable` on Select, `external` on Link and `legend` on the charts work as plain attributes.
+- A Tree parent with a disabled child can be unchecked again.
 
 ## [2.1.0] - 2026-12-25
 

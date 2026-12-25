@@ -238,6 +238,17 @@ describe('KuiTree', () => {
       expect(rowById('root-a').getAttribute('aria-checked')).toBe('mixed');
     });
 
+    it('unchecks a parent whose disabled child stays unchecked', () => {
+      const checkbox = rowById('root-a').querySelector<HTMLInputElement>('.kui-checkbox')!;
+      checkbox.click();
+      fixture.detectChanges();
+      expect(host.checkedIds()).toContain('child-a1');
+
+      checkbox.click();
+      fixture.detectChanges();
+      expect(host.checkedIds()).toEqual([]);
+    });
+
     it('disabled node checkbox is disabled and unaffected by parent cascade', () => {
       const checkbox = rowById('child-a2').querySelector<HTMLInputElement>('.kui-checkbox')!;
       expect(checkbox.disabled).toBe(true);
