@@ -38,7 +38,7 @@ which is the recommended way to pair the two.
 import { type KuiCalendarDayClass } from '@kikita-labs/ui';
 
 protected readonly dayClass: KuiCalendarDayClass = (date) =>
-  this.isHoliday(date) ? 'app-day--holiday' : '';
+  this.isHoliday(date) ? 'app-day--holiday' : undefined;
 ```
 
 ```html
@@ -162,7 +162,7 @@ Or override it for a single instance with the `locale` input, which takes preced
 - `showPrevNav` / `showNextNav`: `boolean` (default: `true`). Hide a header nav button.
 - `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled.
 - `disabledDates`: `Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
-- `dayClass`: `(date: Date) => string | undefined` (`KuiCalendarDayClass`). Extra classes of single
+- `dayClass`: `(date: Date) => string | null | undefined` (`KuiCalendarDayClass`). Extra classes of single
   day buttons. See [Per-Date Classes](#per-date-classes). Also on `kui-calendar-range`.
 - `firstDayOfWeek`: `number | undefined`. First day of the week, from 0 (Sunday) to 6 (Saturday). Defaults to the week start of the locale.
 - `locale`: `string | undefined`. BCP 47 locale tag overriding the locale of the nearest `KuiI18n` level for this instance.

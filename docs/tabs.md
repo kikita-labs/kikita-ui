@@ -80,6 +80,8 @@ Use `controlsPanels="false"` when `kui-tabs` is used as navigation and the route
 - `value`: `string`, identifier for this tab trigger
 - `disabled`: `boolean` (default: `false`). The tab takes no click and no focus, and the arrow keys
   skip it. A selected tab that becomes disabled keeps its panel.
+- `hasError`: `boolean` (default: `false`). Shows a small danger dot next to the label.
+- `errorLabel`: `string | undefined`. Screen-reader text of the dot. Defaults to the `tabs.errorIndicator` message.
 
 ## Inputs - `[kuiTabPanel]`
 
@@ -157,7 +159,7 @@ At narrow widths, the tablist scrolls horizontally and exposes accessible scroll
 - `--kui-tab-font-size`
 - `--kui-tab-font-weight`
 - `--kui-tab-font-weight-active`
-- `--kui-tab-pill-gap`
+- `--kui-tabs-pill-gap`
 - `--kui-tab-pill-radius`
 - `--kui-tab-pill-bg-hover`
 - `--kui-tab-pill-bg-active`

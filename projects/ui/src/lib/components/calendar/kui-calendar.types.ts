@@ -15,6 +15,6 @@ export type KuiCalendarDisabledPredicate = (date: Date) => boolean;
 
 /**
  * Returns the CSS class names, separated by spaces, to add to the day button of `date`, or an empty
- * string or `undefined` for none. Used by the `dayClass` input on `kui-calendar` / `kui-calendar-range`.
+ * string, `null` or `undefined` for none. Used by the `dayClass` input on `kui-calendar` / `kui-calendar-range`.
  */
-export type KuiCalendarDayClass = (date: Date) => string | undefined;
+export type KuiCalendarDayClass = (date: Date) => string | null | undefined;
