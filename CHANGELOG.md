@@ -7,6 +7,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-25
+
 ### Added
 
 - `kui-calendar-range` gains the `dayClass` input that `kui-calendar` has since 2.1.0. `KuiCalendarDayClass` may return `undefined`.
@@ -1463,7 +1465,8 @@ booleanAttribute })`.
 
 Not tracked in this file. See `git log` for history up to `efd5a45`.
 
-[Unreleased]: https://github.com/kikita-labs/kikita-ui/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/kikita-labs/kikita-ui/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/kikita-labs/kikita-ui/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/kikita-labs/kikita-ui/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/kikita-labs/kikita-ui/compare/v1.8.0...v2.0.0
 [1.8.0]: https://github.com/kikita-labs/kikita-ui/compare/v1.7.4...v1.8.0
