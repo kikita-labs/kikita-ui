@@ -84,6 +84,26 @@ describe('KuiCalendarRange', () => {
     expect(cell.getAttribute('aria-current')).toBe('date');
   });
 
+  it('drops the preview when the pointer leaves and does not preview onto disabled days', () => {
+    host.minDate.set(new Date(new Date().getFullYear(), new Date().getMonth(), 5));
+    fixture.detectChanges();
+    dayButton('10').click();
+    fixture.detectChanges();
+    const previews = () => el().querySelectorAll('.kui-calendar-day--preview').length;
+
+    dayButton('4').dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(previews()).toBe(0);
+
+    dayButton('15').dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(previews()).toBeGreaterThan(0);
+
+    el().querySelector('.kui-calendar-grid')?.dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(previews()).toBe(0);
+  });
+
   it('builds a range across two clicks', () => {
     dayButton('10').click();
     fixture.detectChanges();

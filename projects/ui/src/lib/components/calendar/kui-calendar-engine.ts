@@ -76,8 +76,8 @@ export interface KuiCalendarSelection {
   /** Applies a pick of `date` to the value. */
   select(date: Date): void;
 
-  /** The pointer or the focus moved onto `date`; a range uses it to preview the end. */
-  hover(date: Date): void;
+  /** The pointer or the focus moved onto `date`; a range uses it to preview the end. `null`: it left. */
+  hover(date: Date | null): void;
 
   /** The text of the footer value. */
   valueLabel(formatIso: (date: Date) => string): string;
@@ -357,7 +357,11 @@ export class KuiCalendarEngine {
   }
 
   onDayHover(date: Date): void {
-    this.options.selection.hover(date);
+    if (!this.isDisabled(date)) this.options.selection.hover(date);
+  }
+
+  onGridLeave(): void {
+    this.options.selection.hover(null);
   }
 
   drillUp(): void {
