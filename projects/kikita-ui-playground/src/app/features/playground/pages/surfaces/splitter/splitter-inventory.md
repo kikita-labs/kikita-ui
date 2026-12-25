@@ -22,7 +22,7 @@ This inventory maps the public Splitter contract to the page examples and browse
 | `minSize`          | `number`; `input(10, { transform })`. `numberAttribute(value, 10)` clamped to 0..100. Clamps drag, arrows, Home, End for the two panes at a gutter, and is the collapse floor.                                                                                                                      | Default 10 (default example) and `[minSize]="40"` on both panes (limits 40/60). Browser: `aria-valuemin` and `aria-valuemax`, Home and End stop at the limits, drag past the limit clamps at 10.                                        |
 | `collapsible`      | `boolean`; `input(false, { transform: booleanAttribute })`. Effective only on the first or last pane; a middle pane flag is silently ignored. Renders a `button` in the adjacent gutter.                                                                                                            | First pane, last pane, vertical last pane, and a three-pane example with a collapsible middle pane that shows no button. Browser: click, Enter, and touch tap toggle; the button label flips between "Collapse pane" and "Expand pane". |
 | `currentSize`      | `Signal<number>`, live percentage.                                                                                                                                                                                                                                                                  | "Size" readout under the first and last collapsible examples through a template reference. Browser: readout equals the measured size after collapse and expand.                                                                         |
-| `collapsed`        | `Signal<boolean>`; set only inside `toggleCollapse()`.                                                                                                                                                                                                                                              | "Collapsed" readout beside "Size". Two fixme tests record where it disagrees with the layout (finding 2).                                                                                                                               |
+| `collapsed`        | `Signal<boolean>`; true while a collapsible edge pane is at its `minSize`.                                                                                                                                                                                                                          | "Collapsed" readout beside "Size".                                                                                                                                                                                                      |
 | `toggleCollapse()` | Method; no-op when not collapsible or a middle pane.                                                                                                                                                                                                                                                | Exercised through the gutter button and `Enter`; a page-level call adds nothing.                                                                                                                                                        |
 | `id`, `elementRef` | Public readonly fields. `id` (`kui-splitter-pane-N`) feeds the gutter `aria-controls`.                                                                                                                                                                                                              | Omitted as consumer API; see finding 4.                                                                                                                                                                                                 |
 
@@ -58,7 +58,7 @@ Browser evidence with real input: `page.mouse` drags (horizontal, vertical, nest
 ## Discrepancies and findings
 
 1. **No `maxSize` input.** The effective maximum is `100 - after.minSize` (`aria-valuemax`). The page covers `minSize` only.
-2. **`collapsed()` and the button label desync (defect, reproduced).** `collapsed()` and the label change only in `toggleCollapse()`. Reproduced in the browser: after `Home` on the collapsible first pane the pane is at 15 but the readout says `15 / No`; after a button collapse followed by `Shift+ArrowRight` the pane is at 25 but the readout says `25 / Yes`. The `pane.collapsed` JSDoc says it follows Enter/Home/End. Recorded as two `test.fixme` tests.
+2. **`collapsed()` and the button label follow the size.** They hold after the button, Enter, Home, arrow keys and a drag.
 3. **Collapse does not hide the pane.** It moves the pane to its `minSize`. Documented, not a defect.
 4. **`aria-controls` dangled (defect, fixed in Plan 10.3).** The gutter set `aria-controls` to `pane.id`, but the pane never bound `id` to its element, which produced the axe rule `aria-valid-attr-value`. The pane now renders `id`, and the regression is a normal test.
 5. **`nested-interactive` (library markup, fixed in Plan 10.3).** The collapse `button` sat inside the focusable `role="separator"`. The separator is now an inner element of `kui-splitter-gutter` and the button is its sibling. The axe sweep reports no violation for `/components/splitter`.
@@ -71,7 +71,7 @@ Browser evidence with real input: `page.mouse` drags (horizontal, vertical, nest
 
 ## Review decisions
 
-- The `collapsed` and `currentSize` readouts stay on the page and expose finding 2 as real state.
+- The `collapsed` and `currentSize` readouts stay on the page.
 - Dynamic pane add and remove is omitted.
 
 ## Catalogue (cards in page order)
@@ -105,7 +105,7 @@ Screenshots (`@visual`): every group at desktop and 320px (16), gutter hover, fo
 
 - [x] Every public input, output, and documented member of `kui-splitter` and `kui-splitter-pane` is accounted for with type, default, and observed behavior.
 - [x] Docs, implementation, unit spec, types, and the legacy scenarios were compared and discrepancies listed.
-- [x] Finding 2 was reproduced in the browser before being marked `test.fixme`; finding 4 was too, and was fixed in Plan 10.3.
+- [x] Findings 2 and 4 were reproduced in the browser and are fixed.
 - [x] English and Russian catalogues have identical key sets.
 - [x] Desktop and 320px screenshots were opened and inspected; the mobile checks confirm no document-level horizontal overflow.
 - [ ] Independent review and the page-only commit are recorded in the rollout tracker by the parent.

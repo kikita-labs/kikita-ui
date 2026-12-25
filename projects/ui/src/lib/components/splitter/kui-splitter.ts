@@ -28,6 +28,8 @@ import { KuiSplitterPane } from './kui-splitter-pane';
 const DEFAULT_GUTTER_PX = 8;
 const ARROW_STEP = 2;
 const ARROW_STEP_LARGE = 10;
+/** Sizes this close, in percent, are the same size after floating point arithmetic. */
+const SIZE_TOLERANCE = 0.01;
 
 /**
  * Resizable layout with two or more projected panes and generated adjacent gutters.
@@ -105,8 +107,8 @@ export class KuiSplitter implements KuiSplitterContext {
   private lastSizesPaneCount = -1;
   private lastGutterPaneCount = -1;
   private canManageGutters = false;
-  private readonly collapsedSet = signal<ReadonlySet<number>>(new Set());
-  private readonly prevSizeBeforeCollapse = new Map<number, number>();
+  /** The size of each edge pane before it was collapsed. */
+  private readonly openSizes = new Map<number, number>();
   private dragStartSizes: readonly number[] = [];
   private dragStartClientPos = 0;
   private dragAvailablePx = 0;
@@ -118,6 +120,7 @@ export class KuiSplitter implements KuiSplitterContext {
       const panes = this.panes();
       if (panes.length === this.lastSizesPaneCount) return;
       this.lastSizesPaneCount = panes.length;
+      this.openSizes.clear();
       this.sizes.set(this.computeInitialSizes(panes));
     });
 
@@ -171,50 +174,55 @@ export class KuiSplitter implements KuiSplitterContext {
     return null;
   }
 
+  /** A collapsible edge pane counts as collapsed whenever it is at its minimum, however it got there. */
   isPaneCollapsed(paneIndex: number): boolean {
-    return this.collapsedSet().has(paneIndex);
+    return (
+      this.canCollapse(paneIndex) &&
+      this.sizeOf(paneIndex) <= this.minSizeOf(paneIndex) + SIZE_TOLERANCE
+    );
   }
 
   toggleCollapse(paneIndex: number): void {
-    const panes = this.panes();
-    const pane = panes[paneIndex];
-    const isFirst = paneIndex === 0;
-    const isLast = paneIndex === panes.length - 1;
-    if (!pane?.collapsible() || panes.length < 2 || (!isFirst && !isLast)) return;
+    if (!this.canCollapse(paneIndex)) return;
 
-    const gutterIndex = isFirst ? 0 : panes.length - 2;
-    const collapsing = !this.collapsedSet().has(paneIndex);
-
-    if (collapsing) {
-      this.prevSizeBeforeCollapse.set(paneIndex, this.sizeOf(paneIndex));
-      if (isFirst) {
-        this.resizeAdjacentPair(gutterIndex, this.minSizeOf(0) - this.sizeOf(0));
-      } else {
-        const rightIndex = gutterIndex + 1;
-        this.resizeAdjacentPair(gutterIndex, this.sizeOf(rightIndex) - this.minSizeOf(rightIndex));
-      }
-    } else {
-      const prev = this.prevSizeBeforeCollapse.get(paneIndex) ?? this.minSizeOf(paneIndex);
-      this.prevSizeBeforeCollapse.delete(paneIndex);
-      if (isFirst) {
-        this.resizeAdjacentPair(gutterIndex, prev - this.sizeOf(0));
-      } else {
-        const rightIndex = gutterIndex + 1;
-        this.resizeAdjacentPair(gutterIndex, this.sizeOf(rightIndex) - prev);
-      }
+    if (!this.isPaneCollapsed(paneIndex)) {
+      this.rememberOpenSizes();
+      this.resizePaneTo(paneIndex, this.minSizeOf(paneIndex));
+      return;
     }
 
-    this.collapsedSet.update((set) => {
-      const next = new Set(set);
-      if (collapsing) next.add(paneIndex);
-      else next.delete(paneIndex);
-      return next;
-    });
+    const panes = this.panes();
+    const initial = this.computeInitialSizes(panes)[paneIndex] ?? 0;
+    const fallback = initial > this.minSizeOf(paneIndex) ? initial : 100 / panes.length;
+    this.resizePaneTo(paneIndex, this.openSizes.get(paneIndex) ?? fallback);
+  }
+
+  private canCollapse(paneIndex: number): boolean {
+    const panes = this.panes();
+
+    return (
+      panes.length > 1 &&
+      (paneIndex === 0 || paneIndex === panes.length - 1) &&
+      Boolean(panes[paneIndex]?.collapsible())
+    );
+  }
+
+  private resizePaneTo(paneIndex: number, size: number): void {
+    if (paneIndex === 0) this.resizeAdjacentPair(0, size - this.sizeOf(0));
+    else this.resizeAdjacentPair(paneIndex - 1, this.sizeOf(paneIndex) - size);
+  }
+
+  /** Keeps the sizes to expand to, before an action that can collapse a pane in one go. */
+  private rememberOpenSizes(): void {
+    for (const index of [0, this.panes().length - 1]) {
+      if (!this.isPaneCollapsed(index)) this.openSizes.set(index, this.sizeOf(index));
+    }
   }
 
   onGutterPointerDown(gutterIndex: number, event: PointerEvent): void {
     if (this.disabled()) return;
 
+    this.rememberOpenSizes();
     this.dragStartSizes = [...this.sizes()];
     this.dragStartClientPos =
       this.effectiveOrientation() === 'horizontal' ? event.clientX : event.clientY;
@@ -256,6 +264,7 @@ export class KuiSplitter implements KuiSplitterContext {
         break;
       case 'Home':
         event.preventDefault();
+        this.rememberOpenSizes();
         this.resizeAdjacentPair(
           gutterIndex,
           this.minSizeOf(gutterIndex) - this.sizeOf(gutterIndex),
@@ -263,6 +272,7 @@ export class KuiSplitter implements KuiSplitterContext {
         break;
       case 'End':
         event.preventDefault();
+        this.rememberOpenSizes();
         this.resizeAdjacentPair(gutterIndex, this.sizeOf(rightIndex) - this.minSizeOf(rightIndex));
         break;
       case 'Enter': {

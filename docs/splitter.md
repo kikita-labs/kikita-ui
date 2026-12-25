@@ -81,6 +81,7 @@ Only meaningful on the **first or last** pane in the row -- collapsing a middle 
 supported (matches the design spec's own scope cut; a middle pane's `collapsible` flag is silently
 ignored). A collapsible edge pane gets a small one-touch button on its adjacent gutter that toggles
 it between its `minSize` and its size before collapsing; `Enter` on that gutter does the same thing.
+The pane counts as collapsed whenever it is at its `minSize`, also after a drag, an arrow key or `Home`.
 
 ## Multiple panes
 

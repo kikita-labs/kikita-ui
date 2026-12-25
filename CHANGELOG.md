@@ -74,6 +74,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `<kui-splitter-pane size="30">` compiles in strict templates.
 - Splitter keeps the proportions of explicit pane sizes that do not add up to 100 and fills the container.
 - Splitter emits `sizesChange` with the restored sizes when Escape cancels a drag.
+- A collapsible Splitter pane is reported as collapsed while it is at its minimum, however it got there, so Enter and the button always do what their label says.
 
 ## [2.1.0] - 2026-12-25
 

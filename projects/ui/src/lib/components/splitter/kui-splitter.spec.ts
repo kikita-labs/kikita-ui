@@ -191,6 +191,49 @@ describe('KuiSplitter', () => {
     expect(host.lastResizeSizes).toEqual([50, 50]);
   });
 
+  it('keeps the collapsed state in line with the size', () => {
+    const fixture = createFixture(TwoPaneHost);
+    const host = fixture.componentInstance;
+    host.collapsibleA.set(true);
+    fixture.detectChanges();
+    const press = (key: string, shiftKey = false): string | null => {
+      getGutters(fixture)[0].dispatchEvent(
+        new KeyboardEvent('keydown', { key, shiftKey, bubbles: true }),
+      );
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('button').getAttribute('aria-label');
+    };
+
+    expect(press('Home')).toBe('Expand pane');
+    expect(press('ArrowRight', true)).toBe('Collapse pane');
+    expect(host.lastResizeSizes).toEqual([20, 80]);
+
+    expect(press('Enter')).toBe('Expand pane');
+    expect(host.lastResizeSizes).toEqual([10, 90]);
+    expect(press('Enter')).toBe('Collapse pane');
+    expect(host.lastResizeSizes).toEqual([20, 80]);
+  });
+
+  it('expands a pane that starts at its minimum', () => {
+    @Component({
+      imports: [KuiSplitter, KuiSplitterPane],
+      template: `
+        <kui-splitter>
+          <kui-splitter-pane size="10" collapsible>A</kui-splitter-pane>
+          <kui-splitter-pane>B</kui-splitter-pane>
+        </kui-splitter>
+      `,
+    })
+    class CollapsedHost {}
+    const fixture = createFixture(CollapsedHost);
+    const button = fixture.nativeElement.querySelector('button');
+    expect(button.getAttribute('aria-label')).toBe('Expand pane');
+
+    button.click();
+    fixture.detectChanges();
+    expect(getGutters(fixture)[0].getAttribute('aria-valuenow')).toBe('50');
+  });
+
   it('renders a collapse button only on the edge gutter of a collapsible pane', () => {
     const fixture = createFixture(TwoPaneHost);
     const host = fixture.componentInstance;

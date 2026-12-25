@@ -396,10 +396,7 @@ test('ignores the collapsible flag on a middle pane', async ({ page }) => {
   await expectLayout(splitter, 'x', [33.3, 33.3, 33.3]);
 });
 
-// Library defect (not fixed here): `collapsed()` and the collapse button label change only inside
-// `toggleCollapse()`, so Home moves the pane to its minimum size without reporting it as collapsed.
-// Reproduced on 2026-09-30 before marking fixme: the readout showed 15 / No. Owner: Kikita UI library.
-test.fixme('reports a pane moved to its minimum size with Home as collapsed', async ({ page }) => {
+test('reports a pane moved to its minimum size with Home as collapsed', async ({ page }) => {
   const example = group(page, 'Collapsible first pane');
   const gutter = example.getByRole('separator');
   const readout = example.getByRole('definition');
@@ -410,12 +407,7 @@ test.fixme('reports a pane moved to its minimum size with Home as collapsed', as
   await expect(readout).toHaveText(['15', 'Yes']);
 });
 
-// Library defect (not fixed here): after a button collapse the pane grows back with the keyboard
-// but `collapsed()` stays true and the button still reads "Expand pane". Reproduced on 2026-09-30
-// before marking fixme: the readout showed 25 / Yes. Owner: Kikita UI library.
-test.fixme('leaves the collapsed state when the pane grows back with the keyboard', async ({
-  page,
-}) => {
+test('leaves the collapsed state when the pane grows back with the keyboard', async ({ page }) => {
   const example = group(page, 'Collapsible first pane');
   const gutter = example.getByRole('separator');
   const readout = example.getByRole('definition');

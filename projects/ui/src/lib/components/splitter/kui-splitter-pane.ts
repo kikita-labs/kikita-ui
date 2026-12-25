@@ -82,7 +82,7 @@ export class KuiSplitterPane {
   /** Current live size, as a percentage -- reflects drag/keyboard changes, not just `size()`. */
   readonly currentSize = computed(() => this.context.sizeOf(this.index()));
 
-  /** True while this pane is collapsed to its `minSize` via the one-touch button or Enter/Home/End. */
+  /** True while this collapsible edge pane is at its `minSize`, whatever moved it there. */
   readonly collapsed = computed(() => this.context.isPaneCollapsed(this.index()));
 
   /** Toggles collapse state. No-op when `collapsible` is `false` or this is a middle pane. */
