@@ -15,6 +15,7 @@ import type { KuiDropdown } from './kui-dropdown';
 })
 /** Connects a trigger element to a Kikita UI dropdown instance. */
 export class KuiDropdownFor implements OnInit {
+  /** Dropdown that this element opens and is the anchor of. */
   readonly kuiDropdownFor = input.required<KuiDropdown>();
 
   private readonly el = inject(ElementRef<HTMLElement>);

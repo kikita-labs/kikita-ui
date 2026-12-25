@@ -33,8 +33,11 @@ export class KuiTh implements AfterViewInit, OnDestroy {
   private readonly renderer = inject(Renderer2);
   private readonly t = injectKuiMessages('table');
 
+  /** Makes the column sortable: the property of the row to sort by, and the key of the sort state. */
   readonly sortKey = input<string | undefined>(undefined);
+  /** Orders two rows in ascending order. Replaces the default comparison of the `sortKey` values. */
   readonly comparator = input<((a: unknown, b: unknown) => number) | undefined>(undefined);
+  /** Pins the header cell to the inline start while the table scrolls sideways. */
   readonly sticky = input(false, { transform: booleanAttribute });
 
   protected readonly sortDir = computed(() => {

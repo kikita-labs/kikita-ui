@@ -217,10 +217,12 @@ export class KuiDropdown implements OnDestroy {
     return this.panelId;
   }
 
+  /** Opens the panel, or closes an open one. */
   toggle(): void {
     this.isOpen() ? this.close() : this.open();
   }
 
+  /** Opens the panel at its anchor. */
   open(): void {
     const anchor = this._anchorEl;
     if (!anchor || this.isOpen()) return;
@@ -294,6 +296,7 @@ export class KuiDropdown implements OnDestroy {
     this.isClosing.set(false);
   }
 
+  /** Closes the panel. */
   close(): void {
     if (!this.isOpen() && !this.isClosing()) return;
     this.openState.set(false);

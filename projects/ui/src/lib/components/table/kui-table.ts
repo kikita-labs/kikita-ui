@@ -31,6 +31,7 @@ export const KUI_TABLE_CTX = new InjectionToken<KuiTable>('KuiTableContext');
   providers: [{ provide: KUI_TABLE_CTX, useExisting: KuiTable }],
 })
 export class KuiTable<T = unknown> {
+  /** Source rows. `sortedData()` gives them in the order of the active sort. */
   readonly data = input<T[]>([]);
   /**
    * Returns the identity of a row, for example `(row) => row.id`. With it a selected row stays
@@ -56,9 +57,11 @@ export class KuiTable<T = unknown> {
   private readonly _selectionChange$ = new Subject<T[]>();
   private readonly _sortChange$ = new Subject<KuiSortState>();
 
+  /** Emits the selected rows after the user changes the selection. */
   readonly selectionChange = outputFromObservable(this._selectionChange$);
   /** Emits together with `selectionChange`; the output half of `[(selected)]`. */
   readonly selectedChange = outputFromObservable(this._selectionChange$);
+  /** Emits the active sort, or `null` once it is cleared. While it is observed, the parent orders the rows. */
   readonly sortChange = outputFromObservable(this._sortChange$);
 
   private readonly i18n = inject(KuiI18n);
@@ -69,12 +72,14 @@ export class KuiTable<T = unknown> {
     () => new Set(this._selectedItems().map((row) => this.keyOf(row))),
   );
 
+  /** Active sort, or `null` for none. */
   readonly sortState: Signal<KuiSortState> = this._sortState.asReadonly();
 
   protected readonly effectiveSize = computed(
     () => this.size() ?? this.tableDefaults()?.size ?? this.rootDefaultSize() ?? 'md',
   );
 
+  /** Rows of `data` in the order to render: sorted here, or as given while `(sortChange)` is observed. */
   readonly sortedData = computed<T[]>(() => {
     const state = this._sortState();
     const rows = this.data();
@@ -91,11 +96,13 @@ export class KuiTable<T = unknown> {
     });
   });
 
+  /** Whether every row of `data` is selected. */
   readonly allSelected = computed(() => {
     const rows = this.data();
     return rows.length > 0 && rows.every((row) => this.isSelected(row));
   });
 
+  /** Whether some rows of `data`, but not all, are selected. */
   readonly someSelected = computed(
     () => this.data().some((row) => this.isSelected(row)) && !this.allSelected(),
   );
@@ -104,6 +111,7 @@ export class KuiTable<T = unknown> {
     return this.selected() !== undefined || this._selectionChange$.observed;
   }
 
+  /** Whether the row is selected. */
   isSelected(item: T): boolean {
     return this.selectedKeys().has(this.keyOf(item));
   }
@@ -132,6 +140,7 @@ export class KuiTable<T = unknown> {
     this.comparators.update((current) => new Map(current).set(key, comp));
   }
 
+  /** Moves the sort of a column on: ascending, descending, none. */
   updateSort(key: string): void {
     const current = this._sortState();
     const next: KuiSortState =
