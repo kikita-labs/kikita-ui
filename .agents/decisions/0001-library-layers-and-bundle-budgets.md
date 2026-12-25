@@ -124,6 +124,13 @@ chunks, one export imported alone):
 The misses come from the shared icon renderer, the i18n service with its English pack and the runtime
 theme generator, which decisions 12 to 14 above explain.
 
+Measured again for 2.2 (2026-12-25), by source file: of the 24 kB of `kui-button`, the icon renderer is
+9 kB, the i18n service with its English pack 10 kB and the button itself 3 kB; `kui-pagination` adds
+Select, Dropdown, Field and Chip (about 28 kB) to the same base; `provideKikitaUi` is half theme
+generator. The decisions stand. What could go was about 1 kB that every export carried for no reason:
+selector lists joined at module level and the chart patterns. The audit rule of decision 15 now catches
+those too.
+
 ## Alternatives rejected
 
 - Secondary entry points per primitive (PrimeNG, NG-ZORRO, Taiga): the single entry already

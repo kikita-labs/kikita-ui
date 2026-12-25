@@ -159,6 +159,10 @@ const maxInlineTemplateLines = 3;
 const topLevelInitialiserCall =
   /^(?:export\s+)?(?:const|let|var)\s+[A-Za-z_$][\w$]*(?:\s*:\s*[^=]+?)?\s*=\s*(new\s+)?([A-Za-z_$][\w$.]*)\s*(?:<[^>(]*>)?\(/u;
 
+// `const x = [...].join(',')` is a call too. Prettier closes a long list at the margin.
+const topLevelLiteralCall =
+  /^(?:export\s+)?const\s+[\w$]+(?:\s*:\s*[^=\n]+?)?\s*=\s*\[(?:[^\n]*|(?:\n[ \t][^\n]*)*\n)\]\.([A-Za-z]+)\(/gmu;
+
 // A literal English word in an accessible-name attribute, a placeholder, a rendered text node or a
 // `Renderer2` call is library-owned text that a consumer could not translate. It belongs in
 // `KuiMessages`. Text that is data, not a message, is listed by file and snippet, with the reason.
@@ -892,7 +896,14 @@ function checkNoTopLevelInitialiserCalls(root) {
   );
 
   for (const file of files) {
-    const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+    const text = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+    const lines = text.split('\n');
+
+    for (const match of text.matchAll(topLevelLiteralCall)) {
+      failures.push(
+        `${toRepoPath(root, file)}:${text.slice(0, match.index).split('\n').length} calls ${match[1]}() at module level; annotate it /* @__PURE__ */ or initialise it lazily`,
+      );
+    }
 
     for (let index = 0; index < lines.length; index += 1) {
       const match = topLevelInitialiserCall.exec(lines[index]);

@@ -269,6 +269,12 @@ describe('verify-static-audit', () => {
         'const OK_SET = /* @__PURE__ */ new Set(["a"]);',
         'export const OK_TOKEN = new InjectionToken<string>("x");',
         'const inner = () => new Set(["a"]);',
+        "const LIST = ['a', 'b'].join(',');",
+        'const LONG = [',
+        "  'a',",
+        "].join(',');",
+        "const OK_LIST = /* @__PURE__ */ ['a', 'b'].join(',');",
+        "const PLAIN = ['a', 'b'];",
         'function f() {',
         '  const local = new Set(["a"]);',
         '  return local;',
@@ -278,6 +284,8 @@ describe('verify-static-audit', () => {
     );
 
     expect(runStaticAudit(root)).toEqual([
+      'projects/ui/src/lib/utils/state.ts:6 calls join() at module level; annotate it /* @__PURE__ */ or initialise it lazily',
+      'projects/ui/src/lib/utils/state.ts:7 calls join() at module level; annotate it /* @__PURE__ */ or initialise it lazily',
       'projects/ui/src/lib/utils/state.ts:1 calls Set() at module level; annotate it /* @__PURE__ */ or initialise it lazily',
       'projects/ui/src/lib/utils/state.ts:2 calls createResolver() at module level; annotate it /* @__PURE__ */ or initialise it lazily',
     ]);

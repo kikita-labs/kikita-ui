@@ -1,5 +1,5 @@
 /** Elements whose own keyboard and text selection behavior a composite widget must not take over. */
-const EDITABLE = [
+const EDITABLE = /* @__PURE__ */ [
   'input:not([type="button"], [type="checkbox"], [type="image"], [type="reset"], [type="submit"])',
   'textarea',
   'select',

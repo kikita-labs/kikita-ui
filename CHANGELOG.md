@@ -29,6 +29,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `kuiOption`, `kuiRow` and the `comparator` of `kuiTh` take their type from the bound value, `[data]` of the table and `[disabledDates]` accept readonly arrays, and an application can declare its icon names in `KuiIconNames` to have them checked. A `maxVisible` of 0 no longer makes the toast service throw.
 - The library is built and tested with Angular 22.3; the supported range is still `^22.0.0`. The optional `typescript` peer is limited to 6.x, because the schematics need the compiler API that TypeScript 7 does not have, and they say so instead of failing.
 - The package is built with `@angular/build:library` in place of the deprecated `ng-packagr`. Its files and exports are the same; the unused `tslib` dependency is gone.
+- Every export is about 1 kB smaller: the chart patterns and two selector lists no longer end up in bundles that do not use them (`kuiInput` is 2.7 kB instead of 3.7 kB).
 
 ### Fixed
 
