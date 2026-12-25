@@ -1,4 +1,4 @@
-import type { ComponentRef, OnDestroy } from '@angular/core';
+import type { ComponentRef, OnDestroy, Signal, WritableSignal } from '@angular/core';
 import {
   afterNextRender,
   booleanAttribute,
@@ -30,6 +30,7 @@ import { KuiDefaults } from '../../providers/kui-defaults';
 import { KuiClock } from '../../utils/kui-clock';
 import { createKuiFieldWiring } from '../../utils/kui-field-control-wiring.util';
 import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
+import type { KuiCalendar } from '../calendar/kui-calendar';
 import { KUI_FIELD } from '../field/kui-field-host.token';
 import { KuiDatePickerInputAffix } from './kui-date-picker-input-affix';
 
@@ -314,28 +315,30 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
       }
     });
 
-    // `minDate`/`maxDate` only flow one way (this directive is the source of truth for them,
-    // the calendar never changes them on its own), so push-only, no matching pull effect.
-    effect(() => {
-      const calendar = this.field?.getCalendar();
-      if (!calendar) return;
-      const min = this.minDate();
-      if (untracked(calendar.minDate)?.getTime() !== min?.getTime()) {
-        calendar.minDate.set(min);
-      }
-    });
-
-    effect(() => {
-      const calendar = this.field?.getCalendar();
-      if (!calendar) return;
-      const max = this.maxDate();
-      if (untracked(calendar.maxDate)?.getTime() !== max?.getTime()) {
-        calendar.maxDate.set(max);
-      }
-    });
+    // `minDate`/`maxDate` flow one way, from this directive to the calendar. A bound that this
+    // directive does not set is left to the calendar's own `[minDate]`/`[maxDate]`.
+    this.pushBound(this.minDate, (calendar) => calendar.minDate);
+    this.pushBound(this.maxDate, (calendar) => calendar.maxDate);
 
     this.affixRef.instance.cleared.subscribe(() => this.clear());
     this.affixRef.instance.toggled.subscribe(() => this.toggleDropdown());
+  }
+
+  private pushBound(
+    own: Signal<Date | undefined>,
+    target: (calendar: KuiCalendar) => WritableSignal<Date | undefined>,
+  ): void {
+    let pushed = false;
+
+    effect(() => {
+      const calendar = this.field?.getCalendar();
+      const bound = own();
+      if (!calendar || (!bound && !pushed)) return;
+      pushed = !!bound;
+
+      const targetBound = target(calendar);
+      if (untracked(targetBound)?.getTime() !== bound?.getTime()) targetBound.set(bound);
+    });
   }
 
   protected handleClick(event: MouseEvent): void {

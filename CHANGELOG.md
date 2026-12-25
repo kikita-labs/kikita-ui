@@ -12,6 +12,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Date Picker and Time Picker: deleting the text by hand sets `value` to `null` instead of keeping the old value. Unreadable text still keeps the last valid value, and now adds a `kuiDate` or `kuiTime` parse error to the bound Signal Forms field, so the form is invalid.
 - Calendar and Calendar Range: PageUp, PageDown and their Shift variants no longer skip a month from the 29th, 30th or 31st.
 - Calendar and Calendar Range: the year view header names the decade it shows (`2021–2030`) instead of a twelve-year span that did not match the grid.
+- Date Picker no longer resets `minDate` and `maxDate` set on the paired `kui-calendar` while it has no bound of its own.
 
 ## [2.1.0] - 2026-12-25
 

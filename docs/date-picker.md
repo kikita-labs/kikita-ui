@@ -77,7 +77,8 @@ And on `kui-calendar`:
 
 `minDate`/`maxDate` are enforced on typed text (marks the field invalid) by the directive, and
 auto-wired into a sibling `kui-calendar` the same way `value`/`viewDate` are — no need to bind
-them on the calendar too.
+them on the calendar too. A bound that the picker does not set is left to the calendar's own
+`[minDate]`/`[maxDate]`.
 
 ## Clearable
 

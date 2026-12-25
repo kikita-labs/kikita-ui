@@ -373,4 +373,47 @@ describe('KuiDatePicker with a manually-bound calendar (legacy pairing)', () => 
     expect(fixture.componentInstance.value()?.getDate()).toBe(20);
     expect(getInput().value).toMatch(/^20\./);
   });
+
+  describe('with bounds and disabled days on the paired calendar', () => {
+    @Component({
+      template: `
+        <kui-field label="Meeting date">
+          <input kuiDatePicker [(value)]="value" [viewDate]="viewDate" [minDate]="pickerMin()" />
+          <kui-dropdown panelRole="dialog" panelWidth="auto">
+            <kui-calendar flat [minDate]="calendarMin" [disabledDates]="disabledDates" />
+          </kui-dropdown>
+        </kui-field>
+      `,
+      imports: [KuiField, KuiDropdown, KuiDatePicker, KuiCalendar],
+    })
+    class CalendarBoundsHost {
+      readonly value = signal<Date | null>(new Date(2026, 6, 17));
+      readonly viewDate = new Date(2026, 6, 1);
+      readonly pickerMin = signal<Date | undefined>(undefined);
+      readonly calendarMin = new Date(2026, 6, 10);
+      readonly disabledDates = (date: Date) => date.getDate() === 20;
+    }
+
+    function isDayDisabled(day: string): boolean {
+      const cell = Array.from(
+        document.querySelectorAll('.kui-dropdown .kui-calendar-day:not(.kui-calendar-day--muted)'),
+      ).find((item) => item.textContent?.trim() === day);
+
+      return cell?.classList.contains('kui-calendar-day--disabled') ?? false;
+    }
+
+    it('keeps the minDate of the calendar while the picker has none', async () => {
+      const boundsFixture = TestBed.createComponent(CalendarBoundsHost);
+      await boundsFixture.whenStable();
+      clickInput(boundsFixture.nativeElement.querySelector('input'));
+      await boundsFixture.whenStable();
+
+      expect(isDayDisabled('9')).toBe(true);
+      expect(isDayDisabled('11')).toBe(false);
+
+      boundsFixture.componentInstance.pickerMin.set(new Date(2026, 6, 12));
+      await boundsFixture.whenStable();
+      expect(isDayDisabled('11')).toBe(true);
+    });
+  });
 });
