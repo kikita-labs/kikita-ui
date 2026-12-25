@@ -25,14 +25,26 @@ const angularApp = new AngularNodeAppEngine();
  * ```
  */
 
+/** A file the build names after its content, such as `main-VXSSXEM6.js`. */
+const HASHED_FILE = /-[\w-]{8}\.(?:js|css)$/;
+
 /**
- * Serve static files from /browser
+ * Serve static files from /browser. Only a hashed name may stay in the browser cache: translations and
+ * other public files keep their name when their content changes, so those are revalidated. Not with
+ * `no-cache`: Angular would then leave the translations out of the state it transfers to the browser.
  */
 app.use(
   express.static(browserDistFolder, {
-    maxAge: '1y',
     index: false,
     redirect: false,
+    setHeaders: (response, path) => {
+      response.setHeader(
+        'Cache-Control',
+        HASHED_FILE.test(path)
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=0, must-revalidate',
+      );
+    },
   }),
 );
 

@@ -12,13 +12,13 @@ test('renders on the server and changes language after hydration', async ({ page
   await page.goto('/');
 
   await expect(page.locator('h1')).toHaveText('Kikita UI');
-  await expect(page.getByRole('button', { name: 'Switch language to Russian' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'RU: switch language to Russian' })).toBeVisible();
 
   const languageButton = page.locator('.playground-header__controls > button').last();
   const productName = page.locator('.playground-header__brand p');
   const englishProductName = await productName.textContent();
 
-  await page.getByRole('button', { name: 'Switch language to Russian' }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian' }).click();
   await expect(languageButton).toHaveText('EN');
   await expect(productName).not.toHaveText(englishProductName ?? '');
   expect(consoleErrors).toEqual([]);
@@ -617,4 +617,16 @@ test.describe('locale consistency between server and browser', () => {
 
     expect(await readWeekdays()).toBe(serverWeekdays);
   });
+});
+
+test('keeps only files with a hashed name in the browser cache', async ({ page, request }) => {
+  await page.goto('/');
+  const script = await page.locator('script[type="module"][src]').first().getAttribute('src');
+
+  const hashed = await request.get(`/${script}`);
+  expect(hashed.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+
+  const translations = await request.get('/i18n/en.json');
+  expect(translations.ok()).toBe(true);
+  expect(translations.headers()['cache-control']).toBe('public, max-age=0, must-revalidate');
 });
