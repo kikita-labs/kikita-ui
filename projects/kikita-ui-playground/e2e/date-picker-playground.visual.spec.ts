@@ -340,9 +340,7 @@ test('captures bounded dates and marks malformed or out-of-range typed values in
   await input.fill('');
   await expect(input).toHaveValue('');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(
-    gridcellOf(grid.locator('.kui-calendar-day').filter({ hasText: /^24$/ })),
-  ).toHaveAttribute('aria-selected', 'true');
+  await expect(grid.locator('[aria-selected="true"]')).toHaveCount(0);
 
   await input.fill('05/20/2026');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');

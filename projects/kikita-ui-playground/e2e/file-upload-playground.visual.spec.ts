@@ -315,7 +315,7 @@ test('shows real valid and invalid drag states and rejects an invalid dropped fi
   await expect(validation).toHaveScreenshot('file-upload-rejected-drop.png');
 });
 
-test('records literal wildcard MIME validation as a separate behavior check', async ({ page }) => {
+test('accepts a file that matches a wildcard MIME type', async ({ page }) => {
   const wildcard = page.getByRole('group', { name: 'Wildcard MIME validation', exact: true });
   const chooserPromise = page.waitForEvent('filechooser');
 
@@ -328,7 +328,8 @@ test('records literal wildcard MIME validation as a separate behavior check', as
     buffer: tinyPng,
   });
 
-  await expect(wildcard.getByText('Invalid file type', { exact: true })).toBeVisible();
+  await expect(wildcard.getByText('wildcard.png', { exact: true })).toBeVisible();
+  await expect(wildcard.getByText('Invalid file type', { exact: true })).toHaveCount(0);
 });
 
 test('enforces multiple-mode maxCount and clears its live error after removal @visual', async ({
