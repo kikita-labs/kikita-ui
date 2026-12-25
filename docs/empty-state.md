@@ -24,7 +24,7 @@ import { KuiButton, KuiEmptyStateActions, KuiEmptyState, KuiEmptyStateIcon } fro
 
   <div kuiEmptyStateActions>
     <button kuiButton type="button">Create project</button>
-    <button kuiButton appearance="ghost" type="button">Import</button>
+    <button kuiButton shape="ghost" type="button">Import</button>
   </div>
 </kui-empty-state>
 ```

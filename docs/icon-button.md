@@ -85,7 +85,7 @@ values such as `danger` in `appearance`.
 
 ```html
 <!-- Before -->
-<button kuiIconButton appearance="outline" aria-label="Settings">...</button>
+<button kuiIconButton shape="outline" aria-label="Settings">...</button>
 
 <!-- After -->
 <button kuiIconButton shape="outline" aria-label="Settings">...</button>

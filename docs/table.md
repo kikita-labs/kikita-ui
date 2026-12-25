@@ -20,6 +20,13 @@ import {
 
 ## Usage
 
+```ts
+protected readonly rows = [
+  { id: 1, name: 'Ada Lovelace', status: 'Active' },
+  { id: 2, name: 'Alan Turing', status: 'Invited' },
+];
+```
+
 ```html
 <table kuiTable [data]="rows" #table="kuiTable">
   <thead>

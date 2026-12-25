@@ -28,7 +28,7 @@ panel when the field is clicked. This is the normal pattern for `input[kuiSelect
   <input kuiSelect [(value)]="fruit" placeholder="Pick..." />
   <kui-dropdown>
     @for (option of options; track option) {
-    <div [kuiOption]="option">{{ option }}</div>
+    <div kuiOption [value]="option">{{ option }}</div>
     }
   </kui-dropdown>
 </kui-field>

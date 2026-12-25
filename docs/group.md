@@ -12,9 +12,9 @@ import { KuiGroup } from '@kikita-labs/ui';
 
 ```html
 <div kuiGroup collapsed>
-  <button kuiButton appearance="outline">One</button>
-  <button kuiButton appearance="outline">Two</button>
-  <button kuiIconButton appearance="outline" aria-label="More">
+  <button kuiButton shape="outline">One</button>
+  <button kuiButton shape="outline">Two</button>
+  <button kuiIconButton shape="outline" aria-label="More">
     <kui-icon name="more" />
   </button>
 </div>

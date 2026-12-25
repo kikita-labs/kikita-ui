@@ -245,6 +245,10 @@ class MyPage {
         if (ok) this.deleteItem(id);
       });
   }
+
+  private deleteItem(id: string): void {
+    // Call the API and refresh the list.
+  }
 }
 ```
 

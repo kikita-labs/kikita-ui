@@ -58,10 +58,10 @@ separate.
 
 ```html
 <div class="toolbar">
-  <button kuiButton appearance="ghost">Bold</button>
-  <button kuiButton appearance="ghost">Italic</button>
+  <button kuiButton shape="ghost">Bold</button>
+  <button kuiButton shape="ghost">Italic</button>
   <hr kuiSeparator orientation="vertical" spacing="xs" />
-  <button kuiButton appearance="ghost">Link</button>
+  <button kuiButton shape="ghost">Link</button>
 </div>
 ```
 

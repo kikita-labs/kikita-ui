@@ -184,7 +184,6 @@ Provider direction:
 
 ```ts
 provideKikitaUi({
-  density: 'regular',
   theme: {
     seeds: {
       color: {

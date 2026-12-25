@@ -106,7 +106,7 @@ Button surface treatments moved from `appearance` to `shape`. Semantic color now
 
 ```html
 <!-- Before -->
-<button kuiButton appearance="outline">Details</button>
+<button kuiButton shape="outline">Details</button>
 
 <!-- After -->
 <button kuiButton shape="outline">Details</button>

@@ -35,7 +35,7 @@ of `angular.json`, or import it in the global stylesheet ([Installation](install
   <div class="kui-popover-title">Delete record?</div>
   <div class="kui-popover-desc" style="margin-bottom: 12px">This cannot be undone.</div>
   <div style="display: flex; gap: 8px; justify-content: flex-end">
-    <button kuiButton appearance="outline" size="sm" (click)="confirmPop.close()">Cancel</button>
+    <button kuiButton shape="outline" size="sm" (click)="confirmPop.close()">Cancel</button>
     <button kuiButton appearance="danger" size="sm" (click)="delete()">Delete</button>
   </div>
 </kui-popover>

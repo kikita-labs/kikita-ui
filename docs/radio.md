@@ -36,7 +36,7 @@ Use Angular Signal Forms `[formField]` on each native radio input:
 ```html
 <kui-field label="Plan" hint="Choose a billing plan">
   <label>
-    <input kuiRadio type="radio" name="plan" value="pro" [formField]="billingForm.plan" />
+    <input kuiRadio type="radio" value="pro" [formField]="billingForm.plan" />
     Pro
   </label>
 </kui-field>
