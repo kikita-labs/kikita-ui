@@ -116,11 +116,12 @@ export type InferDialogData<TComponent> =
  * }
  *
  * class MyPage {
- *   private openEditUser = injectEditUserDialog();
+ *   private readonly openEditUser = injectEditUserDialog();
+ *   private readonly destroyRef = inject(DestroyRef);
  *
  *   edit(user: User) {
  *     this.openEditUser({ userId: user.id })
- *       .pipe(takeUntilDestroyed())
+ *       .pipe(takeUntilDestroyed(this.destroyRef))
  *       .subscribe(result => { if (result === 'saved') this.reload(); });
  *   }
  * }

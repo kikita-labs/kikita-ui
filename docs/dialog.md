@@ -38,10 +38,11 @@ export function injectEditUserDialog() {
 // 3. Use in a component
 class MyPage {
   private readonly openEditUser = injectEditUserDialog();
+  private readonly destroyRef = inject(DestroyRef);
 
   edit(user: User) {
     this.openEditUser({ userId: user.id })
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         if (result === 'saved') this.reload();
       });
@@ -215,6 +216,7 @@ Pre-built confirmation dialog. No custom component required.
 ```ts
 class MyPage {
   private readonly confirm = kuiConfirm();
+  private readonly destroyRef = inject(DestroyRef);
 
   delete(id: string) {
     this.confirm({
@@ -223,7 +225,7 @@ class MyPage {
       appearance: 'danger',
       confirmLabel: 'Delete',
     })
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((ok) => {
         if (ok) this.deleteItem(id);
       });

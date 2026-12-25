@@ -57,6 +57,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `clearable` on Select, `external` on Link and `legend` on the charts work as plain attributes.
 - A Tree parent with a disabled child can be unchecked again.
 - Tree handles a rejected `loadChildren`: the node stays collapsed, can be expanded again, and the new `loadError` output reports the failure.
+- The Dialog and Toast examples pass a `DestroyRef` to `takeUntilDestroyed`, so they no longer throw NG0203 when copied.
 
 ## [2.1.0] - 2026-12-25
 

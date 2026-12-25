@@ -82,7 +82,7 @@ const ref = this.toast.open({
   duration: 6000,
 });
 
-ref.action$.pipe(takeUntilDestroyed()).subscribe(() => this.undoDelete());
+ref.action$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.undoDelete());
 ```
 
 ## Global defaults
