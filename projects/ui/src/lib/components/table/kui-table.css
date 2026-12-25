@@ -117,12 +117,16 @@
   /* Rows */
 
   .kui-row {
-    border-bottom: var(--kui-border-width-hairline) solid
-      var(--kui-table-row-border, var(--kui-color-border-subtle, var(--kui-color-border)));
     transition: background var(--kui-duration-fast) var(--kui-ease);
   }
 
-  .kui-row:last-child {
+  /* Rows have no borders of their own with separate borders, so the cells draw the line. */
+  .kui-row > * {
+    border-bottom: var(--kui-border-width-hairline) solid
+      var(--kui-table-row-border, var(--kui-color-border-subtle, var(--kui-color-border)));
+  }
+
+  .kui-row:last-child > * {
     border-bottom: none;
   }
 
