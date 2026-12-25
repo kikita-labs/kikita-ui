@@ -13,7 +13,10 @@ import {
   weekdayIndex,
 } from '../../foundation/date/kui-calendar-date.util';
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
-import { getKuiCalendarLocaleText } from '../../i18n/kui-calendar-locale-text.util';
+import {
+  getKuiCalendarLocaleText,
+  startKuiCalendarWeekOn,
+} from '../../i18n/kui-calendar-locale-text.util';
 import { KuiI18n } from '../../i18n/kui-i18n';
 import { resolveKuiLocale } from '../../i18n/kui-locale-resolve.util';
 import type { KuiCalendarMessages } from '../../i18n/kui-messages.interface';
@@ -106,6 +109,7 @@ export interface KuiCalendarEngineOptions {
 
   /** Extra classes of a day button. */
   readonly dayClass: Signal<KuiCalendarDayClass | undefined>;
+  readonly firstDayOfWeek: Signal<number | undefined>;
   readonly locale: Signal<string | undefined>;
   readonly messages: Signal<Partial<KuiCalendarMessages> | undefined>;
 
@@ -173,7 +177,10 @@ export class KuiCalendarEngine {
 
   readonly localeText = computed(() => {
     const locale = this.activeLocale();
-    return this.i18n.cached(`calendar:${locale}`, () => getKuiCalendarLocaleText(locale));
+    const text = this.i18n.cached(`calendar:${locale}`, () => getKuiCalendarLocaleText(locale));
+    const own = this.options.firstDayOfWeek() ?? this.options.defaults()?.firstDayOfWeek;
+
+    return own === undefined ? text : startKuiCalendarWeekOn(text, own);
   });
 
   readonly navLabels = computed(() => {

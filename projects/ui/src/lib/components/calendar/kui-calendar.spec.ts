@@ -38,11 +38,16 @@ class CalendarProjectedFooterHost {
 
 @Component({
   imports: [KuiCalendar],
-  template: `<kui-calendar [value]="value()" [viewDate]="viewDate()" />`,
+  template: `<kui-calendar
+    [value]="value()"
+    [viewDate]="viewDate()"
+    [firstDayOfWeek]="firstDayOfWeek()"
+  />`,
 })
 class CalendarInitialValueHost {
   readonly value = signal<Date | null>(new Date(2026, 4, 14));
   readonly viewDate = signal(new Date(2026, 4, 1));
+  readonly firstDayOfWeek = signal<number | undefined>(undefined);
 }
 
 @Component({
@@ -311,5 +316,21 @@ describe('KuiCalendar', () => {
     fixture.detectChanges();
 
     expect(element.querySelector('[aria-live]')?.textContent).toBe('June 2026');
+  });
+
+  it('starts the week on firstDayOfWeek instead of the locale day', () => {
+    const fixture = TestBed.createComponent(CalendarInitialValueHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const headers = () =>
+      Array.from(element.querySelectorAll('.kui-calendar-weekday'), (item) => item.textContent);
+
+    expect(headers()[0]).toBe('Sun');
+    fixture.componentInstance.firstDayOfWeek.set(1);
+    fixture.detectChanges();
+
+    expect(headers()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    // 1 May 2026 is a Friday, so the fifth cell of a Monday week.
+    expect(element.querySelectorAll('.kui-calendar-day')[4].textContent?.trim()).toBe('1');
   });
 });

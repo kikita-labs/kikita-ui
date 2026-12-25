@@ -14,7 +14,10 @@ import { isSameDay, startOfDay, startOfMonth } from '../../foundation/date/kui-c
 import type { KuiCalendarMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { KuiClock } from '../../utils/kui-clock';
-import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
+import {
+  optionalBooleanAttribute,
+  optionalNonNegativeIntegerAttribute,
+} from '../../utils/kui-input-transform.util';
 import { KuiButton } from '../button/kui-button';
 import type {
   KuiCalendarDayClass,
@@ -92,6 +95,13 @@ export class KuiCalendarRange {
    */
   readonly dayClass = input<KuiCalendarDayClass | undefined>(undefined);
   /**
+   * First day of the week, from 0 (Sunday) to 6 (Saturday). Wins over `defaults.calendarRange.firstDayOfWeek`
+   * and the week start of the locale.
+   */
+  readonly firstDayOfWeek = input<number | undefined, unknown>(undefined, {
+    transform: optionalNonNegativeIntegerAttribute,
+  });
+  /**
    * BCP 47 locale tag overriding the app-wide `KUI_LOCALE` default for this instance
    * (month/weekday names and first day of week).
    */
@@ -161,6 +171,7 @@ export class KuiCalendarRange {
     maxDate: this.maxDate,
     disabledDates: this.disabledDates,
     dayClass: this.dayClass,
+    firstDayOfWeek: this.firstDayOfWeek,
     locale: this.locale,
     messages: this.messages,
     selection: {

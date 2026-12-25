@@ -13,7 +13,10 @@ import { isSameDay, startOfDay, startOfMonth } from '../../foundation/date/kui-c
 import type { KuiCalendarMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { KuiClock } from '../../utils/kui-clock';
-import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
+import {
+  optionalBooleanAttribute,
+  optionalNonNegativeIntegerAttribute,
+} from '../../utils/kui-input-transform.util';
 import { KUI_PICKED_EVENT } from '../../utils/kui-picked-event';
 import { KuiButton } from '../button/kui-button';
 import { KUI_FIELD_CALENDAR, registerKuiFieldPart } from '../field/kui-field-host.token';
@@ -95,6 +98,13 @@ export class KuiCalendar implements OnInit {
    */
   readonly dayClass = input<KuiCalendarDayClass | undefined>(undefined);
   /**
+   * First day of the week, from 0 (Sunday) to 6 (Saturday). Wins over `defaults.calendar.firstDayOfWeek`
+   * and the week start of the locale.
+   */
+  readonly firstDayOfWeek = input<number | undefined, unknown>(undefined, {
+    transform: optionalNonNegativeIntegerAttribute,
+  });
+  /**
    * BCP 47 locale tag overriding the app-wide `KUI_LOCALE` default for this instance
    * (month/weekday names and first day of week).
    */
@@ -144,6 +154,7 @@ export class KuiCalendar implements OnInit {
     maxDate: this.maxDate,
     disabledDates: this.disabledDates,
     dayClass: this.dayClass,
+    firstDayOfWeek: this.firstDayOfWeek,
     locale: this.locale,
     messages: this.messages,
     selection: {

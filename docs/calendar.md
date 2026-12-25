@@ -164,6 +164,7 @@ Or override it for a single instance with the `locale` input, which takes preced
 - `disabledDates`: `Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
 - `dayClass`: `(date: Date) => string | undefined` (`KuiCalendarDayClass`). Extra classes of single
   day buttons. See [Per-Date Classes](#per-date-classes). Also on `kui-calendar-range`.
+- `firstDayOfWeek`: `number | undefined`. First day of the week, from 0 (Sunday) to 6 (Saturday). Defaults to the week start of the locale.
 - `locale`: `string | undefined`. BCP 47 locale tag overriding the locale of the nearest `KuiI18n` level for this instance.
 - `messages`: `Partial<KuiCalendarMessages> | undefined`. Text overrides for this instance (`label`, `today`, `previousMonth`, ...). They win over the scoped and root messages.
 
@@ -191,16 +192,17 @@ providers: [
 ];
 ```
 
-| Option         | Values         | Description                                                                                                                 |
-| -------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `size`         | `'md' \| 'sm'` | Calendar size. Takes precedence over the global `defaults.size`.                                                            |
-| `flat`         | `boolean`      | Strips the calendar's own background, border and padding.                                                                   |
-| `showWeekend`  | `boolean`      | Shows Saturday and Sunday in a muted colour.                                                                                |
-| `showFooter`   | `boolean`      | Shows the footer with the current value and the "Today" shortcut.                                                           |
-| `showPrevNav`  | `boolean`      | Shows the "previous" navigation control in the header.                                                                      |
-| `showNextNav`  | `boolean`      | Shows the "next" navigation control in the header.                                                                          |
-| `previousIcon` | `KuiIconGlyph` | Icon of the previous control. Takes precedence over `defaults.icons.previous`. See [Structural Icons](structural-icons.md). |
-| `nextIcon`     | `KuiIconGlyph` | Icon of the next control. Takes precedence over `defaults.icons.next`. See [Structural Icons](structural-icons.md).         |
+| Option           | Values         | Description                                                                                                                 |
+| ---------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `size`           | `'md' \| 'sm'` | Calendar size. Takes precedence over the global `defaults.size`.                                                            |
+| `flat`           | `boolean`      | Strips the calendar's own background, border and padding.                                                                   |
+| `firstDayOfWeek` | `number`       | First day of the week, from 0 (Sunday) to 6 (Saturday), instead of the locale's week start.                                 |
+| `showWeekend`    | `boolean`      | Shows Saturday and Sunday in a muted colour.                                                                                |
+| `showFooter`     | `boolean`      | Shows the footer with the current value and the "Today" shortcut.                                                           |
+| `showPrevNav`    | `boolean`      | Shows the "previous" navigation control in the header.                                                                      |
+| `showNextNav`    | `boolean`      | Shows the "next" navigation control in the header.                                                                          |
+| `previousIcon`   | `KuiIconGlyph` | Icon of the previous control. Takes precedence over `defaults.icons.previous`. See [Structural Icons](structural-icons.md). |
+| `nextIcon`       | `KuiIconGlyph` | Icon of the next control. Takes precedence over `defaults.icons.next`. See [Structural Icons](structural-icons.md).         |
 
 Each option resolves as `local input > defaults.calendar.<option> > built-in default`. See [DI defaults](di-defaults.md).
 

@@ -173,13 +173,13 @@ local input or call config > defaults.<overlay> > built-in default
 
 ## Calendars, time, carousel and pagination
 
-| Key             | Options                                                                                       | Built-in default                                      |
-| --------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `calendar`      | `size`, `flat`, `showWeekend`, `showFooter`, `showPrevNav`, `showNextNav`                     | global size, `false`, `true`, `false`, `true`, `true` |
-| `calendarRange` | the same as `calendar`                                                                        | the same as `calendar`                                |
-| `timePicker`    | `clearable`, `format`, `hourStep`, `minuteStep`, `secondStep`, `showSeconds`                  | `true`, `24h`, `1`, `1`, `1`, `false`                 |
-| `carousel`      | `itemsPerView`, `loop`, `autoplay`, `autoplayInterval`, `showArrows`, `showDots`, `draggable` | `1`, `false`, `false`, `4000`, `true`, `true`, `true` |
-| `pagination`    | `variant`, `siblingCount`, `boundaryCount`, `pageSizeOptions`                                 | `compact`, `1`, `1`, `[10, 25, 50, 100]`              |
+| Key             | Options                                                                                       | Built-in default                                              |
+| --------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `calendar`      | `size`, `flat`, `firstDayOfWeek`, `showWeekend`, `showFooter`, `showPrevNav`, `showNextNav`   | global size, `false`, locale, `true`, `false`, `true`, `true` |
+| `calendarRange` | the same as `calendar`                                                                        | the same as `calendar`                                        |
+| `timePicker`    | `clearable`, `format`, `hourStep`, `minuteStep`, `secondStep`, `showSeconds`                  | `true`, `24h`, `1`, `1`, `1`, `false`                         |
+| `carousel`      | `itemsPerView`, `loop`, `autoplay`, `autoplayInterval`, `showArrows`, `showDots`, `draggable` | `1`, `false`, `false`, `4000`, `true`, `true`, `true`         |
+| `pagination`    | `variant`, `siblingCount`, `boundaryCount`, `pageSizeOptions`                                 | `compact`, `1`, `1`, `[10, 25, 50, 100]`                      |
 
 ```text
 local input > defaults.<key> > built-in default
