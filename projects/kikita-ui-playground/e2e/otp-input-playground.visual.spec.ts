@@ -621,6 +621,15 @@ test('leaves the whole group on Tab as documented', async ({ page }) => {
   await expect(group.locator('input:focus')).toHaveCount(0);
 });
 
+test('shows every cell of a code that fits its container', async ({ page }) => {
+  const overflow = await page
+    .locator('kui-otp-input')
+    .first()
+    .evaluate((element) => element.scrollWidth - element.clientWidth);
+
+  expect(overflow).toBe(0);
+});
+
 test('keeps cells square in a long group at 320px', async ({ page }) => {
   await page.setViewportSize(mobileCatalogueViewport);
   const box = await cell(otp(card(page, 'lengths'), '8 cells'), 1, 8).boundingBox();

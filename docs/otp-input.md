@@ -43,7 +43,7 @@ the code stays complete, and fires again only after the code becomes incomplete 
 <kui-otp-input size="lg" [(value)]="code" />
 ```
 
-`size` uses the same `xs | sm | md | lg` scale as `Input` (default `'md'`).
+`size` uses the same `xs | sm | md | lg` scale as `Input`. Without it the cells take the size of the parent `kui-field`, then `'md'`.
 
 ## Mask and backup codes
 

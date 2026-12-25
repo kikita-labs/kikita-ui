@@ -112,12 +112,33 @@ class OtpInputValidatorHost {
 }
 
 @Component({
+  imports: [KuiField, KuiOtpInput],
+  template: `
+    <kui-field label="Code" size="lg">
+      <kui-otp-input length="4" />
+      <kui-otp-input length="4" size="sm" />
+    </kui-field>
+  `,
+})
+class SizedFieldHost {}
+
+@Component({
   imports: [KuiOtpInput],
   template: `<kui-otp-input length="4" />`,
 })
 class StaticOtpInputHost {}
 
 describe('KuiOtpInput', () => {
+  it('takes the size of its field unless it has its own', () => {
+    const fixture = TestBed.createComponent(SizedFieldHost);
+    fixture.detectChanges();
+
+    const sizes = [...fixture.nativeElement.querySelectorAll('kui-otp-input')].map((element) =>
+      (element as HTMLElement).getAttribute('data-kui-size'),
+    );
+    expect(sizes).toEqual(['lg', 'sm']);
+  });
+
   function createFixture(): ComponentFixture<OtpInputHost> {
     TestBed.configureTestingModule({ imports: [OtpInputHost] });
     const fixture = TestBed.createComponent(OtpInputHost);

@@ -26,6 +26,7 @@ import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
 import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
+import { createKuiControlSize } from '../../utils/kui-field-control-wiring.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import {
   optionalBooleanAttribute,
@@ -96,7 +97,7 @@ export class KuiOtpInput implements FormValueControl<string> {
   /** Number of cells. Defaults to `6`, the most common SMS/email code length. */
   readonly length = input(6, { transform: positiveIntegerAttribute });
 
-  /** Control size. Defaults to `defaults.otpInput.size`, then the root size default, then `md`. */
+  /** Cell size. Defaults to the size set on the parent field, then `defaults.otpInput.size`, then the field's own default, then the global `defaults.size`, then `md`. */
   readonly size = input<KuiSize | undefined>();
 
   /**
@@ -200,9 +201,12 @@ export class KuiOtpInput implements FormValueControl<string> {
    */
   private readonly hasSignalFormField = !!inject(FormField, { optional: true, self: true });
 
-  protected readonly effectiveSize = computed(
-    () => this.size() ?? this.otpInputDefaults()?.size ?? this.rootDefaultSize() ?? 'md',
-  );
+  protected readonly effectiveSize = createKuiControlSize({
+    field: this.field,
+    local: this.size,
+    keyDefault: computed(() => this.otpInputDefaults()?.size),
+    root: this.rootDefaultSize,
+  });
 
   protected readonly effectiveMask = computed(
     () => this.mask() ?? this.otpInputDefaults()?.mask ?? false,

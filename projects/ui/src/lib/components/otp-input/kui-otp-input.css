@@ -25,7 +25,8 @@
      * render fully, without changing this element's own outer footprint or the gap to its
      * siblings.
      */
-    max-inline-size: 100%;
+    /* The negative margin below is not part of the space the parent measures, so it is added back. */
+    max-inline-size: calc(100% + 2 * var(--kui-otp-focus-ring-space, 4px));
     min-inline-size: 0;
     align-items: center;
     gap: var(--kui-otp-gap, var(--kui-space-2));

@@ -110,6 +110,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Tree: a disabled parent no longer expands or collapses, and children loaded into a checked node are checked with it.
 - The listbox of a multiple Select has `aria-multiselectable`, a disabled or read-only Select has no chip remove buttons, and Combobox shows no clear button for an empty string.
 - Switch: the thumb of a checked switch stays inside the track in a right-to-left page.
+- OTP Input takes the size of its Field.
 
 ## [2.1.0] - 2026-12-25
 

@@ -115,7 +115,7 @@ local input > defaults.<component>.size > defaults.size > md
 ```
 
 Field controls (`kuiInput`, `kuiTextarea`, `kuiNumberInput`, `kuiColorInput`, `kuiCheckbox`,
-`kuiRadio`, `kuiSwitch`) have their own key. An explicit size on the parent `kui-field` is an explicit
+`kuiRadio`, `kuiSwitch`, `kui-otp-input`) have their own key. An explicit size on the parent `kui-field` is an explicit
 choice and wins over the control key; among defaults the more specific one wins:
 
 ```text
