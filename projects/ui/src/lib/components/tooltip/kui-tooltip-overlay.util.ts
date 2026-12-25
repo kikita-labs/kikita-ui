@@ -1,5 +1,6 @@
 import type {
   ConnectedPosition,
+  ConnectionPositionPair,
   FlexibleConnectedPositionStrategyOrigin,
   Overlay,
   OverlayRef,
@@ -74,6 +75,11 @@ export function createKuiTooltipOverlay(
   tooltipRef.setInput('touchEnabled', touchEnabled ?? false);
   tooltipRef.setInput('hoverable', hoverable ?? false);
   tooltipRef.changeDetectorRef.detectChanges();
+  // Completes when the overlay is disposed.
+  positionStrategy.positionChanges.subscribe(({ connectionPair }) => {
+    tooltipRef.setInput('placement', placementOf(connectionPair));
+    tooltipRef.changeDetectorRef.detectChanges();
+  });
   const tooltipEl = tooltipRef.location.nativeElement as HTMLElement;
 
   return {
@@ -93,51 +99,61 @@ function setTooltipText(componentRef: ComponentRef<KuiTooltipSurface>, text: str
   componentRef.changeDetectorRef.detectChanges();
 }
 
-/** @internal */
+const OPPOSITE: Record<KuiTooltipPlacement, KuiTooltipPlacement> = {
+  top: 'bottom',
+  bottom: 'top',
+  left: 'right',
+  right: 'left',
+};
+
+/** @internal The preferred position, then the opposite side for when the preferred one has no room. */
 export function getTooltipPositions(
   placement: KuiTooltipPlacement,
   gap: number = KUI_TOOLTIP_DEFAULT_OFFSET,
 ): ConnectedPosition[] {
+  return [getTooltipPosition(placement, gap), getTooltipPosition(OPPOSITE[placement], gap)];
+}
+
+function getTooltipPosition(placement: KuiTooltipPlacement, gap: number): ConnectedPosition {
   switch (placement) {
     case 'bottom':
-      return [
-        {
-          originX: 'center',
-          originY: 'bottom',
-          overlayX: 'center',
-          overlayY: 'top',
-          offsetY: gap,
-        },
-      ];
+      return {
+        originX: 'center',
+        originY: 'bottom',
+        overlayX: 'center',
+        overlayY: 'top',
+        offsetY: gap,
+      };
     case 'left':
-      return [
-        {
-          originX: 'start',
-          originY: 'center',
-          overlayX: 'end',
-          overlayY: 'center',
-          offsetX: -gap,
-        },
-      ];
+      return {
+        originX: 'start',
+        originY: 'center',
+        overlayX: 'end',
+        overlayY: 'center',
+        offsetX: -gap,
+      };
     case 'right':
-      return [
-        {
-          originX: 'end',
-          originY: 'center',
-          overlayX: 'start',
-          overlayY: 'center',
-          offsetX: gap,
-        },
-      ];
+      return {
+        originX: 'end',
+        originY: 'center',
+        overlayX: 'start',
+        overlayY: 'center',
+        offsetX: gap,
+      };
     default:
-      return [
-        {
-          originX: 'center',
-          originY: 'top',
-          overlayX: 'center',
-          overlayY: 'bottom',
-          offsetY: -gap,
-        },
-      ];
+      return {
+        originX: 'center',
+        originY: 'top',
+        overlayX: 'center',
+        overlayY: 'bottom',
+        offsetY: -gap,
+      };
   }
+}
+
+/** The side of the anchor a connected position puts the tooltip on. */
+function placementOf({ originX, originY }: ConnectionPositionPair): KuiTooltipPlacement {
+  if (originY !== 'center') return originY;
+
+  return originX === 'start' ? 'left' : 'right';
 }

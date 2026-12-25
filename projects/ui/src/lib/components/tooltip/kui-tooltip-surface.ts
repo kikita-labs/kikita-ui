@@ -23,7 +23,7 @@ export class KuiTooltipSurface {
   /** Tooltip text content. */
   readonly text = input('');
 
-  /** Preferred tooltip placement. */
+  /** Side of the trigger the tooltip is on: the preferred one, or the opposite when that has no room. */
   readonly placement = input<KuiTooltipPlacement>('top');
 
   /** @internal Allows an explicitly touch-enabled tooltip to render at mobile widths. */

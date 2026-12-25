@@ -61,7 +61,7 @@ the parent per property, so it can change `triggerType` without resetting other 
 ### Inputs
 
 - `kuiTooltip`: `string`, tooltip text
-- `placement`: `top | bottom | left | right`, preferred placement (default: `top`)
+- `placement`: `top | bottom | left | right`, preferred placement (default: `top`). The tooltip moves to the opposite side when the preferred one has no room
 - `triggerType`: `auto | hover | click | none`, local trigger override
 
 ### Behavior
