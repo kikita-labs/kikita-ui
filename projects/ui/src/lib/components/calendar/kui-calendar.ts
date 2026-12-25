@@ -19,7 +19,11 @@ import { KuiButton } from '../button/kui-button';
 import { KUI_FIELD_CALENDAR, registerKuiFieldPart } from '../field/kui-field-host.token';
 import { KuiGlyph } from '../icon/kui-glyph';
 import { KuiSeparator } from '../separator/kui-separator';
-import type { KuiCalendarDisabledPredicate, KuiCalendarSize } from './kui-calendar.types';
+import type {
+  KuiCalendarDayClass,
+  KuiCalendarDisabledPredicate,
+  KuiCalendarSize,
+} from './kui-calendar.types';
 import { KuiCalendarEngine } from './kui-calendar-engine';
 
 /**
@@ -85,6 +89,12 @@ export class KuiCalendar implements OnInit {
   /** Individual dates to disable, or a predicate called with each rendered date. */
   readonly disabledDates = input<Date[] | KuiCalendarDisabledPredicate | undefined>(undefined);
   /**
+   * Adds classes to single day buttons, for example to mark holidays. Called with every rendered
+   * date, including the muted days of the neighbouring months. The classes are added to the built-in
+   * ones; style them from a global stylesheet.
+   */
+  readonly dayClass = input<KuiCalendarDayClass | undefined>(undefined);
+  /**
    * BCP 47 locale tag overriding the app-wide `KUI_LOCALE` default for this instance
    * (month/weekday names and first day of week).
    */
@@ -133,6 +143,7 @@ export class KuiCalendar implements OnInit {
     minDate: this.minDate,
     maxDate: this.maxDate,
     disabledDates: this.disabledDates,
+    dayClass: this.dayClass,
     locale: this.locale,
     messages: this.messages,
     selection: {

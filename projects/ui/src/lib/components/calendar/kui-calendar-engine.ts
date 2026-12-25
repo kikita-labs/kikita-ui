@@ -25,7 +25,11 @@ import {
 import { KuiClock } from '../../utils/kui-clock';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_CHEVRON_LEFT, KUI_GLYPH_CHEVRON_RIGHT } from '../icon/kui-chrome-glyphs';
-import type { KuiCalendarDisabledPredicate, KuiCalendarSize } from './kui-calendar.types';
+import type {
+  KuiCalendarDayClass,
+  KuiCalendarDisabledPredicate,
+  KuiCalendarSize,
+} from './kui-calendar.types';
 import type { KuiCalendarViewOptions } from './kui-calendar-options.interface';
 
 /** One rendered day of the month grid. */
@@ -99,6 +103,9 @@ export interface KuiCalendarEngineOptions {
   readonly minDate: Signal<Date | undefined>;
   readonly maxDate: Signal<Date | undefined>;
   readonly disabledDates: Signal<Date[] | KuiCalendarDisabledPredicate | undefined>;
+
+  /** Extra classes of a day button; only `kui-calendar` provides it. */
+  readonly dayClass?: Signal<KuiCalendarDayClass | undefined>;
   readonly locale: Signal<string | undefined>;
   readonly messages: Signal<Partial<KuiCalendarMessages> | undefined>;
 
@@ -210,6 +217,7 @@ export class KuiCalendarEngine {
     const month = this.viewMonth();
     const firstDayOfWeek = this.localeText().firstDayOfWeek;
     const focused = this.tabStop();
+    const dayClass = this.options.dayClass?.();
 
     const firstOfMonth = new Date(year, month, 1);
     const leading = weekdayIndex(firstOfMonth, firstDayOfWeek);
@@ -232,6 +240,9 @@ export class KuiCalendarEngine {
 
       const selected = this.options.selection.dayState(date);
       cls += selected.classes;
+
+      const extra = dayClass?.(date);
+      if (extra) cls += ` ${extra}`;
 
       cells.push({
         date,

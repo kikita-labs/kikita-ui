@@ -12,3 +12,9 @@ export interface KuiDateRange {
 
 /** Predicate used by the `disabledDates` input on `kui-calendar` / `kui-calendar-range`. */
 export type KuiCalendarDisabledPredicate = (date: Date) => boolean;
+
+/**
+ * Returns the CSS class names, separated by spaces, to add to the day button of `date`, or an empty
+ * string for none. Used by the `dayClass` input on `kui-calendar`.
+ */
+export type KuiCalendarDayClass = (date: Date) => string;
