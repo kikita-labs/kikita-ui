@@ -191,6 +191,19 @@ describe('KuiCombobox', () => {
     expect(document.querySelector('.kui-dropdown')).toBeNull();
   });
 
+  it('leaves Space and Enter to the browser while the list is closed', () => {
+    const input = host.querySelector('input') as HTMLInputElement;
+
+    for (const key of [' ', 'Enter']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      input.dispatchEvent(event);
+      fixture.detectChanges();
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(input.getAttribute('aria-expanded')).toBe('false');
+    }
+  });
+
   it('clears value and query through the suffix action', () => {
     fixture.componentInstance.value.set(fixture.componentInstance.options[0]);
     fixture.detectChanges();

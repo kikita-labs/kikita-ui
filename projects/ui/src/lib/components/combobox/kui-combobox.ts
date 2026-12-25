@@ -223,13 +223,6 @@ export class KuiCombobox<T = unknown>
         this.openDropdown();
         this.focusOption('last', true);
         break;
-      case 'Enter':
-      case ' ':
-        if (!this.dropdownOpen()) {
-          event.preventDefault();
-          this.openDropdown();
-        }
-        break;
       case 'Escape':
         this.field?.getDropdown()?.close();
         break;
