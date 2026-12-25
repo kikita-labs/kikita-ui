@@ -323,7 +323,7 @@ test('switches the Link scope to Russian at runtime', async ({ page }) => {
     labels: { default: string; anchorHost: string };
   };
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(

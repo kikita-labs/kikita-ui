@@ -504,7 +504,7 @@ test('loads the File Upload translation scope in English and Russian', async ({ 
     await expect(error).toBeVisible();
   }
 
-  await page.getByRole('button', { name: 'Switch language to Russian' }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: russian.title, exact: true }),
   ).toBeVisible();

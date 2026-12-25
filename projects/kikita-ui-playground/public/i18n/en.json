@@ -2,7 +2,7 @@
   "playground": {
     "title": "Kikita UI",
     "product": "Playground",
-    "language": "Switch language to Russian",
+    "language": "RU: switch language to Russian",
     "theme": {
       "useLight": "Switch to light theme",
       "useDark": "Switch to dark theme"

@@ -180,7 +180,7 @@ test('loads the Field scope in both languages and updates validation copy', asyn
   expect(localeResponse.ok()).toBeTruthy();
   const translations = await localeResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian' }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: translations.title, exact: true }),
   ).toBeVisible();

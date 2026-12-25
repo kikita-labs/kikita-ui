@@ -509,7 +509,7 @@ test('uses the Russian Dropdown scope for the trigger and option labels', async 
     triggers: { default: string };
   };
 
-  await page.getByRole('button', { name: 'Switch language to Russian' }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian' }).click();
   const example = page.getByRole('group', {
     name: russian.accessibility.default,
     exact: true,

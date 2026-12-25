@@ -308,7 +308,7 @@ test('keeps Slider catalogue copy and consumer-provided tooltip in the active lo
   expect(shellLocaleResponse.ok()).toBeTruthy();
   const shellTranslations = await shellLocaleResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: translations.title, exact: true }),
   ).toBeVisible();

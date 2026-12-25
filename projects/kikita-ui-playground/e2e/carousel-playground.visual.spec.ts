@@ -692,7 +692,7 @@ test('switches the Carousel translation scope without overflow at any width', as
   await expectNoOverflow(page, '320px');
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('#carousel-playground-title')).toHaveText(translations.title);
 

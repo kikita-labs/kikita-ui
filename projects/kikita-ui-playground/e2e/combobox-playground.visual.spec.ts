@@ -230,7 +230,7 @@ test('gates required Signal Forms errors until touched and clears them after sel
   const kui = await loadKuiCatalogue(page, 'ru');
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   const russianExample = page.getByRole('group', {
@@ -357,7 +357,7 @@ test('updates translated labels and selected values after switching to Russian',
 
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   await expect(page.getByRole('heading', { level: 1, name: russian.title })).toBeVisible();

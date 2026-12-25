@@ -611,7 +611,7 @@ test('loads the Russian route scope after switching the shell language', async (
 
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   await expect(

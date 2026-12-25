@@ -53,7 +53,7 @@ test('switches the Breadcrumbs scope to Russian at runtime', async ({ page }) =>
 
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');

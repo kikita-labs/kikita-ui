@@ -78,7 +78,7 @@ test('server renders the Calendar Range route and hydrates its fixed catalogue',
   const russian = await (await page.request.get('/i18n/calendar-range/ru.json')).json();
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
   await expect(page.getByRole('heading', { level: 1, name: russian.title })).toBeVisible();
 });
@@ -434,7 +434,7 @@ test('updates page labels and verifies the Russian calendar month and week', asy
 
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   await expect(page.getByRole('heading', { level: 1, name: russian.title })).toBeVisible();

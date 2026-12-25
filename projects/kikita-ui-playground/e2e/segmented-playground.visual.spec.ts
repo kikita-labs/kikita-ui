@@ -205,7 +205,7 @@ test('loads the Segmented locale scope and updates the accessible group name', a
   expect(localeResponse.ok()).toBeTruthy();
   const translations = await localeResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: translations.title, exact: true }),
   ).toBeVisible();

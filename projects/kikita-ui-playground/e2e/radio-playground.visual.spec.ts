@@ -228,7 +228,7 @@ test('switches Radio labels and Signal Forms errors to Russian at runtime', asyn
   expect(localeResponse.ok()).toBeTruthy();
   const russian = await localeResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(
     page.getByRole('heading', { level: 1, name: russian.title, exact: true }),

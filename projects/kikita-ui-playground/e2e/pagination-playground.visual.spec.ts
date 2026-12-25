@@ -29,8 +29,9 @@ test('server-renders the heading and default navigation, then hydrates and stays
 
   held.release();
 
+  // Page 2 itself, not "Next page": a click that hydration replays late would skip past page 2.
   await expect(async () => {
-    await nav.getByRole('button', { name: 'Next page', exact: true }).click({ timeout: 1_000 });
+    await nav.getByRole('button', { name: /^Page 2/ }).click({ timeout: 1_000 });
     await expect(nav.getByRole('button', { name: 'Page 2, current', exact: true })).toBeVisible({
       timeout: 1_000,
     });
@@ -384,7 +385,7 @@ test('translates page-owned and library text and formats numbers per language', 
   };
   const nbsp = ' ';
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: russian.title })).toBeVisible();
 
   const compact = getGroup(page, russian.labels.compact);

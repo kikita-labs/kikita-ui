@@ -133,7 +133,7 @@ test('switches the component scope to Russian without changing the Skeleton host
 
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   await expect(

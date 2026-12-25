@@ -692,7 +692,7 @@ test('switches the page copy and the library-owned panel strings to Russian', as
     fields: { meetingTime: string };
   } = await response.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(
     page.getByRole('main').getByRole('heading', { level: 1, name: russian.title }),

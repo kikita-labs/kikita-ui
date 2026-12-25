@@ -562,7 +562,9 @@ test('captures actual keyboard focus on the Select control @visual', async ({ pa
 
   await input.focus();
   await page.keyboard.press('Tab');
-  await expect(field.getByRole('button', { name: 'Open options', exact: true })).toBeFocused();
+  // The chevron repeats the control, so it is no tab stop of its own.
+  await expect(input).not.toBeFocused();
+  await expect(field.getByRole('button', { name: 'Open options', exact: true })).not.toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(input).toBeFocused();
   expect(await input.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
@@ -679,7 +681,7 @@ test('switches the Select examples and generated labels to Russian', async ({ pa
     title: string;
   };
 
-  await page.getByRole('button', { name: 'Switch language to Russian' }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian' }).click();
 
   const example = page.getByRole('group', { name: russian.accessibility.default, exact: true });
   await expect(page.getByRole('heading', { name: russian.title, level: 1 })).toBeVisible();

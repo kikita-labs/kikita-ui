@@ -585,7 +585,7 @@ test('keeps the page labels and field names translated in Russian', async ({ pag
   await expect(calendarPanel).toBeHidden();
   await expect(englishInput).toHaveAttribute('aria-expanded', 'false');
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(
     page.getByRole('banner').getByRole('button').filter({ hasText: 'EN' }),

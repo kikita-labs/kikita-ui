@@ -96,7 +96,7 @@ test('updates Checkbox labels when the shell language changes to Russian', async
 
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   await expect(
