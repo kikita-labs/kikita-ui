@@ -1,4 +1,6 @@
+import type { ElementRef } from '@angular/core';
 import {
+  afterNextRender,
   booleanAttribute,
   Component,
   computed,
@@ -6,6 +8,7 @@ import {
   input,
   numberAttribute,
   signal,
+  viewChild,
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
@@ -74,6 +77,7 @@ export class KuiAvatar {
   private readonly avatarDefaults = inject(KuiDefaults).get('avatar');
   private readonly messages = injectKuiMessages('avatar');
   private readonly rootDefaultSize = injectKuiRootSizeDefault<KuiAvatarSize>();
+  private readonly imageEl = viewChild<ElementRef<HTMLImageElement>>('imageEl');
   private readonly failedImageSrc = signal<string | undefined>(undefined);
 
   protected readonly effectiveSize = computed(
@@ -133,6 +137,18 @@ export class KuiAvatar {
   protected readonly skeletonShape = computed<KuiSkeletonShape>(() =>
     this.effectiveShape() === 'circle' ? 'circle' : 'square',
   );
+
+  constructor() {
+    // The error of a server-rendered image can come before hydration adds the listener. An empty size
+    // alone is not proof, an SVG may have none, so the browser is asked to decode the image.
+    afterNextRender(() => {
+      const image = this.imageEl()?.nativeElement;
+      if (!image?.complete || image.naturalWidth > 0 || !image.decode) return;
+
+      const src = this.src();
+      image.decode().catch(() => this.failedImageSrc.set(src));
+    });
+  }
 
   protected onImageError(): void {
     this.failedImageSrc.set(this.src());
