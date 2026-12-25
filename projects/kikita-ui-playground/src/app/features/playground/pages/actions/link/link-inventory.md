@@ -55,7 +55,6 @@ Native pass-through attributes (`href`, `type`, `(click)`) belong to the host, n
 
 ## Discrepancies
 
-- **Library defect (verified in the browser):** a consumer `(click)` handler on a disabled anchor still runs. `KuiLink` cancels the event with `stopImmediatePropagation`, but the consumer listener declared on the same host is registered earlier. The Disabled example counts handler calls; Enter on a programmatically focused disabled anchor (and a dispatched click) raised the anchor counter while navigation stayed blocked. Reproduced by the `test.fixme` "does not run a consumer click handler on a disabled anchor" in `e2e/link-playground.visual.spec.ts`. Not fixed here. The disabled button is unaffected (native `disabled`).
 - The docs sentence "a blocked click handler" was corrected in `docs/link.md`: pointer input never reaches a disabled link, so the handler only guards keyboard and programmatic activation.
 
 - Docs say only inline text roles make sense for a link, but the public `variant` type accepts all eleven `KuiTextVariant` values. No runtime guard exists.

@@ -15,6 +15,7 @@ import {
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { blockKuiClickWhile } from '../../utils/kui-block-click.util';
 import { KuiIcon, type KuiIconName } from '../icon';
 import { KuiText } from '../typography';
 import { KUI_TEXT_IGNORES_DEFAULTS } from '../typography/kui-text-defaults-opt-out.token';
@@ -45,7 +46,6 @@ type KuiLinkEndSlot =
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
     '[attr.tabindex]': 'disabled() ? "-1" : null',
     '[attr.disabled]': 'nativeDisabledAttribute()',
-    '(click)': 'handleClick($event)',
   },
 })
 export class KuiLink {
@@ -121,6 +121,8 @@ export class KuiLink {
   );
 
   constructor() {
+    blockKuiClickWhile(() => this.disabled());
+
     // See KuiButton for why icon/hint DOM mutation is skipped during SSR: it would
     // insert markup the client's hydration pass does not expect and crash it. The client
     // inserts once hydrated instead.
@@ -139,15 +141,6 @@ export class KuiLink {
     effect(() => {
       this.syncExternalHint(this.isExternal(), this.messages().opensInNewTab);
     });
-  }
-
-  protected handleClick(event: Event): void {
-    if (!this.disabled()) {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
   }
 
   private syncStartIcon(

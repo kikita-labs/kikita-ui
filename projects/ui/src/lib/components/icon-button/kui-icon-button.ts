@@ -17,6 +17,7 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { blockKuiClickWhile } from '../../utils/kui-block-click.util';
 import type { KuiButtonAppearance, KuiButtonShape } from '../button';
 import { KuiIcon, type KuiIconName } from '../icon';
 
@@ -33,7 +34,6 @@ import { KuiIcon, type KuiIconName } from '../icon';
     '[attr.aria-busy]': 'loading() ? "true" : null',
     '[attr.disabled]': 'nativeDisabledAttribute()',
     '[attr.tabindex]': 'isDisabled() ? "-1" : null',
-    '(click)': 'handleClick($event)',
   },
 })
 export class KuiIconButton {
@@ -91,6 +91,8 @@ export class KuiIconButton {
   );
 
   constructor() {
+    blockKuiClickWhile(() => this.isDisabled());
+
     // See KuiButton for why this DOM mutation must not run during SSR.
     if (!this.isBrowser) {
       return;
@@ -107,15 +109,6 @@ export class KuiIconButton {
         this.hideLoader();
       }
     });
-  }
-
-  protected handleClick(event: Event): void {
-    if (!this.isDisabled()) {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
   }
 
   private showLoader(size: KuiSize, label: string): void {
