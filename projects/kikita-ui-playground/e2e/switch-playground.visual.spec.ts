@@ -259,3 +259,21 @@ test('fits desktop, tablet, and 320px and captures each catalogue section on mob
     page.getByRole('group', { name: 'Switch field examples', exact: true }),
   ).toHaveScreenshot('switch-field-320.png');
 });
+
+test('keeps the thumb of a checked Switch inside the track in a right-to-left page', async ({
+  page,
+}) => {
+  const control = page.locator('#switch-default');
+  const thumbShift = (): Promise<number> =>
+    control.evaluate((element) => {
+      for (const animation of element.getAnimations({ subtree: true })) animation.finish();
+      return new DOMMatrix(getComputedStyle(element, '::before').transform).e;
+    });
+
+  await control.evaluate((element: HTMLInputElement) => (element.checked = true));
+  const shift = await thumbShift();
+  expect(shift).toBeGreaterThan(0);
+
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+  expect(await thumbShift()).toBe(-shift);
+});

@@ -263,6 +263,12 @@
     );
   }
 
+  .kui-switch:dir(rtl):checked::before {
+    transform: translateX(
+      calc(-1 * var(--kui-switch-thumb-translate, var(--_kui-switch-thumb-translate, 16px)))
+    );
+  }
+
   .kui-switch:active {
     transform: scale(0.97);
   }
