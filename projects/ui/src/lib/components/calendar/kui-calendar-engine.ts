@@ -277,7 +277,7 @@ export class KuiCalendarEngine {
         this.options.viewDate.set(new Date(this.viewYear(), idx, 1));
         this.view.set('days');
         this.focusActiveDay();
-        this.liveAnnounce.set(this.monthYearLabel(this.viewYear(), idx));
+        this.liveAnnounce.set(this.headerLabel());
       },
     }));
   });
@@ -296,6 +296,7 @@ export class KuiCalendarEngine {
         this.options.viewDate.set(new Date(year, this.viewMonth(), 1));
         this.view.set('months');
         this.focusActiveDay();
+        this.liveAnnounce.set(this.headerLabel());
       },
     }));
   });
@@ -376,6 +377,7 @@ export class KuiCalendarEngine {
     this.view.set('days');
     this.options.viewDate.set(startOfMonth(this.today()));
     this.focusedDate.set(this.today());
+    this.liveAnnounce.set(this.headerLabel());
   }
 
   onGridKeyDown(event: KeyboardEvent): void {
@@ -474,11 +476,13 @@ export class KuiCalendarEngine {
     } else {
       viewDate.set(new Date(this.viewYear() + direction * 10, this.viewMonth(), 1));
     }
+    this.liveAnnounce.set(this.headerLabel());
   }
 
   private moveFocus(date: Date): void {
     if (date.getMonth() !== this.viewMonth() || date.getFullYear() !== this.viewYear()) {
       this.options.viewDate.set(startOfMonth(date));
+      this.liveAnnounce.set(this.headerLabel());
     }
     this.focusedDate.set(date);
   }

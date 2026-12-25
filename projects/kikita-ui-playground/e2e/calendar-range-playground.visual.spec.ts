@@ -487,9 +487,7 @@ test('moves DOM focus to the next day when an arrow key is pressed', async ({ pa
   await expect(grid.locator('.kui-calendar-day').filter({ hasText: /^15$/ })).toBeFocused();
 });
 
-test.fixme('announces the new month when the Next month button is used', async ({ page }) => {
-  // Library gap: docs/calendar-range.md says month and year changes use an aria-live region, but
-  // only picking a month from the month grid writes to it.
+test('announces the new month when the Next month button is used', async ({ page }) => {
   const example = group(page, sections[0].name);
 
   await expectBrowserLocaleWeek(example);

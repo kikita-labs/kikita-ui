@@ -301,4 +301,15 @@ describe('KuiCalendar', () => {
     fixture.detectChanges();
     expect(title()).toContain('February 2021');
   });
+
+  it('announces the month shown by the navigation buttons', () => {
+    const fixture = TestBed.createComponent(CalendarInitialValueHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    (element.querySelectorAll('.kui-calendar-header button')[2] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(element.querySelector('[aria-live]')?.textContent).toBe('June 2026');
+  });
 });
