@@ -83,6 +83,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Stacked Bar Chart treats the missing values of a short series as gaps instead of throwing.
 - Date fields accept their own text in locales whose numeric date contains a word, such as `15.05.2020 г.` in Bulgarian.
 - Pagination, Carousel, Media Viewer, Select and Time Picker controls no longer submit the form around them.
+- Selected options, tree rows, table checkboxes, calendar ranges, carousel dots, avatar status, viewer thumbnails and toast progress stay visible in forced colors.
 
 ## [2.1.0] - 2026-12-25
 

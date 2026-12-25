@@ -129,5 +129,90 @@
       border-color: Highlight;
       color: Highlight;
     }
+
+    /* Selected options, tree rows and the active command */
+    :root .kui-listbox-option--selected,
+    :root .kui-tree-row[aria-selected='true'],
+    :root .kui-command__item--active {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    :root .kui-listbox-option--selected .kui-listbox-check {
+      background-color: HighlightText;
+    }
+
+    :root .kui-command__item--active .kui-command__item-label {
+      color: HighlightText;
+    }
+
+    /* Table row checkbox */
+    :root .kui-table__cb:is(:checked, :indeterminate) {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+
+    :root .kui-table__cb:checked::after {
+      border-color: HighlightText;
+    }
+
+    :root .kui-table__cb:indeterminate::after {
+      background-color: HighlightText;
+    }
+
+    /* Calendar range */
+    :root .kui-calendar-day:is(.kui-calendar-day--range-start, .kui-calendar-day--range-end),
+    :root .kui-calendar-day--range-middle,
+    :root
+      .kui-calendar-day:is(
+        .kui-calendar-day--range-start,
+        .kui-calendar-day--range-middle,
+        .kui-calendar-day--range-end
+      )
+      .kui-calendar-day-inner {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    /* Carousel dots */
+    :root .kui-carousel__dot {
+      background-color: GrayText;
+    }
+
+    :root .kui-carousel__dot[data-kui-selected] {
+      background-color: Highlight;
+    }
+
+    /* Avatar status: the accessible name carries the word, an offline dot is hollow. */
+    :root .kui-avatar__status {
+      background-color: CanvasText;
+    }
+
+    :root .kui-avatar__status[data-kui-status='online'] {
+      background-color: Highlight;
+    }
+
+    :root .kui-avatar__status[data-kui-status='away'] {
+      background-color: GrayText;
+    }
+
+    :root .kui-avatar__status[data-kui-status='offline'] {
+      border-color: CanvasText;
+      background-color: Canvas;
+    }
+
+    /* Media Viewer thumbnails */
+    :root .kui-media-viewer__thumb {
+      border-color: Canvas;
+    }
+
+    :root .kui-media-viewer__thumb--active {
+      border-color: Highlight;
+    }
+
+    /* Toast progress */
+    :root .kui-toast-progress {
+      background-color: Highlight;
+    }
   }
 }
