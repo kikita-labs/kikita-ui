@@ -85,6 +85,36 @@ describe('KuiDatePicker', () => {
     return host.querySelector('input') as HTMLInputElement;
   }
 
+  it('keeps text typed before the cleared value is rendered', () => {
+    const input = host.querySelector('input') as HTMLInputElement;
+    fixture.componentInstance.value.set(new Date(2026, 4, 20));
+    fixture.detectChanges();
+
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.value = '1';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBeNull();
+    expect(input.value).toBe('1');
+  });
+
+  it('replaces unreadable text when the value changes from outside', () => {
+    const input = host.querySelector('input') as HTMLInputElement;
+    fixture.componentInstance.value.set(new Date(2026, 4, 20));
+    fixture.detectChanges();
+
+    input.value = '1';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(input.value).toBe('1');
+
+    fixture.componentInstance.value.set(null);
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+  });
+
   it('opens the popover with a role of dialog, not listbox', () => {
     clickInput(getInput());
     fixture.detectChanges();

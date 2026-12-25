@@ -255,6 +255,9 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
 
     effect(() => {
       const value = this.value();
+      // Text typed since the value changed is newer than the value and must stay.
+      if (untracked(this.parseFailed)) return;
+
       this.writeNativeValue(value ? formatKuiDate(value, this.layout()) : '');
     });
 

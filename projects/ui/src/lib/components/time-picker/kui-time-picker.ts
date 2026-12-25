@@ -9,6 +9,7 @@ import {
   input,
   model,
   output,
+  untracked,
   ViewContainerRef,
 } from '@angular/core';
 import type {
@@ -323,6 +324,9 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
 
     effect(() => {
       const value = this.value();
+      // Text typed since the value changed is newer than the value and must stay.
+      if (untracked(this.parseFailed)) return;
+
       this.writeNativeValue(
         value
           ? formatDisplayTime(
