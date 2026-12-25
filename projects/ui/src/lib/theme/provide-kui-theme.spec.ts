@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { PLATFORM_ID } from '@angular/core';
+import { CSP_NONCE, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -25,6 +25,15 @@ describe('provideKuiTheme', () => {
     const styles = themeStyles();
     expect(styles).toHaveLength(1);
     expect(styles[0].textContent).toContain('--kui-');
+  });
+
+  it('puts the CSP nonce of the application on the style element', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: CSP_NONCE, useValue: 'abc123' }, provideKuiTheme()],
+    });
+    TestBed.inject(DOCUMENT);
+
+    expect(themeStyles()[0].getAttribute('nonce')).toBe('abc123');
   });
 
   it('installs the style on the server platform so the first HTML is themed', () => {
