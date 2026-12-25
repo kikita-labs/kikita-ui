@@ -26,6 +26,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Time Picker: an hour or minute stays selectable while some time in it is allowed (`minTime` 09:30 no longer disables hour 9 and every minute of an empty picker). A pick moves the smaller fields to the nearest allowed value.
 - Time Picker "Now" respects `hourStep` and the disabled hours, minutes and seconds, and writes the value once.
 - Time Picker in the 12-hour format reads a typed `00:30` as 12:30 AM instead of rejecting it.
+- Table orders `Date` values by time and text by the library locale instead of the browser default.
 
 ## [2.1.0] - 2026-12-25
 

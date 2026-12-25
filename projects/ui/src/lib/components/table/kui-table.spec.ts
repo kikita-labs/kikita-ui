@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { provideKuiLocale } from '../../i18n';
 import { KuiCell } from './kui-cell';
 import { KuiRow } from './kui-row';
 import { KuiSelectCell } from './kui-select-cell';
@@ -180,5 +181,50 @@ describe('KuiTable', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.selected).toEqual([fixture.componentInstance.rows[0]]);
+  });
+
+  it('sorts dates by time and text by the library locale', () => {
+    @Component({
+      imports: [KuiTable, KuiTh],
+      providers: [provideKuiLocale('sv-SE')],
+      template: `<table kuiTable #table="kuiTable" [data]="rows">
+        <thead>
+          <tr>
+            <th kuiTh sortKey="date">Date</th>
+            <th kuiTh sortKey="name">Name</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.sortedData(); track row) {
+            <tr>
+              <td>{{ row.id }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>`,
+    })
+    class DateHost {
+      readonly rows = [
+        { id: 1, date: new Date(2024, 0, 5), name: 'Zeta' },
+        { id: 2, date: new Date(2024, 0, 2), name: '\u00c4rla' },
+        { id: 3, date: new Date(2024, 0, 6), name: 'Alva' },
+        { id: 4, date: new Date(2024, 0, 1), name: 'Bo' },
+      ];
+    }
+
+    TestBed.configureTestingModule({ imports: [DateHost] });
+    const fixture = TestBed.createComponent(DateHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const buttons = element.querySelectorAll<HTMLButtonElement>('.kui-th__sort-button');
+    const ids = () => [...element.querySelectorAll('td')].map((cell) => cell.textContent).join('');
+
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(ids()).toBe('4213');
+
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(ids()).toBe('3412');
   });
 });

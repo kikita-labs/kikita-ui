@@ -4,6 +4,7 @@ import { computed, Directive, inject, InjectionToken, input, signal } from '@ang
 import { outputFromObservable } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 
+import { KuiI18n } from '../../i18n/kui-i18n';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
@@ -11,14 +12,6 @@ import type { KuiActiveSortState, KuiSortState } from './types';
 
 /** Injection token used by table child directives to access their parent table state. */
 export const KUI_TABLE_CTX = new InjectionToken<KuiTable>('KuiTableContext');
-
-function defaultCompare(a: unknown, b: unknown): number {
-  if (a == null && b == null) return 0;
-  if (a == null) return -1;
-  if (b == null) return 1;
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b));
-}
 
 @Directive({
   selector: 'table[kuiTable]',
@@ -43,6 +36,7 @@ export class KuiTable<T = unknown> {
   readonly selectionChange = outputFromObservable(this._selectionChange$);
   readonly sortChange = outputFromObservable(this._sortChange$);
 
+  private readonly i18n = inject(KuiI18n);
   private readonly comparatorMap = new Map<string, (a: T, b: T) => number>();
   private readonly _sortState = signal<KuiSortState>(null);
   private readonly _selectedItems = signal<Set<T>>(new Set());
@@ -61,7 +55,7 @@ export class KuiTable<T = unknown> {
     return [...rows].sort((a, b) => {
       const result = comp
         ? comp(a, b)
-        : defaultCompare(
+        : this.compareValues(
             (a as Record<string, unknown>)[state.key],
             (b as Record<string, unknown>)[state.key],
           );
@@ -127,5 +121,19 @@ export class KuiTable<T = unknown> {
     if (this._sortChange$.observed) {
       this._sortChange$.next(next);
     }
+  }
+
+  /** Orders numbers and dates by value, everything else as text of the current locale. */
+  private compareValues(a: unknown, b: unknown): number {
+    if (a == null && b == null) return 0;
+    if (a == null) return -1;
+    if (b == null) return 1;
+    if (typeof a === 'number' && typeof b === 'number') return a - b;
+    if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
+
+    const locale = this.i18n.locale();
+    const collator = this.i18n.cached(`table:${locale}`, () => new Intl.Collator(locale));
+
+    return collator.compare(String(a), String(b));
   }
 }

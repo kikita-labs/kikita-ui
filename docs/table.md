@@ -78,6 +78,9 @@ When `(sortChange)` is not observed, `kuiTable` sorts `data` locally. When
 `(sortChange)` is observed, `kuiTable` emits sort state and leaves row ordering
 to the parent. The clear state emits `null`.
 
+Without a `comparator`, numbers and `Date` values are ordered by value and everything else as text
+of the current library locale. Empty values come first in ascending order.
+
 ## Selection
 
 `th[kuiSelectTh]` renders a native checkbox for select-all / indeterminate
