@@ -13,7 +13,7 @@ import type { KuiMenuItemAppearance } from './kui-menu-item-appearance.type';
     '[attr.id]': 'itemId',
     '[attr.aria-disabled]': 'disabled() || null',
     '[attr.disabled]': 'isButton() && disabled() ? "" : null',
-    '[attr.tabindex]': 'disabled() ? "-1" : "-1"',
+    tabindex: '-1',
     '[attr.data-kui-appearance]': 'appearance()',
     '[class.kui-menu-item--disabled]': 'disabled()',
   },

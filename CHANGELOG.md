@@ -22,6 +22,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A `messages` input on Avatar, Avatar Group, Combobox, Link, Number Input, OTP Input, Select, Splitter, Stepper, Table and Tabs.
 - The bar, line, scatter and donut charts have a `pointClick` output with the chosen bar, point or slice (a click, a tap, Enter or Space), and a `tableToggle` input and default that hides the Table button.
 
+### Changed
+
+- Select, Combobox, Date Picker and Time Picker share one implementation of their dropdown, clear button and touch reporting, and the dialog and the drawer share their closing logic. The public API is unchanged.
+
 ### Fixed
 
 - Date Picker and Time Picker: deleting the text by hand sets `value` to `null` instead of keeping the old value. Unreadable text still keeps the last valid value, and now adds a `kuiDate` or `kuiTime` parse error to the bound Signal Forms field, so the form is invalid.

@@ -2,19 +2,12 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import type { ComponentPortal } from '@angular/cdk/portal';
 import { CdkPortalOutlet } from '@angular/cdk/portal';
 import type { ComponentRef, ElementRef } from '@angular/core';
-import {
-  Component,
-  EventEmitter,
-  inject,
-  signal,
-  viewChild,
-  ViewEncapsulation,
-} from '@angular/core';
+import { Component, inject, signal, viewChild, ViewEncapsulation } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
-import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import { kuiIdFactory } from '../../utils/kui-id.util';
+import { attachKuiModalContent, createKuiModal } from '../../utils/kui-modal.util';
 import { injectKuiSurfaceTitle } from '../../utils/kui-surface-title.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_X } from '../icon/kui-chrome-glyphs';
@@ -58,8 +51,6 @@ export class KuiDialogContainer {
   private readonly backdrop = viewChild.required<ElementRef<HTMLElement>>('backdrop');
   private readonly dialogPanel = viewChild.required<ElementRef<HTMLElement>>('dialogPanel');
 
-  protected readonly isClosing = signal(false);
-
   /** @internal Set by the service after the component is created. */
   _size: KuiDialogSize = 'md';
   /** @internal Set by the service after the component is created. */
@@ -69,27 +60,24 @@ export class KuiDialogContainer {
   /** @internal Set via `_closable.set()` by the service after the component is created. */
   readonly _closable = signal(true);
 
-  private _closeResult: unknown;
-  private _backdropPointerDownOnBackdrop = false;
+  private readonly modal = createKuiModal({
+    element: () => this.backdrop().nativeElement,
+    closeOnBackdrop: () => this._dismissable,
+  });
+
+  protected readonly isClosing = this.modal.isClosing;
+  protected readonly onBackdropPointerDown = this.modal.onBackdropPointerDown;
+  protected readonly onBackdropClick = this.modal.onBackdropClick;
 
   /** Emits the close result after the exit animation finishes. */
-  readonly closed = new EventEmitter<unknown>();
+  readonly closed = this.modal.closed;
 
-  constructor() {
-    finishKuiExit({
-      isClosing: this.isClosing,
-      element: () => this.backdrop().nativeElement,
-      finish: () => this.closed.emit(this._closeResult),
-    });
-  }
+  /** Begin the close animation; `closed` emits after it. */
+  readonly close = this.modal.close;
 
   /** Attach the user-provided dialog component inside the panel. */
   attachContent<T>(portal: ComponentPortal<T>): ComponentRef<T> {
-    const ref = this.portalOutlet().attachComponentPortal(portal);
-    // The component host element is a flex item of .kui-dialog.
-    // display:contents removes it from layout so header/body/footer become
-    // direct flex children and max-height + overflow-y:auto work correctly.
-    (ref.location.nativeElement as HTMLElement).style.display = 'contents';
+    const ref = attachKuiModalContent(this.portalOutlet(), portal);
     // Content is rendered synchronously by this point. If the projected content
     // already brings its own `.kui-dialog-close` (older manual markup), skip the
     // auto-rendered one instead of showing two close buttons. Scoped to the
@@ -101,23 +89,5 @@ export class KuiDialogContainer {
     }
     this.followTitle(this.dialogPanel().nativeElement);
     return ref;
-  }
-
-  /** Begin the close animation; `closed` emits after it. */
-  close(result?: unknown): void {
-    if (this.isClosing()) return;
-    this._closeResult = result;
-    this.isClosing.set(true);
-  }
-
-  protected onBackdropPointerDown(event: PointerEvent): void {
-    this._backdropPointerDownOnBackdrop = event.target === event.currentTarget;
-  }
-
-  protected onBackdropClick(): void {
-    const startedOnBackdrop = this._backdropPointerDownOnBackdrop;
-    this._backdropPointerDownOnBackdrop = false;
-
-    if (startedOnBackdrop && this._dismissable) this.close();
   }
 }

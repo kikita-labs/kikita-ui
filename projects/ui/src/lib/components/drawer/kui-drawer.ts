@@ -6,6 +6,7 @@ import { inject, Injector, Service } from '@angular/core';
 
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { getFocusableElement } from '../../utils/kui-focusable-element.util';
+import { connectKuiModal } from '../../utils/kui-modal.util';
 import type { KuiDrawerConfig } from './kui-drawer.types';
 import { KuiDrawerContainer } from './kui-drawer-container';
 import type { KuiDrawerContext, KuiDrawerHost } from './kui-drawer-context.token';
@@ -72,20 +73,12 @@ export class KuiDrawer {
     container._closeOnBackdropClick = closeOnBackdropClick;
     container._closable.set(closable);
 
-    container.closed.subscribe((result) => {
-      overlayRef.detach();
-      overlayRef.dispose();
-      if (previouslyFocused?.isConnected) {
-        previouslyFocused.focus();
-      }
-      ref._complete(result as TResult | undefined);
-    });
-
-    overlayRef.keydownEvents().subscribe((event: KeyboardEvent) => {
-      if (event.key === 'Escape' && closeOnEscape) {
-        event.stopPropagation();
-        container?.close();
-      }
+    connectKuiModal({
+      overlayRef,
+      container,
+      closeOnEscape,
+      returnFocusTo: previouslyFocused,
+      finish: (result) => ref._complete(result as TResult | undefined),
     });
 
     container.attachContent(

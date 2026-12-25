@@ -21,8 +21,8 @@ import type { KuiSelectMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { createKuiFieldWiring } from '../../utils/kui-field-control-wiring.util';
 import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
+import { createKuiFieldDropdown } from '../field/kui-field-dropdown.util';
 import { KUI_FIELD } from '../field/kui-field-host.token';
-import { emitKuiFieldTouch } from '../field/kui-field-touch.util';
 import type { KuiOptionContext } from '../field/kui-option-context.token';
 import type { KuiSelectChipItem } from './kui-select-input-suffix';
 import { KuiSelectInputSuffix } from './kui-select-input-suffix';
@@ -143,13 +143,25 @@ export class KuiSelect<T = unknown>
   private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef);
   private readonly vcr = inject(ViewContainerRef);
   private readonly field = inject(KUI_FIELD, { optional: true });
-  private readonly fieldDefaults = inject(KuiDefaults).get('field');
   private readonly selectDefaults = inject(KuiDefaults).get('select');
 
-  protected readonly dropdownOpen = computed(() => this.field?.getDropdown()?.isOpen() ?? false);
-  protected readonly dropdownPanelId = computed(() =>
-    this.dropdownOpen() ? (this.field?.getDropdown()?.getPanelId() ?? null) : null,
-  );
+  private readonly dropdown = createKuiFieldDropdown({
+    field: this.field,
+    disabled: this.disabled,
+    readonly: this.readonly,
+    clearable: this.clearable,
+    keyClearable: () => this.selectDefaults()?.clearable,
+    clearableFallback: false,
+    hasValue: () => this.hasValue(),
+    touch: () => this.touch.emit(),
+  });
+
+  protected readonly dropdownOpen = this.dropdown.isOpen;
+  protected readonly dropdownPanelId = this.dropdown.panelId;
+  protected readonly effectiveClearable = this.dropdown.clearable;
+  protected readonly showClear = this.dropdown.showClear;
+  protected readonly handleClick = this.dropdown.onClick;
+  protected readonly handlePointerdown = this.dropdown.onPointerdown;
   private readonly wiring = createKuiFieldWiring({
     field: this.field,
     id: this.id,
@@ -161,24 +173,12 @@ export class KuiSelect<T = unknown>
   protected readonly ariaRequired = this.wiring.ariaRequired;
   protected readonly effectiveInvalid = this.wiring.invalid;
 
-  protected readonly effectiveClearable = computed(() => {
-    const own = this.clearable();
-    if (own !== undefined) return own;
-    if (this.selectDefaults()?.clearable !== undefined) return this.selectDefaults()!.clearable!;
-    if (this.fieldDefaults()?.clearable !== undefined) return this.fieldDefaults()!.clearable!;
-    return false;
-  });
-
   protected readonly selectedValues = computed<readonly T[]>(() => {
     const current = this.value();
     return Array.isArray(current) ? current : current == null ? [] : [current as T];
   });
 
   protected readonly hasValue = computed(() => this.selectedValues().length > 0);
-
-  protected readonly showClear = computed(
-    () => this.effectiveClearable() && this.hasValue() && !this.disabled() && !this.readonly(),
-  );
 
   protected readonly effectivePlaceholder = computed(() =>
     this.multiple() && this.hasValue() ? '' : this.placeholder(),
@@ -239,7 +239,6 @@ export class KuiSelect<T = unknown>
 
   private _keyboardOpened = false;
   private _wasOpen = false;
-  private pointerStartedOnInput = false;
   private readonly suffixRef: ComponentRef<KuiSelectInputSuffix>;
 
   constructor() {
@@ -271,12 +270,6 @@ export class KuiSelect<T = unknown>
     });
 
     effect(() => {
-      this.field?.setSelectDisabled(this.disabled() || this.readonly());
-    });
-
-    emitKuiFieldTouch({ field: this.field, touch: () => this.touch.emit() });
-
-    effect(() => {
       const dropdown = this.field?.getDropdown();
       if (!dropdown) return;
       const isOpen = dropdown.isOpen();
@@ -301,24 +294,12 @@ export class KuiSelect<T = unknown>
     });
 
     this.suffixRef.instance.toggled.subscribe(() => {
-      this.toggleDropdown();
+      this.dropdown.toggle();
     });
   }
 
-  protected handleClick(e: MouseEvent): void {
-    e.stopPropagation();
-    if (this.disabled() || this.readonly()) return;
-    if (!this.pointerStartedOnInput) return;
-    this.pointerStartedOnInput = false;
-    this.toggleDropdown();
-  }
-
-  protected handlePointerdown(): void {
-    this.pointerStartedOnInput = true;
-  }
-
   protected handleKeydown(e: KeyboardEvent): void {
-    if (this.disabled() || this.readonly()) return;
+    if (this.dropdown.locked()) return;
     const dropdown = this.field?.getDropdown();
     if (!dropdown) return;
 
@@ -327,17 +308,17 @@ export class KuiSelect<T = unknown>
         e.preventDefault();
         this._keyboardOpened = true;
         dropdown.open();
-        this.focusOption(e.key === 'ArrowUp' ? 'last' : 'first', true);
+        setTimeout(() => this.dropdown.focusOption(e.key === 'ArrowUp' ? 'last' : 'first'));
       }
     } else {
       switch (e.key) {
         case 'ArrowDown':
           e.preventDefault();
-          this.focusOption('first', false);
+          this.dropdown.focusOption('first');
           break;
         case 'ArrowUp':
           e.preventDefault();
-          this.focusOption('last', false);
+          this.dropdown.focusOption('last');
           break;
         case 'Tab':
           dropdown.close();
@@ -346,37 +327,16 @@ export class KuiSelect<T = unknown>
     }
   }
 
-  private focusOption(which: 'first' | 'last', useTimeout: boolean): void {
-    const fn = () => {
-      const panel = this.field?.getDropdown()?.getPanel();
-      const opts = panel?.querySelectorAll<HTMLElement>(
-        '.kui-listbox-option:not(.kui-listbox-option--disabled)',
-      );
-      if (!opts?.length) return;
-      (which === 'last' ? opts[opts.length - 1] : opts[0]).focus();
-    };
-    if (useTimeout) setTimeout(fn, 0);
-    else fn();
-  }
-
   private removeValue(value: unknown): void {
-    if (!this.multiple() || this.disabled() || this.readonly()) return;
+    if (!this.multiple() || this.dropdown.locked()) return;
     this.value.set(this.selectedValues().filter((item) => item !== value));
   }
 
   private clearValue(): void {
-    if (this.disabled() || this.readonly()) return;
+    if (this.dropdown.locked()) return;
     this.value.set(this.multiple() ? [] : null);
-    this.field?.getDropdown()?.close();
+    this.dropdown.close();
     this.el.nativeElement.focus();
-  }
-
-  private toggleDropdown(): void {
-    if (this.disabled() || this.readonly()) return;
-    const dropdown = this.field?.getDropdown();
-    if (!dropdown) return;
-    this.el.nativeElement.focus();
-    dropdown.toggle();
   }
 
   private shouldRestoreFocus(): boolean {
@@ -399,6 +359,5 @@ export class KuiSelect<T = unknown>
 
   ngOnDestroy(): void {
     this.field?.registerSelectContext(null);
-    this.field?.setSelectDisabled(false);
   }
 }

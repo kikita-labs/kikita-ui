@@ -6,6 +6,7 @@ import { inject, Injector, Service } from '@angular/core';
 
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { getFocusableElement } from '../../utils/kui-focusable-element.util';
+import { connectKuiModal } from '../../utils/kui-modal.util';
 import type { KuiDialogConfig } from './kui-dialog.types';
 import { KuiDialogContainer } from './kui-dialog-container';
 import type { KuiDialogContext, KuiDialogHost } from './kui-dialog-context.token';
@@ -69,20 +70,12 @@ export class KuiDialog {
     container._dismissable = dismissable;
     container._closable.set(closable);
 
-    container.closed.subscribe((result) => {
-      overlayRef.detach();
-      overlayRef.dispose();
-      if (previouslyFocused?.isConnected) {
-        previouslyFocused.focus();
-      }
-      ref._complete(result as TResult | undefined);
-    });
-
-    overlayRef.keydownEvents().subscribe((e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dismissable) {
-        e.stopPropagation();
-        container?.close();
-      }
+    connectKuiModal({
+      overlayRef,
+      container,
+      closeOnEscape: dismissable,
+      returnFocusTo: previouslyFocused,
+      finish: (result) => ref._complete(result as TResult | undefined),
     });
 
     container.attachContent(
