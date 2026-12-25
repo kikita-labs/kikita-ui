@@ -20,6 +20,7 @@ import type {
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { createKuiFieldWiring } from '../../utils/kui-field-control-wiring.util';
 import { KUI_FIELD } from '../field/kui-field-host.token';
+import { emitKuiFieldTouch } from '../field/kui-field-touch.util';
 import type { KuiOptionContext } from '../field/kui-option-context.token';
 import type { KuiSelectChipItem } from './kui-select-input-suffix';
 import { KuiSelectInputSuffix } from './kui-select-input-suffix';
@@ -100,7 +101,7 @@ export class KuiSelect<T = unknown>
   readonly errors = input<readonly WithOptionalFieldTree<ValidationError>[]>([]);
   /** Whether the control has been touched. Set by `[formField]`. */
   readonly touched = input(false, { transform: booleanAttribute });
-  /** Emitted when the dropdown closes; marks the control as touched in the form system. */
+  /** Emitted when the dropdown closes or focus leaves the control; marks the control as touched in the form system. */
   readonly touch = output<void>();
   /** Explicit id override. If omitted inside `kui-field`, the field id is used. */
   readonly id = input<string | undefined>();
@@ -259,13 +260,14 @@ export class KuiSelect<T = unknown>
       this.field?.setSelectDisabled(this.disabled() || this.readonly());
     });
 
+    emitKuiFieldTouch({ field: this.field, touch: () => this.touch.emit() });
+
     effect(() => {
       const dropdown = this.field?.getDropdown();
       if (!dropdown) return;
       const isOpen = dropdown.isOpen();
 
       if (this._wasOpen && !isOpen) {
-        this.touch.emit();
         if (this._keyboardOpened && this.shouldRestoreFocus()) {
           this._keyboardOpened = false;
           this.el.nativeElement.focus();

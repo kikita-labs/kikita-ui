@@ -32,6 +32,7 @@ import { createKuiFieldWiring } from '../../utils/kui-field-control-wiring.util'
 import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
 import type { KuiCalendar } from '../calendar/kui-calendar';
 import { KUI_FIELD } from '../field/kui-field-host.token';
+import { emitKuiFieldTouch } from '../field/kui-field-touch.util';
 import { KuiDatePickerInputAffix } from './kui-date-picker-input-affix';
 
 /**
@@ -112,7 +113,7 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   readonly errors = input<readonly WithOptionalFieldTree<ValidationError>[]>([]);
   /** Whether the control has been touched. Set by `[formField]`. */
   readonly touched = input(false, { transform: booleanAttribute });
-  /** Emitted when the popover closes; marks the control as touched in the form system. */
+  /** Emitted when the popover closes or focus leaves the control; marks the control as touched in the form system. */
   readonly touch = output<void>();
   /** Explicit id override. If omitted inside `kui-field`, the field id is used. */
   readonly id = input<string | undefined>();
@@ -166,7 +167,6 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   });
 
   private readonly affixRef: ComponentRef<KuiDatePickerInputAffix>;
-  private wasOpen = false;
   private pointerStartedOnInput = false;
   /**
    * The typed text, kept in step with `value`. Empty text sets `null`; unreadable text keeps the
@@ -272,17 +272,7 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
       this.field?.setSelectDisabled(this.disabled() || this.readonly());
     });
 
-    effect(() => {
-      const dropdown = this.field?.getDropdown();
-      if (!dropdown) return;
-      const isOpen = dropdown.isOpen();
-
-      if (this.wasOpen && !isOpen) {
-        this.touch.emit();
-      }
-
-      this.wasOpen = isOpen;
-    });
+    emitKuiFieldTouch({ field: this.field, touch: () => this.touch.emit() });
 
     // Auto-wire a paired `kui-calendar` found as a sibling inside the same `kui-field` (see
     // the class doc). Push effects mirror this directive's own `value`/`viewDate` into the

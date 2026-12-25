@@ -21,6 +21,7 @@ import { KuiDefaults } from '../../providers/kui-defaults';
 import { createKuiFieldWiring } from '../../utils/kui-field-control-wiring.util';
 import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
 import { KUI_FIELD } from '../field/kui-field-host.token';
+import { emitKuiFieldTouch } from '../field/kui-field-touch.util';
 import type { KuiOptionContext } from '../field/kui-option-context.token';
 import { KuiComboboxInputSuffix } from './kui-combobox-input-suffix';
 import type { KuiComboboxMode } from './kui-combobox-mode.type';
@@ -88,7 +89,7 @@ export class KuiCombobox<T = unknown>
   readonly errors = input<readonly WithOptionalFieldTree<ValidationError>[]>([]);
   /** Whether the control has been touched. Set by `[formField]`. */
   readonly touched = input(false, { transform: booleanAttribute });
-  /** Emitted when the dropdown closes; marks the control as touched in the form system. */
+  /** Emitted when the dropdown closes or focus leaves the control; marks the control as touched in the form system. */
   readonly touch = output<void>();
   /** Explicit id override. If omitted inside `kui-field`, the field id is used. */
   readonly id = input<string | undefined>();
@@ -112,7 +113,6 @@ export class KuiCombobox<T = unknown>
   private readonly fieldDefaults = inject(KuiDefaults).get('field');
   private readonly comboboxDefaults = inject(KuiDefaults).get('combobox');
   private readonly suffixRef: ComponentRef<KuiComboboxInputSuffix>;
-  private wasOpen = false;
   private pointerStartedOnInput = false;
 
   protected readonly dropdownOpen = computed(() => this.field?.getDropdown()?.isOpen() ?? false);
@@ -175,17 +175,7 @@ export class KuiCombobox<T = unknown>
       this.field?.setSelectDisabled(this.disabled() || this.readonly());
     });
 
-    effect(() => {
-      const dropdown = this.field?.getDropdown();
-      if (!dropdown) return;
-      const isOpen = dropdown.isOpen();
-
-      if (this.wasOpen && !isOpen) {
-        this.touch.emit();
-      }
-
-      this.wasOpen = isOpen;
-    });
+    emitKuiFieldTouch({ field: this.field, touch: () => this.touch.emit() });
 
     this.suffixRef.instance.cleared.subscribe(() => this.clear());
     this.suffixRef.instance.toggled.subscribe(() => this.toggleDropdown());

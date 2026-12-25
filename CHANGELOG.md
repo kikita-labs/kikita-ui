@@ -50,6 +50,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Tabs whose values have no Latin letters no longer share one id, so `aria-controls` points at the right panel.
 - Tabs and Segmented can be reached with Tab while nothing is selected.
 - Segmented arrow keys, Home and End skip disabled segments.
+- Combobox, Select, Date Picker and Time Picker become touched when focus leaves them, not only when their dropdown closes.
 
 ## [2.1.0] - 2026-12-25
 

@@ -152,9 +152,9 @@ native button. Hidden values still collapse into the default `+N` overflow chip.
 
 ## Outputs
 
-| Output  | Description                                                       |
-| ------- | ----------------------------------------------------------------- |
-| `touch` | Emitted after an opened dropdown closes for Signal Forms support. |
+| Output  | Description                                                                           |
+| ------- | ------------------------------------------------------------------------------------- |
+| `touch` | Emitted when an opened dropdown closes or focus leaves the control, for Signal Forms. |
 
 ## Provider Defaults
 
