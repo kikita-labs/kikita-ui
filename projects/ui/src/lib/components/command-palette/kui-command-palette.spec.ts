@@ -66,6 +66,19 @@ describe('KuiCommandPalette', () => {
     overlayHost.replaceChildren();
   });
 
+  it('leaves Enter to a focused button', () => {
+    fixture.componentInstance.query.set('open');
+    openPalette();
+    const clear = overlayHost.querySelector('.kui-command__clear') as HTMLButtonElement;
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    clear.dispatchEvent(event);
+    fixture.detectChanges();
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.selected()).toBeNull();
+    expect(fixture.componentInstance.open()).toBe(true);
+  });
+
   it('opens a modal command dialog and focuses the search input', () => {
     openPalette();
 

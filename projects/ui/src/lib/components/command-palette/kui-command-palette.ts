@@ -172,6 +172,8 @@ export class KuiCommandPalette implements OnDestroy {
         this.moveActive(-1);
         break;
       case 'Enter':
+        // A focused button, such as "Clear search", runs its own action.
+        if ((event.target as Element).closest('button, a[href]')) return;
         event.preventDefault();
         this.selectEntry(this.selectableEntries()[this.activeIndex()]);
         break;
