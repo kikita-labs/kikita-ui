@@ -96,6 +96,11 @@ export class KuiCombobox<T = unknown>
 
   /** Maps a selected value to display text. Required when `T` is not a primitive. */
   readonly kuiLabelFn = input<((item: T) => string) | undefined>();
+  /**
+   * Tells whether an option value and a selected value are the same. Give one when the values are
+   * objects that may be loaded separately, for example `(a, b) => a.id === b.id`. Defaults to `===`.
+   */
+  readonly compareWith = input<(option: T, selected: T) => boolean>((a, b) => a === b);
   /** Placeholder text shown when no value is selected. */
   readonly placeholder = input('');
   /** Filtering behavior. `async` keeps filtering outside the directive. */
@@ -142,7 +147,8 @@ export class KuiCombobox<T = unknown>
     () => this.effectiveClearable() && this.hasValue() && !this.disabled() && !this.readonly(),
   );
 
-  readonly isSelected = (value: unknown): Signal<boolean> | boolean => value === this.value();
+  readonly isSelected = (value: unknown): Signal<boolean> | boolean =>
+    this.isSame(value, this.value());
 
   readonly select = (value: unknown): void => {
     if (this.disabled() || this.readonly()) return;
@@ -264,6 +270,12 @@ export class KuiCombobox<T = unknown>
 
     if (useTimeout) setTimeout(fn, 0);
     else fn();
+  }
+
+  /** An empty value is only ever the same as itself, so `compareWith` never receives one. */
+  private isSame(option: unknown, selected: unknown): boolean {
+    if (option == null || selected == null) return option === selected;
+    return this.compareWith()(option as T, selected as T);
   }
 
   private labelFor(value: T): string {

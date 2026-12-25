@@ -523,4 +523,39 @@ describe('KuiSelect', () => {
       expect(fixture.componentInstance.val()).toEqual(['b', 'c']);
     });
   });
+
+  it('finds object values loaded separately with compareWith', () => {
+    @Component({
+      imports: [KuiField, KuiDropdown, KuiOption, KuiSelect],
+      template: `
+        <kui-field label="User">
+          <input kuiSelect multiple [(value)]="value" [kuiLabelFn]="label" [compareWith]="sameId" />
+          <kui-dropdown>
+            <button kuiOption [value]="{ id: 1, name: 'Ann' }">Ann</button>
+            <button kuiOption [value]="{ id: 2, name: 'Bob' }">Bob</button>
+          </kui-dropdown>
+        </kui-field>
+      `,
+    })
+    class CompareHost {
+      readonly value = signal<readonly { id: number; name: string }[]>([{ id: 2, name: 'Bob' }]);
+      readonly label = (item: { name: string }): string => item.name;
+      readonly sameId = (a: { id: number }, b: { id: number }): boolean => a.id === b.id;
+    }
+    const compareFixture = TestBed.createComponent(CompareHost);
+    compareFixture.detectChanges();
+    const input = (compareFixture.nativeElement as HTMLElement).querySelector('input')!;
+    input.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    input.click();
+    compareFixture.detectChanges();
+
+    const options = [...document.querySelectorAll<HTMLElement>('.kui-listbox-option')].slice(-2);
+    expect(options.map((option) => option.getAttribute('aria-selected'))).toEqual([
+      'false',
+      'true',
+    ]);
+
+    options[1].click();
+    expect(compareFixture.componentInstance.value()).toEqual([]);
+  });
 });

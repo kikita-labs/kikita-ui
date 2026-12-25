@@ -119,6 +119,12 @@ export class KuiSelect<T = unknown>
 
   /** Maps a selected value to its display string. Required when `T` is not a primitive. */
   readonly kuiLabelFn = input<((item: T) => string) | undefined>();
+  /**
+   * Tells whether an option value and a selected value are the same. Give one when the values are
+   * objects that may be loaded separately, for example `(a, b) => a.id === b.id`. Defaults to `===`.
+   */
+  readonly compareWith = input<(option: T, selected: T) => boolean>((a, b) => a === b);
+
   /** Placeholder text shown when no value is selected. */
   readonly placeholder = input('');
   /**
@@ -197,10 +203,10 @@ export class KuiSelect<T = unknown>
   });
 
   readonly isSelected = (v: unknown): Signal<boolean> | boolean => {
-    if (!this.multiple()) return v === this.value();
+    if (!this.multiple()) return this.isSame(v, this.value());
     return computed(() => {
       const current = this.value();
-      return Array.isArray(current) ? current.some((item) => item === v) : false;
+      return Array.isArray(current) ? current.some((item) => this.isSame(v, item)) : false;
     });
   };
 
@@ -212,7 +218,7 @@ export class KuiSelect<T = unknown>
 
     const current = this.value();
     const values = Array.isArray(current) ? [...current] : [];
-    const index = values.findIndex((item) => item === v);
+    const index = values.findIndex((item) => this.isSame(v, item));
 
     if (index >= 0) {
       values.splice(index, 1);
@@ -371,6 +377,12 @@ export class KuiSelect<T = unknown>
     const active = ownerDocument.activeElement;
 
     return !active || active === ownerDocument.body || Boolean(panel?.contains(active));
+  }
+
+  /** An empty value is only ever the same as itself, so `compareWith` never receives one. */
+  private isSame(option: unknown, selected: unknown): boolean {
+    if (option == null || selected == null) return option === selected;
+    return this.compareWith()(option as T, selected as T);
   }
 
   private labelFor(value: T, labelFn: ((item: T) => string) | undefined): string {

@@ -135,19 +135,20 @@ clears the selected value until the user selects a projected `kuiOption`.
 
 ## Inputs And Outputs
 
-| API           | Type                            | Default    | Notes                                                             |
-| ------------- | ------------------------------- | ---------- | ----------------------------------------------------------------- |
-| `value`       | `T \| string \| null`           | `null`     | Selected value. Bound by `[formField]` or `[(value)]`.            |
-| `query`       | `string`                        | `''`       | Current search text.                                              |
-| `search`      | `OutputEmitterRef<string>`      | -          | Emits on every native input edit. Use for local or remote search. |
-| `kuiLabelFn`  | `(item: T) => string`           | `String()` | Maps selected object values to input text.                        |
-| `placeholder` | `string`                        | `''`       | Native input placeholder.                                         |
-| `mode`        | `'filter' \| 'free' \| 'async'` | `'filter'` | `free` stores typed text; `async` documents external filtering.   |
-| `clearable`   | `boolean \| undefined`          | `true`     | Shows clear affordance. Falls back to combobox/field providers.   |
-| `loading`     | `boolean`                       | `false`    | Shows suffix loader; loading row content is projected.            |
-| `disabled`    | `boolean`                       | `false`    | Disables the input.                                               |
-| `readonly`    | `boolean`                       | `false`    | Keeps value readable but prevents editing.                        |
-| `invalid`     | `boolean`                       | `false`    | Applies ARIA invalid state; field also contributes invalid state. |
+| API           | Type                                  | Default    | Notes                                                                                              |
+| ------------- | ------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------- |
+| `value`       | `T \| string \| null`                 | `null`     | Selected value. Bound by `[formField]` or `[(value)]`.                                             |
+| `query`       | `string`                              | `''`       | Current search text.                                                                               |
+| `search`      | `OutputEmitterRef<string>`            | -          | Emits on every native input edit. Use for local or remote search.                                  |
+| `kuiLabelFn`  | `(item: T) => string`                 | `String()` | Maps selected object values to input text.                                                         |
+| `compareWith` | `(option: T, selected: T) => boolean` | `===`      | Tells whether an option and the selected value are the same. Use it for objects loaded separately. |
+| `placeholder` | `string`                              | `''`       | Native input placeholder.                                                                          |
+| `mode`        | `'filter' \| 'free' \| 'async'`       | `'filter'` | `free` stores typed text; `async` documents external filtering.                                    |
+| `clearable`   | `boolean \| undefined`                | `true`     | Shows clear affordance. Falls back to combobox/field providers.                                    |
+| `loading`     | `boolean`                             | `false`    | Shows suffix loader; loading row content is projected.                                             |
+| `disabled`    | `boolean`                             | `false`    | Disables the input.                                                                                |
+| `readonly`    | `boolean`                             | `false`    | Keeps value readable but prevents editing.                                                         |
+| `invalid`     | `boolean`                             | `false`    | Applies ARIA invalid state; field also contributes invalid state.                                  |
 
 ## Accessibility
 

@@ -134,21 +134,22 @@ native button. Hidden values still collapse into the default `+N` overflow chip.
 
 ## Inputs
 
-| Input             | Type                              | Default   | Description                                                                    |
-| ----------------- | --------------------------------- | --------- | ------------------------------------------------------------------------------ |
-| `value`           | `T \| readonly T[] \| null`       | `null`    | Selected value. In `multiple` mode this is an array.                           |
-| `disabled`        | `boolean`                         | `false`   | Disables the native input and prevents opening the dropdown.                   |
-| `readonly`        | `boolean`                         | `false`   | Prevents opening the dropdown while keeping the field visually enabled.        |
-| `invalid`         | `boolean`                         | `false`   | Set by `[formField]`; reflects `aria-invalid`.                                 |
-| `errors`          | `ValidationError[]`               | `[]`      | Set by `[formField]`; consumed by `kui-field` for automatic error text.        |
-| `touched`         | `boolean`                         | `false`   | Set by `[formField]`.                                                          |
-| `multiple`        | `boolean`                         | `false`   | Enables array values and keeps the dropdown open on option selection.          |
-| `maxVisibleChips` | `number \| undefined`             | `3`       | Maximum selected chips shown before collapsed `+N` overflow.                   |
-| `multipleDisplay` | `'chips' \| 'text'`               | `'chips'` | Renders multiple selections as field chips or plain joined text.               |
-| `multipleTextFn`  | `(items: readonly T[]) => string` | -         | Formats the native input value when `multipleDisplay="text"`.                  |
-| `kuiLabelFn`      | `(item: T) => string`             | -         | Maps selected object values to display text.                                   |
-| `placeholder`     | `string`                          | `''`      | Placeholder on the readonly input.                                             |
-| `clearable`       | `boolean \| undefined`            | -         | Shows a clear button when a value is selected; falls back to provider options. |
+| Input             | Type                                  | Default   | Description                                                                                        |
+| ----------------- | ------------------------------------- | --------- | -------------------------------------------------------------------------------------------------- |
+| `value`           | `T \| readonly T[] \| null`           | `null`    | Selected value. In `multiple` mode this is an array.                                               |
+| `disabled`        | `boolean`                             | `false`   | Disables the native input and prevents opening the dropdown.                                       |
+| `readonly`        | `boolean`                             | `false`   | Prevents opening the dropdown while keeping the field visually enabled.                            |
+| `invalid`         | `boolean`                             | `false`   | Set by `[formField]`; reflects `aria-invalid`.                                                     |
+| `errors`          | `ValidationError[]`                   | `[]`      | Set by `[formField]`; consumed by `kui-field` for automatic error text.                            |
+| `touched`         | `boolean`                             | `false`   | Set by `[formField]`.                                                                              |
+| `multiple`        | `boolean`                             | `false`   | Enables array values and keeps the dropdown open on option selection.                              |
+| `maxVisibleChips` | `number \| undefined`                 | `3`       | Maximum selected chips shown before collapsed `+N` overflow.                                       |
+| `multipleDisplay` | `'chips' \| 'text'`                   | `'chips'` | Renders multiple selections as field chips or plain joined text.                                   |
+| `multipleTextFn`  | `(items: readonly T[]) => string`     | -         | Formats the native input value when `multipleDisplay="text"`.                                      |
+| `kuiLabelFn`      | `(item: T) => string`                 | -         | Maps selected object values to display text.                                                       |
+| `compareWith`     | `(option: T, selected: T) => boolean` | `===`     | Tells whether an option and the selected value are the same. Use it for objects loaded separately. |
+| `placeholder`     | `string`                              | `''`      | Placeholder on the readonly input.                                                                 |
+| `clearable`       | `boolean \| undefined`                | -         | Shows a clear button when a value is selected; falls back to provider options.                     |
 
 ## Outputs
 

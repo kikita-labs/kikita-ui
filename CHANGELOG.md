@@ -15,6 +15,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Number Input and Slider: `valueChange` output, so `[(value)]` works with a signal and without a form.
 - Slider: `formatValue` input for the tooltip and `aria-valuetext`.
 - Tabs: `disabled` input on `kuiTab`; keyboard navigation skips the tab.
+- Select and Combobox: `compareWith` input to match object values that were loaded separately.
 
 ### Fixed
 
