@@ -96,6 +96,9 @@ the drag gesture would still leave wheel/trackpad scroll able to move it (matchi
 some other kits' carousels, where a single "draggable" boolean doesn't stop native container
 scroll on its own).
 
+A press becomes a drag after 5px of movement, so links and buttons inside a slide keep their click. A
+press on a text field never drags.
+
 Mouse drag disables `scroll-snap-type` for the gesture's duration and restores it only once the
 release's snap-to-nearest-slide scroll has actually settled (`scrollend`, with a timeout fallback),
 not immediately on release: flipping snapping back on while `scrollLeft` isn't already at a snap

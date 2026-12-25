@@ -58,6 +58,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A Tree parent with a disabled child can be unchecked again.
 - Tree handles a rejected `loadChildren`: the node stays collapsed, can be expanded again, and the new `loadError` output reports the failure.
 - The Dialog and Toast examples pass a `DestroyRef` to `takeUntilDestroyed`, so they no longer throw NG0203 when copied.
+- Links, buttons and text fields inside a Carousel slide react to the mouse: a press becomes a drag only after 5px.
 
 ## [2.1.0] - 2026-12-25
 

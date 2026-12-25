@@ -19,6 +19,7 @@ import {
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import type { KuiCarouselMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { isKuiEditableTarget } from '../../utils/kui-editable-target.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import {
   optionalBooleanAttribute,
@@ -34,6 +35,9 @@ import {
 import { KuiGlyph } from '../icon/kui-glyph';
 import { KuiIconButton } from '../icon-button';
 import { KuiCarouselSlide } from './kui-carousel-slide';
+
+/** How far, in pixels, the mouse has to move before a press becomes a drag. */
+const DRAG_THRESHOLD = 5;
 
 function autoplayIntervalAttribute(value: unknown): number | undefined {
   if (value === undefined || value === null) return undefined;
@@ -185,6 +189,8 @@ export class KuiCarousel {
 
   /** True while a mouse drag-to-scroll gesture is in progress. */
   protected readonly dragging = signal(false);
+  /** The button is down, but the pointer has not moved far enough to be a drag. */
+  private dragPending = false;
   private dragStartClientX = 0;
   private dragStartScrollLeft = 0;
   private restoreSnapTimer: ReturnType<typeof setTimeout> | null = null;
@@ -397,10 +403,37 @@ export class KuiCarousel {
    */
   protected onTrackPointerDown(event: PointerEvent): void {
     if (!this.isBrowser || !this.effectiveDraggable() || event.pointerType === 'touch') return;
+    if (event.button !== 0 || isKuiEditableTarget(event)) return;
 
     const track = this.trackRef()?.nativeElement;
     if (!track) return;
 
+    this.dragStartClientX = event.clientX;
+    this.dragStartScrollLeft = track.scrollLeft;
+    this.dragPending = true;
+  }
+
+  protected onTrackPointerMove(event: PointerEvent): void {
+    const track = this.trackRef()?.nativeElement;
+    if (!track) return;
+
+    const distance = event.clientX - this.dragStartClientX;
+    if (this.dragPending && Math.abs(distance) >= DRAG_THRESHOLD) this.startDrag(track, event);
+    if (!this.dragging()) return;
+
+    track.scrollLeft = this.dragStartScrollLeft - distance;
+  }
+
+  /** The browser would otherwise drag an image or a link of the slide and end the gesture. */
+  protected onTrackDragStart(event: DragEvent): void {
+    if (this.dragPending || this.dragging()) event.preventDefault();
+  }
+
+  /**
+   * Begins the drag once the pointer has moved far enough. Capturing it on `pointerdown` would send
+   * the click of a button or link in the slide to the track instead.
+   */
+  private startDrag(track: HTMLElement, event: PointerEvent): void {
     // A previous drag's deferred `restoreSnapAfterScroll` (its `scrollend` listener or fallback
     // timer) could otherwise fire mid-gesture here and flip `scroll-snap-type` back to `mandatory`
     // while this new drag is still writing `scrollLeft` -- the browser would then fight every one
@@ -408,25 +441,16 @@ export class KuiCarousel {
     // from pointer movement, not from the now-stuck `scrollLeft`) keeps changing underneath it.
     this.cancelPendingSnapRestore();
 
-    event.preventDefault();
-    this.dragStartClientX = event.clientX;
-    this.dragStartScrollLeft = track.scrollLeft;
+    this.dragPending = false;
     this.dragging.set(true);
     track.style.scrollSnapType = 'none';
     track.setPointerCapture?.(event.pointerId);
-  }
-
-  protected onTrackPointerMove(event: PointerEvent): void {
-    if (!this.dragging()) return;
-
-    const track = this.trackRef()?.nativeElement;
-    if (!track) return;
-
-    track.scrollLeft = this.dragStartScrollLeft - (event.clientX - this.dragStartClientX);
+    track.ownerDocument.getSelection()?.removeAllRanges();
   }
 
   /** Ends the drag and snaps to the nearest slide, even when that's the slide it started on. */
   protected onTrackPointerUp(): void {
+    this.dragPending = false;
     if (!this.dragging()) return;
     this.dragging.set(false);
 

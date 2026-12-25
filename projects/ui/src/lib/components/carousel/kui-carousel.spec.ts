@@ -153,6 +153,16 @@ describe('KuiCarousel', () => {
     track.dispatchEvent(
       new PointerEvent('pointerdown', { pointerType: 'mouse', clientX: 200, bubbles: true }),
     );
+    track.dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 198, bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(track.style.cursor).toBe('grab');
+    expect(track.setPointerCapture).not.toHaveBeenCalled();
+
+    track.dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 190, bubbles: true }),
+    );
     fixture.detectChanges();
     expect(track.style.cursor).toBe('grabbing');
 
@@ -193,11 +203,17 @@ describe('KuiCarousel', () => {
     track.dispatchEvent(
       new PointerEvent('pointerdown', { pointerType: 'mouse', clientX: 0, bubbles: true }),
     );
+    track.dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'mouse', clientX: -10, bubbles: true }),
+    );
     track.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse', bubbles: true }));
 
     // A new drag starts before that fallback timer fires.
     track.dispatchEvent(
       new PointerEvent('pointerdown', { pointerType: 'mouse', clientX: 0, bubbles: true }),
+    );
+    track.dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'mouse', clientX: -10, bubbles: true }),
     );
     expect(track.style.scrollSnapType).toBe('none');
 
