@@ -214,4 +214,10 @@
     height: 100%;
     object-fit: cover;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kui-media-viewer__image {
+      transition: none;
+    }
+  }
 }

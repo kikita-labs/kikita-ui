@@ -408,4 +408,10 @@
     border-left: none;
     margin-left: 0;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kui-tab-indicator {
+      transition: none;
+    }
+  }
 }

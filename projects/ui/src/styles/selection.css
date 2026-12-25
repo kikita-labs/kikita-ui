@@ -299,4 +299,15 @@
     --_kui-switch-thumb-size: 20px;
     --_kui-switch-thumb-translate: 20px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kui-checkbox,
+    .kui-checkbox::before,
+    .kui-radio,
+    .kui-radio::before,
+    .kui-switch,
+    .kui-switch::before {
+      transition: none;
+    }
+  }
 }

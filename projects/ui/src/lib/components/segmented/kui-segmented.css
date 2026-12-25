@@ -102,4 +102,10 @@
   .kui-segmented[data-kui-size='md'] {
     --_kui-seg-height: calc(var(--kui-control-height-md) - 2 * var(--kui-seg-padding, 2px) - 2px);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kui-segmented__thumb {
+      transition: none;
+    }
+  }
 }

@@ -85,6 +85,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Pagination, Carousel, Media Viewer, Select and Time Picker controls no longer submit the form around them.
 - Selected options, tree rows, table checkboxes, calendar ranges, carousel dots, avatar status, viewer thumbnails and toast progress stay visible in forced colors.
 - The close button of Drawer and the clear button of Command Palette show the focus ring. Their colour tokens are `--kui-drawer-close-focus-ring-color` and `--kui-command-clear-focus-ring-color`.
+- Tabs, Segmented, Stepper, Checkbox, Radio, Switch, Combobox and the Media Viewer zoom respect `prefers-reduced-motion`.
 
 ## [2.1.0] - 2026-12-25
 

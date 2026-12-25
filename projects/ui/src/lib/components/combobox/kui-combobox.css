@@ -112,4 +112,15 @@
       transform: rotate(360deg);
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kui-combobox-chevron svg {
+      transition: none;
+    }
+
+    /* A slow turn still says that something is loading. */
+    .kui-combobox-loader {
+      animation-duration: var(--kui-field-spinner-duration-reduced);
+    }
+  }
 }
