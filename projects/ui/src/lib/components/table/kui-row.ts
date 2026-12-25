@@ -11,11 +11,11 @@ import { KUI_TABLE_CTX } from './kui-table';
   },
 })
 /** Applies Kikita UI row styling and selected state to a native table row. */
-export class KuiRow {
+export class KuiRow<T = unknown> {
   private readonly table = inject(KUI_TABLE_CTX, { optional: true });
 
   /** Row data used to determine selected state. Omit for a non-selectable presentational row. */
-  readonly value = input<unknown | undefined>();
+  readonly value = input<T | undefined>();
 
   readonly selected = computed(() => {
     const value = this.value();

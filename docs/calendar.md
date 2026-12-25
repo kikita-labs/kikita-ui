@@ -161,7 +161,7 @@ Or override it for a single instance with the `locale` input, which takes preced
 - `showFooter`: `boolean` (default: `false`). Renders the built-in value + "Today" footer.
 - `showPrevNav` / `showNextNav`: `boolean` (default: `true`). Hide a header nav button.
 - `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled.
-- `disabledDates`: `Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
+- `disabledDates`: `readonly Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
 - `dayClass`: `(date: Date) => string | null | undefined` (`KuiCalendarDayClass`). Extra classes of single
   day buttons. See [Per-Date Classes](#per-date-classes). Also on `kui-calendar-range`.
 - `firstDayOfWeek`: `number | undefined`. First day of the week, from 0 (Sunday) to 6 (Saturday). Defaults to the week start of the locale.

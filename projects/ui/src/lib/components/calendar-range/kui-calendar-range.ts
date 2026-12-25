@@ -87,7 +87,9 @@ export class KuiCalendarRange {
   /** Latest selectable date (inclusive). Dates after it are disabled. */
   readonly maxDate = input<Date | undefined>(undefined);
   /** Individual dates to disable, or a predicate called with each rendered date. */
-  readonly disabledDates = input<Date[] | KuiCalendarDisabledPredicate | undefined>(undefined);
+  readonly disabledDates = input<readonly Date[] | KuiCalendarDisabledPredicate | undefined>(
+    undefined,
+  );
   /**
    * Adds classes to single day buttons, for example to mark holidays. Called with every rendered
    * date, including the muted days of the neighbouring months. The classes are added to the built-in

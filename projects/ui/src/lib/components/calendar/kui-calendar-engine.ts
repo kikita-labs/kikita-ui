@@ -105,7 +105,7 @@ export interface KuiCalendarEngineOptions {
   readonly showNextNav: Signal<boolean | undefined>;
   readonly minDate: Signal<Date | undefined>;
   readonly maxDate: Signal<Date | undefined>;
-  readonly disabledDates: Signal<Date[] | KuiCalendarDisabledPredicate | undefined>;
+  readonly disabledDates: Signal<readonly Date[] | KuiCalendarDisabledPredicate | undefined>;
 
   /** Extra classes of a day button. */
   readonly dayClass: Signal<KuiCalendarDayClass | undefined>;
@@ -506,7 +506,7 @@ export class KuiCalendarEngine {
     if (max && date.getTime() > startOfDay(max).getTime()) return true;
     const disabledDates = this.options.disabledDates();
     if (typeof disabledDates === 'function') return disabledDates(date);
-    if (Array.isArray(disabledDates)) return disabledDates.some((d) => isSameDay(d, date));
+    if (disabledDates) return disabledDates.some((d) => isSameDay(d, date));
     return false;
   }
 

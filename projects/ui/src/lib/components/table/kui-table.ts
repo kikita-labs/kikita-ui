@@ -33,7 +33,7 @@ export const KUI_TABLE_CTX = new InjectionToken<KuiTable>('KuiTableContext');
 })
 export class KuiTable<T = unknown> {
   /** Source rows. `sortedData()` gives them in the order of the active sort. */
-  readonly data = input<T[]>([]);
+  readonly data = input<readonly T[]>([]);
   /**
    * Returns the identity of a row, for example `(row) => row.id`. With it a selected row stays
    * selected when `data` is replaced by fresh copies. Rows are compared by reference without it.
@@ -87,7 +87,7 @@ export class KuiTable<T = unknown> {
   readonly sortedData = computed<T[]>(() => {
     const state = this._sortState();
     const rows = this.data();
-    if (!state || this._sortChange$.observed) return rows;
+    if (!state || this._sortChange$.observed) return [...rows];
     const comp = this.comparators().get(state.key);
     return [...rows].sort((a, b) => {
       const result = comp

@@ -66,7 +66,7 @@ protected readonly rows = [
 | Input        | Type                     | Default | Description                                                   |
 | ------------ | ------------------------ | ------- | ------------------------------------------------------------- |
 | `sortKey`    | `string \| undefined`    | -       | Enables sort for this column; usually matches a row property. |
-| `comparator` | `(a: T, b: T) => number` | -       | Custom sort function for the column.                          |
+| `comparator` | `(a: T, b: T) => number` | -       | Custom sort function for the column. `T` is inferred from it. |
 | `sticky`     | `boolean`                | `false` | Pins this header cell to the left with `position: sticky`.    |
 
 Sortable headers render a native `<button type="button">` inside the `<th>`.

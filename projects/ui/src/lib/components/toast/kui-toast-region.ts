@@ -131,9 +131,8 @@ export class KuiToastRegion implements OnDestroy {
 
     // Evict oldest visible toast if at capacity
     const visible = this._toasts().filter((t) => !t.closing());
-    if (visible.length >= this._maxVisible()) {
-      this.dismiss(visible[0].id);
-    }
+    const oldest = visible.at(0);
+    if (oldest && visible.length >= this._maxVisible()) this.dismiss(oldest.id);
 
     this._toasts.update((list) => [
       ...list,

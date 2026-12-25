@@ -140,6 +140,22 @@ renders synchronously. A `name` that is found in a static registry also renders 
 the first pass, with no promise and no network request. Only names that need an async resolver
 render when it settles.
 
+### Typed icon names
+
+`KuiIconName`, the type of every icon name input, is `string` until the application declares its names. Declare
+them once, for example in `icons.d.ts`, and a misspelled name becomes a compile error:
+
+```ts
+import '@kikita-labs/ui';
+
+declare module '@kikita-labs/ui' {
+  interface KuiIconNames {
+    bell: true;
+    'chevron-down': true;
+  }
+}
+```
+
 ## Size
 
 Use named presets for design-system sizing:

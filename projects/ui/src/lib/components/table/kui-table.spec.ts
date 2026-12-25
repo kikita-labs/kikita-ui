@@ -318,8 +318,8 @@ describe('KuiTable', () => {
       readonly rows = [{ name: 'aaa' }, { name: 'b' }, { name: 'cc' }];
       readonly selected = signal<readonly { name: string }[]>([this.rows[0]]);
       readonly sort = signal<KuiSortState>({ key: 'name', direction: 'asc' });
-      readonly byLength = (a: unknown, b: unknown) =>
-        (a as { name: string }).name.length - (b as { name: string }).name.length;
+      readonly byLength = (a: { name: string }, b: { name: string }) =>
+        a.name.length - b.name.length;
     }
 
     TestBed.configureTestingModule({ imports: [ControlledHost] });

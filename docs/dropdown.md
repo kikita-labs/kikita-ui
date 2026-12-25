@@ -128,9 +128,9 @@ The panel also closes itself if the anchor (trigger) scrolls out of the viewport
 | `kuiOption` | `unknown` | The value this option represents.   |
 | `disabled`  | `boolean` | Disables click and keyboard select. |
 
-| Output            | Description                          |
-| ----------------- | ------------------------------------ |
-| `kuiOptionSelect` | Emits the option value on selection. |
+| Output            | Description                                                      |
+| ----------------- | ---------------------------------------------------------------- |
+| `kuiOptionSelect` | Emits the option value on selection, typed as the bound `value`. |
 
 `kuiOption` renders `role="option"`, roving focus targets, selected/disabled
 state classes, and Enter/Space selection. Selection state comes from
