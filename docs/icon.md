@@ -15,10 +15,11 @@ themselves (close, chevrons, status marks) are a separate system; see
 import { KuiIcon, provideKuiIcons } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Default Icon Set

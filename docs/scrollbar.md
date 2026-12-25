@@ -6,8 +6,11 @@ It does not replace native scrolling and does not add JavaScript behavior.
 
 ## Import
 
-```ts
-import '@kikita-labs/ui/styles/kikita-ui.css';
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
+
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Basic Usage
