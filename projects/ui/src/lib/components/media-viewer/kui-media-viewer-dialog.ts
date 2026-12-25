@@ -91,10 +91,12 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
 
   private readonly photoStatus = signal<ReadonlyMap<string, KuiMediaViewerPhotoStatus>>(new Map());
 
-  protected readonly current = computed(() => this.items()[this.index()]);
-  protected readonly currentStatus = computed<KuiMediaViewerPhotoStatus>(
-    () => this.photoStatus().get(this.itemKey(this.current())) ?? 'loading',
-  );
+  protected readonly current = computed(() => this.items().at(this.index()));
+  protected readonly currentStatus = computed<KuiMediaViewerPhotoStatus>(() => {
+    const photo = this.current();
+
+    return (photo && this.photoStatus().get(this.itemKey(photo))) ?? 'loading';
+  });
 
   /**
    * A single photo needs no counter, Prev/Next, or thumbnail strip -- the same gallery API just
@@ -119,7 +121,9 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
 
   protected readonly prevDisabled = computed(() => this.index() <= 0);
   protected readonly nextDisabled = computed(() => this.index() >= this.items().length - 1);
-  protected readonly zoomInDisabled = computed(() => this.zoom() >= this.maxZoom);
+  protected readonly zoomInDisabled = computed(
+    () => !this.current() || this.zoom() >= this.maxZoom,
+  );
   protected readonly zoomOutDisabled = computed(() => this.zoom() <= 1);
 
   protected readonly imageTransform = computed(
@@ -132,7 +136,7 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
   private pinchStart: { distance: number; zoom: number } | null = null;
 
   constructor() {
-    this.ctx.data.onIndexChange?.(this.index());
+    if (this.current()) this.ctx.data.onIndexChange?.(this.index());
   }
 
   protected close(): void {

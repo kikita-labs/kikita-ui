@@ -254,7 +254,8 @@
       "goTo": "Go to photo {index} of {total}",
       "position": "{label}, photo {index} of {total}",
       "loadErrorTitle": "Could not load this photo",
-      "loadErrorDescription": "Check your connection and try again"
+      "loadErrorDescription": "Check your connection and try again",
+      "empty": "No photos"
     },
     "menu": {
       "label": "Actions"

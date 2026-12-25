@@ -254,7 +254,8 @@
       "goTo": "Перейти к фото {index} из {total}",
       "position": "{label}, фото {index} из {total}",
       "loadErrorTitle": "Не удалось загрузить фото",
-      "loadErrorDescription": "Проверьте подключение и повторите попытку"
+      "loadErrorDescription": "Проверьте подключение и повторите попытку",
+      "empty": "Нет фотографий"
     },
     "menu": {
       "label": "Действия"

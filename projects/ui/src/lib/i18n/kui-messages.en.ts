@@ -158,6 +158,7 @@ export const KUI_ENGLISH_MESSAGES: KuiMessages = {
       `${label}, photo ${formatNumber(index)} of ${formatNumber(total)}`,
     loadErrorTitle: 'Could not load this photo',
     loadErrorDescription: 'Check your connection and try again',
+    empty: 'No photos',
   },
   menu: {
     label: 'Actions',

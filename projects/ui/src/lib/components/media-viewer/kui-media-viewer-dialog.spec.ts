@@ -205,6 +205,17 @@ describe('KuiMediaViewerDialog', () => {
     expect(title.textContent?.trim()).toBe('Photo viewer');
   });
 
+  it('shows an empty state without navigation for an empty gallery', () => {
+    const onIndexChange = vi.fn();
+    const fixture = create({ items: [], onIndexChange });
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector('kui-empty-state')?.textContent).toContain('No photos');
+    expect(element.querySelector('img')).toBeNull();
+    expect(element.querySelectorAll('.kui-media-viewer__nav')).toHaveLength(0);
+    expect(onIndexChange).not.toHaveBeenCalled();
+  });
+
   it('navigates by clicking a thumbnail', () => {
     const fixture = create();
 

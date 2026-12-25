@@ -65,30 +65,34 @@
     (pointercancel)="onFramePointerUp($event)"
     (wheel)="onFrameWheel($event)"
   >
-    @if (currentStatus() === 'loading') {
-      <div kuiSkeleton shape="rect" class="kui-media-viewer__placeholder"></div>
-    }
-    @if (currentStatus() === 'error') {
-      <kui-empty-state
-        class="kui-media-viewer__placeholder"
-        [heading]="t().loadErrorTitle"
-        [description]="t().loadErrorDescription"
-        context="error"
-        size="sm"
+    @if (current(); as photo) {
+      @if (currentStatus() === 'loading') {
+        <div kuiSkeleton shape="rect" class="kui-media-viewer__placeholder"></div>
+      }
+      @if (currentStatus() === 'error') {
+        <kui-empty-state
+          class="kui-media-viewer__placeholder"
+          [heading]="t().loadErrorTitle"
+          [description]="t().loadErrorDescription"
+          context="error"
+          size="sm"
+        />
+      }
+      <img
+        class="kui-media-viewer__image"
+        [class.kui-media-viewer__image--hidden]="currentStatus() !== 'loaded'"
+        [src]="photo.src"
+        [alt]="photo.alt"
+        draggable="false"
+        [style.transform]="imageTransform()"
+        [style.transition]="dragging() ? 'none' : ''"
+        [style.cursor]="zoom() > 1 ? 'grab' : ''"
+        (load)="onPhotoLoad(itemKey(photo))"
+        (error)="onPhotoError(itemKey(photo))"
       />
+    } @else {
+      <kui-empty-state class="kui-media-viewer__placeholder" [heading]="t().empty" size="sm" />
     }
-    <img
-      class="kui-media-viewer__image"
-      [class.kui-media-viewer__image--hidden]="currentStatus() !== 'loaded'"
-      [src]="current().src"
-      [alt]="current().alt"
-      draggable="false"
-      [style.transform]="imageTransform()"
-      [style.transition]="dragging() ? 'none' : ''"
-      [style.cursor]="zoom() > 1 ? 'grab' : ''"
-      (load)="onPhotoLoad(itemKey(current()))"
-      (error)="onPhotoError(itemKey(current()))"
-    />
   </div>
 
   @if (isGallery()) {

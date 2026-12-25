@@ -411,6 +411,9 @@ export interface KuiMediaViewerMessages {
 
   /** Description of the load error state. Default `Check your connection and try again`. */
   readonly loadErrorDescription: string;
+
+  /** Heading shown instead of a photo when the viewer has no items. */
+  readonly empty: string;
 }
 
 /** Messages of `kui-menu`. */

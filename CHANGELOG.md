@@ -78,6 +78,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Toast emits `action$` once, completes it and closes, as documented. A handler that calls `update()` keeps the toast open.
 - Toast pauses its timer while one of its buttons is focused, so keyboard users have time to use it.
 - A rejected icon resolver no longer breaks `kui-icon`: the next icon set or `src` is used. Failed Lucide requests are repeated instead of being cached.
+- Media Viewer opened with an empty `items` array shows "No photos" (`mediaViewer.empty` message) instead of throwing.
 
 ## [2.1.0] - 2026-12-25
 
