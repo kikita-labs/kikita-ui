@@ -121,6 +121,7 @@ class InvalidFieldHost {
         kuiSelect
         [multiple]="true"
         [(value)]="val"
+        [readonly]="locked()"
         [clearable]="true"
         [maxVisibleChips]="2"
         placeholder="Pick..."
@@ -134,6 +135,7 @@ class InvalidFieldHost {
   `,
 })
 class MultipleHost {
+  readonly locked = signal(false);
   val = signal<readonly string[]>(['a', 'b', 'c']);
 }
 
@@ -475,6 +477,25 @@ describe('KuiSelect', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.val()).toEqual(['b', 'c']);
+    });
+
+    it('has no remove buttons while the select is read-only', () => {
+      const fixture = createFixture(MultipleHost);
+      fixture.componentInstance.locked.set(true);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelectorAll('[kuiChip]')).toHaveLength(3);
+      expect(fixture.nativeElement.querySelector('[kuiChipRemove]')).toBeNull();
+    });
+
+    it.each([
+      [MultipleHost, 'true'],
+      [BasicHost, null],
+    ])('says in the listbox whether several options can be selected (%#)', (host, expected) => {
+      clickSelectInput(createFixture<MultipleHost | BasicHost>(host));
+
+      const listbox = document.querySelector('[role="listbox"]');
+      expect(listbox?.getAttribute('aria-multiselectable')).toBe(expected);
     });
 
     it('can render multiple selected values as custom text instead of chips', () => {

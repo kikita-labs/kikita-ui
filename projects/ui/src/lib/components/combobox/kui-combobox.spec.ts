@@ -62,7 +62,7 @@ class TestComboboxHost {
 @Component({
   template: `
     <kui-field label="Free">
-      <input kuiCombobox mode="free" [(value)]="value" [(query)]="query" />
+      <input kuiCombobox mode="free" clearable [(value)]="value" [(query)]="query" />
       <kui-dropdown>
         <button kuiOption value="Alpha">Alpha</button>
       </kui-dropdown>
@@ -255,6 +255,14 @@ describe('KuiCombobox', () => {
     freeFixture.detectChanges();
 
     expect(freeFixture.componentInstance.value()).toBe('Custom');
+    expect(freeFixture.nativeElement.querySelector('.kui-combobox-clear')).not.toBeNull();
+
+    // Erasing the text leaves an empty string, which is nothing to clear.
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    freeFixture.detectChanges();
+    expect(freeFixture.componentInstance.value()).toBe('');
+    expect(freeFixture.nativeElement.querySelector('.kui-combobox-clear')).toBeNull();
   });
 
   it('does not clear or open when disabled', async () => {

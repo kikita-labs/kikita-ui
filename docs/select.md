@@ -220,7 +220,9 @@ and automatic error messages from the projected form field.
 - The dropdown panel uses `role="listbox"`.
 - Each `kuiOption` uses `role="option"`, `aria-selected`, and `aria-disabled`.
 - The clear button is a native button with `aria-label="Clear"`.
-- Multiple selected values render removable chip buttons inside the field.
+- Multiple selected values render as chips with a remove button inside the field. A disabled or
+  read-only select has no remove buttons.
+- The listbox of a multiple select has `aria-multiselectable="true"`.
 - Custom selected value templates receive `item`, `label`, and `remove` context values.
 - `maxVisibleChips` is count-based. It does not currently auto-measure field width.
 - Use `kui-field` for label, hint, error, `aria-describedby`, and `aria-invalid` wiring.

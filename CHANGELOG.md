@@ -108,6 +108,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Tooltip and Popover open on the left or right when there is room; the library styles made CDK measure a panel as wide as the window.
 - Tab in an open Menu or standalone Dropdown closes the panel and moves on to the element after the trigger; the focus used to leave the page.
 - Tree: a disabled parent no longer expands or collapses, and children loaded into a checked node are checked with it.
+- The listbox of a multiple Select has `aria-multiselectable`, a disabled or read-only Select has no chip remove buttons, and Combobox shows no clear button for an empty string.
 
 ## [2.1.0] - 2026-12-25
 

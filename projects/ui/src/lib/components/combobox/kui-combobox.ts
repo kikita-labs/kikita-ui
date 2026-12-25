@@ -149,7 +149,12 @@ export class KuiCombobox<T = unknown>
   protected readonly describedBy = this.wiring.describedBy;
   protected readonly ariaRequired = this.wiring.ariaRequired;
   protected readonly effectiveInvalid = this.wiring.invalid;
-  protected readonly hasValue = computed(() => this.value() != null || this.query().length > 0);
+  /** Whether the field shows any text; an empty string is a value without any. */
+  protected readonly hasValue = computed(() => {
+    const value = this.value();
+
+    return (value != null && this.labelFor(value as T) !== '') || this.query().length > 0;
+  });
 
   readonly isSelected = (value: unknown): Signal<boolean> | boolean =>
     this.isSame(value, this.value());

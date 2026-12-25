@@ -275,6 +275,9 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
 
   readonly shouldCloseOnSelect = (): boolean => this._selectCtx()?.shouldCloseOnSelect?.() ?? true;
 
+  /** @internal Whether the select of this field takes several values. */
+  readonly multiple = (): boolean => this._selectCtx()?.multiple?.() ?? false;
+
   registerSelectContext(ctx: KuiOptionContext | null): void {
     this._selectCtx.set(ctx);
   }

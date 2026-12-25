@@ -7,6 +7,8 @@ export interface KuiOptionContext {
   readonly select: (value: unknown) => void;
   readonly close?: () => void;
   readonly shouldCloseOnSelect?: () => boolean;
+  /** Whether several options can be selected at once. */
+  readonly multiple?: () => boolean;
 }
 
 /** Injection token used by `kuiOption` to access the active option host. */

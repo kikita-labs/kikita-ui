@@ -156,7 +156,7 @@ export class KuiDropdown implements OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly viewportRuler = inject(ViewportRuler);
-  private readonly optionContext = inject(KUI_OPTION_CONTEXT, { optional: true });
+  protected readonly optionContext = inject(KUI_OPTION_CONTEXT, { optional: true });
 
   private _anchorEl: HTMLElement | null = null;
   private _outsideClickIgnoreEl: HTMLElement | null = null;
