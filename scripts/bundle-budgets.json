@@ -33,16 +33,16 @@
       "limitBytes": 3296
     },
     "createKuiTheme": {
-      "baselineBytes": 19616,
-      "limitBytes": 20208
+      "baselineBytes": 20361,
+      "limitBytes": 20976
     },
     "createKuiThemeCssText": {
-      "baselineBytes": 1002,
-      "limitBytes": 1040
+      "baselineBytes": 1028,
+      "limitBytes": 1072
     },
     "createKuiThemeStyleSheet": {
-      "baselineBytes": 1172,
-      "limitBytes": 1216
+      "baselineBytes": 1567,
+      "limitBytes": 1616
     },
     "createKuiThemeVariableMap": {
       "baselineBytes": 881,
@@ -97,8 +97,8 @@
       "limitBytes": 816
     },
     "KUI_THEME": {
-      "baselineBytes": 19672,
-      "limitBytes": 20272
+      "baselineBytes": 20411,
+      "limitBytes": 21024
     },
     "KuiAccordion": {
       "baselineBytes": 3354,
@@ -117,8 +117,8 @@
       "limitBytes": 992
     },
     "KuiAlert": {
-      "baselineBytes": 34693,
-      "limitBytes": 35744
+      "baselineBytes": 34769,
+      "limitBytes": 35824
     },
     "KuiAlertIcon": {
       "baselineBytes": 1110,
@@ -133,8 +133,8 @@
       "limitBytes": 992
     },
     "KuiAutoFocus": {
-      "baselineBytes": 2715,
-      "limitBytes": 2800
+      "baselineBytes": 2739,
+      "limitBytes": 2832
     },
     "KuiAvatar": {
       "baselineBytes": 16661,
@@ -149,8 +149,8 @@
       "limitBytes": 2672
     },
     "KuiBarChart": {
-      "baselineBytes": 70464,
-      "limitBytes": 72592
+      "baselineBytes": 72357,
+      "limitBytes": 74528
     },
     "KuiBreadcrumbItem": {
       "baselineBytes": 1329,
@@ -165,25 +165,25 @@
       "limitBytes": 9840
     },
     "KuiButton": {
-      "baselineBytes": 25169,
-      "limitBytes": 25936,
+      "baselineBytes": 25311,
+      "limitBytes": 26080,
       "targetBytes": 12288
     },
     "KuiCalendar": {
-      "baselineBytes": 42926,
-      "limitBytes": 44224
+      "baselineBytes": 44914,
+      "limitBytes": 46272
     },
     "KuiCalendarRange": {
-      "baselineBytes": 43815,
-      "limitBytes": 45136
+      "baselineBytes": 45748,
+      "limitBytes": 47136
     },
     "KuiCard": {
       "baselineBytes": 2781,
       "limitBytes": 2880
     },
     "KuiCarousel": {
-      "baselineBytes": 37035,
-      "limitBytes": 38160
+      "baselineBytes": 37343,
+      "limitBytes": 38464
     },
     "KuiCarouselSlide": {
       "baselineBytes": 12073,
@@ -194,16 +194,16 @@
       "limitBytes": 976
     },
     "KuiChartLegend": {
-      "baselineBytes": 17436,
-      "limitBytes": 17968
+      "baselineBytes": 17521,
+      "limitBytes": 18048
     },
     "KuiChartLegendItem": {
       "baselineBytes": 1008,
       "limitBytes": 1040
     },
     "KuiCheckbox": {
-      "baselineBytes": 3473,
-      "limitBytes": 3584,
+      "baselineBytes": 3651,
+      "limitBytes": 3776,
       "targetBytes": 30720
     },
     "KuiChip": {
@@ -215,13 +215,13 @@
       "limitBytes": 18816
     },
     "KuiColorInput": {
-      "baselineBytes": 48857,
-      "limitBytes": 50336,
+      "baselineBytes": 49289,
+      "limitBytes": 50768,
       "targetBytes": 46080
     },
     "KuiCombobox": {
-      "baselineBytes": 27117,
-      "limitBytes": 27936,
+      "baselineBytes": 27297,
+      "limitBytes": 28128,
       "targetBytes": 46080
     },
     "KuiComboboxHighlightPipe": {
@@ -229,16 +229,16 @@
       "limitBytes": 1312
     },
     "KuiCommandPalette": {
-      "baselineBytes": 32431,
-      "limitBytes": 33408
+      "baselineBytes": 32455,
+      "limitBytes": 33440
     },
     "kuiConfirm": {
-      "baselineBytes": 31906,
-      "limitBytes": 32864
+      "baselineBytes": 32047,
+      "limitBytes": 33024
     },
     "KuiDatePicker": {
-      "baselineBytes": 30973,
-      "limitBytes": 31904,
+      "baselineBytes": 31810,
+      "limitBytes": 32768,
       "targetBytes": 56320
     },
     "KuiDefaults": {
@@ -254,8 +254,8 @@
       "limitBytes": 944
     },
     "KuiDonutChart": {
-      "baselineBytes": 57844,
-      "limitBytes": 59584
+      "baselineBytes": 59066,
+      "limitBytes": 60848
     },
     "kuiDrawer": {
       "baselineBytes": 23891,
@@ -303,12 +303,12 @@
       "limitBytes": 1024
     },
     "KuiField": {
-      "baselineBytes": 31457,
-      "limitBytes": 32416
+      "baselineBytes": 31775,
+      "limitBytes": 32736
     },
     "KuiFileUpload": {
-      "baselineBytes": 46807,
-      "limitBytes": 48224
+      "baselineBytes": 48351,
+      "limitBytes": 49808
     },
     "KuiGroup": {
       "baselineBytes": 3421,
@@ -323,8 +323,8 @@
       "limitBytes": 11920
     },
     "KuiIconButton": {
-      "baselineBytes": 24632,
-      "limitBytes": 25376,
+      "baselineBytes": 24774,
+      "limitBytes": 25520,
       "targetBytes": 12288
     },
     "KuiIcon": {
@@ -333,8 +333,8 @@
       "targetBytes": 8192
     },
     "KuiInput": {
-      "baselineBytes": 3440,
-      "limitBytes": 3552,
+      "baselineBytes": 3618,
+      "limitBytes": 3728,
       "targetBytes": 30720
     },
     "KuiInputGroup": {
@@ -346,12 +346,12 @@
       "limitBytes": 1552
     },
     "KuiLineChart": {
-      "baselineBytes": 70223,
-      "limitBytes": 72336
+      "baselineBytes": 71500,
+      "limitBytes": 73648
     },
     "KuiLink": {
-      "baselineBytes": 27498,
-      "limitBytes": 28336
+      "baselineBytes": 27640,
+      "limitBytes": 28480
     },
     "KuiLoader": {
       "baselineBytes": 12961,
@@ -359,12 +359,12 @@
       "targetBytes": 8192
     },
     "kuiMediaViewer": {
-      "baselineBytes": 40940,
-      "limitBytes": 42176
+      "baselineBytes": 41082,
+      "limitBytes": 42320
     },
     "KuiMenu": {
-      "baselineBytes": 21031,
-      "limitBytes": 21664
+      "baselineBytes": 21099,
+      "limitBytes": 21744
     },
     "KuiMenuFor": {
       "baselineBytes": 1790,
@@ -375,12 +375,12 @@
       "limitBytes": 1024
     },
     "KuiMenuItem": {
-      "baselineBytes": 2000,
-      "limitBytes": 2064
+      "baselineBytes": 2064,
+      "limitBytes": 2128
     },
     "KuiNumberInput": {
-      "baselineBytes": 21060,
-      "limitBytes": 21696,
+      "baselineBytes": 22091,
+      "limitBytes": 22768,
       "targetBytes": 46080
     },
     "KuiOption": {
@@ -388,13 +388,13 @@
       "limitBytes": 3120
     },
     "KuiOtpInput": {
-      "baselineBytes": 22089,
-      "limitBytes": 22752,
+      "baselineBytes": 22790,
+      "limitBytes": 23488,
       "targetBytes": 46080
     },
     "KuiPagination": {
-      "baselineBytes": 70394,
-      "limitBytes": 72512,
+      "baselineBytes": 70918,
+      "limitBytes": 73056,
       "targetBytes": 46080
     },
     "KuiPopover": {
@@ -446,8 +446,8 @@
       "limitBytes": 2128
     },
     "KuiRadio": {
-      "baselineBytes": 3383,
-      "limitBytes": 3488,
+      "baselineBytes": 3561,
+      "limitBytes": 3680,
       "targetBytes": 30720
     },
     "KuiRow": {
@@ -455,24 +455,24 @@
       "limitBytes": 1280
     },
     "KuiScatterChart": {
-      "baselineBytes": 67137,
-      "limitBytes": 69152
+      "baselineBytes": 68706,
+      "limitBytes": 70768
     },
     "KuiSegment": {
-      "baselineBytes": 1731,
-      "limitBytes": 1792
+      "baselineBytes": 1785,
+      "limitBytes": 1840
     },
     "KuiSegmented": {
-      "baselineBytes": 6226,
-      "limitBytes": 6416
+      "baselineBytes": 7049,
+      "limitBytes": 7264
     },
     "KuiSelectCell": {
       "baselineBytes": 12865,
       "limitBytes": 13264
     },
     "KuiSelect": {
-      "baselineBytes": 34516,
-      "limitBytes": 35552,
+      "baselineBytes": 34696,
+      "limitBytes": 35744,
       "targetBytes": 46080
     },
     "KuiSelectTh": {
@@ -492,8 +492,8 @@
       "limitBytes": 2656
     },
     "KuiSlider": {
-      "baselineBytes": 17218,
-      "limitBytes": 17744,
+      "baselineBytes": 18606,
+      "limitBytes": 19168,
       "targetBytes": 46080
     },
     "KuiSplitter": {
@@ -513,29 +513,29 @@
       "limitBytes": 24528
     },
     "KuiSwitch": {
-      "baselineBytes": 3479,
-      "limitBytes": 3584,
+      "baselineBytes": 3657,
+      "limitBytes": 3776,
       "targetBytes": 30720
     },
     "KuiTab": {
-      "baselineBytes": 13717,
-      "limitBytes": 14144
+      "baselineBytes": 13929,
+      "limitBytes": 14352
     },
     "KuiTable": {
-      "baselineBytes": 4205,
-      "limitBytes": 4336
+      "baselineBytes": 15212,
+      "limitBytes": 15680
     },
     "KuiTabPanel": {
       "baselineBytes": 1370,
       "limitBytes": 1424
     },
     "KuiTabs": {
-      "baselineBytes": 27502,
-      "limitBytes": 28336
+      "baselineBytes": 27878,
+      "limitBytes": 28720
     },
     "KuiTextarea": {
-      "baselineBytes": 3470,
-      "limitBytes": 3584,
+      "baselineBytes": 3648,
+      "limitBytes": 3760,
       "targetBytes": 30720
     },
     "KuiText": {
@@ -543,21 +543,21 @@
       "limitBytes": 3648
     },
     "KuiTh": {
-      "baselineBytes": 13954,
-      "limitBytes": 14384
+      "baselineBytes": 13984,
+      "limitBytes": 14416
     },
     "KuiThGroup": {
       "baselineBytes": 1097,
       "limitBytes": 1136
     },
     "KuiTimePicker": {
-      "baselineBytes": 33403,
-      "limitBytes": 34416,
+      "baselineBytes": 33674,
+      "limitBytes": 34688,
       "targetBytes": 56320
     },
     "KuiTimePickerPanel": {
-      "baselineBytes": 44805,
-      "limitBytes": 46160
+      "baselineBytes": 47422,
+      "limitBytes": 48848
     },
     "kuiToast": {
       "baselineBytes": 29970,
@@ -568,8 +568,8 @@
       "limitBytes": 30848
     },
     "KuiTooltip": {
-      "baselineBytes": 10359,
-      "limitBytes": 10672,
+      "baselineBytes": 10743,
+      "limitBytes": 11072,
       "targetBytes": 8192
     },
     "KuiTooltipTriggerType": {
@@ -590,8 +590,8 @@
       "limitBytes": 896
     },
     "provideKuiTheme": {
-      "baselineBytes": 20512,
-      "limitBytes": 21136
+      "baselineBytes": 21668,
+      "limitBytes": 22320
     },
     "provideKuiToastOptions": {
       "baselineBytes": 2051,
@@ -600,6 +600,14 @@
     "resolveLucideIcon": {
       "baselineBytes": 3195,
       "limitBytes": 3296
+    },
+    "DEFAULT_KUI_THEME_CONTRAST": {
+      "baselineBytes": 784,
+      "limitBytes": 816
+    },
+    "startKuiCalendarWeekOn": {
+      "baselineBytes": 960,
+      "limitBytes": 992
     }
   }
 }
