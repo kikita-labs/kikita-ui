@@ -15,7 +15,7 @@ https://registry.npmjs.org
 ```
 
 Published under the MIT license (`LICENSE` at repo root, copied into the
-published package by `ng-package.json`) so any consumer can `npm i
+published package by `angular.json`) so any consumer can `npm i
 @kikita-labs/ui` without a registry auth token. Kikita UI moved off
 `npm.pkg.github.com` because GitHub Packages requires an authenticated `npm
 install` for every consumer regardless of repository visibility -- public repo

@@ -59,7 +59,7 @@ Causes found in the source:
 8. **Templates** longer than 3 lines live in an external `.html` file beside the component.
 9. **CSS source lives beside its component; delivery stays one ordered `kikita-ui.css`** inside
    `@layer kui.components`, usable without Angular. `kikita-ui.css` imports
-   `../lib/<path>/kui-<name>.css`; `ng-package.json` mirrors `lib/**/*.css` into `dist/ui/lib/` so the
+   `../lib/<path>/kui-<name>.css`; `angular.json` mirrors `lib/**/*.css` into `dist/ui/lib/` so the
    same relative paths resolve in the repository and in the package. Per-component CSS delivery is
    not built: twelve stylesheets depend on other components' classes, and lazily injected styles would
    make the cascade order inside a layer depend on first use.

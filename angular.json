@@ -14,16 +14,43 @@
       "prefix": "kui",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "configurations": {
             "production": {
               "tsConfig": "projects/ui/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/ui/tsconfig.lib.json"
+              "compilationMode": "full"
             }
           },
-          "defaultConfiguration": "production"
+          "defaultConfiguration": "production",
+          "options": {
+            "tsConfig": "projects/ui/tsconfig.lib.json",
+            "outputPath": "dist/ui",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/ui/src/styles",
+                "output": "styles"
+              },
+              {
+                "glob": "**/*.css",
+                "input": "projects/ui/src/lib",
+                "output": "lib"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/ui/schematics",
+                "output": "schematics"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "projects/ui",
+                "output": "."
+              }
+            ],
+            "allowedNonPeerDependencies": ["@angular-devkit/schematics"]
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test",

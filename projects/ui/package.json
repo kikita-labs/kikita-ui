@@ -51,8 +51,7 @@
     }
   },
   "dependencies": {
-    "@angular-devkit/schematics": "^22.0.0",
-    "tslib": "^2.3.0"
+    "@angular-devkit/schematics": "^22.0.0"
   },
   "exports": {
     "./styles": {
@@ -62,7 +61,8 @@
     "./styles/kikita-ui.css": {
       "style": "./styles/kikita-ui.css",
       "default": "./styles/kikita-ui.css"
-    }
+    },
+    ".": "./src/public-api.ts"
   },
   "sideEffects": [
     "**/*.css",

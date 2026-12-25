@@ -28,6 +28,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Select, Combobox, Date Picker and Time Picker share one implementation of their dropdown, clear button and touch reporting, and the dialog and the drawer share their closing logic. The public API is unchanged.
 - `kuiOption`, `kuiRow` and the `comparator` of `kuiTh` take their type from the bound value, `[data]` of the table and `[disabledDates]` accept readonly arrays, and an application can declare its icon names in `KuiIconNames` to have them checked. A `maxVisible` of 0 no longer makes the toast service throw.
 - The library is built and tested with Angular 22.3; the supported range is still `^22.0.0`. The optional `typescript` peer is limited to 6.x, because the schematics need the compiler API that TypeScript 7 does not have, and they say so instead of failing.
+- The package is built with `@angular/build:library` in place of the deprecated `ng-packagr`. Its files and exports are the same; the unused `tslib` dependency is gone.
 
 ### Fixed
 
