@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -226,5 +226,67 @@ describe('KuiTable', () => {
     buttons[1].click();
     fixture.detectChanges();
     expect(ids()).toBe('3412');
+  });
+
+  it('keeps the selection of reloaded rows and of other pages', () => {
+    @Component({
+      imports: [KuiRow, KuiSelectCell, KuiSelectTh, KuiTable],
+      template: `<table
+        kuiTable
+        #table="kuiTable"
+        [data]="rows()"
+        [rowKey]="rowKey"
+        (selectionChange)="selected = $event"
+      >
+        <thead>
+          <tr>
+            <th kuiSelectTh></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.sortedData(); track row.id) {
+            <tr kuiRow [value]="row">
+              <td kuiSelectCell></td>
+            </tr>
+          }
+        </tbody>
+      </table>`,
+    })
+    class ReloadHost {
+      readonly rows = signal([
+        { id: 1, name: 'a' },
+        { id: 2, name: 'b' },
+      ]);
+      readonly rowKey = (row: { id: number }) => row.id;
+      selected: { id: number; name: string }[] = [];
+    }
+
+    TestBed.configureTestingModule({ imports: [ReloadHost] });
+    const fixture = TestBed.createComponent(ReloadHost);
+    const host = fixture.componentInstance;
+    fixture.detectChanges();
+    const boxes = () =>
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('.kui-table__cb');
+
+    boxes()[1].click();
+    host.rows.set([
+      { id: 1, name: 'fresh' },
+      { id: 2, name: 'b' },
+    ]);
+    fixture.detectChanges();
+    expect(boxes()[1].checked).toBe(true);
+
+    host.rows.set([
+      { id: 3, name: 'c' },
+      { id: 4, name: 'd' },
+    ]);
+    fixture.detectChanges();
+    boxes()[0].click();
+    fixture.detectChanges();
+    expect(host.selected.map((row) => row.id)).toEqual([1, 3, 4]);
+
+    boxes()[0].click();
+    fixture.detectChanges();
+    expect(host.selected.map((row) => row.id)).toEqual([1]);
   });
 });

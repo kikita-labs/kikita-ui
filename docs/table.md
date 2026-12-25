@@ -45,10 +45,11 @@ import {
 
 ## Inputs: `table[kuiTable]`
 
-| Input  | Type                           | Default | Description                         |
-| ------ | ------------------------------ | ------- | ----------------------------------- |
-| `data` | `T[]`                          | `[]`    | Source rows for sorting/selection.  |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale. |
+| Input    | Type                           | Default | Description                                                                             |
+| -------- | ------------------------------ | ------- | --------------------------------------------------------------------------------------- |
+| `data`   | `T[]`                          | `[]`    | Source rows for sorting/selection.                                                      |
+| `rowKey` | `(row: T) => unknown`          | -       | Row identity, for example `(row) => row.id`. Rows are compared by reference without it. |
+| `size`   | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale.                                                     |
 
 ## Inputs: `th[kuiTh]`
 
@@ -86,6 +87,10 @@ of the current library locale. Empty values come first in ascending order.
 `th[kuiSelectTh]` renders a native checkbox for select-all / indeterminate
 state. `td[kuiSelectCell]` renders a native checkbox for each row. Selected
 values are tracked internally; `isSelected(value)` returns `boolean`.
+
+The selection covers more than the rows on screen: select-all changes only the rows in `data`, so the
+rows picked on other pages stay selected. Set `rowKey` when `data` is reloaded from a server; the
+selection then survives the new objects, and `(selectionChange)` emits the fresh copies.
 
 The selection column appears only when `(selectionChange)` is observed.
 

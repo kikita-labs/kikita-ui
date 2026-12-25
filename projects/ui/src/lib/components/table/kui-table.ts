@@ -24,6 +24,11 @@ export const KUI_TABLE_CTX = new InjectionToken<KuiTable>('KuiTableContext');
 })
 export class KuiTable<T = unknown> {
   readonly data = input<T[]>([]);
+  /**
+   * Returns the identity of a row, for example `(row) => row.id`. With it a selected row stays
+   * selected when `data` is replaced by fresh copies. Rows are compared by reference without it.
+   */
+  readonly rowKey = input<((row: T) => unknown) | undefined>();
   /** Table size. Defaults to `defaults.table.size`, then the global `defaults.size`, then md. */
   readonly size = input<KuiSize | undefined>();
 
@@ -39,7 +44,10 @@ export class KuiTable<T = unknown> {
   private readonly i18n = inject(KuiI18n);
   private readonly comparatorMap = new Map<string, (a: T, b: T) => number>();
   private readonly _sortState = signal<KuiSortState>(null);
-  private readonly _selectedItems = signal<Set<T>>(new Set());
+  private readonly _selectedItems = signal<readonly T[]>([]);
+  private readonly selectedKeys = computed(
+    () => new Set(this._selectedItems().map((row) => this.keyOf(row))),
+  );
 
   readonly sortState: Signal<KuiSortState> = this._sortState.asReadonly();
 
@@ -65,42 +73,38 @@ export class KuiTable<T = unknown> {
 
   readonly allSelected = computed(() => {
     const rows = this.data();
-    const sel = this._selectedItems();
-    return rows.length > 0 && rows.every((r) => sel.has(r));
+    return rows.length > 0 && rows.every((row) => this.isSelected(row));
   });
 
-  readonly someSelected = computed(() => {
-    const rows = this.data();
-    const sel = this._selectedItems();
-    return rows.some((r) => sel.has(r)) && !this.allSelected();
-  });
+  readonly someSelected = computed(
+    () => this.data().some((row) => this.isSelected(row)) && !this.allSelected(),
+  );
 
   get selectionObserved(): boolean {
     return this._selectionChange$.observed;
   }
 
   isSelected(item: T): boolean {
-    return this._selectedItems().has(item);
+    return this.selectedKeys().has(this.keyOf(item));
   }
 
+  /** Selects `item`, or clears its selection. */
   toggle(item: T): void {
-    const set = new Set(this._selectedItems());
-    if (set.has(item)) {
-      set.delete(item);
-    } else {
-      set.add(item);
-    }
-    this._selectedItems.set(set);
-    this._selectionChange$.next([...set]);
+    const key = this.keyOf(item);
+    const rows = this.isSelected(item)
+      ? this._selectedItems().filter((row) => this.keyOf(row) !== key)
+      : [...this._selectedItems(), item];
+
+    this.select(rows);
   }
 
+  /** Selects every row of `data`, or clears them when all are selected. Other rows keep their state. */
   toggleAll(): void {
-    if (this.allSelected()) {
-      this._selectedItems.set(new Set());
-    } else {
-      this._selectedItems.set(new Set(this.data()));
-    }
-    this._selectionChange$.next([...this._selectedItems()]);
+    const rows = this.data();
+    const keys = new Set(rows.map((row) => this.keyOf(row)));
+    const others = this._selectedItems().filter((row) => !keys.has(this.keyOf(row)));
+
+    this.select(this.allSelected() ? others : [...others, ...rows]);
   }
 
   registerComparator(key: string, comp: (a: T, b: T) => number): void {
@@ -121,6 +125,20 @@ export class KuiTable<T = unknown> {
     if (this._sortChange$.observed) {
       this._sortChange$.next(next);
     }
+  }
+
+  private keyOf(row: T): unknown {
+    const rowKey = this.rowKey();
+    return rowKey ? rowKey(row) : row;
+  }
+
+  /** Stores the selection with the current copy of every row that is still in `data`. */
+  private select(rows: readonly T[]): void {
+    const current = new Map(this.data().map((row) => [this.keyOf(row), row]));
+    const next = rows.map((row) => current.get(this.keyOf(row)) ?? row);
+
+    this._selectedItems.set(next);
+    this._selectionChange$.next([...next]);
   }
 
   /** Orders numbers and dates by value, everything else as text of the current locale. */
