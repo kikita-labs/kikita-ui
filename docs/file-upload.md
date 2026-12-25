@@ -166,7 +166,8 @@ The visible dropzone/button controls a visually hidden native
 `<input type="file">` — drag-and-drop is never the only way to select a
 file. The native input is `aria-hidden` and out of the tab order; the dropzone
 (or the compact "Attach file" button) is the control. The dropzone is
-`role="button"` with an `aria-label` that includes `acceptLabel` when set. The
+`role="button"` with an `aria-label` made of the `dropzoneLabel` message, the visible prompt and
+`acceptLabel` when set, so voice control finds it by the text on screen. The
 small "Choose file" label inside it is presentational (`aria-hidden`), not a
 second button, so a click on it reaches the dropzone and no interactive control
 is nested inside another. Upload progress reuses `kui-progress`

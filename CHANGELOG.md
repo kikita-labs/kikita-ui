@@ -121,6 +121,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Icon does not ask a resolver while `source` is set, a `kuiMenuFor` without a menu announces no popup, File Upload keeps keyboard focus in the list after a removal, and the Media Viewer error text is centered.
 - Progress: the linear indeterminate bar no longer moves when the user asks for reduced motion.
 - Table: `td[kuiCell]` has the documented `sticky` input.
+- File Upload: the accessible name of the dropzone contains the text on screen, so voice control finds it by that text.
 
 ## [2.1.0] - 2026-12-25
 

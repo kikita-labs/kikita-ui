@@ -220,7 +220,7 @@
       "label": "Боковая панель"
     },
     "fileUpload": {
-      "dropzoneLabel": "Загрузка файла. Перетащите файл или нажмите, чтобы выбрать.",
+      "dropzoneLabel": "Загрузка файла.",
       "promptBefore": "Перетащите файлы сюда или ",
       "promptAction": "выберите файл",
       "promptAfter": "",

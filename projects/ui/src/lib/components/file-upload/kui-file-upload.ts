@@ -202,10 +202,15 @@ export class KuiFileUpload {
     () => this.mode() ?? this.fileUploadDefaults()?.mode ?? 'multiple',
   );
 
+  /** Contains the visible text word for word, so that voice control finds the dropzone by it. */
   protected readonly dropzoneAriaLabel = computed(() => {
-    const base = this.t().dropzoneLabel;
-    const hint = this.acceptLabel();
-    return hint ? `${base} ${hint}` : base;
+    const t = this.t();
+    const visible =
+      this.dragState() === 'invalid'
+        ? t.invalidType
+        : `${t.promptBefore}${t.promptAction}${t.promptAfter}`;
+
+    return [t.dropzoneLabel, visible, this.acceptLabel()].filter(Boolean).join(' ');
   });
 
   protected readonly acceptAttr = computed(() => this.accept()?.join(',') ?? null);

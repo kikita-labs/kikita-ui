@@ -331,7 +331,7 @@ export interface KuiDrawerMessages {
 
 /** Messages of `kui-file-upload`. */
 export interface KuiFileUploadMessages {
-  /** Accessible name of the dropzone. Default `Upload file. Drag and drop or click to browse.` */
+  /** Start of the accessible name of the dropzone, before its visible text. Default `Upload file.` */
   readonly dropzoneLabel: string;
 
   /** Text before the emphasised action in the dropzone. Default `Drag files here or `. */

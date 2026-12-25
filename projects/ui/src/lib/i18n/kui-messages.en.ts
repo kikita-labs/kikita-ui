@@ -126,7 +126,7 @@ export const KUI_ENGLISH_MESSAGES: KuiMessages = {
     label: 'Drawer',
   },
   fileUpload: {
-    dropzoneLabel: 'Upload file. Drag and drop or click to browse.',
+    dropzoneLabel: 'Upload file.',
     promptBefore: 'Drag files here or ',
     promptAction: 'choose a file',
     promptAfter: '',
