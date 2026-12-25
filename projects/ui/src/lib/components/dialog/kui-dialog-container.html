@@ -17,7 +17,8 @@
     [attr.data-kui-appearance]="_appearance !== 'default' ? _appearance : null"
     role="dialog"
     aria-modal="true"
-    [attr.aria-label]="hasTitle() ? null : t().label"
+    [attr.aria-label]="titleId() ? null : t().label"
+    [attr.aria-labelledby]="titleId()"
     cdkTrapFocus
     [cdkTrapFocusAutoCapture]="true"
     (click)="$event.stopPropagation()"

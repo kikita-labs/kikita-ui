@@ -1,5 +1,5 @@
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -21,6 +21,15 @@ class ManualCloseContent {}
   template: `<div class="kui-drawer-header"><h2 class="kui-drawer-title">Plain</h2></div>`,
 })
 class PlainContent {}
+
+@Component({
+  template: `@if (loaded()) {
+    <h2 class="kui-drawer-title">Ada Lovelace</h2>
+  }`,
+})
+class LateTitleContent {
+  readonly loaded = signal(false);
+}
 
 describe('KuiDrawerContainer', () => {
   function create(): ComponentFixture<KuiDrawerContainer> {
@@ -134,5 +143,23 @@ describe('KuiDrawerContainer', () => {
     const buttons = fixture.nativeElement.querySelectorAll('.kui-drawer-close');
     expect(buttons.length).toBe(1);
     expect(buttons[0].textContent).toContain('manual');
+  });
+
+  it('follows a title that is rendered later', async () => {
+    const fixture = create();
+    fixture.detectChanges();
+    const content = fixture.componentInstance.attachContent(new ComponentPortal(LateTitleContent));
+    fixture.detectChanges();
+
+    const panel: HTMLElement = fixture.nativeElement.querySelector('.kui-drawer');
+    expect(panel.getAttribute('aria-label')).toBe('Drawer');
+
+    content.instance.loaded.set(true);
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(panel.hasAttribute('aria-label')).toBe(false);
+    expect(panel.getAttribute('aria-labelledby')).toBe(panel.querySelector('h2')?.id);
   });
 });

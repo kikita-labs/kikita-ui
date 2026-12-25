@@ -65,6 +65,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dialog, Drawer, Dropdown, Menu and Popover close and emit when their exit animation is switched off or cancelled.
 - Closing a Popover no longer takes focus back after a click into another control.
 - Popover `[(open)]` opens and closes the panel when it is written from code, instead of only reporting the state.
+- Dialog and Drawer are named by their title also when it is rendered after opening, for example by `@if`.
 
 ## [2.1.0] - 2026-12-25
 

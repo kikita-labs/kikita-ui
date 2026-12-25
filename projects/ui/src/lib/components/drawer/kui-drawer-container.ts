@@ -3,11 +3,9 @@ import type { ComponentPortal } from '@angular/cdk/portal';
 import { CdkPortalOutlet } from '@angular/cdk/portal';
 import type { ComponentRef, ElementRef } from '@angular/core';
 import {
-  afterNextRender,
   Component,
   EventEmitter,
   inject,
-  Injector,
   signal,
   viewChild,
   ViewEncapsulation,
@@ -17,6 +15,7 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import { kuiIdFactory } from '../../utils/kui-id.util';
+import { injectKuiSurfaceTitle } from '../../utils/kui-surface-title.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_X } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
@@ -40,8 +39,13 @@ export class KuiDrawerContainer {
   private readonly drawerDefaults = inject(KuiDefaults).get('drawer');
   protected readonly t = injectKuiMessages('drawer');
 
-  /** Whether a projected title names the panel; the default `label` message applies otherwise. */
-  protected readonly hasTitle = signal(false);
+  /** Id of the projected title; without one the default `label` message names the panel. */
+  protected readonly titleId = signal<string | null>(null);
+  private readonly followTitle = injectKuiSurfaceTitle({
+    className: 'kui-drawer-title',
+    nextId: this.nextId,
+    changed: (id) => this.titleId.set(id),
+  });
   protected readonly common = injectKuiMessages('common');
 
   protected readonly closeGlyph = injectKuiGlyph({
@@ -50,7 +54,6 @@ export class KuiDrawerContainer {
     fallback: KUI_GLYPH_X,
   });
 
-  private readonly injector = inject(Injector);
   private readonly portalOutlet = viewChild.required(CdkPortalOutlet);
   private readonly drawerPanel = viewChild.required<ElementRef<HTMLElement>>('drawerPanel');
 
@@ -92,7 +95,7 @@ export class KuiDrawerContainer {
     if (contentRoot.querySelector('.kui-drawer-close')) {
       this._closable.set(false);
     }
-    afterNextRender(() => this.bindAccessibleName(), { injector: this.injector });
+    this.followTitle(this.drawerPanel().nativeElement);
     return ref;
   }
 
@@ -112,19 +115,5 @@ export class KuiDrawerContainer {
     this._backdropPointerDownOnBackdrop = false;
 
     if (startedOnBackdrop && this._closeOnBackdropClick) this.close();
-  }
-
-  private bindAccessibleName(): void {
-    const panel = this.drawerPanel().nativeElement;
-    const title = panel.querySelector<HTMLElement>('.kui-drawer-title');
-
-    if (!title) return;
-
-    if (!title.id) {
-      title.id = this.nextId('kui-drawer-title');
-    }
-
-    this.hasTitle.set(true);
-    panel.setAttribute('aria-labelledby', title.id);
   }
 }

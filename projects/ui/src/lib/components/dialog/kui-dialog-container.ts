@@ -15,6 +15,7 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import { kuiIdFactory } from '../../utils/kui-id.util';
+import { injectKuiSurfaceTitle } from '../../utils/kui-surface-title.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_X } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
@@ -38,8 +39,13 @@ export class KuiDialogContainer {
   private readonly dialogDefaults = inject(KuiDefaults).get('dialog');
   protected readonly t = injectKuiMessages('dialog');
 
-  /** Whether a projected title names the panel; the default `label` message applies otherwise. */
-  protected readonly hasTitle = signal(false);
+  /** Id of the projected title; without one the default `label` message names the panel. */
+  protected readonly titleId = signal<string | null>(null);
+  private readonly followTitle = injectKuiSurfaceTitle({
+    className: 'kui-dialog-title',
+    nextId: this.nextId,
+    changed: (id) => this.titleId.set(id),
+  });
   protected readonly common = injectKuiMessages('common');
 
   protected readonly closeGlyph = injectKuiGlyph({
@@ -93,7 +99,7 @@ export class KuiDialogContainer {
     if (contentRoot.querySelector('.kui-dialog-close')) {
       this._closable.set(false);
     }
-    this.bindAccessibleName();
+    this.followTitle(this.dialogPanel().nativeElement);
     return ref;
   }
 
@@ -113,19 +119,5 @@ export class KuiDialogContainer {
     this._backdropPointerDownOnBackdrop = false;
 
     if (startedOnBackdrop && this._dismissable) this.close();
-  }
-
-  private bindAccessibleName(): void {
-    const panel = this.dialogPanel().nativeElement;
-    const title = panel.querySelector<HTMLElement>('.kui-dialog-title');
-
-    if (!title) return;
-
-    if (!title.id) {
-      title.id = this.nextId('kui-dialog-title');
-    }
-
-    this.hasTitle.set(true);
-    panel.setAttribute('aria-labelledby', title.id);
   }
 }
