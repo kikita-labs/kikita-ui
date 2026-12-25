@@ -114,6 +114,10 @@ last valid value:
   `disabledMinutes`/`disabledSeconds` -- typing is not rejected there, only flagged (same
   convention `kuiDatePicker`'s `minDate`/`maxDate` use).
 
+Deleting the whole text sets `value` to `null`. Text that is not a time keeps the last valid value and
+adds a `kuiTime` parse error to the bound Signal Forms field, so the form is not valid while the field
+shows something other than its value.
+
 ## Inputs
 
 - `value`: two-way model, `Date | null` — only the hours/minutes/seconds fields are meaningful;

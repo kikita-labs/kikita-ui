@@ -134,6 +134,19 @@ describe('KuiTimePicker', () => {
     expect(fixture.componentInstance.value()?.getHours()).toBe(14);
   });
 
+  it('sets the value to null when the text is cleared by hand', () => {
+    fixture.componentInstance.value.set(new Date(2026, 0, 1, 10, 30));
+    fixture.detectChanges();
+
+    const input = getInput();
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBeNull();
+    expect(input.value).toBe('');
+  });
+
   it('clamps a typed hour/minute to the valid maximum instead of leaving an out-of-range value', () => {
     const input = getInput();
     input.value = '5599';

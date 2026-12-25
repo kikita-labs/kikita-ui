@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { form, FormField } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -172,6 +173,50 @@ describe('KuiDatePicker', () => {
 
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(fixture.componentInstance.value()?.getDate()).toBe(17);
+  });
+
+  it('sets the value to null when the text is cleared by hand', () => {
+    fixture.componentInstance.value.set(new Date(2026, 6, 17));
+    fixture.detectChanges();
+
+    const input = getInput();
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBeNull();
+    expect(input.value).toBe('');
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('reports unreadable text to Signal Forms and keeps the text on screen', async () => {
+    @Component({
+      template: `<input kuiDatePicker [formField]="form.date" />`,
+      imports: [FormField, KuiDatePicker],
+    })
+    class FormHost {
+      readonly form = form(signal<{ date: Date | null }>({ date: new Date(2026, 6, 17) }));
+    }
+
+    const formFixture = TestBed.createComponent(FormHost);
+    await formFixture.whenStable();
+    const field = formFixture.componentInstance.form;
+    const input = formFixture.nativeElement.querySelector('input') as HTMLInputElement;
+
+    input.value = '45.99.2026';
+    input.dispatchEvent(new Event('input'));
+    await formFixture.whenStable();
+
+    expect(field().valid()).toBe(false);
+    expect(field.date().errors()[0]?.kind).toBe('kuiDate');
+    expect(input.value).toBe('45.99.2026');
+
+    input.value = '18.07.2026';
+    input.dispatchEvent(new Event('input'));
+    await formFixture.whenStable();
+
+    expect(field().valid()).toBe(true);
+    expect(field.date().value()?.getDate()).toBe(18);
   });
 
   it('marks a date before minDate as invalid', () => {

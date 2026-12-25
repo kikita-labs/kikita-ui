@@ -9,7 +9,6 @@ import {
   input,
   model,
   output,
-  signal,
   untracked,
   ViewContainerRef,
 } from '@angular/core';
@@ -18,6 +17,7 @@ import type {
   ValidationError,
   WithOptionalFieldTree,
 } from '@angular/forms/signals';
+import { transformedValue } from '@angular/forms/signals';
 
 import { sameNullableDate } from '../../foundation/date/kui-date-equality.util';
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
@@ -197,8 +197,34 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
   private readonly affixRef: ComponentRef<KuiTimePickerInputAffix>;
   private wasOpen = false;
   private pointerStartedOnInput = false;
-  private readonly rawText = signal('');
-  private readonly parseFailed = signal(false);
+  /** The typed text, kept in step with `value`. See `KuiDatePicker.rawText`. */
+  private readonly rawText = transformedValue<Date | null, string>(this.value, {
+    parse: (text) => {
+      if (!text.trim()) return { value: null };
+      const parsed = parseDisplayTime(
+        text,
+        this.effectiveFormat(),
+        this.effectiveShowSeconds(),
+        this.value() ?? new Date(),
+        this.layout(),
+        this.effectiveHourStep(),
+        this.effectiveMinuteStep(),
+        this.effectiveSecondStep(),
+      );
+
+      return parsed ? { value: parsed } : { error: { kind: 'kuiTime' } };
+    },
+    format: (value) =>
+      value
+        ? formatDisplayTime(
+            value,
+            this.effectiveFormat(),
+            this.effectiveShowSeconds(),
+            this.layout(),
+          )
+        : '',
+  });
+  private readonly parseFailed = computed(() => this.rawText.parseErrors().length > 0);
 
   protected readonly dropdownOpen = computed(() => this.field?.getDropdown()?.isOpen() ?? false);
   protected readonly dropdownPanelId = computed(() =>
@@ -297,7 +323,6 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
 
     effect(() => {
       const value = this.value();
-      this.parseFailed.set(false);
       this.writeNativeValue(
         value
           ? formatDisplayTime(
@@ -451,24 +476,6 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
     if (target.value !== text) target.value = text;
 
     this.rawText.set(text);
-    const parsed = parseDisplayTime(
-      text,
-      this.effectiveFormat(),
-      this.effectiveShowSeconds(),
-      this.value() ?? new Date(),
-      this.layout(),
-      this.effectiveHourStep(),
-      this.effectiveMinuteStep(),
-      this.effectiveSecondStep(),
-    );
-
-    if (parsed) {
-      this.parseFailed.set(false);
-      this.value.set(parsed);
-    } else {
-      this.parseFailed.set(text.length > 0);
-    }
-
     this.openDropdown();
   }
 
@@ -500,8 +507,6 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
   private clear(): void {
     if (this.disabled() || this.readonly()) return;
     this.rawText.set('');
-    this.parseFailed.set(false);
-    this.value.set(null);
     this.writeNativeValue('');
     this.field?.getDropdown()?.close();
     this.el.nativeElement.focus();

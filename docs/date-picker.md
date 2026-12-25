@@ -103,7 +103,9 @@ Typing an out-of-format value (`32.13.2026`) sets `aria-invalid`/`data-kui-inval
 without replacing the last successfully parsed `value`. A parseable date outside `minDate` or
 `maxDate` updates `value` and `viewDate` to the typed date but keeps the field invalid; the linked
 calendar continues to disable dates outside the configured range. Typing a valid in-range date
-clears the invalid state.
+clears the invalid state. Deleting the whole text sets `value` to `null`. Unreadable text keeps the last valid value and adds a
+`kuiDate` parse error to the bound Signal Forms field, so the form is not valid while the field shows
+something other than its value.
 
 ## Inputs
 

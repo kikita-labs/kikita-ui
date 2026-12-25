@@ -10,7 +10,6 @@ import {
   input,
   model,
   output,
-  signal,
   untracked,
   ViewContainerRef,
 } from '@angular/core';
@@ -19,6 +18,7 @@ import type {
   ValidationError,
   WithOptionalFieldTree,
 } from '@angular/forms/signals';
+import { transformedValue } from '@angular/forms/signals';
 
 import { startOfDay, startOfMonth } from '../../foundation/date/kui-calendar-date.util';
 import { sameNullableDate } from '../../foundation/date/kui-date-equality.util';
@@ -167,8 +167,21 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   private readonly affixRef: ComponentRef<KuiDatePickerInputAffix>;
   private wasOpen = false;
   private pointerStartedOnInput = false;
-  private readonly rawText = signal('');
-  private readonly parseFailed = signal(false);
+  /**
+   * The typed text, kept in step with `value`. Empty text sets `null`; unreadable text keeps the
+   * last date and reports a `kuiDate` parse error to the form, so the form is not valid while the
+   * field shows something else than its value.
+   */
+  private readonly rawText = transformedValue<Date | null, string>(this.value, {
+    parse: (text) => {
+      if (!text.trim()) return { value: null };
+      const parsed = parseKuiDate(text, this.layout());
+
+      return parsed ? { value: parsed } : { error: { kind: 'kuiDate' } };
+    },
+    format: (value) => (value ? formatKuiDate(value, this.layout()) : ''),
+  });
+  private readonly parseFailed = computed(() => this.rawText.parseErrors().length > 0);
 
   protected readonly dropdownOpen = computed(() => this.field?.getDropdown()?.isOpen() ?? false);
   protected readonly dropdownPanelId = computed(() =>
@@ -232,7 +245,6 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
 
     effect(() => {
       const value = this.value();
-      this.parseFailed.set(false);
       this.writeNativeValue(value ? formatKuiDate(value, this.layout()) : '');
     });
 
@@ -343,15 +355,9 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
 
     const text = (event.target as HTMLInputElement).value;
     this.rawText.set(text);
-    const parsed = parseKuiDate(text, this.layout());
 
-    if (parsed) {
-      this.parseFailed.set(false);
-      this.value.set(parsed);
-      this.viewDate.set(startOfMonth(parsed));
-    } else {
-      this.parseFailed.set(text.length > 0);
-    }
+    const value = this.value();
+    if (value && !this.parseFailed()) this.viewDate.set(startOfMonth(value));
 
     this.openDropdown();
   }
@@ -384,8 +390,6 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   private clear(): void {
     if (this.disabled() || this.readonly()) return;
     this.rawText.set('');
-    this.parseFailed.set(false);
-    this.value.set(null);
     this.writeNativeValue('');
     this.field?.getDropdown()?.close();
     this.el.nativeElement.focus();
