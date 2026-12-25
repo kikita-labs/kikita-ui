@@ -67,8 +67,8 @@ describe('KuiNumberInput', () => {
   }
 
   function fireMousedown(el: HTMLElement): void {
-    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    el.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
     fixture.detectChanges();
   }
 
@@ -256,14 +256,30 @@ describe('KuiNumberInput', () => {
     expect(incBtn().getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('steps immediately on mousedown before interval starts', () => {
+  it('steps immediately on pointerdown before interval starts', () => {
     host.value.set(0);
     host.max.set(100);
     fixture.detectChanges();
-    // mousedown fires the first step immediately (synchronously before the timer).
-    incBtn().dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    // pointerdown fires the first step immediately (synchronously before the timer).
+    incBtn().dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     expect(parseFloat(nativeInput().value)).toBe(1);
-    incBtn().dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    incBtn().dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+  });
+
+  it('steps once per tap and ignores the emulated mouse events and other buttons', () => {
+    host.value.set(0);
+    host.max.set(100);
+    fixture.detectChanges();
+    const button = incBtn();
+
+    for (const type of ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'mousedown']) {
+      button.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    }
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(nativeInput().value).toBe('1');
+
+    button.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 2 }));
+    expect(nativeInput().value).toBe('1');
   });
 
   it('removes generated wrapper when directive is destroyed', () => {

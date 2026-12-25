@@ -395,7 +395,7 @@ describe('resource lifecycle', () => {
   it('number input: destroyed while a step button is held', () => {
     expectBaseline(NumberInputHost, (fixture) => {
       const inc = fixture.nativeElement.querySelector('.kui-number-input__btn--inc') as HTMLElement;
-      inc.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      inc.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
       vi.advanceTimersByTime(600);
       expect(vi.getTimerCount()).toBeGreaterThan(0);
     });

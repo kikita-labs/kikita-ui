@@ -266,7 +266,8 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
   }
 
   private _wirePressEvents(btn: HTMLElement, fn: () => void): void {
-    const start = () => {
+    const start = (event: PointerEvent) => {
+      if (event.button !== 0) return;
       const native = this.el.nativeElement;
       if (native.disabled || native.readOnly) return;
       this._startPress(fn);
@@ -274,12 +275,18 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
     const end = () => this._clearPress();
 
     this._unlisten.push(
-      this.renderer.listen(btn, 'mousedown', start),
-      this.renderer.listen(btn, 'mouseup', end),
-      this.renderer.listen(btn, 'mouseleave', end),
-      this.renderer.listen(btn, 'touchstart', start),
-      this.renderer.listen(btn, 'touchend', end),
-      this.renderer.listen(btn, 'touchcancel', end),
+      this.renderer.listen(btn, 'pointerdown', start),
+      this.renderer.listen(btn, 'pointerup', end),
+      this.renderer.listen(btn, 'pointerleave', end),
+      this.renderer.listen(btn, 'pointercancel', end),
+      // Assistive technology clicks without a pointer sequence.
+      this.renderer.listen(btn, 'click', (event: MouseEvent) => {
+        if (event.detail === 0) fn();
+      }),
+      // Firefox clicks on the release of Space even when its keydown was handled.
+      this.renderer.listen(btn, 'keyup', (event: KeyboardEvent) => {
+        if (event.key === ' ') event.preventDefault();
+      }),
       this.renderer.listen(btn, 'keydown', (event: KeyboardEvent) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();

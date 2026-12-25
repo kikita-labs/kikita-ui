@@ -31,6 +31,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Table select-all changes only the rows in `data` and keeps the selection of other pages. The new `rowKey` input keeps rows selected when `data` is replaced by fresh copies.
 - A sorted `sticky` table header stays sticky.
 - Table rows show their separator line; `--kui-table-row-border` had no visible effect before.
+- Number Input steps once per touch and only with the primary button; screen reader clicks on its buttons work.
 
 ## [2.1.0] - 2026-12-25
 
