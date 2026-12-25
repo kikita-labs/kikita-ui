@@ -67,7 +67,7 @@ Browser evidence with real input: `page.mouse` drags (horizontal, vertical, nest
 8. **Docs/types mismatch on `size`.** `docs/splitter.md` and the class JSDoc show `size="30"`, but the input is declared `input<number | undefined>(undefined, { transform })`, so the accepted template type is `number | undefined` and a string attribute fails strict template checking (`TS2322`). The page uses `[size]="30"`.
 9. **Touch target.** The interactive strip is 8px (documented known gap). The touch test asserts that touch drag and tap work; it does not claim 44px compliance.
 10. **Chevron direction (observation, unverified against the design record).** The gutter code comment says the chevron points in the direction the click moves the pane, but the rendered chevron on the first pane points toward the remaining pane. No design record was consulted, so this is reported only as a question.
-11. No RTL mirroring exists; RTL is not covered. Initial `size` values that do not sum to 100 render clipped and are unsupported.
+11. No RTL mirroring exists; RTL is not covered. Initial `size` values that do not sum to 100 are scaled to fill the splitter.
 
 ## Review decisions
 

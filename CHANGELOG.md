@@ -72,6 +72,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Circular Progress with `size="xs"` is 16px instead of falling back to the 36px of `md`.
 - Group gives a Field that is added later its share of the width.
 - `<kui-splitter-pane size="30">` compiles in strict templates.
+- Splitter keeps the proportions of explicit pane sizes that do not add up to 100 and fills the container.
 
 ## [2.1.0] - 2026-12-25
 

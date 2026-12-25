@@ -85,6 +85,30 @@ describe('KuiSplitter', () => {
     expect(panes[2].style.flexBasis).toContain('* 0.4)');
   });
 
+  it.each([
+    [30, 30, 0.5],
+    [90, 60, 0.6],
+    [0, 0, 0.5],
+  ])('fills the splitter with sizes %i and %i', (first, second, share) => {
+    @Component({
+      imports: [KuiSplitter, KuiSplitterPane],
+      template: `
+        <kui-splitter>
+          <kui-splitter-pane [size]="first">A</kui-splitter-pane>
+          <kui-splitter-pane [size]="second">B</kui-splitter-pane>
+        </kui-splitter>
+      `,
+    })
+    class ExplicitHost {
+      readonly first = first;
+      readonly second = second;
+    }
+    const panes = createFixture(ExplicitHost).nativeElement.querySelectorAll('kui-splitter-pane');
+
+    expect(panes[0].style.flexBasis).toContain(`* ${share})`);
+    expect(panes[1].style.flexBasis).toContain(`* ${1 - share})`);
+  });
+
   it('sets aria-orientation perpendicular to the splitter orientation', () => {
     const fixture = createFixture(TwoPaneHost);
     const host = fixture.componentInstance;

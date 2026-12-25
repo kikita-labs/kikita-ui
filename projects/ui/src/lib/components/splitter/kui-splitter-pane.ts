@@ -38,7 +38,8 @@ export class KuiSplitterPane {
   /**
    * Requested initial share of the splitter, as a percentage. Optional -- panes without an
    * explicit `size` split the remaining space evenly among themselves, the same way flex items
-   * without an explicit basis share leftover space.
+   * without an explicit basis share leftover space. Explicit sizes that do not add up to 100 keep
+   * their proportions and fill the splitter.
    */
   readonly size = input<number | undefined, unknown>(undefined, {
     transform: percentageOrUndefinedAttribute,

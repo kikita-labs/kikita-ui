@@ -324,8 +324,14 @@ export class KuiSplitter implements KuiSplitterContext {
     const explicit = panes.map((p) => p.size());
     const explicitSum = explicit.reduce((sum: number, v) => sum + (v ?? 0), 0);
     const autoCount = explicit.filter((v) => v === undefined).length;
-    const remaining = Math.max(0, 100 - explicitSum);
-    const autoShare = autoCount > 0 ? remaining / autoCount : 0;
+    // Nothing is left to share, or nobody to take the rest: keep the proportions and fill the splitter.
+    if (explicitSum > 100 || (autoCount === 0 && explicitSum > 0)) {
+      return explicit.map((v) => ((v ?? 0) * 100) / explicitSum);
+    }
+    if (autoCount === 0) return explicit.map(() => 100 / explicit.length);
+
+    const remaining = 100 - explicitSum;
+    const autoShare = remaining / autoCount;
     return explicit.map((v) => v ?? autoShare);
   }
 
