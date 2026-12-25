@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiLinkMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
 import { blockKuiClickWhile } from '../../utils/kui-block-click.util';
@@ -86,7 +87,10 @@ export class KuiLink {
   readonly disabled = input(false, { transform: booleanAttribute });
 
   private readonly linkDefaults = inject(KuiDefaults).get('link');
-  private readonly messages = injectKuiMessages('link');
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiLinkMessages> | undefined>();
+
+  private readonly t = injectKuiMessages('link', () => this.messages());
   /** @internal */
   protected readonly authoredTabIndex = injectKuiAuthoredAttribute('tabindex');
 
@@ -146,7 +150,7 @@ export class KuiLink {
     });
 
     effect(() => {
-      this.syncExternalHint(this.isExternal(), this.messages().opensInNewTab);
+      this.syncExternalHint(this.isExternal(), this.t().opensInNewTab);
     });
   }
 

@@ -92,27 +92,29 @@ preserves native keyboard and accessibility behavior.
 
 ### `kui-avatar`
 
-| Input          | Type                                            | Default     | Description                                                                  |
-| -------------- | ----------------------------------------------- | ----------- | ---------------------------------------------------------------------------- |
-| `src`          | `string \| undefined`                           | `undefined` | Image URL. Falls back on load error.                                         |
-| `name`         | `string \| undefined`                           | `undefined` | Used for initials, palette hashing, and label.                               |
-| `initials`     | `string \| undefined`                           | auto        | Explicit one or two character initials.                                      |
-| `alt`          | `string \| undefined`                           | `name`      | Image alt and accessible label override.                                     |
-| `size`         | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | `'md'`      | Fixed avatar size.                                                           |
-| `shape`        | `'circle' \| 'square'`                          | `'circle'`  | Avatar shape.                                                                |
-| `status`       | `'online' \| 'away' \| 'busy' \| 'offline'`     | `undefined` | Optional presence indicator.                                                 |
-| `paletteIndex` | `number \| undefined`                           | auto        | Static numeric values are coerced; finite values clamp to palette slots 1–7. |
-| `loading`      | `boolean`                                       | `false`     | Uses `[kuiSkeleton]` internally and hides avatar content.                    |
+| Input          | Type                                            | Default     | Description                                                                                                     |
+| -------------- | ----------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `src`          | `string \| undefined`                           | `undefined` | Image URL. Falls back on load error.                                                                            |
+| `name`         | `string \| undefined`                           | `undefined` | Used for initials, palette hashing, and label.                                                                  |
+| `initials`     | `string \| undefined`                           | auto        | Explicit one or two character initials.                                                                         |
+| `alt`          | `string \| undefined`                           | `name`      | Image alt and accessible label override.                                                                        |
+| `size`         | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | `'md'`      | Fixed avatar size.                                                                                              |
+| `messages`     | `Partial<KuiAvatarMessages>`                    | -           | Text overrides for this instance (the fallback name and the status words). See [Internationalization](i18n.md). |
+| `shape`        | `'circle' \| 'square'`                          | `'circle'`  | Avatar shape.                                                                                                   |
+| `status`       | `'online' \| 'away' \| 'busy' \| 'offline'`     | `undefined` | Optional presence indicator.                                                                                    |
+| `paletteIndex` | `number \| undefined`                           | auto        | Static numeric values are coerced; finite values clamp to palette slots 1–7.                                    |
+| `loading`      | `boolean`                                       | `false`     | Uses `[kuiSkeleton]` internally and hides avatar content.                                                       |
 
 ### `kui-avatar-group`
 
-| Input     | Type                       | Default          | Description                                                                       |
-| --------- | -------------------------- | ---------------- | --------------------------------------------------------------------------------- |
-| `avatars` | `readonly KuiAvatarItem[]` | `[]`             | Items rendered by the group.                                                      |
-| `max`     | `number`                   | `4`              | Maximum visible avatars before overflow; invalid or less-than-one values use `4`. |
-| `size`    | `KuiAvatarSize`            | `'md'`           | Size applied to every avatar in the group.                                        |
-| `shape`   | `KuiAvatarShape`           | `'circle'`       | Shape applied to every avatar in the group.                                       |
-| `label`   | `string`                   | `'Avatar group'` | Accessible group label.                                                           |
+| Input      | Type                              | Default          | Description                                                                                  |
+| ---------- | --------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
+| `avatars`  | `readonly KuiAvatarItem[]`        | `[]`             | Items rendered by the group.                                                                 |
+| `max`      | `number`                          | `4`              | Maximum visible avatars before overflow; invalid or less-than-one values use `4`.            |
+| `size`     | `KuiAvatarSize`                   | `'md'`           | Size applied to every avatar in the group.                                                   |
+| `shape`    | `KuiAvatarShape`                  | `'circle'`       | Shape applied to every avatar in the group.                                                  |
+| `label`    | `string`                          | `'Avatar group'` | Accessible group label.                                                                      |
+| `messages` | `Partial<KuiAvatarGroupMessages>` | -                | Text overrides for this instance (`label`, `overflow`). See [Internationalization](i18n.md). |
 
 ## Provider Defaults
 

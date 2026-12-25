@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiNumberInputMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
@@ -97,7 +98,10 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly field = inject(KUI_FIELD, { optional: true, host: true });
   private readonly numberInputDefaults = inject(KuiDefaults).get('numberInput');
-  private readonly t = injectKuiMessages('numberInput');
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiNumberInputMessages> | undefined>();
+
+  private readonly t = injectKuiMessages('numberInput', () => this.messages());
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
 
   private readonly wiring = createKuiFieldWiring({

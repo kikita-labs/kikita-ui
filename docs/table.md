@@ -52,13 +52,14 @@ protected readonly rows = [
 
 ## Inputs: `table[kuiTable]`
 
-| Input      | Type                           | Default | Description                                                                             |
-| ---------- | ------------------------------ | ------- | --------------------------------------------------------------------------------------- |
-| `data`     | `T[]`                          | `[]`    | Source rows for sorting/selection.                                                      |
-| `rowKey`   | `(row: T) => unknown`          | -       | Row identity, for example `(row) => row.id`. Rows are compared by reference without it. |
-| `selected` | `readonly T[]`                 | -       | Selected rows. Two-way with `[(selected)]`.                                             |
-| `sort`     | `KuiSortState`                 | -       | Active sort, for example the initial one.                                               |
-| `size`     | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale.                                                     |
+| Input      | Type                           | Default | Description                                                                                              |
+| ---------- | ------------------------------ | ------- | -------------------------------------------------------------------------------------------------------- |
+| `data`     | `T[]`                          | `[]`    | Source rows for sorting/selection.                                                                       |
+| `rowKey`   | `(row: T) => unknown`          | -       | Row identity, for example `(row) => row.id`. Rows are compared by reference without it.                  |
+| `selected` | `readonly T[]`                 | -       | Selected rows. Two-way with `[(selected)]`.                                                              |
+| `sort`     | `KuiSortState`                 | -       | Active sort, for example the initial one.                                                                |
+| `size`     | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale.                                                                      |
+| `messages` | `Partial<KuiTableMessages>`    | -       | Text overrides for this instance (row checkboxes and sort buttons). See [Internationalization](i18n.md). |
 
 ## Inputs: `th[kuiTh]`
 

@@ -13,6 +13,7 @@ import { outputFromObservable } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 
 import { KuiI18n } from '../../i18n/kui-i18n';
+import type { KuiTableMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
@@ -48,6 +49,9 @@ export class KuiTable<T = unknown> {
    * `(sortChange)`, as in `[(sort)]`, the parent orders the rows.
    */
   readonly sort = input<KuiSortState | undefined>();
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiTableMessages> | undefined>();
+
   /** Table size. Defaults to `defaults.table.size`, then the global `defaults.size`, then md. */
   readonly size = input<KuiSize | undefined>();
 

@@ -18,6 +18,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import type { KuiSplitterMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import type { KuiSplitterCollapseTarget, KuiSplitterContext } from './kui-splitter-context.token';
 import { KUI_SPLITTER_CONTEXT } from './kui-splitter-context.token';
@@ -77,6 +78,9 @@ export class KuiSplitter implements KuiSplitterContext {
   readonly effectiveOrientation = computed(
     () => this.orientation() ?? this.splitterDefaults()?.orientation ?? 'horizontal',
   );
+
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiSplitterMessages> | undefined>();
 
   /** Disables every gutter: removed from tab order and ignores drag. Defaults to `false`. */
   readonly disabled = input(false, { transform: booleanAttribute });

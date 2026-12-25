@@ -1,6 +1,7 @@
 import { Component, inject, input, output, ViewEncapsulation } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiComboboxMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { KuiFieldAction } from '../field';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
@@ -18,7 +19,7 @@ import { KuiGlyph } from '../icon/kui-glyph';
 /** Renders combobox input actions such as clear and dropdown toggle controls. */
 export class KuiComboboxInputSuffix {
   private readonly comboboxDefaults = inject(KuiDefaults).get('combobox');
-  protected readonly t = injectKuiMessages('combobox');
+  protected readonly t = injectKuiMessages('combobox', () => this.messages());
   protected readonly common = injectKuiMessages('common');
 
   protected readonly clearGlyph = injectKuiGlyph({
@@ -33,6 +34,7 @@ export class KuiComboboxInputSuffix {
     fallback: KUI_GLYPH_CHEVRON_DOWN,
   });
 
+  readonly messages = input<Partial<KuiComboboxMessages> | undefined>(undefined);
   readonly clearable = input(false);
   readonly hasValue = input(false);
   readonly isOpen = input(false);

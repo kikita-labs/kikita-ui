@@ -36,12 +36,13 @@ for most use cases. `stacked` uses stacked arrows on the right and is more compa
 
 ## Inputs
 
-| Input     | Type                           | Default   | Notes                                                                                         |
-| --------- | ------------------------------ | --------- | --------------------------------------------------------------------------------------------- |
-| `size`    | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`    | Control height from `--kui-control-height-*`, the same as `kuiInput`. Buttons scale to match. |
-| `variant` | `'stacked' \| 'split'`         | `'split'` | `split` uses side controls; `stacked` uses stacked controls on the right.                     |
-| `invalid` | `boolean`                      | `false`   | Applies error border. Also inherited from parent `kui-field` error.                           |
-| `id`      | `string`                       | none      | Id override. Falls back to `kui-field` control id when inside a field.                        |
+| Input      | Type                              | Default   | Notes                                                                                           |
+| ---------- | --------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `size`     | `'xs' \| 'sm' \| 'md' \| 'lg'`    | `'md'`    | Control height from `--kui-control-height-*`, the same as `kuiInput`. Buttons scale to match.   |
+| `messages` | `Partial<KuiNumberInputMessages>` | -         | Text overrides for this instance (`increase`, `decrease`). See [Internationalization](i18n.md). |
+| `variant`  | `'stacked' \| 'split'`            | `'split'` | `split` uses side controls; `stacked` uses stacked controls on the right.                       |
+| `invalid`  | `boolean`                         | `false`   | Applies error border. Also inherited from parent `kui-field` error.                             |
+| `id`       | `string`                          | none      | Id override. Falls back to `kui-field` control id when inside a field.                          |
 
 Standard HTML attributes (`min`, `max`, `step`, `disabled`, `readonly`, `value`)
 are placed directly on the native input and work without extra directive inputs.

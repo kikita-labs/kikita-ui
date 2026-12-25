@@ -127,6 +127,7 @@ Per MUI's accessibility guidance: a link with no real `href` should render as a 
 - `target` / `rel`: `string | undefined`, reflected onto the host as native attributes
 - `external`: `boolean | undefined` (default: `target() === '_blank'`)
 - `disabled`: `boolean` (default: `false`)
+- `messages`: `Partial<KuiLinkMessages> | undefined`. Text overrides for this instance (`opensInNewTab`). See [Internationalization](i18n.md).
 
 `href`, native `target`/`rel`, `type`, and `(click)` are plain native attributes/bindings on the
 host `<a>`/`<button>` -- no separate `as` input exists in the Angular API.

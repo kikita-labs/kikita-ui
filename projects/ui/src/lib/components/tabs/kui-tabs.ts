@@ -17,6 +17,7 @@ import {
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiTabsMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
@@ -97,6 +98,9 @@ export class KuiTabs implements KuiTabsContext {
    * vertical tabs render panels before the list and the indicator on the start edge.
    */
   readonly inverted = input(false, { transform: booleanAttribute });
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiTabsMessages> | undefined>();
+
   /** Whether tabs should expose `aria-controls` links to projected `kuiTabPanel` elements. */
   readonly controlsPanels = input(true, { transform: booleanAttribute });
   /** Currently selected tab value. Supports two-way binding via `[(value)]`. */
@@ -122,7 +126,7 @@ export class KuiTabs implements KuiTabsContext {
   private readonly destroyRef = inject(DestroyRef);
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
   private readonly tabsDefaults = inject(KuiDefaults).get('tabs');
-  protected readonly t = injectKuiMessages('tabs');
+  protected readonly t = injectKuiMessages('tabs', () => this.messages());
   private readonly idBase = kuiNextId('kui-tabs');
   private indicatorFirstRender = true;
   private valueEffectSeeded = false;

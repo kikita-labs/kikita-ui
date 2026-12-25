@@ -21,6 +21,7 @@ import type {
 import { FormField } from '@angular/forms/signals';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiOtpInputMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
@@ -170,7 +171,10 @@ export class KuiOtpInput implements FormValueControl<string> {
   private readonly cellRefs = viewChildren<ElementRef<HTMLInputElement>>('cellEl');
 
   private readonly otpInputDefaults = inject(KuiDefaults).get('otpInput');
-  protected readonly t = injectKuiMessages('otpInput');
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiOtpInputMessages> | undefined>();
+
+  protected readonly t = injectKuiMessages('otpInput', () => this.messages());
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
 
   /**

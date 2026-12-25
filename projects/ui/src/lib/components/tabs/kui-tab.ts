@@ -50,7 +50,7 @@ export class KuiTab {
   readonly errorLabel = input<string | undefined>();
 
   private readonly context = inject(KUI_TABS_CONTEXT);
-  private readonly t = injectKuiMessages('tabs');
+  private readonly t = injectKuiMessages('tabs', () => this.context.messages());
   readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly renderer = inject(Renderer2);
 

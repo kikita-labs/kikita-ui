@@ -3,6 +3,7 @@ import type { TemplateRef } from '@angular/core';
 import { Component, computed, inject, input, output, ViewEncapsulation } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiSelectMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { KuiChip } from '../chip/kui-chip';
 import { KuiChipRemove } from '../chip/kui-chip-remove';
@@ -27,9 +28,10 @@ export interface KuiSelectChipItem {
 })
 /** @internal Select visual overlay rendered inside `.kui-field__control`. */
 export class KuiSelectInputSuffix {
-  protected readonly t = injectKuiMessages('select');
+  protected readonly t = injectKuiMessages('select', () => this.messages());
   protected readonly common = injectKuiMessages('common');
 
+  readonly messages = input<Partial<KuiSelectMessages> | undefined>(undefined);
   readonly clearable = input(false);
   readonly hasValue = input(false);
   readonly isOpen = input(false);

@@ -17,6 +17,7 @@ import type {
   WithOptionalFieldTree,
 } from '@angular/forms/signals';
 
+import type { KuiSelectMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { createKuiFieldWiring } from '../../utils/kui-field-control-wiring.util';
 import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
@@ -125,6 +126,9 @@ export class KuiSelect<T = unknown>
    * objects that may be loaded separately, for example `(a, b) => a.id === b.id`. Defaults to `===`.
    */
   readonly compareWith = input<(option: T, selected: T) => boolean>((a, b) => a === b);
+
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiSelectMessages> | undefined>();
 
   /** Placeholder text shown when no value is selected. */
   readonly placeholder = input('');
@@ -244,6 +248,7 @@ export class KuiSelect<T = unknown>
     this.suffixRef = this.vcr.createComponent(KuiSelectInputSuffix);
 
     effect(() => {
+      this.suffixRef.setInput('messages', this.messages());
       this.suffixRef.setInput('clearable', this.effectiveClearable());
       this.suffixRef.setInput('hasValue', this.hasValue());
       this.suffixRef.setInput('isOpen', this.dropdownOpen());

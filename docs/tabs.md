@@ -69,6 +69,7 @@ Use `controlsPanels="false"` when `kui-tabs` is used as navigation and the route
 - `variant`: `line | pill` (default: `line`)
 - `size`: `xs | sm | md | lg` (default: `md`)
 - `orientation`: `horizontal | vertical` (default: `horizontal`)
+- `messages`: `Partial<KuiTabsMessages> | undefined`. Text overrides for this instance (`scrollLeft`, `scrollRight`, `errorIndicator`). See [Internationalization](i18n.md).
 - `inverted`: `boolean` (default: `false`). Flips the tab edge: horizontal panels render above the list; vertical panels render before the list.
 - `value`: two-way model, value of the active tab. Bound by `[(value)]`.
 - `selected`: **deprecated**, use `value` instead. Kept in sync with `value` for markup written

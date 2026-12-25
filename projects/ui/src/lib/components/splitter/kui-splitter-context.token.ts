@@ -1,6 +1,7 @@
 import type { Signal } from '@angular/core';
 import { InjectionToken } from '@angular/core';
 
+import type { KuiSplitterMessages } from '../../i18n/kui-messages.interface';
 import type { KuiSplitterOrientation } from './kui-splitter-orientation.type';
 import type { KuiSplitterPane } from './kui-splitter-pane';
 
@@ -15,6 +16,7 @@ export interface KuiSplitterContext {
   readonly sizes: Signal<readonly number[]>;
   readonly draggingIndex: Signal<number | null>;
 
+  readonly messages: Signal<Partial<KuiSplitterMessages> | undefined>;
   sizeOf(paneIndex: number): number;
   minSizeOf(paneIndex: number): number;
   collapseTargetFor(gutterIndex: number): KuiSplitterCollapseTarget;

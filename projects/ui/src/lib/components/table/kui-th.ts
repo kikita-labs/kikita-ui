@@ -31,7 +31,7 @@ export class KuiTh implements AfterViewInit, OnDestroy {
   private readonly table = inject(KUI_TABLE_CTX, { optional: true });
   private readonly el = inject<ElementRef<HTMLTableCellElement>>(ElementRef);
   private readonly renderer = inject(Renderer2);
-  private readonly t = injectKuiMessages('table');
+  private readonly t = injectKuiMessages('table', () => this.table?.messages());
 
   /** Makes the column sortable: the property of the row to sort by, and the key of the sort state. */
   readonly sortKey = input<string | undefined>(undefined);

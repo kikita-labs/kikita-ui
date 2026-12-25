@@ -33,7 +33,7 @@ export class KuiSplitterGutter {
   readonly index = input.required<number>();
 
   private readonly context = inject(KUI_SPLITTER_CONTEXT);
-  private readonly t = injectKuiMessages('splitter');
+  private readonly t = injectKuiMessages('splitter', () => this.context.messages());
 
   private readonly separator = viewChild.required<ElementRef<HTMLElement>>('separator');
 

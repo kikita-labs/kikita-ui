@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiAvatarMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSkeletonShape } from '../skeleton';
@@ -75,7 +76,10 @@ export class KuiAvatar {
   readonly loading = input(false, { transform: booleanAttribute });
 
   private readonly avatarDefaults = inject(KuiDefaults).get('avatar');
-  private readonly messages = injectKuiMessages('avatar');
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiAvatarMessages> | undefined>();
+
+  private readonly t = injectKuiMessages('avatar', () => this.messages());
   private readonly rootDefaultSize = injectKuiRootSizeDefault<KuiAvatarSize>();
   private readonly imageEl = viewChild<ElementRef<HTMLImageElement>>('imageEl');
   private readonly failedImageSrc = signal<string | undefined>(undefined);
@@ -97,19 +101,19 @@ export class KuiAvatar {
   protected readonly displayInitials = computed(() => this.resolveInitials());
 
   protected readonly accessibleLabel = computed(() => {
-    const messages = this.messages();
-    const base = this.alt() ?? this.name() ?? this.displayInitials() ?? messages.fallback;
+    const t = this.t();
+    const base = this.alt() ?? this.name() ?? this.displayInitials() ?? t.fallback;
     const status = this.status();
     if (!status) return base;
 
     const words: Record<KuiAvatarStatus, string> = {
-      online: messages.statusOnline,
-      away: messages.statusAway,
-      busy: messages.statusBusy,
-      offline: messages.statusOffline,
+      online: t.statusOnline,
+      away: t.statusAway,
+      busy: t.statusBusy,
+      offline: t.statusOffline,
     };
 
-    return messages.withStatus({ label: base, status: words[status] });
+    return t.withStatus({ label: base, status: words[status] });
   });
 
   protected readonly imageAlt = computed(() => this.accessibleLabel());

@@ -19,6 +19,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `kuiDialog()`, `kuiConfirm()`, `kuiMediaViewer()` and `kuiDrawer()` return a `KuiDialogRef` or `KuiDrawerRef`: the same result observable, with a `close()` method.
 - The theme `<style>` element carries the Content Security Policy nonce of the application (`ngCspNonce` or `CSP_NONCE`).
 - `ng-template[kuiAccordionHeader]` for custom trigger content, and `headingLevel` on `kui-accordion` to put the triggers into the heading outline of the page.
+- A `messages` input on Avatar, Avatar Group, Combobox, Link, Number Input, OTP Input, Select, Splitter, Stepper, Table and Tabs.
 
 ### Fixed
 

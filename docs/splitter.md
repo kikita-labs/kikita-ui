@@ -131,10 +131,11 @@ interactive); only the resize affordance is disabled.
 
 ### `kui-splitter`
 
-| Input         | Type                         | Default        | Description            |
-| ------------- | ---------------------------- | -------------- | ---------------------- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Pane layout direction. |
-| `disabled`    | `boolean`                    | `false`        | Disables every gutter. |
+| Input         | Type                           | Default        | Description                                                                                           |
+| ------------- | ------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------- |
+| `orientation` | `'horizontal' \| 'vertical'`   | `'horizontal'` | Pane layout direction.                                                                                |
+| `disabled`    | `boolean`                      | `false`        | Disables every gutter.                                                                                |
+| `messages`    | `Partial<KuiSplitterMessages>` | -              | Text overrides for this instance (`collapsePane`, `expandPane`). See [Internationalization](i18n.md). |
 
 | Output        | Payload             | Description                                                      |
 | ------------- | ------------------- | ---------------------------------------------------------------- |

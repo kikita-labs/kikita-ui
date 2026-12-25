@@ -14,7 +14,7 @@ export class KuiSelectTh {
   /** Accessible label for the select-all checkbox. Defaults to the `table.selectAllRows` message. */
   readonly ariaLabel = input<string | undefined>();
 
-  protected readonly t = injectKuiMessages('table');
+  protected readonly t = injectKuiMessages('table', () => this.table.messages());
 
   protected readonly table = inject(KUI_TABLE_CTX);
 

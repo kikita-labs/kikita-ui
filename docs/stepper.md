@@ -53,6 +53,7 @@ Steps after an errored step automatically render as `disabled`.
 
 - `orientation`: `horizontal | vertical` (default: `horizontal`)
 - `size`: `sm | md | lg` (default: `md`)
+- `messages`: `Partial<KuiStepperMessages> | undefined`. Text overrides for this instance (`backToStep`, `goToStep`). See [Internationalization](i18n.md).
 - `currentIndex`: two-way model, `number` (default: `0`)
 - `linear`: `boolean` (default: `true`). When `true`, only completed steps can be clicked to go back. When `false`, upcoming steps can also be clicked to jump forward.
 - `compact`: `boolean` (default: `false`). Renders dots only, no labels or descriptions.
