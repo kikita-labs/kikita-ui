@@ -20,6 +20,7 @@
     "test:visual": "node scripts/visual-docker.mjs playground",
     "test:visual:update": "node scripts/visual-docker.mjs playground --update",
     "lint": "ng lint",
+    "lint:css": "stylelint \"projects/**/*.{css,scss}\"",
     "typecheck:e2e": "tsc -p tsconfig.tools.json",
     "audit:static": "node scripts/verify-static-audit.mjs",
     "audit:architecture": "node scripts/verify-architecture.mjs",
@@ -81,11 +82,11 @@
       "eslint --fix",
       "prettier --write"
     ],
-    "*.scss": [
+    "*.{css,scss}": [
       "stylelint --fix",
       "prettier --write"
     ],
-    "*.{mjs,json,md,css,yaml,yml}": [
+    "*.{mjs,json,md,yaml,yml}": [
       "prettier --write"
     ]
   }

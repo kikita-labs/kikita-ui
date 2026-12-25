@@ -146,6 +146,7 @@ Run these before marking the primitive done:
 
 ```bash
 pnpm lint
+pnpm lint:css
 pnpm audit:static
 pnpm audit:architecture
 pnpm format:check

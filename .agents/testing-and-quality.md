@@ -11,6 +11,7 @@ Fast local gate:
 
 ```bash
 pnpm.cmd lint
+pnpm.cmd lint:css
 pnpm.cmd typecheck:e2e
 pnpm.cmd audit:static
 pnpm.cmd audit:architecture
@@ -23,6 +24,7 @@ Full gate:
 ```bash
 pnpm.cmd format:check
 pnpm.cmd lint
+pnpm.cmd lint:css
 pnpm.cmd typecheck:e2e
 pnpm.cmd audit:static
 pnpm.cmd audit:architecture

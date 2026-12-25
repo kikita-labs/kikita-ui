@@ -1,7 +1,7 @@
 @layer kui.components {
   input.kui-input[kuiDatePicker] {
-    padding-inline-start: var(--kui-date-picker-padding-inline-start, 34px);
-    padding-inline-end: var(--kui-date-picker-padding-inline-end, 34px);
+    padding-inline: var(--kui-date-picker-padding-inline-start, 34px)
+      var(--kui-date-picker-padding-inline-end, 34px);
   }
 
   input.kui-input[kuiDatePicker][data-has-clear] {

@@ -1,7 +1,7 @@
 @layer kui.components {
   input.kui-input.kui-timepicker-input {
-    padding-inline-start: var(--kui-timepicker-padding-inline-start, 34px);
-    padding-inline-end: var(--kui-timepicker-padding-inline-end, 34px);
+    padding-inline: var(--kui-timepicker-padding-inline-start, 34px)
+      var(--kui-timepicker-padding-inline-end, 34px);
     font-variant-numeric: tabular-nums;
   }
 
@@ -92,12 +92,11 @@
        default flex `stretch`, which would otherwise widen them back out to the column's
        full cross-axis size. */
     align-items: center;
-    overflow-y: auto;
     /* Explicit, not left to default 'visible' -- pairing overflow-y:auto with an implicit
        overflow-x:visible computes overflow-x as 'auto' too per spec, which can paint a spurious
        horizontal scrollbar even with zero actual horizontal overflow (cells are fixed-width and
        never wider than the column). Hidden forecloses that regardless of the real cause. */
-    overflow-x: hidden;
+    overflow: hidden auto;
     /* 5, not 6, rows -- the AM/PM segmented toggle + Now/Done footer need their own room under
        the same dropdown maxHeight; 6 rows left too little budget for them and forced the whole
        panel (not just an individual column) to scroll even when a column itself had empty
