@@ -35,6 +35,7 @@ import {
 import { KuiGlyph } from '../icon/kui-glyph';
 import { KuiLink } from '../link';
 import { KuiProgress } from '../progress';
+import { isFileAccepted, mayAcceptType } from './kui-file-accept.util';
 import type { KuiUploadFile, KuiUploadFileStatus } from './kui-upload-file.interface';
 
 /** Visual layout of `kui-file-upload`. */
@@ -128,7 +129,10 @@ export class KuiFileUpload {
    */
   readonly mode = input<KuiFileUploadMode | undefined>();
 
-  /** Allowed MIME types. Omit to accept any file type. */
+  /**
+   * Allowed files, by the rules of the native `accept` attribute: MIME types (`image/png`), type
+   * wildcards (`image/*`) and extensions (`.pdf`). Omit to accept any file type.
+   */
   readonly accept = input<readonly string[] | undefined>();
 
   /** Format/limit hint text rendered under the dropzone or compact trigger. */
@@ -346,16 +350,9 @@ export class KuiFileUpload {
   }
 
   private isDragValid(event: DragEvent): boolean {
-    const accepted = this.accept();
-    if (!accepted || !accepted.length) return true;
+    const items = Array.from(event.dataTransfer?.items ?? []);
 
-    const items = event.dataTransfer?.items;
-    if (!items) return true;
-
-    for (const item of Array.from(items)) {
-      if (item.kind === 'file' && item.type && !accepted.includes(item.type)) return false;
-    }
-    return true;
+    return items.every((item) => item.kind !== 'file' || mayAcceptType(item.type, this.accept()));
   }
 
   private nextId(): string {
@@ -363,14 +360,13 @@ export class KuiFileUpload {
   }
 
   private buildEntry(file: File): KuiUploadFile {
-    const accepted = this.accept();
     const maxSizeVal = this.maxSize();
 
     let status: KuiUploadFileStatus = 'pending';
     let errorMsg: string | undefined;
     let errorKind: KuiUploadFile['errorKind'];
 
-    if (accepted && accepted.length && !accepted.includes(file.type)) {
+    if (!isFileAccepted(file, this.accept())) {
       status = 'error';
       errorKind = 'type';
       errorMsg = this.t().invalidType;

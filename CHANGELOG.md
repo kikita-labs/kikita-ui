@@ -38,6 +38,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Number Input supports `size="xs"`, reads the `--kui-input-height*` tokens and has the same outer height as `kuiInput` (it was 2px taller).
 - Slider no longer leaves its container in the page when the host is destroyed.
 - Slider shows values with the precision of its `step` in the tooltip instead of rounding to an integer.
+- File Upload `accept` follows the native rules: `image/*`, `.pdf` and exact MIME types are checked the way the file dialog does.
 
 ## [2.1.0] - 2026-12-25
 

@@ -131,6 +131,20 @@ describe('KuiFileUpload', () => {
     expect(host.files()[0].errorMsg).toBe('Invalid file type');
   });
 
+  it.each([
+    [['image/*'], 'a.png', 'image/png', true],
+    [['.PDF'], 'report.pdf', '', true],
+    [['image/png, .doc'], 'a.doc', 'application/msword', true],
+    [['image/*'], 'a.pdf', 'application/pdf', false],
+    [['.pdf'], 'pdf', 'image/png', false],
+  ])('matches accept %j against %s like the file dialog', (accept, name, type, accepted) => {
+    host.accept.set(accept);
+    fixture.detectChanges();
+    selectFiles(makeFile(name, type, 10));
+
+    expect(host.files()[0].status).toBe(accepted ? 'pending' : 'error');
+  });
+
   it('rejects a file over maxSize and marks it as error', () => {
     host.maxSize.set(100);
     fixture.detectChanges();
