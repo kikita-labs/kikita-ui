@@ -1,10 +1,9 @@
 import { inject } from '@angular/core';
 
-import { map, type Observable } from 'rxjs';
-
 import type { KuiConfirmConfig } from './kui-confirm.types';
 import { KuiConfirmDialog } from './kui-confirm-dialog';
 import { KuiDialog } from './kui-dialog';
+import { KuiDialogRef } from './kui-dialog-ref';
 
 /**
  * Returns a function that opens a pre-built confirmation dialog.
@@ -20,16 +19,20 @@ import { KuiDialog } from './kui-dialog';
  * }
  * ```
  */
-export function kuiConfirm(): (config: KuiConfirmConfig) => Observable<boolean> {
+export function kuiConfirm(): (config: KuiConfirmConfig) => KuiDialogRef<boolean> {
   const service = inject(KuiDialog);
-  return (config: KuiConfirmConfig): Observable<boolean> =>
-    service
-      .open(KuiConfirmDialog, {
-        data: config,
-        size: 'sm',
-        appearance: config.appearance ?? 'default',
-        dismissable: false,
-        closable: false,
-      })
-      .pipe(map((result) => result ?? false));
+  return (config: KuiConfirmConfig): KuiDialogRef<boolean> => {
+    const dialog = service.open(KuiConfirmDialog, {
+      data: config,
+      size: 'sm',
+      appearance: config.appearance ?? 'default',
+      dismissable: false,
+      closable: false,
+    });
+    const ref = new KuiDialogRef<boolean>();
+    ref._requestClose = (result) => dialog.close(result);
+    dialog.subscribe((result) => ref._complete(result ?? false));
+
+    return ref;
+  };
 }

@@ -60,7 +60,7 @@ The E2E suite also clicks the enabled container close button, checks the
   explicitly, avoiding the component's English `OK` / `Cancel` fallbacks. Russian tests cover the
   translated page and titled content, not the untranslated library close control or confirm-label
   fallback.
-- `KuiDialogRef` is exported, but `kuiDialog()` returns an observable and the page does not expose
+- `kuiDialog()` returns a `KuiDialogRef` observable with `close()`, but the page does not expose
   or demonstrate the internal service handle.
 - Dialog has no arbitrary width, template `open` control, public component output, appearance tint
   for the panel, or projected content API. Concurrent/nested dialog behavior is undocumented and

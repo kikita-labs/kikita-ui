@@ -50,6 +50,20 @@ class MyPage {
 }
 ```
 
+### Closing From Outside
+
+The opener returns a `KuiDialogRef`: the observable of the result that also has `close(result?)`. Use it when
+the place that opened the dialog has to close it, for example after a navigation:
+
+```ts
+const opened = this.openEditUser(data);
+opened.subscribe((result) => this.apply(result));
+
+opened.close();
+```
+
+Unsubscribing only stops listening, the dialog stays open.
+
 ## Dialog Component Contract
 
 ```ts
@@ -234,7 +248,7 @@ class MyPage {
 ```
 
 `kuiConfirm()` always sets `dismissable: false` and `closable: false`; the user
-must choose. It returns `Observable<boolean>` where `true` means confirmed and
+must choose. It returns a `KuiDialogRef<boolean>` observable where `true` means confirmed and
 `false` means cancelled.
 
 ### KuiConfirmConfig
@@ -260,7 +274,7 @@ must choose. It returns `Observable<boolean>` where `true` means confirmed and
 | `KuiDialogSize`       | Width preset union type.                |
 | `KuiDialogAppearance` | Visual intent union type.               |
 | `KuiConfirmConfig`    | Options passed to `kuiConfirm()`.       |
-| `KuiDialogRef`        | Observable handle for advanced use.     |
+| `KuiDialogRef`        | Open dialog: its result and `close()`.  |
 
 <!-- color-tokens:begin -->
 

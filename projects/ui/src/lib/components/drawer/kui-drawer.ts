@@ -4,8 +4,6 @@ import { DOCUMENT } from '@angular/common';
 import type { Type } from '@angular/core';
 import { inject, Injector, Service } from '@angular/core';
 
-import type { Observable } from 'rxjs';
-
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { getFocusableElement } from '../../utils/kui-focusable-element.util';
 import type { KuiDrawerConfig } from './kui-drawer.types';
@@ -27,13 +25,14 @@ export class KuiDrawer {
 
   /**
    * Open `component` in a modal drawer overlay.
-   * Returns an observable that emits the result once the drawer closes.
+   * Returns a reference that emits the result once the drawer closes and can close it.
    */
   open<TResult = void, TData = unknown>(
     component: Type<KuiDrawerHost<TResult, TData>>,
     config: KuiDrawerConfig<TData> & { injector?: Injector },
-  ): Observable<TResult | undefined> {
+  ): KuiDrawerRef<TResult> {
     const ref = new KuiDrawerRef<TResult>();
+    ref._requestClose = (result) => container?.close(result);
     const defaults = (config.injector ?? this.injector).get(KuiDefaults).effective().drawer;
     const side = config.side ?? defaults?.side ?? 'right';
     const size = config.size ?? defaults?.size ?? 'md';
@@ -93,7 +92,7 @@ export class KuiDrawer {
       new ComponentPortal(component as Type<KuiDrawerHost<unknown, unknown>>, null, childInjector),
     );
 
-    return ref.afterClosed();
+    return ref;
   }
 }
 
@@ -114,7 +113,7 @@ export type InferDrawerData<TComponent> =
 export function kuiDrawer<TComponent extends KuiDrawerHost<unknown, unknown>>(
   component: Type<TComponent>,
   config?: Omit<KuiDrawerConfig, 'data'>,
-): (data: InferDrawerData<TComponent>) => Observable<InferDrawerResult<TComponent> | undefined> {
+): (data: InferDrawerData<TComponent>) => KuiDrawerRef<InferDrawerResult<TComponent>> {
   const service = inject(KuiDrawer);
   const injector = inject(Injector);
   return (data: InferDrawerData<TComponent>) =>

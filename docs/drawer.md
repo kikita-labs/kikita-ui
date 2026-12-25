@@ -65,6 +65,20 @@ function injectEditDrawer() {
 }
 ```
 
+### Closing From Outside
+
+The opener returns a `KuiDrawerRef`: the observable of the result that also has `close(result?)`. Use it when
+the place that opened the drawer has to close it, for example after a navigation:
+
+```ts
+const opened = this.openDetails(data);
+opened.subscribe((result) => this.apply(result));
+
+opened.close();
+```
+
+Unsubscribing only stops listening, the drawer stays open.
+
 ## Config
 
 | Option                 | Type                                       | Default   | Notes                                                                                                    |
