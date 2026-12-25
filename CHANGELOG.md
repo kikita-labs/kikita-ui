@@ -70,6 +70,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Tooltip moves to the opposite side when the preferred one does not fit into the viewport.
 - Enter on "Clear search" of the Command Palette clears the query instead of running the active command.
 - Circular Progress with `size="xs"` is 16px instead of falling back to the 36px of `md`.
+- Group gives a Field that is added later its share of the width.
 
 ## [2.1.0] - 2026-12-25
 
