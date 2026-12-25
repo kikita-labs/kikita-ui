@@ -180,7 +180,7 @@ top-start    top-center    top-end
 bottom-start bottom-center bottom-end   <- default
 ```
 
-`top-*`: stack grows downward. `bottom-*`: stack grows upward (newest toast closest to viewport edge).
+`top-*`: stack grows downward. `bottom-*`: stack grows upward. In both the newest toast is the farthest from the viewport edge.
 
 ## CSS custom properties
 
@@ -209,7 +209,7 @@ bottom-start bottom-center bottom-end   <- default
 - **Eviction:** when `maxVisible` is reached, the oldest visible toast is dismissed before the new one appears.
 - **No focus steal:** toast does not capture keyboard focus on appear (unlike Dialog).
 - **`aria-live="polite"`** on the region, screen readers announce new toasts without interrupting current speech.
-- **Mobile:** card stretches to `100vw - 32px`; region ignores position side and aligns to the bottom edge.
+- **Mobile:** card stretches to `100vw - 32px`; region ignores the start, center or end part of the position and keeps its top or bottom edge.
 - **`prefers-reduced-motion`:** slide animations replaced with opacity-only fade.
 - **SSR:** `KuiToast.open()` returns a no-op ref on the server; no DOM access occurs.
 

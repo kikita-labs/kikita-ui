@@ -77,19 +77,6 @@ defaults but is not consumed by `popover.css`; CDK overlay stacking owns the pan
 - Responsive screenshots show the catalogue layout at narrow widths. Popover CSS has no viewport
   width/height clamp and disables CDK push, so screenshots and interaction checks do not promise
   that arbitrary long content fits at every viewport edge.
-- Stable Chromium checks at 1440 × 1000 observe two otherwise-fitting right pairs resolving to
-  `data-side="left"`: `rightStart` (`data-align="start"`) has trigger bounds `{x: 365, y: 527.594,
-width: 309.328, height: 44}` and panel bounds `{x: 31, y: 527.594, width: 320, height: 74.281}`;
-  `rightCenter` (`data-align="center"`) has trigger bounds `{x: 690.328, y: 527.594,
-width: 309.328, height: 44}` and panel bounds `{x: 356.328, y: 512.453, width: 320,
-height: 74.281}`. Both have a 340 px required-space threshold and more room on the right
-  (765.672 px and 440.344 px respectively), with viewport `{width: 1440, height: 1000}`, no page
-  scroll, no `dir` attribute, and computed direction `ltr`. The implementation orders the requested
-  right pair before its left fallback and disables push. The matrix test explicitly expects the
-  observed left result for these two cases, keeps strict preferred-side assertions for other pairs
-  with sufficient measured space and strict opposite-side assertions when there is not enough, and
-  preserves screenshots showing the mismatches. This records the unresolved public positioning
-  behavior without changing it in the playground page.
 - Nested KUI overlays are ignored by the shared floating-panel dismissal utility and have focused
   component-unit coverage. The page does not add a nested overlay scenario because it would test a
   second entity instead of Popover's own contract.

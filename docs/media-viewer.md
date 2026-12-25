@@ -124,8 +124,8 @@ prev/next/thumbnail/keyboard navigation while the lightbox stays open.
 | `src` | `string`  | Image URL. The viewer never fetches or transforms it.                                                                                                                                                                                 |
 | `alt` | `string`  | Accessible/alt text for the photo. Required, not defaulted to `''` -- pass `alt: ''` explicitly for a genuinely decorative photo.                                                                                                     |
 
-The returned `Observable` completes when the lightbox closes (Close button, Escape, or backdrop
-click); it carries no result value.
+The returned `Observable` completes when the lightbox closes (Close button or Escape); it carries no
+result value. The viewer fills the whole viewport, so there is no backdrop to click.
 
 ## Pointer, Wheel, and Touch
 
