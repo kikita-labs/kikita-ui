@@ -9,6 +9,7 @@
     [attr.maxlength]="$index === 0 ? length() : 1"
     [attr.aria-label]="cellLabel($index)"
     [required]="$index === 0 && isRequired()"
+    [attr.tabindex]="$index === activeCell() ? null : -1"
     class="kui-otp-input__cell"
     [size]="effectiveSize()"
     [invalid]="effectiveInvalid()"
@@ -18,7 +19,7 @@
     (input)="onCellInput($index, $event)"
     (keydown)="onCellKeydown($index, $event)"
     (paste)="onCellPaste($event)"
-    (focus)="onCellFocus($event)"
+    (focus)="onCellFocus($index, $event)"
     (mouseup)="$event.preventDefault()"
   />
 }

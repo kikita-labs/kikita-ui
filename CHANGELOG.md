@@ -41,6 +41,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - File Upload `accept` follows the native rules: `image/*`, `.pdf` and exact MIME types are checked the way the file dialog does.
 - A file dropped on a disabled File Upload no longer replaces the page.
 - OTP Input fills every cell when the browser autofills a one-time code.
+- OTP Input is one tab stop, and a code wider than the page scrolls with square cells instead of squeezing them.
 
 ## [2.1.0] - 2026-12-25
 

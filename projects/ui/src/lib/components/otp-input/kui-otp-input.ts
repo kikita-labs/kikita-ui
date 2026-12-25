@@ -24,7 +24,6 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
-import { resolveKuiFocusTarget } from '../../utils/kui-focus-when-rendered.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import {
   optionalBooleanAttribute,
@@ -85,6 +84,7 @@ import { KuiLoader } from '../loader';
     '[attr.data-kui-invalid]': 'effectiveInvalid() ? "" : null',
     '[attr.data-kui-disabled]': 'disabled() ? "" : null',
     '[attr.data-kui-loading]': 'loading() ? "" : null',
+    '(focusout)': 'onFocusOut($event)',
   },
   hostDirectives: [{ directive: KuiAutoFocus, inputs: ['kuiAutoFocus: autoFocus'] }],
   encapsulation: ViewEncapsulation.None,
@@ -161,6 +161,9 @@ export class KuiOtpInput implements FormValueControl<string> {
   private readonly instanceId = kuiNextId('kui-otp-input');
 
   private readonly chars = signal<string[]>([]);
+
+  /** The one cell in the tab order: the focused one, or the first while focus is outside. */
+  protected readonly activeCell = signal(0);
 
   private readonly cellRefs = viewChildren<ElementRef<HTMLInputElement>>('cellEl');
 
@@ -244,6 +247,7 @@ export class KuiOtpInput implements FormValueControl<string> {
 
       if (current.length !== length || current.join('') !== value) {
         this.chars.set(Array.from({ length }, (_, i) => value[i] ?? ''));
+        this.activeCell.set(0);
       }
     });
   }
@@ -269,7 +273,8 @@ export class KuiOtpInput implements FormValueControl<string> {
    * otherwise collapses this selection when the button is released, and `maxlength` would then drop
    * the typed character.
    */
-  protected onCellFocus(event: FocusEvent): void {
+  protected onCellFocus(i: number, event: FocusEvent): void {
+    this.activeCell.set(i);
     (event.target as HTMLInputElement).select();
   }
 
@@ -375,7 +380,16 @@ export class KuiOtpInput implements FormValueControl<string> {
    * Does nothing while every cell is disabled.
    */
   focus(options?: FocusOptions): void {
-    resolveKuiFocusTarget(this.host.nativeElement)?.focus(options);
+    this.cellRefs()
+      .find((cell) => !cell.nativeElement.disabled)
+      ?.nativeElement.focus(options);
+  }
+
+  /** The next visit starts at the first cell again. */
+  protected onFocusOut(event: FocusEvent): void {
+    if (!this.host.nativeElement.contains(event.relatedTarget as Node | null)) {
+      this.activeCell.set(0);
+    }
   }
 
   private focusCell(i: number): void {

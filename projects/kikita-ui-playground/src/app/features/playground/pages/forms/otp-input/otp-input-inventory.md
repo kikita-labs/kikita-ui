@@ -128,8 +128,6 @@ route through the shared sweep.
 
 ## Library findings recorded by this page (not fixed)
 
-- Every cell is a tab stop: Tab moves between cells although the docs say Tab leaves the group. Reproduced by the fixme test "leaves the whole group on Tab as documented".
-- At 320px an 8-cell group shrinks its cells to about 23px wide (height stays 40px) instead of keeping square cells and scrolling as the `otp-input.css` comment describes. Reproduced by the fixme test "keeps cells square in a long group at 320px".
 - The Field size is not inherited (see discrepancy 3).
 - Typing a character and pressing Backspace within one render tick can leave a stale character in the previous cell DOM although state and value are cleared (the `[value]` binding does not change, so Angular does not rewrite the DOM). Only reproducible with synthetic input speed; the tests wait for the rendered readout between the two keys.
 - After a code is complete the focus stays in the last cell with the caret after its character, so typing another character is ignored until the cell is re-focused (which selects it).

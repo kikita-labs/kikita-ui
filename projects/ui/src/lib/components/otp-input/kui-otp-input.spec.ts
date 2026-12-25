@@ -146,6 +146,21 @@ describe('KuiOtpInput', () => {
     expect(document.activeElement).toBe(cells(fixture)[3]);
   });
 
+  it('is one tab stop: the focused cell, or the first from outside', () => {
+    const fixture = createFixture();
+    const tabbable = () => cells(fixture).findIndex((cell) => cell.tabIndex === 0);
+    expect(tabbable()).toBe(0);
+
+    cells(fixture)[2].focus();
+    fixture.detectChanges();
+    expect(tabbable()).toBe(2);
+    expect(cells(fixture).filter((cell) => cell.tabIndex === 0)).toHaveLength(1);
+
+    cells(fixture)[2].blur();
+    fixture.detectChanges();
+    expect(tabbable()).toBe(0);
+  });
+
   it('replaces the character when the caret stands next to it', () => {
     const fixture = createFixture();
     typeInto(cells(fixture)[0], '1');

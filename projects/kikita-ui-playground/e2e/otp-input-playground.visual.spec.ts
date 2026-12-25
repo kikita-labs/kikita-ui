@@ -614,16 +614,14 @@ test('captures Signal Forms validation before and after editing @visual', async 
   });
 });
 
-// Library defect: every cell is a tab stop, so Tab moves between cells although docs/otp-input.md says Tab leaves the group.
-test.fixme('leaves the whole group on Tab as documented', async ({ page }) => {
+test('leaves the whole group on Tab as documented', async ({ page }) => {
   const group = otp(card(page, 'entry'), 'Entry code');
   await cell(group, 1).focus();
   await page.keyboard.press('Tab');
   await expect(group.locator('input:focus')).toHaveCount(0);
 });
 
-// Library defect: cells are flex items without a minimum size, so an 8-cell group shrinks its cells below square at 320px instead of scrolling as documented in otp-input.css.
-test.fixme('keeps cells square in a long group at 320px', async ({ page }) => {
+test('keeps cells square in a long group at 320px', async ({ page }) => {
   await page.setViewportSize(mobileCatalogueViewport);
   const box = await cell(otp(card(page, 'lengths'), '8 cells'), 1, 8).boundingBox();
   expect(box?.width).toBe(box?.height);

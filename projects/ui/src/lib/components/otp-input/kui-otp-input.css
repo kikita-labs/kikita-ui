@@ -47,6 +47,8 @@
   input.kui-input.kui-otp-input__cell {
     --_kui-otp-cell-size: var(--kui-input-height, var(--kui-control-height-md));
     --_kui-otp-cell-font-size: var(--kui-text-xl-size);
+    /* A long code scrolls inside the group instead of squeezing its cells. */
+    flex: none;
     inline-size: var(--kui-otp-cell-size, var(--_kui-otp-cell-size));
     block-size: var(--kui-otp-cell-size, var(--_kui-otp-cell-size));
     padding-inline: 0;
