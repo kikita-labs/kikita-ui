@@ -60,6 +60,9 @@ Mark a node `lazy: true` with no `children`. The first time it's expanded
 node shows a spinner in place of the toggle chevron until it resolves. The
 result is cached for the node's lifetime in this tree instance.
 
+When the promise is rejected, the node stays collapsed and `loadError` emits `{ node, error }`.
+Expanding the node again calls `loadChildren` again.
+
 ## Inputs
 
 | Input          | Type                                                     | Default              | Notes                                                                                                          |
@@ -74,6 +77,12 @@ result is cached for the node's lifetime in this tree instance.
 | `checkedIds`   | `string[]`                                               | `[]`                 | Controlled checked node ids (`checkable` mode). Two-way (`checkedIdsChange`).                                  |
 | `expandedIds`  | `string[]`                                               | `[]`                 | Controlled expanded node ids. Two-way (`expandedIdsChange`).                                                   |
 | `loadChildren` | `(node: KuiTreeNode) => Promise<readonly KuiTreeNode[]>` | —                    | Called once per `lazy` node the first time it's expanded.                                                      |
+
+## Outputs
+
+| Output      | Payload            | Notes                                                             |
+| ----------- | ------------------ | ----------------------------------------------------------------- |
+| `loadError` | `KuiTreeLoadError` | `loadChildren` was rejected. Contains the `node` and the `error`. |
 
 ### `KuiTreeNode`
 

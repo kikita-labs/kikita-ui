@@ -23,3 +23,12 @@ export interface KuiTreeNode<T = unknown> {
   /** Arbitrary consumer payload carried alongside the node. */
   readonly data?: T;
 }
+
+/** Payload of the `loadError` output of `kui-tree`. */
+export interface KuiTreeLoadError {
+  /** Node whose children could not be loaded. */
+  readonly node: KuiTreeNode;
+
+  /** The value `loadChildren` was rejected with. */
+  readonly error: unknown;
+}

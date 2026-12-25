@@ -7,6 +7,7 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
@@ -17,7 +18,7 @@ import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
 import type { KuiTreeCheckedState, KuiTreeContext } from './kui-tree-context.token';
 import { KUI_TREE_CONTEXT } from './kui-tree-context.token';
-import type { KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
+import type { KuiTreeLoadError, KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
 import { KuiTreeRow } from './kui-tree-row';
 
 interface KuiTreeFlatEntry {
@@ -104,6 +105,11 @@ export class KuiTree implements KuiTreeContext {
   readonly loadChildren = input<
     ((node: KuiTreeNode) => Promise<readonly KuiTreeNode[]>) | undefined
   >();
+
+  /**
+   * Emitted when `loadChildren` fails. The node stays collapsed, so expanding it again retries.
+   */
+  readonly loadError = output<KuiTreeLoadError>();
 
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
@@ -325,6 +331,9 @@ export class KuiTree implements KuiTreeContext {
       nextLoaded.set(node.id, children);
       this.loadedChildren.set(nextLoaded);
       this.expand(node.id);
+    } catch (error: unknown) {
+      this.collapse(node.id);
+      this.loadError.emit({ node, error });
     } finally {
       const nextLoading = new Set(this.loadingIds());
       nextLoading.delete(node.id);

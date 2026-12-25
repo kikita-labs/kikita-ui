@@ -3,7 +3,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { KuiTree } from './kui-tree';
-import type { KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
+import type { KuiTreeLoadError, KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
 
 const NODES: KuiTreeNode[] = [
   {
@@ -29,6 +29,7 @@ const NODES: KuiTreeNode[] = [
       [(checkedIds)]="checkedIds"
       [(expandedIds)]="expandedIds"
       [loadChildren]="loadChildren"
+      (loadError)="errors.push($event)"
     />
   `,
 })
@@ -38,6 +39,8 @@ class TreeHost {
   readonly selected = signal<string | null>(null);
   readonly checkedIds = signal<string[]>([]);
   readonly expandedIds = signal<string[]>(['root-a']);
+
+  readonly errors: KuiTreeLoadError[] = [];
 
   loadChildrenImpl: (node: KuiTreeNode) => Promise<KuiTreeNode[]> = () =>
     Promise.resolve([{ id: 'lazy-1', label: 'Lazy child' }]);
@@ -209,6 +212,27 @@ describe('KuiTree', () => {
 
     expect(rows().map((r) => r.dataset['nodeId'])).toContain('lazy-1');
     expect(host.expandedIds()).toContain('root-c');
+  });
+
+  it('reports a failed load and retries on the next expand', async () => {
+    const toggle = (): void =>
+      rowById('root-c').querySelector<HTMLButtonElement>('.kui-tree-toggle')!.click();
+    const error = new Error('offline');
+    host.loadChildrenImpl = () => Promise.reject(error);
+
+    toggle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(host.errors.map((entry) => [entry.node.id, entry.error])).toEqual([['root-c', error]]);
+    expect(host.expandedIds()).not.toContain('root-c');
+    expect(rowById('root-c').querySelector('.kui-tree-spinner')).toBeNull();
+
+    host.loadChildrenImpl = () => Promise.resolve([{ id: 'lazy-1', label: 'Lazy child' }]);
+    toggle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(rows().map((r) => r.dataset['nodeId'])).toContain('lazy-1');
   });
 
   describe('checkable mode', () => {
