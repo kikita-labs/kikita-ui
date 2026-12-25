@@ -30,7 +30,8 @@ interface CircularConfig {
   readonly circumference: number;
 }
 
-const CIRCULAR_CONFIGS: Record<string, CircularConfig> = {
+const CIRCULAR_CONFIGS: Record<KuiProgressSize, CircularConfig> = {
+  xs: { size: 16, cx: 8, cy: 8, r: 7, strokeWidth: 2, circumference: 43.98 },
   sm: { size: 24, cx: 12, cy: 12, r: 10.75, strokeWidth: 2.5, circumference: 67.54 },
   md: { size: 36, cx: 18, cy: 18, r: 16.5, strokeWidth: 3, circumference: 103.67 },
   lg: { size: 48, cx: 24, cy: 24, r: 22.25, strokeWidth: 3.5, circumference: 139.8 },
@@ -92,9 +93,7 @@ export class KuiProgress {
     return `${this.clampedValue()}%`;
   });
 
-  protected readonly circCfg = computed(
-    () => CIRCULAR_CONFIGS[this.effectiveSize()] ?? CIRCULAR_CONFIGS['md'],
-  );
+  protected readonly circCfg = computed(() => CIRCULAR_CONFIGS[this.effectiveSize()]);
 
   protected readonly dashOffset = computed(() => {
     const { circumference } = this.circCfg();

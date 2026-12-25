@@ -104,6 +104,13 @@ describe('KuiProgress', () => {
     expect(el().querySelector('.kui-progress-linear-fill')).toBeNull();
   });
 
+  it('circular xs is smaller than sm', () => {
+    host.type.set('circular');
+    host.size.set('xs');
+    fixture.detectChanges();
+    expect(el().querySelector('svg')!.getAttribute('width')).toBe('16');
+  });
+
   it('circular md: svg dimensions are 36x36', () => {
     host.type.set('circular');
     host.size.set('md');

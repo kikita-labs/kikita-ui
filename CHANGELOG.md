@@ -69,6 +69,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dialog and Drawer are named by their title also when it is rendered after opening, for example by `@if`.
 - Tooltip moves to the opposite side when the preferred one does not fit into the viewport.
 - Enter on "Clear search" of the Command Palette clears the query instead of running the active command.
+- Circular Progress with `size="xs"` is 16px instead of falling back to the 36px of `md`.
 
 ## [2.1.0] - 2026-12-25
 
