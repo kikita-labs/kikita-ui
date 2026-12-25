@@ -96,6 +96,7 @@ them on the calendar too. A bound that the picker does not set is left to the ca
 <input kuiDatePicker [(value)]="date" [readonly]="true" />
 ```
 
+Dates matched by the `[disabledDates]` of the calendar mark the field invalid when they are typed.
 `readonly` shows the value but never opens the popover.
 
 ## Invalid Input

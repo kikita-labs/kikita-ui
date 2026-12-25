@@ -458,7 +458,8 @@ export class KuiCalendarEngine {
     this.focusedDate.set(date);
   }
 
-  private isDisabled(date: Date): boolean {
+  /** Whether `date` cannot be picked: outside the bounds or matched by `disabledDates`. */
+  isDisabled(date: Date): boolean {
     const min = this.options.minDate();
     const max = this.options.maxDate();
     if (min && date.getTime() < startOfDay(min).getTime()) return true;

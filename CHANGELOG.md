@@ -13,6 +13,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Calendar and Calendar Range: PageUp, PageDown and their Shift variants no longer skip a month from the 29th, 30th or 31st.
 - Calendar and Calendar Range: the year view header names the decade it shows (`2021–2030`) instead of a twelve-year span that did not match the grid.
 - Date Picker no longer resets `minDate` and `maxDate` set on the paired `kui-calendar` while it has no bound of its own.
+- Date Picker marks a typed date invalid when the `disabledDates` of the paired `kui-calendar` matches it.
 
 ## [2.1.0] - 2026-12-25
 

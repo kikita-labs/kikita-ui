@@ -171,6 +171,11 @@ export class KuiCalendar implements OnInit {
     registerKuiFieldPart(KUI_FIELD_CALENDAR, this);
   }
 
+  /** @internal Lets a paired `input[kuiDatePicker]` validate a typed date by the calendar's rules. */
+  isDateDisabled(date: Date): boolean {
+    return this.engine.isDisabled(startOfDay(date));
+  }
+
   ngOnInit(): void {
     this.engine.seedFocus();
   }

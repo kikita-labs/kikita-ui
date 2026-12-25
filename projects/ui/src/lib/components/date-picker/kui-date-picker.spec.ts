@@ -415,5 +415,21 @@ describe('KuiDatePicker with a manually-bound calendar (legacy pairing)', () => 
       await boundsFixture.whenStable();
       expect(isDayDisabled('11')).toBe(true);
     });
+
+    it('marks a date that the calendar disables as invalid', async () => {
+      const boundsFixture = TestBed.createComponent(CalendarBoundsHost);
+      await boundsFixture.whenStable();
+      const input: HTMLInputElement = boundsFixture.nativeElement.querySelector('input');
+
+      input.value = '20.07.2026';
+      input.dispatchEvent(new Event('input'));
+      await boundsFixture.whenStable();
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+
+      input.value = '21.07.2026';
+      input.dispatchEvent(new Event('input'));
+      await boundsFixture.whenStable();
+      expect(input.getAttribute('aria-invalid')).toBeNull();
+    });
   });
 });

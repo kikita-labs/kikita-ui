@@ -218,7 +218,7 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
     const valueDay = startOfDay(value).getTime();
     if (min && valueDay < startOfDay(min).getTime()) return true;
     if (max && valueDay > startOfDay(max).getTime()) return true;
-    return false;
+    return this.field?.getCalendar()?.isDateDisabled(value) ?? false;
   });
 
   /**
