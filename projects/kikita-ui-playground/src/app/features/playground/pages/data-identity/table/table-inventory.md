@@ -59,10 +59,7 @@ omits both inputs and E2E confirms their English defaults remain English in the 
 
 ## Contract discrepancies and boundaries
 
-- `docs/table.md` describes `sticky` on matching `td[kuiCell]` cells and `table.css` contains a
-  `.kui-cell--sticky` rule, but `KuiCell` has no sticky input or host binding. The class is not
-  applied by the public directive. This page deliberately omits sticky body cells and does not add a
-  class-based workaround.
+- Sticky body cells (`td[kuiCell] sticky`) have unit coverage; this page shows the sticky header row only.
 - `docs/table.md` types the comparator as `(a: T, b: T) => number`; `th[kuiTh]` actually declares
   `((a: unknown, b: unknown) => number) | undefined`. The demo comparator therefore accepts
   `unknown` and narrows before reading row data.

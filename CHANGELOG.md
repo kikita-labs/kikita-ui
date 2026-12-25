@@ -120,6 +120,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - OTP Input takes the size of its Field.
 - Icon does not ask a resolver while `source` is set, a `kuiMenuFor` without a menu announces no popup, File Upload keeps keyboard focus in the list after a removal, and the Media Viewer error text is centered.
 - Progress: the linear indeterminate bar no longer moves when the user asks for reduced motion.
+- Table: `td[kuiCell]` has the documented `sticky` input.
 
 ## [2.1.0] - 2026-12-25
 

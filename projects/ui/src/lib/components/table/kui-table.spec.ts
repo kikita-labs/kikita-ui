@@ -39,7 +39,7 @@ interface Row {
         @for (row of table.sortedData(); track row.id) {
           <tr kuiRow [value]="row">
             <td kuiSelectCell [ariaLabel]="'Select ' + row.name"></td>
-            <td kuiCell>{{ row.name }}</td>
+            <td kuiCell sticky>{{ row.name }}</td>
             <td kuiCell>{{ row.score }}</td>
           </tr>
         }
@@ -68,6 +68,15 @@ function getSortableButtons(fixture: ComponentFixture<TableHost>): HTMLButtonEle
 }
 
 describe('KuiTable', () => {
+  it('pins a body cell marked as sticky', () => {
+    const cells = createFixture().nativeElement.querySelectorAll('tbody tr:first-child .kui-cell');
+
+    expect([...cells].map((cell) => cell.classList.contains('kui-cell--sticky'))).toEqual([
+      true,
+      false,
+    ]);
+  });
+
   it('allows a presentational row without a selection value', () => {
     @Component({
       imports: [KuiCell, KuiRow, KuiTable],
