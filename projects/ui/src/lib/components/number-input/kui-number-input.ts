@@ -9,6 +9,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   PLATFORM_ID,
   Renderer2,
 } from '@angular/core';
@@ -59,6 +60,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
   selector: 'input[type=number][kuiNumberInput]',
   host: {
     class: 'kui-number-input__input',
+    '(input)': 'emitValue(false)',
+    '(change)': 'emitValue(true)',
     '[attr.id]': 'inputId()',
     '[attr.aria-describedby]': 'describedBy()',
     '[attr.aria-required]': 'ariaRequired()',
@@ -80,6 +83,13 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
 
   /** Id override for the native input. Falls back to the parent `kui-field` control id. */
   readonly id = input<string | undefined>();
+
+  /**
+   * Emits the number in the field after every edit and step, `null` when it is empty. Together with
+   * the native `value` property it makes `[(value)]` work: `[(value)]="amount"`. Forms bindings
+   * (`[formField]`, `[(ngModel)]`) do not need it.
+   */
+  readonly valueChange = output<number | null>();
 
   private readonly el = inject(ElementRef<HTMLInputElement>);
   private readonly renderer = inject(Renderer2);
@@ -127,6 +137,9 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
   private _pressInterval: ReturnType<typeof setInterval> | null = null;
   private _unlisten: (() => void)[] = [];
   private _lastState = '';
+  /** An edit was not emitted yet because its text is not a number so far. */
+  private _hasPending = false;
+  private _typed: { readonly text: string; readonly value: number | null } | null = null;
   private readonly _isBrowser = isPlatformBrowser(this.platformId);
 
   constructor() {
@@ -160,7 +173,22 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
     this._syncState();
   }
 
+  /** @internal */
+  protected emitValue(final: boolean): void {
+    const native: HTMLInputElement = this.el.nativeElement;
+    const value = native.value === '' ? null : Number(native.value);
+
+    // `-` and `1e` are on the way to a number and read as empty, `-0` is the start of `-0.5`.
+    const isPartial = native.validity.badInput || Object.is(value, -0);
+    this._typed = final ? null : { text: native.value, value };
+    if (final && !this._hasPending) return;
+
+    this._hasPending = isPartial && !final;
+    if (!this._hasPending) this.valueChange.emit(value);
+  }
+
   ngDoCheck(): void {
+    this._keepTypedText();
     if (!this.containerEl) return;
     const native = this.el.nativeElement;
     const state = `${native.min}|${native.max}|${native.value}|${native.disabled}|${native.readOnly}`;
@@ -174,6 +202,19 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
     this._unlisten.forEach((fn) => fn());
     this._unlisten = [];
     this._teardownDOM();
+  }
+
+  /**
+   * `[(value)]` writes the emitted number back into the field and would turn a half-typed `1.0`
+   * (on the way to `1.04`) into `1`.
+   */
+  private _keepTypedText(): void {
+    const native: HTMLInputElement = this.el.nativeElement;
+    const typed = this._typed;
+    if (!typed || native.value === typed.text) return;
+
+    if (native.value !== '' && Number(native.value) === typed.value) native.value = typed.text;
+    else this._typed = null;
   }
 
   private _buildDOM(): void {

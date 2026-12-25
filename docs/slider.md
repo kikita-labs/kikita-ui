@@ -33,6 +33,15 @@ When projected inside `kui-field`, `kuiSlider` inherits the field id, `aria-desc
 />
 ```
 
+## Value Binding
+
+Bind a `signal<number>` with `[(value)]`; the `valueChange` output emits the number the user sets.
+With `[formField]` or `[(ngModel)]` the form owns the value and `[(value)]` is not needed.
+
+```html
+<input type="range" kuiSlider [(value)]="volume" aria-label="Volume" />
+```
+
 ## Signal Forms
 
 Use Angular Signal Forms `[formField]` on the same native range input. Angular owns the native range

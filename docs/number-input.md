@@ -15,6 +15,9 @@ import { KuiNumberInput } from '@kikita-labs/ui';
 <!-- Standalone -->
 <input type="number" kuiNumberInput min="0" max="100" aria-label="Quantity" />
 
+<!-- With a signal: `null` is the empty field -->
+<input type="number" kuiNumberInput [(value)]="amount" aria-label="Amount" />
+
 <!-- With ngModel -->
 <input type="number" kuiNumberInput min="1" max="99" [(ngModel)]="qty" aria-label="Quantity" />
 
@@ -42,6 +45,10 @@ for most use cases. `stacked` uses stacked arrows on the right and is more compa
 
 Standard HTML attributes (`min`, `max`, `step`, `disabled`, `readonly`, `value`)
 are placed directly on the native input and work without extra directive inputs.
+
+The `valueChange` output (`number | null`) emits after every edit and step, which makes `[(value)]`
+work with a `signal<number | null>`. Text that is not a number yet, such as `-`, is not emitted while
+typing. With `[formField]` or `[(ngModel)]` the form owns the value and `[(value)]` is not needed.
 
 ## Behavior
 

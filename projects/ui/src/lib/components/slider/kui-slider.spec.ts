@@ -187,6 +187,24 @@ describe('KuiSlider', () => {
     expect(container().hasAttribute('data-kui-disabled')).toBe(false);
   });
 
+  it('writes the number back through [(value)]', () => {
+    @Component({
+      template: `<input type="range" kuiSlider [(value)]="volume" />`,
+      imports: [KuiSlider],
+    })
+    class ValueHost {
+      readonly volume = signal(20);
+    }
+    const valueFixture = TestBed.createComponent(ValueHost);
+    valueFixture.detectChanges();
+    const input = (valueFixture.nativeElement as HTMLElement).querySelector('input')!;
+    expect(input.value).toBe('20');
+
+    input.value = '35';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(valueFixture.componentInstance.volume()).toBe(35);
+  });
+
   it('no labels div when labels empty', () => {
     expect(fixture.nativeElement.querySelector('.kui-slider-labels')).toBeNull();
   });

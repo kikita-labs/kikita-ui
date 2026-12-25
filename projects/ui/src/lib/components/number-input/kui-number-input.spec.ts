@@ -1,6 +1,7 @@
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { form, FormField } from '@angular/forms/signals';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -298,6 +299,67 @@ describe('KuiNumberInput', () => {
   it('removes generated wrapper when directive is destroyed', () => {
     fixture.destroy();
     expect(fixture.nativeElement.querySelector('.kui-number-input')).toBeNull();
+  });
+});
+
+describe('KuiNumberInput [(value)]', () => {
+  @Component({
+    template: `<input type="number" kuiNumberInput [(value)]="amount" />`,
+    imports: [KuiNumberInput],
+  })
+  class ValueHost {
+    readonly amount = signal<number | null>(1.05);
+  }
+
+  it('reads and writes the bound number and keeps the text while typing', () => {
+    const fixture = TestBed.createComponent(ValueHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const input = element.querySelector('input')!;
+    const amount = fixture.componentInstance.amount;
+    const type = (text: string) => {
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    };
+    expect(input.value).toBe('1.05');
+
+    type('1.0');
+    expect(amount()).toBe(1);
+    expect(input.value).toBe('1.0');
+
+    type('');
+    expect(amount()).toBeNull();
+    expect(input.value).toBe('');
+
+    amount.set(4);
+    fixture.detectChanges();
+    expect(input.value).toBe('4');
+
+    element
+      .querySelector('.kui-number-input__btn--inc')
+      ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    fixture.detectChanges();
+    expect(amount()).toBe(5);
+    fixture.destroy();
+  });
+
+  it('works next to a Signal Forms field', () => {
+    @Component({
+      template: `<input type="number" kuiNumberInput [formField]="form.count" />`,
+      imports: [FormField, KuiNumberInput],
+    })
+    class FormHost {
+      readonly form = form(signal({ count: 2 }));
+    }
+    const fixture = TestBed.createComponent(FormHost);
+    fixture.detectChanges();
+    const input = (fixture.nativeElement as HTMLElement).querySelector('input')!;
+    expect(input.value).toBe('2');
+
+    input.value = '7';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(fixture.componentInstance.form.count().value()).toBe(7);
   });
 });
 

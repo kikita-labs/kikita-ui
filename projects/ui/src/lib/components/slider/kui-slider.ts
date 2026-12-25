@@ -10,6 +10,7 @@ import {
   HostListener,
   inject,
   input,
+  output,
   PLATFORM_ID,
   Renderer2,
 } from '@angular/core';
@@ -43,7 +44,7 @@ export type KuiSliderSize = 'sm' | 'md' | 'lg';
     '[attr.aria-describedby]': 'describedBy()',
     '[attr.aria-invalid]': 'effectiveInvalid() ? "true" : null',
     '[disabled]': 'disabled()',
-    '(input)': 'updateFill()',
+    '(input)': 'onInput()',
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
     '(focus)': 'onFocus()',
@@ -81,6 +82,12 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
 
   /** Explicit id override. If omitted inside `kui-field`, the field id is used. */
   readonly id = input<string | undefined>();
+
+  /**
+   * Emits the number the user sets. Together with the native `value` property it makes `[(value)]`
+   * work: `[(value)]="volume"`. Forms bindings (`[formField]`, `[(ngModel)]`) do not need it.
+   */
+  readonly valueChange = output<number>();
 
   private readonly wiring = createKuiFieldWiring({
     field: this.field,
@@ -244,6 +251,11 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
     if (this.tooltipVisible) {
       this.tooltipPresenter.updatePosition();
     }
+  }
+
+  protected onInput(): void {
+    this.updateFill();
+    this.valueChange.emit(Number(this.el.nativeElement.value));
   }
 
   protected updateFill(): void {
