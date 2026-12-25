@@ -105,6 +105,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Media Viewer keeps the focus inside when a zoom or arrow button reaches its limit, and paints its dark scrim in the light theme as well.
 - A long title of Dialog and Drawer no longer runs under the close button.
 - `clip` (deprecated) is replaced by `clip-path` in the visually hidden texts, and `word-break: break-word` by `overflow-wrap: anywhere` in the tooltip.
+- Tooltip and Popover open on the left or right when there is room; the library styles made CDK measure a panel as wide as the window.
 
 ## [2.1.0] - 2026-12-25
 

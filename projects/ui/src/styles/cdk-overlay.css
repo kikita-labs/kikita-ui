@@ -36,15 +36,11 @@
   inset: unset;
 }
 
+/* CDK sets position:static inline once it has placed a connected pane. Until then the pane must
+   stay absolute: a static one stretches over the full-viewport bounding box, and CDK would measure
+   that width and find no room on either side of the anchor. */
 .cdk-overlay-pane {
   position: absolute;
-  pointer-events: auto;
-  box-sizing: border-box;
-}
-
-/* CDK 22 sets position:static via inline style when using popover bounding-box */
-.cdk-overlay-connected-position-bounding-box .cdk-overlay-pane {
-  position: static;
   pointer-events: auto;
   box-sizing: border-box;
 }
@@ -52,8 +48,8 @@
 /* @angular/cdk's prebuilt overlay CSS sets .cdk-overlay-pane { max-height: 100% }
    unlayered, so it always wins over any @layer rule regardless of specificity.
    The CDK 22 bounding-box is sized to whatever space is available at the chosen
-   fallback position (not the overlay's real content size); with the pane forced
-   to position:static above, that max-height clamps the pane to it, clipping the
+   fallback position (not the overlay's real content size); once CDK has placed the
+   pane (inline position:static), that max-height clamps the pane to it, clipping the
    panel's own background while its content spills out uncontained. Let every
    kui-dropdown-backed panel (select, combobox, date picker, color input, ...)
    render at its natural content size instead -- .kui-dropdown itself already

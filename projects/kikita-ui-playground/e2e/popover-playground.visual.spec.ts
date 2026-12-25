@@ -79,7 +79,7 @@ test('loads the Popover scope and switches accessible labels to Russian', async 
   expect(localeResponse.ok()).toBeTruthy();
   const translations = await localeResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(
@@ -319,16 +319,7 @@ test('opens all 12 placement and alignment combinations with linked dialog seman
       `${position.key}: requested ${position.placement} with ${availableSpace}px available ` +
       `for a ${requiredSpace}px panel`;
 
-    // The current library resolves these two otherwise-fitting right pairs to its left fallback.
-    if (position.key === 'rightStart' || position.key === 'rightCenter') {
-      expect(
-        availableSpace,
-        `${placementMessage}; this case has enough room`,
-      ).toBeGreaterThanOrEqual(requiredSpace);
-      expect(resolvedSide, `${placementMessage}; current source resolves this case to left`).toBe(
-        'left',
-      );
-    } else if (availableSpace >= requiredSpace) {
+    if (availableSpace >= requiredSpace) {
       expect(resolvedSide, placementMessage).toBe(position.placement);
     } else {
       expect(resolvedSide, placementMessage).toBe(oppositeSide[position.placement]);
