@@ -30,6 +30,36 @@ which is the recommended way to pair the two.
 <kui-calendar [disabledDates]="isWeekend" [(value)]="selectedDate" />
 ```
 
+### Per-Date Classes
+
+`dayClass` adds CSS classes to single days, for example to mark holidays or shortened working days.
+
+```ts
+import { type KuiCalendarDayClass } from '@kikita-labs/ui';
+
+protected readonly dayClass: KuiCalendarDayClass = (date) =>
+  this.isHoliday(date) ? 'app-day--holiday' : '';
+```
+
+```html
+<kui-calendar [dayClass]="dayClass" [(value)]="selectedDate" />
+```
+
+```css
+/* A global stylesheet: component-scoped styles do not reach the day buttons. */
+.app-day--holiday:not(.kui-calendar-day--selected) .kui-calendar-day-inner {
+  background: var(--kui-color-danger-soft-bg);
+  color: var(--kui-color-danger-soft-text);
+}
+```
+
+The function is called with every rendered date, including the muted days of the neighbouring
+months, and returns the class names separated by spaces or an empty string. Signals read inside it
+are tracked, so the grid updates when they change. Unlayered application styles win over the
+calendar's own `kui.components` layer, so exclude the states you want to keep, as
+`:not(.kui-calendar-day--selected)` does above. A class is not announced by assistive technology:
+do not let colour be the only way to learn what a date means.
+
 ### Footer
 
 ```html
@@ -131,6 +161,8 @@ Or override it for a single instance with the `locale` input, which takes preced
 - `showPrevNav` / `showNextNav`: `boolean` (default: `true`). Hide a header nav button.
 - `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled.
 - `disabledDates`: `Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
+- `dayClass`: `(date: Date) => string | undefined` (`KuiCalendarDayClass`). Extra classes of single
+  day buttons. See [Per-Date Classes](#per-date-classes). Not available on `kui-calendar-range`.
 - `locale`: `string | undefined`. BCP 47 locale tag overriding the locale of the nearest `KuiI18n` level for this instance.
 - `messages`: `Partial<KuiCalendarMessages> | undefined`. Text overrides for this instance (`label`, `today`, `previousMonth`, ...). They win over the scoped and root messages.
 

@@ -7,7 +7,8 @@
     "compactFlat": "Compact flat composition",
     "footer": "Footer",
     "constraints": "Date limits and disabled date",
-    "locales": "Locales"
+    "locales": "Locales",
+    "dayClass": "Styled dates"
   },
   "locales": {
     "english": "English (United States)",
@@ -20,6 +21,7 @@
     "compactFlat": "Compact flat calendar example",
     "footer": "Calendar footer example",
     "constraints": "Calendar date limits and disabled date example",
-    "locales": "Calendar locale examples"
+    "locales": "Calendar locale examples",
+    "dayClass": "Calendar styled dates example"
   }
 }

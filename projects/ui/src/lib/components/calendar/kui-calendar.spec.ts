@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { KUI_LOCALE } from '../../i18n/kui-locale.token';
 import { KuiCalendar } from './kui-calendar';
+import type { KuiCalendarDayClass } from './kui-calendar.types';
 
 @Component({
   imports: [KuiCalendar],
@@ -44,13 +45,30 @@ class CalendarInitialValueHost {
   readonly viewDate = signal(new Date(2026, 4, 1));
 }
 
+@Component({
+  imports: [KuiCalendar],
+  template: `<kui-calendar [viewDate]="viewDate" [dayClass]="dayClass()" />`,
+})
+class CalendarDayClassHost {
+  readonly viewDate = new Date(2026, 4, 1);
+  readonly holiday = signal(9);
+  readonly dayClass = signal<KuiCalendarDayClass | undefined>((date) =>
+    date.getDate() === this.holiday() ? 'holiday marked' : '',
+  );
+}
+
 describe('KuiCalendar', () => {
   let fixture: ComponentFixture<CalendarHost>;
   let host: CalendarHost;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [CalendarHost, CalendarProjectedFooterHost, CalendarInitialValueHost],
+      imports: [
+        CalendarHost,
+        CalendarProjectedFooterHost,
+        CalendarInitialValueHost,
+        CalendarDayClassHost,
+      ],
       providers: [{ provide: KUI_LOCALE, useValue: 'en-US' }],
     });
     fixture = TestBed.createComponent(CalendarHost);
@@ -206,5 +224,40 @@ describe('KuiCalendar', () => {
       )}-${String.fromCharCode(0x044f)}${String.fromCharCode(0x0401)}${String.fromCharCode(0x0451)}]`,
     );
     expect(title?.textContent).toMatch(cyrillicPattern);
+  });
+
+  describe('dayClass', () => {
+    function markedDays(root: HTMLElement): HTMLButtonElement[] {
+      return Array.from(root.querySelectorAll<HTMLButtonElement>('.kui-calendar-day.holiday'));
+    }
+
+    it('adds the returned classes to matching days, including the neighbouring months', () => {
+      const dayClassFixture = TestBed.createComponent(CalendarDayClassHost);
+      dayClassFixture.detectChanges();
+
+      const marked = markedDays(dayClassFixture.nativeElement as HTMLElement);
+
+      // The May 2026 grid ends on June 6, so only May 9 matches.
+      expect(marked.map((day) => day.textContent?.trim())).toEqual(['9']);
+      expect(marked[0].classList).toContain('marked');
+      expect(marked[0].classList).toContain('kui-calendar-day--weekend');
+      expect(marked[0].classList).not.toContain('kui-calendar-day--muted');
+
+      // May 1 and June 1 are both rendered.
+      dayClassFixture.componentInstance.holiday.set(1);
+      dayClassFixture.detectChanges();
+
+      expect(markedDays(dayClassFixture.nativeElement as HTMLElement)).toHaveLength(2);
+    });
+
+    it('removes the classes when the input is cleared', () => {
+      const dayClassFixture = TestBed.createComponent(CalendarDayClassHost);
+      dayClassFixture.detectChanges();
+
+      dayClassFixture.componentInstance.dayClass.set(undefined);
+      dayClassFixture.detectChanges();
+
+      expect(markedDays(dayClassFixture.nativeElement as HTMLElement)).toHaveLength(0);
+    });
   });
 });

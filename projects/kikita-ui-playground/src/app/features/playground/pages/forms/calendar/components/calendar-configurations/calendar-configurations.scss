@@ -5,6 +5,11 @@
     --kui-calendar-width: min(100%, 296px);
   }
 
+  .calendar-configurations__day--marked:not(.kui-calendar-day--selected) .kui-calendar-day-inner {
+    background: var(--kui-color-danger-soft-bg);
+    color: var(--kui-color-danger-soft-text);
+  }
+
   .calendar-configurations__catalogue {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

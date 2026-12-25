@@ -7,6 +7,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `kui-calendar` gains a `dayClass` input (`KuiCalendarDayClass`, `(date: Date) => string`) that adds CSS classes to single days, for example holidays or shortened working days. See [Calendar](docs/calendar.md#per-date-classes).
+
 ## [2.0.0] - 2026-10-07
 
 ### Added

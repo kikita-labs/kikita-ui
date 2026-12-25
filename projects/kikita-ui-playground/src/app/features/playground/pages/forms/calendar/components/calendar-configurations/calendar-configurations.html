@@ -65,4 +65,14 @@
       </div>
     </app-playground-example-card>
   </section>
+
+  <section role="group" [attr.aria-label]="'calendar.accessibility.dayClass' | transloco">
+    <app-playground-example-card [heading]="'calendar.examples.dayClass' | transloco">
+      <kui-calendar
+        class="calendar-configurations__calendar"
+        [dayClass]="markedDayClass"
+        [(viewDate)]="markedViewDate"
+      />
+    </app-playground-example-card>
+  </section>
 </div>

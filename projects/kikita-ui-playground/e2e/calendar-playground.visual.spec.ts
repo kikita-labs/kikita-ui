@@ -138,6 +138,14 @@ test('captures explicit English and Russian locale examples @visual', async ({ p
   ).toHaveScreenshot('calendar-locales.png');
 });
 
+test('marks the dates chosen by dayClass @visual', async ({ page }) => {
+  const example = page.getByRole('group', { name: 'Calendar styled dates example', exact: true });
+  const marked = example.locator('.calendar-configurations__day--marked');
+
+  await expect(marked).toHaveText(['1', '9']);
+  await expect(example).toHaveScreenshot('calendar-day-class.png');
+});
+
 test('captures a date cell in keyboard focus @visual', async ({ page }) => {
   const example = page.getByRole('group', { name: 'Default calendar example', exact: true });
   const nextMonth = example.getByRole('button', { name: 'Next month', exact: true });
