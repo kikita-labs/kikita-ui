@@ -227,6 +227,25 @@ it is never used for the alt-table, which always shows exact values. Accessible 
 the loading and empty text, the table headers and the point text are `chart` messages; every chart takes a
 `messages` input for one-off overrides (see [Internationalization](i18n.md)).
 
+## Choosing a point
+
+```html
+<kui-bar-chart
+  ariaLabel="Revenue by plan"
+  [series]="series"
+  [categories]="categories"
+  (pointClick)="openDetails($event)"
+/>
+```
+
+`pointClick` emits a `KuiChartPointClick`: the `KuiChartPoint` that the tooltip formatter gets, plus the
+`seriesId` of the series or slice and the `index` in the data you passed (of the category, of the point in
+`points`, or of the slice in `slices`). It fires for a click or a tap on the bar, point or slice, and for
+`Enter` or `Space` on the focused one; a click on the empty plot emits nothing.
+
+While something listens to `pointClick`, each mark is a `button` for assistive technology instead of a
+graphic, and the pointer turns into a hand over a mark. Without a listener nothing changes.
+
 ## Alt-table
 
 The "Table" button switches the same data to a `Table`-based representation with exact (not
@@ -234,6 +253,9 @@ compact-formatted) values -- the accessible-charts recommendation of pairing a g
 tabular alternative, not a cosmetic duplicate. It lists the visible series with exact numbers, has a
 caption with the chart name, and lists every point of a dense chart whatever the chart draws. The
 Table button keeps keyboard focus when the view switches.
+
+`[tableToggle]="false"` hides the button (and shows the graphic again if the table was open). The table is the
+text alternative of the graphic, so hide the button only when the page offers the same data as text elsewhere.
 
 ## `kui-bar-chart`
 
@@ -348,10 +370,15 @@ appearance -- deferred rather than invented; see Known gaps.
 | `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`         | Plot height: 200 / 280 / 360px.                                              |
 | `loading`     | `boolean`                                       | `false`        | Shows a wavy-sparkline skeleton placeholder instead of the chart.            |
 | `legend`      | `boolean \| undefined`                          | auto           | Defaults to `true` when there is more than one series.                       |
+| `tableToggle` | `boolean \| undefined`                          | `true`         | Shows the button that switches to the data table.                            |
 | `axes`        | `KuiChartAxesOptions`                           | `{}`           | `{x?, y?, gridLines?, xTitle?, yTitle?}`.                                    |
 | `valueFormat` | `(value: number) => string`                     | compact        | Axis tick / default tooltip / legend number formatting.                      |
 | `tooltip`     | `(point: KuiChartPoint) => string \| undefined` | built-in       | Overrides the default tooltip text.                                          |
 | `ariaLabel`   | `string`                                        | `'Line chart'` | Accessible name for the chart as a whole; prefer a content-specific name.    |
+
+| Output       | Type                 | Description                                                                    |
+| ------------ | -------------------- | ------------------------------------------------------------------------------ |
+| `pointClick` | `KuiChartPointClick` | The clicked mark, or the focused one on `Enter`/`Space`. See Choosing a point. |
 
 ### `kui-bar-chart`
 
@@ -365,10 +392,15 @@ appearance -- deferred rather than invented; see Known gaps.
 | `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`        | Plot height: 200 / 280 / 360px.                                           |
 | `loading`     | `boolean`                                       | `false`       | Shows a var-height skeleton bar silhouette instead of the chart.          |
 | `legend`      | `boolean \| undefined`                          | auto          | Defaults to `true` when there is more than one series.                    |
+| `tableToggle` | `boolean \| undefined`                          | `true`        | Shows the button that switches to the data table.                         |
 | `axes`        | `KuiChartAxesOptions`                           | `{}`          | `{x?, y?, gridLines?, xTitle?, yTitle?}`.                                 |
 | `valueFormat` | `(value: number) => string`                     | compact       | Axis tick / default tooltip / legend number formatting.                   |
 | `tooltip`     | `(point: KuiChartPoint) => string \| undefined` | built-in      | Overrides the default tooltip text.                                       |
 | `ariaLabel`   | `string`                                        | `'Bar chart'` | Accessible name for the chart as a whole; prefer a content-specific name. |
+
+| Output       | Type                 | Description                                                                    |
+| ------------ | -------------------- | ------------------------------------------------------------------------------ |
+| `pointClick` | `KuiChartPointClick` | The clicked mark, or the focused one on `Enter`/`Space`. See Choosing a point. |
 
 ### `kui-scatter-chart`
 
@@ -379,10 +411,15 @@ appearance -- deferred rather than invented; see Known gaps.
 | `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`            | Plot height: 200 / 280 / 360px.                                           |
 | `loading`     | `boolean`                                       | `false`           | Shows a scattered-dot skeleton placeholder instead of the chart.          |
 | `legend`      | `boolean \| undefined`                          | auto              | Defaults to `true` when there is more than one series.                    |
+| `tableToggle` | `boolean \| undefined`                          | `true`            | Shows the button that switches to the data table.                         |
 | `axes`        | `KuiChartAxesOptions`                           | `{}`              | `{x?, y?, gridLines?, xTitle?, yTitle?}`. No `categories`-related fields. |
 | `valueFormat` | `(value: number) => string`                     | compact           | Axis tick / default tooltip / legend number formatting.                   |
 | `tooltip`     | `(point: KuiChartPoint) => string \| undefined` | built-in          | Overrides the default tooltip text.                                       |
 | `ariaLabel`   | `string`                                        | `'Scatter chart'` | Accessible name for the chart as a whole; prefer a content-specific name. |
+
+| Output       | Type                 | Description                                                                    |
+| ------------ | -------------------- | ------------------------------------------------------------------------------ |
+| `pointClick` | `KuiChartPointClick` | The clicked mark, or the focused one on `Enter`/`Space`. See Choosing a point. |
 
 ### `kui-donut-chart`
 
@@ -393,9 +430,14 @@ appearance -- deferred rather than invented; see Known gaps.
 | `loading`     | `boolean`                                       | `false`         | Shows a shimmering ring skeleton placeholder instead of the chart.        |
 | `patterns`    | `boolean`                                       | `false`         | Fills each slice with a hatch pattern (see Colour independence).          |
 | `legend`      | `boolean \| undefined`                          | auto            | Defaults to `true` when there is more than one slice.                     |
+| `tableToggle` | `boolean \| undefined`                          | `true`          | Shows the button that switches to the data table.                         |
 | `valueFormat` | `(value: number) => string`                     | compact         | Default tooltip/legend number formatting.                                 |
 | `tooltip`     | `(point: KuiChartPoint) => string \| undefined` | built-in        | Overrides the default `"<label>: <value> (<share>%)"` tooltip text.       |
 | `ariaLabel`   | `string`                                        | `'Donut chart'` | Accessible name for the chart as a whole; prefer a content-specific name. |
+
+| Output       | Type                 | Description                                                                    |
+| ------------ | -------------------- | ------------------------------------------------------------------------------ |
+| `pointClick` | `KuiChartPointClick` | The clicked mark, or the focused one on `Enter`/`Space`. See Choosing a point. |
 
 ### `kui-chart-legend`
 
@@ -431,10 +473,11 @@ providers: [
 ];
 ```
 
-| Option   | Values                 | Description             |
-| -------- | ---------------------- | ----------------------- |
-| `size`   | `'sm' \| 'md' \| 'lg'` | Chart size.             |
-| `legend` | `boolean`              | Shows the chart legend. |
+| Option        | Values                 | Description                                       |
+| ------------- | ---------------------- | ------------------------------------------------- |
+| `size`        | `'sm' \| 'md' \| 'lg'` | Chart size.                                       |
+| `legend`      | `boolean`              | Shows the chart legend.                           |
+| `tableToggle` | `boolean`              | Shows the button that switches to the data table. |
 
 Each option resolves as `local input > defaults.barChart.<option> > built-in default`. See [DI defaults](di-defaults.md).
 
@@ -460,10 +503,11 @@ providers: [
 ];
 ```
 
-| Option   | Values                 | Description             |
-| -------- | ---------------------- | ----------------------- |
-| `size`   | `'sm' \| 'md' \| 'lg'` | Chart size.             |
-| `legend` | `boolean`              | Shows the chart legend. |
+| Option        | Values                 | Description                                       |
+| ------------- | ---------------------- | ------------------------------------------------- |
+| `size`        | `'sm' \| 'md' \| 'lg'` | Chart size.                                       |
+| `legend`      | `boolean`              | Shows the chart legend.                           |
+| `tableToggle` | `boolean`              | Shows the button that switches to the data table. |
 
 Each option resolves as `local input > defaults.lineChart.<option> > built-in default`. See [DI defaults](di-defaults.md).
 
@@ -489,10 +533,11 @@ providers: [
 ];
 ```
 
-| Option   | Values                 | Description             |
-| -------- | ---------------------- | ----------------------- |
-| `size`   | `'sm' \| 'md' \| 'lg'` | Chart size.             |
-| `legend` | `boolean`              | Shows the chart legend. |
+| Option        | Values                 | Description                                       |
+| ------------- | ---------------------- | ------------------------------------------------- |
+| `size`        | `'sm' \| 'md' \| 'lg'` | Chart size.                                       |
+| `legend`      | `boolean`              | Shows the chart legend.                           |
+| `tableToggle` | `boolean`              | Shows the button that switches to the data table. |
 
 Each option resolves as `local input > defaults.donutChart.<option> > built-in default`. See [DI defaults](di-defaults.md).
 
@@ -518,10 +563,11 @@ providers: [
 ];
 ```
 
-| Option   | Values                 | Description             |
-| -------- | ---------------------- | ----------------------- |
-| `size`   | `'sm' \| 'md' \| 'lg'` | Chart size.             |
-| `legend` | `boolean`              | Shows the chart legend. |
+| Option        | Values                 | Description                                       |
+| ------------- | ---------------------- | ------------------------------------------------- |
+| `size`        | `'sm' \| 'md' \| 'lg'` | Chart size.                                       |
+| `legend`      | `boolean`              | Shows the chart legend.                           |
+| `tableToggle` | `boolean`              | Shows the button that switches to the data table. |
 
 Each option resolves as `local input > defaults.scatterChart.<option> > built-in default`. See [DI defaults](di-defaults.md).
 
@@ -560,7 +606,7 @@ Tab enters a chart at the last focused mark and leaves with Tab; DOM focus follo
 | Horizontal bar    | the pairs swap: `↑` `↓` along the categories, `←` `→` between series                                                                                |
 | Scatter           | points are ordered by `x` within a series; the keys above                                                                                           |
 | Donut             | `←` `↑` previous slice, `→` `↓` next slice, `Home` `End` first and last                                                                             |
-| Any               | `Escape` dismisses the tooltip; `Enter` and `Space` on a legend item toggle it                                                                      |
+| Any               | `Escape` dismisses the tooltip; `Enter` and `Space` on a legend item toggle it, and on a mark they choose it when `pointClick` is listened to       |
 
 The roving position is a key (series and category), not an index, so hiding a series moves it to the
 nearest remaining mark and re-focuses that mark if focus was inside the chart. Focus mirrors hover:
@@ -592,7 +638,8 @@ data in. Decimation is out of scope.
   (`aria-roledescription`). The wrapper has no role, and axis text, gridlines and decorative shapes
   are `aria-hidden`.
 - Each point/bar/slice is `role="graphics-symbol img"` with its own `aria-label` (the same text as
-  the tooltip) -- an indivisible graphical unit, per the WAI-ARIA Graphics Module.
+  the tooltip) -- an indivisible graphical unit, per the WAI-ARIA Graphics Module. It is a `button` while
+  `pointClick` is listened to.
 - Roving tabindex across points/bars/slices (see Keyboard). The inline legend is a named group of
   native `<button aria-pressed>` items at least 24px high.
 - The tooltip shown on hover is the same one shown on keyboard focus (one shared overlay, retargeted

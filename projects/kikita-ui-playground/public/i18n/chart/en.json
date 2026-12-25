@@ -13,7 +13,8 @@
     "legend": "Legend",
     "altTable": "Alternative table",
     "dense": "Dense data, narrow containers, titles and patterns",
-    "stress": "Stress test"
+    "stress": "Stress test",
+    "click": "Choosing a point"
   },
   "types": {
     "line": "Line",
@@ -115,7 +116,9 @@
     "patternsArea": "Area with hatch patterns",
     "patternsDonut": "Donut with hatch patterns",
     "stressLine": "Line, {{count}} points",
-    "stressScatter": "Scatter, {{count}} points"
+    "stressScatter": "Scatter, {{count}} points",
+    "chosen": "{{series}}, {{category}}: {{value}}",
+    "chosenNone": "Nothing chosen yet"
   },
   "charts": {
     "sessions": "Sessions per weekday",
@@ -172,7 +175,8 @@
     "stateChart": "{{type}} chart, {{state}} state",
     "axesChart": "Sessions per weekday for axes configuration",
     "axesBarChart": "Revenue by plan for axes configuration",
-    "axesScatterChart": "Age and income for axes configuration"
+    "axesScatterChart": "Age and income for axes configuration",
+    "clickChart": "{{type}} chart with selectable points"
   },
   "axisTitles": {
     "weekday": "Weekday",

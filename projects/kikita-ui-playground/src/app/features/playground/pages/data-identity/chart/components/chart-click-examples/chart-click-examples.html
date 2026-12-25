@@ -1,0 +1,66 @@
+@let catalogue = data();
+
+<div class="chart-click-examples__row">
+  <app-chart-example [heading]="'chart.types.line' | transloco">
+    <kui-line-chart
+      size="sm"
+      [ariaLabel]="
+        'chart.accessibility.clickChart' | transloco: { type: 'chart.types.line' | transloco }
+      "
+      [series]="catalogue.sessions"
+      [categories]="catalogue.weekdays"
+      [tableToggle]="false"
+      (pointClick)="chosen.set($event)"
+    />
+  </app-chart-example>
+  <app-chart-example [heading]="'chart.types.bar' | transloco">
+    <kui-bar-chart
+      size="sm"
+      [ariaLabel]="
+        'chart.accessibility.clickChart' | transloco: { type: 'chart.types.bar' | transloco }
+      "
+      [series]="catalogue.revenue"
+      [categories]="catalogue.plans"
+      [tableToggle]="false"
+      (pointClick)="chosen.set($event)"
+    />
+  </app-chart-example>
+  <app-chart-example [heading]="'chart.types.scatter' | transloco">
+    <kui-scatter-chart
+      size="sm"
+      [ariaLabel]="
+        'chart.accessibility.clickChart' | transloco: { type: 'chart.types.scatter' | transloco }
+      "
+      [series]="catalogue.scatter"
+      [tableToggle]="false"
+      (pointClick)="chosen.set($event)"
+    />
+  </app-chart-example>
+  <app-chart-example [heading]="'chart.types.donut' | transloco">
+    <kui-donut-chart
+      size="sm"
+      [ariaLabel]="
+        'chart.accessibility.clickChart' | transloco: { type: 'chart.types.donut' | transloco }
+      "
+      [slices]="catalogue.slices"
+      [tableToggle]="false"
+      (pointClick)="chosen.set($event)"
+    />
+  </app-chart-example>
+</div>
+
+<output kuiText>
+  @if (chosen(); as point) {
+    {{
+      'chart.labels.chosen'
+        | transloco
+          : {
+              series: point.seriesName,
+              category: point.categoryLabel ?? point.x ?? point.index + 1,
+              value: point.value,
+            }
+    }}
+  } @else {
+    {{ 'chart.labels.chosenNone' | transloco }}
+  }
+</output>

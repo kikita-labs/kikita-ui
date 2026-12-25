@@ -5,6 +5,9 @@ export interface KuiChartBaseOptions {
 
   /** Shows the chart legend. */
   readonly legend?: boolean;
+
+  /** Shows the button that switches to the data table. */
+  readonly tableToggle?: boolean;
 }
 
 /** Defaults for `kui-bar-chart`, set under the `barChart` key of the component defaults. */

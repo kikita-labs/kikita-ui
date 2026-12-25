@@ -12,11 +12,18 @@ import {
   signal,
 } from '@angular/core';
 
+import { Subject } from 'rxjs';
+
 import { injectKuiMessages } from '../../../i18n/inject-kui-messages';
 import { KuiI18n } from '../../../i18n/kui-i18n';
 import type { KuiBoundMessages, KuiChartMessages } from '../../../i18n/kui-messages.interface';
 import { kuiNextId } from '../../../utils/kui-id.util';
-import type { KuiChartPoint, KuiChartTooltipFormatter, KuiChartValueFormat } from '../chart.types';
+import type {
+  KuiChartPoint,
+  KuiChartPointClick,
+  KuiChartTooltipFormatter,
+  KuiChartValueFormat,
+} from '../chart.types';
 import type { KuiChartNavigationModel, KuiChartNavMark } from './chart-keyboard-nav.util';
 import { computeNavigationTarget, resolveRovingKey } from './chart-keyboard-nav.util';
 import { isTouchPointerType, KuiChartTooltipController } from './chart-tooltip.util';
@@ -39,6 +46,9 @@ export interface KuiChartSessionOptions {
 
   /** How the arrow keys move through the marks. */
   readonly navigation: () => KuiChartNavigationModel;
+
+  /** What `pointClick` emits for the mark with this key. */
+  readonly clickOf: (key: string) => KuiChartPointClick | undefined;
 }
 
 /** The mark under a pointer, as the chart resolved it. */
@@ -100,6 +110,9 @@ export class KuiChartSession {
   /** Whether the alternative data table is open. */
   readonly showTable = signal(false);
 
+  /** Source of the `pointClick` output of the chart. */
+  readonly pointClicks = new Subject<KuiChartPointClick>();
+
   /** Where the roving tab stop was, so it can move to a neighbour when its mark disappears. */
   private lastPosition: { series: number; category: number } | null = null;
   private focusInside = false;
@@ -136,6 +149,30 @@ export class KuiChartSession {
       this.tooltipController.hide();
       this.tooltipController.destroy();
     });
+  }
+
+  /**
+   * Whether `pointClick` is listened to. Only then the marks are buttons for assistive technology and
+   * Enter and Space do something.
+   */
+  get clickable(): boolean {
+    return this.pointClicks.observed;
+  }
+
+  /**
+   * A click inside the marks group. `keyAtPointer` resolves the mark for the charts whose pointer target
+   * is the whole plot; a click that assistive technology dispatches has the mark as its target.
+   */
+  click(event: Event, keyAtPointer?: () => string | undefined): void {
+    if (!this.clickable) return;
+
+    const mark = (event.target as Element).closest('[data-kui-mark]');
+    this.choose(mark?.getAttribute('data-kui-mark') ?? keyAtPointer?.() ?? null);
+  }
+
+  private choose(key: string | null): void {
+    const point = key === null ? undefined : this.options.clickOf(key);
+    if (point) this.pointClicks.next(point);
   }
 
   /** Formats a number with the chart's value format. */
@@ -283,9 +320,16 @@ export class KuiChartSession {
   /**
    * Arrow-key navigation across marks: the keys of the chart's navigation model move to the next mark,
    * Home and End jump to the first and last. DOM focus follows, and only the focused mark is a tab
-   * stop.
+   * stop. Enter and Space choose the focused mark while `pointClick` is listened to.
    */
   readonly onKeydown = (event: KeyboardEvent): void => {
+    if (this.clickable && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      // Holding the key down is one choice, not many.
+      if (!event.repeat) this.choose(this.rovingKey());
+      return;
+    }
+
     const target = computeNavigationTarget(
       this.options.navigation(),
       event.key,
@@ -368,6 +412,9 @@ export class KuiChartSession {
       this.hoveredMarkKey.set(null);
     }
   };
+
+  /** Switches between the chart and its data table. */
+  readonly toggleTable = (): void => this.showTable.update((open) => !open);
 
   /** Whether a series or slice is hidden. */
   readonly isHidden = (id: string): boolean => this.hiddenIds().has(id);

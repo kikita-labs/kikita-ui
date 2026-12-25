@@ -79,6 +79,8 @@
         <g
           #barsGroup
           class="kui-chart__marks"
+          [class.kui-chart__marks--clickable]="onBarsClickable() && hoveredBarKey() !== null"
+          (click)="onBarsClick($event, svgRef)"
           (keydown)="onBarsKeydown($event)"
           (pointerleave)="onBarsPointerLeave($event)"
           (focusout)="onBarsFocusOut($event, barsGroup)"
@@ -96,7 +98,7 @@
           @for (bar of bars(); track bar.key) {
             <path
               #barRef
-              role="graphics-symbol img"
+              [attr.role]="onBarsClickable() ? 'button' : 'graphics-symbol img'"
               [attr.id]="chartId + '-bar-' + $index"
               [attr.data-kui-mark]="bar.key"
               [attr.aria-label]="markLabel(bar)"
@@ -138,30 +140,38 @@
     }
   </div>
 
-  <div class="kui-chart__toolbar">
-    @if (legendEnabled()) {
-      <div class="kui-chart__legend" role="group" [attr.aria-label]="t().legendLabel">
-        @for (s of legendSeries(); track s.seriesId) {
-          <button
-            type="button"
-            class="kui-chart__legend-item"
-            [attr.aria-pressed]="!isSeriesHidden(s.seriesId)"
-            [class.kui-chart__legend-item--hidden]="isSeriesHidden(s.seriesId)"
-            [class.kui-chart__legend-item--active]="hoveredSeriesId() === s.seriesId"
-            (click)="toggleSeries(s.seriesId)"
-            (pointerenter)="!isSeriesHidden(s.seriesId) && hoveredSeriesId.set(s.seriesId)"
-            (pointerleave)="hoveredSeriesId.set(null)"
-            (focus)="!isSeriesHidden(s.seriesId) && hoveredSeriesId.set(s.seriesId)"
-            (blur)="hoveredSeriesId.set(null)"
-          >
-            <svg kuiChartSwatch [color]="s.seriesColor" [pattern]="legendPattern(s.seriesId)"></svg>
-            {{ s.seriesName }}
-          </button>
-        }
-      </div>
-    }
-    <button kuiButton shape="outline" size="xs" type="button" (click)="showTable.set(!showTable())">
-      {{ showTable() ? t().viewChart : t().viewTable }}
-    </button>
-  </div>
+  @if (legendEnabled() || tableToggleEnabled()) {
+    <div class="kui-chart__toolbar">
+      @if (legendEnabled()) {
+        <div class="kui-chart__legend" role="group" [attr.aria-label]="t().legendLabel">
+          @for (s of legendSeries(); track s.seriesId) {
+            <button
+              type="button"
+              class="kui-chart__legend-item"
+              [attr.aria-pressed]="!isSeriesHidden(s.seriesId)"
+              [class.kui-chart__legend-item--hidden]="isSeriesHidden(s.seriesId)"
+              [class.kui-chart__legend-item--active]="hoveredSeriesId() === s.seriesId"
+              (click)="toggleSeries(s.seriesId)"
+              (pointerenter)="!isSeriesHidden(s.seriesId) && hoveredSeriesId.set(s.seriesId)"
+              (pointerleave)="hoveredSeriesId.set(null)"
+              (focus)="!isSeriesHidden(s.seriesId) && hoveredSeriesId.set(s.seriesId)"
+              (blur)="hoveredSeriesId.set(null)"
+            >
+              <svg
+                kuiChartSwatch
+                [color]="s.seriesColor"
+                [pattern]="legendPattern(s.seriesId)"
+              ></svg>
+              {{ s.seriesName }}
+            </button>
+          }
+        </div>
+      }
+      @if (tableToggleEnabled()) {
+        <button kuiButton shape="outline" size="xs" type="button" (click)="toggleTable()">
+          {{ showTable() ? t().viewChart : t().viewTable }}
+        </button>
+      }
+    </div>
+  }
 }

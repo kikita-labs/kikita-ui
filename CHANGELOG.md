@@ -20,6 +20,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The theme `<style>` element carries the Content Security Policy nonce of the application (`ngCspNonce` or `CSP_NONCE`).
 - `ng-template[kuiAccordionHeader]` for custom trigger content, and `headingLevel` on `kui-accordion` to put the triggers into the heading outline of the page.
 - A `messages` input on Avatar, Avatar Group, Combobox, Link, Number Input, OTP Input, Select, Splitter, Stepper, Table and Tabs.
+- The bar, line, scatter and donut charts have a `pointClick` output with the chosen bar, point or slice (a click, a tap, Enter or Space), and a `tableToggle` input and default that hides the Table button.
 
 ### Fixed
 

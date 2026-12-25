@@ -138,6 +138,46 @@ test.describe('pointer', () => {
   });
 });
 
+test.describe('pointClick', () => {
+  const choosable = (page: Page, type: string): Locator =>
+    page.locator(`[role="graphics-document"][aria-label="${type} chart with selectable points"]`);
+
+  test('reports the point under a click and the focused one on Enter', async ({ page }) => {
+    const group = page.getByRole('group', { name: 'Choosing a point', exact: true });
+    const output = group.locator('output');
+    const chart = choosable(page, 'Line');
+    const points = chart.getByRole('button');
+    await chart.scrollIntoViewIfNeeded();
+    const [x, y] = await center(points.nth(3));
+
+    await page.mouse.move(x, y);
+    await expect(chart.locator('.kui-chart__marks')).toHaveCSS('cursor', 'pointer');
+    await page.mouse.click(x, y);
+    await expect(output).toHaveText('Sessions, Thu: 220');
+
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(output).toHaveText('Sessions, Fri: 260');
+
+    // A click on the empty plot chooses nothing.
+    await page.mouse.click(x, y + 70);
+    await expect(output).toHaveText('Sessions, Fri: 260');
+  });
+
+  for (const type of ['Bar', 'Scatter', 'Donut']) {
+    test(`reports the clicked mark of a ${type} chart`, async ({ page }) => {
+      const group = page.getByRole('group', { name: 'Choosing a point', exact: true });
+      const mark = choosable(page, type).getByRole('button').nth(1);
+      const label = (await mark.getAttribute('aria-label')) ?? '';
+
+      await mark.scrollIntoViewIfNeeded();
+      await page.mouse.click(...(await pointInside(mark)));
+      await expect(group.locator('output')).toContainText(label.split(/ \u00b7 |:/)[0]);
+      await expect(group.getByRole('button', { name: 'Table', exact: true })).toHaveCount(0);
+    });
+  }
+});
+
 test.describe('hover', () => {
   test('highlights the legend entry of the hovered mark and dims the other series', async ({
     page,
@@ -481,4 +521,22 @@ async function center(locator: Locator, dx = 0, dy = 0): Promise<[number, number
   if (!box) throw new Error('The element has no box.');
 
   return [box.x + box.width / 2 + dx, box.y + box.height / 2 + dy];
+}
+
+/** A viewport point the shape really covers: the box centre of a ring slice can lie in the hole. */
+function pointInside(shape: Locator): Promise<[number, number]> {
+  return shape.evaluate((element): [number, number] => {
+    const box = element.getBoundingClientRect();
+
+    for (let row = 1; row < 10; row++) {
+      for (let column = 1; column < 10; column++) {
+        const x = box.left + (box.width * column) / 10;
+        const y = box.top + (box.height * row) / 10;
+        const hit = document.elementFromPoint(x, y);
+        if (hit === element) return [x, y];
+      }
+    }
+
+    return [box.left + box.width / 2, box.top + box.height / 2];
+  });
 }

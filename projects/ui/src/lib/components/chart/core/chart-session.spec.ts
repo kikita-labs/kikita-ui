@@ -66,6 +66,7 @@ function setup(
         valueFormat: signal(overrides.valueFormat),
         tooltip: signal(overrides.tooltip),
         marks: () => marks(),
+        clickOf: () => undefined,
         navigation: () => overrides.navigation ?? 'columns',
       }),
   );
@@ -105,6 +106,7 @@ describe('KuiChartSession', () => {
           valueFormat: signal(undefined),
           tooltip: signal(undefined),
           marks: () => [],
+          clickOf: () => undefined,
           navigation: () => 'sequence',
         }),
     );

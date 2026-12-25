@@ -176,6 +176,17 @@ describe('KuiDefaults chart integration', () => {
         expect(height(fixture)).toBe(HEIGHTS.lg);
         expect(hasLegend(fixture)).toBe(true);
       });
+
+      it('applies the tableToggle default and follows its change', () => {
+        const fixture = setup(host, key, { tableToggle: false, legend: false });
+        const toolbar = () =>
+          (fixture.nativeElement as HTMLElement).querySelector('.kui-chart__toolbar');
+        expect(toolbar()).toBeNull();
+
+        TestBed.inject(KuiDefaults).set(key, { tableToggle: true, legend: false });
+        fixture.detectChanges();
+        expect(toolbar()).not.toBeNull();
+      });
     });
   }
 });

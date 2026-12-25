@@ -195,27 +195,27 @@ key: the directive pushes them into its panel.
 Every remaining primitive has a key. Each option resolves as `local input > defaults.<key>.<option> > built-in default`.
 `size` follows the size chain above.
 
-| Key                                                                          | Options                                       |
-| ---------------------------------------------------------------------------- | --------------------------------------------- |
-| `badge`, `breadcrumbs`, `chip`, `emptyState`, `loader`, `segmented`, `table` | `size`                                        |
-| `input`, `textarea`, `checkbox`, `radio`, `switch`, `colorInput`             | `size`                                        |
-| `numberInput`                                                                | `size`, `variant`                             |
-| `slider`, `progress`                                                         | `size`, `color`                               |
-| `accordion`                                                                  | `size`, `mode`, `appearance`                  |
-| `alert`                                                                      | `size`, `shape`, `showIcon`, `closable`       |
-| `card`                                                                       | `size`, `appearance`                          |
-| `tabs`                                                                       | `size`, `variant`, `orientation`              |
-| `stepper`                                                                    | `size`, `orientation`, `linear`, `compact`    |
-| `tree`                                                                       | `size`, `mode`                                |
-| `group`                                                                      | `size`, `orientation`, `collapsed`, `rounded` |
-| `avatar`                                                                     | `size`, `shape`                               |
-| `avatarGroup`                                                                | `size`, `shape`, `max`                        |
-| `link`                                                                       | `tone`, `underline`                           |
-| `separator`                                                                  | `appearance`, `orientation`, `spacing`        |
-| `skeleton`                                                                   | `shape`, `animation`                          |
-| `fileUpload`                                                                 | `size`, `variant`, `mode`                     |
-| `otpInput`                                                                   | `size`, `mask`, `integerOnly`                 |
-| `barChart`, `lineChart`, `donutChart`, `scatterChart`                        | `size` (`sm`, `md`, `lg`), `legend`           |
+| Key                                                                          | Options                                            |
+| ---------------------------------------------------------------------------- | -------------------------------------------------- |
+| `badge`, `breadcrumbs`, `chip`, `emptyState`, `loader`, `segmented`, `table` | `size`                                             |
+| `input`, `textarea`, `checkbox`, `radio`, `switch`, `colorInput`             | `size`                                             |
+| `numberInput`                                                                | `size`, `variant`                                  |
+| `slider`, `progress`                                                         | `size`, `color`                                    |
+| `accordion`                                                                  | `size`, `mode`, `appearance`                       |
+| `alert`                                                                      | `size`, `shape`, `showIcon`, `closable`            |
+| `card`                                                                       | `size`, `appearance`                               |
+| `tabs`                                                                       | `size`, `variant`, `orientation`                   |
+| `stepper`                                                                    | `size`, `orientation`, `linear`, `compact`         |
+| `tree`                                                                       | `size`, `mode`                                     |
+| `group`                                                                      | `size`, `orientation`, `collapsed`, `rounded`      |
+| `avatar`                                                                     | `size`, `shape`                                    |
+| `avatarGroup`                                                                | `size`, `shape`, `max`                             |
+| `link`                                                                       | `tone`, `underline`                                |
+| `separator`                                                                  | `appearance`, `orientation`, `spacing`             |
+| `skeleton`                                                                   | `shape`, `animation`                               |
+| `fileUpload`                                                                 | `size`, `variant`, `mode`                          |
+| `otpInput`                                                                   | `size`, `mask`, `integerOnly`                      |
+| `barChart`, `lineChart`, `donutChart`, `scatterChart`                        | `size` (`sm`, `md`, `lg`), `legend`, `tableToggle` |
 
 Not configurable on purpose: values, open and loading state, `disabled`, `readonly`, validation state,
 data inputs (`series`, `data`, `groups`), ids, accessible names and library message text, and

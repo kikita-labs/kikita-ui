@@ -118,6 +118,17 @@ export interface KuiChartPoint {
   readonly r?: number;
 }
 
+/** The bar, point or slice a user clicked or chose with Enter or Space. Emitted by `pointClick`. */
+export interface KuiChartPointClick extends KuiChartPoint {
+  /** The `id` of the series or slice; its `name` or `label` when it has none. */
+  readonly seriesId: string;
+  /**
+   * Position in the data given to the chart: of the category for `kui-line-chart`/`kui-bar-chart`, of
+   * the point in `points` for `kui-scatter-chart`, of the slice in `slices` for `kui-donut-chart`.
+   */
+  readonly index: number;
+}
+
 /** Formats the text shown in the shared chart tooltip for one point/bar/segment. */
 export type KuiChartTooltipFormatter = (point: KuiChartPoint) => string;
 

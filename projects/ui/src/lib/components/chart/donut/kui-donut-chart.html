@@ -43,6 +43,8 @@
         <g
           #slicesGroup
           class="kui-chart__marks"
+          [class.kui-chart__marks--clickable]="onSlicesClickable() && hoveredSliceId() !== null"
+          (click)="onSlicesClick($event)"
           (keydown)="onSlicesKeydown($event)"
           (pointerleave)="onSlicesPointerLeave($event)"
           (pointermove)="onSlicesPointerMove($event)"
@@ -68,7 +70,7 @@
             <g [attr.transform]="slice.rotateTransform">
               <path
                 #markRef
-                role="graphics-symbol img"
+                [attr.role]="onSlicesClickable() ? 'button' : 'graphics-symbol img'"
                 [attr.id]="chartId + '-slice-' + $index"
                 [attr.aria-label]="sliceLabel(slice)"
                 [attr.data-kui-mark]="slice.sliceId"
@@ -118,34 +120,38 @@
     }
   </div>
 
-  <div class="kui-chart__toolbar">
-    @if (legendEnabled()) {
-      <div class="kui-chart__legend" role="group" [attr.aria-label]="t().legendLabel">
-        @for (slice of legendSlices(); track slice.sliceId) {
-          <button
-            type="button"
-            class="kui-chart__legend-item"
-            [attr.aria-pressed]="!isSliceHidden(slice.sliceId)"
-            [class.kui-chart__legend-item--hidden]="isSliceHidden(slice.sliceId)"
-            [class.kui-chart__legend-item--active]="hoveredSliceId() === slice.sliceId"
-            (click)="toggleSlice(slice.sliceId)"
-            (pointerenter)="!isSliceHidden(slice.sliceId) && hoveredSliceId.set(slice.sliceId)"
-            (pointerleave)="hoveredSliceId.set(null)"
-            (focus)="!isSliceHidden(slice.sliceId) && hoveredSliceId.set(slice.sliceId)"
-            (blur)="hoveredSliceId.set(null)"
-          >
-            <svg
-              kuiChartSwatch
-              [color]="slice.color"
-              [pattern]="legendPattern(slice.sliceId)"
-            ></svg>
-            {{ slice.label }}
-          </button>
-        }
-      </div>
-    }
-    <button kuiButton shape="outline" size="xs" type="button" (click)="showTable.set(!showTable())">
-      {{ showTable() ? t().viewChart : t().viewTable }}
-    </button>
-  </div>
+  @if (legendEnabled() || tableToggleEnabled()) {
+    <div class="kui-chart__toolbar">
+      @if (legendEnabled()) {
+        <div class="kui-chart__legend" role="group" [attr.aria-label]="t().legendLabel">
+          @for (slice of legendSlices(); track slice.sliceId) {
+            <button
+              type="button"
+              class="kui-chart__legend-item"
+              [attr.aria-pressed]="!isSliceHidden(slice.sliceId)"
+              [class.kui-chart__legend-item--hidden]="isSliceHidden(slice.sliceId)"
+              [class.kui-chart__legend-item--active]="hoveredSliceId() === slice.sliceId"
+              (click)="toggleSlice(slice.sliceId)"
+              (pointerenter)="!isSliceHidden(slice.sliceId) && hoveredSliceId.set(slice.sliceId)"
+              (pointerleave)="hoveredSliceId.set(null)"
+              (focus)="!isSliceHidden(slice.sliceId) && hoveredSliceId.set(slice.sliceId)"
+              (blur)="hoveredSliceId.set(null)"
+            >
+              <svg
+                kuiChartSwatch
+                [color]="slice.color"
+                [pattern]="legendPattern(slice.sliceId)"
+              ></svg>
+              {{ slice.label }}
+            </button>
+          }
+        </div>
+      }
+      @if (tableToggleEnabled()) {
+        <button kuiButton shape="outline" size="xs" type="button" (click)="toggleTable()">
+          {{ showTable() ? t().viewChart : t().viewTable }}
+        </button>
+      }
+    </div>
+  }
 }

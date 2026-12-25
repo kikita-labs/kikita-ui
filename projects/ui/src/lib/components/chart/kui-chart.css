@@ -154,6 +154,10 @@
     outline: none;
   }
 
+  .kui-chart__marks--clickable {
+    cursor: pointer;
+  }
+
   /* The whole plot is the pointer target of line, bar and scatter charts. */
   .kui-chart__plot-hit {
     fill: transparent;

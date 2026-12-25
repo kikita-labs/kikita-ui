@@ -11,6 +11,8 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+
 import type { KuiChartMessages } from '../../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../../providers/kui-defaults';
 import { optionalBooleanAttribute } from '../../../utils/kui-input-transform.util';
@@ -131,6 +133,15 @@ export class KuiDonutChart implements KuiChartLegendSource {
     transform: optionalBooleanAttribute,
   });
 
+  /**
+   * Shows the button that switches to the data table. Defaults to `defaults.donutChart.tableToggle`, then
+   * `true`. The table is the text alternative of the chart: hide the button only when the page offers the
+   * same data as text elsewhere.
+   */
+  readonly tableToggle = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
+
   /** Formats the default tooltip/legend number formatting. Defaults to the locale's compact notation (`1.2K` in English). */
   readonly valueFormat = input<KuiChartValueFormat | undefined>(undefined);
 
@@ -152,6 +163,18 @@ export class KuiDonutChart implements KuiChartLegendSource {
     valueFormat: this.valueFormat,
     tooltip: this.tooltip,
     marks: () => this.navMarks(),
+    clickOf: (key) => {
+      const slice = this.normalizedSlices().find((candidate) => candidate.sliceId === key);
+
+      return (
+        slice && {
+          seriesName: slice.label,
+          value: slice.value,
+          seriesId: slice.sliceId,
+          index: slice.dataIndex,
+        }
+      );
+    },
     navigation: () => 'sequence',
   });
 
@@ -161,14 +184,24 @@ export class KuiDonutChart implements KuiChartLegendSource {
   protected readonly hiddenSliceIds = this.session.hiddenIds;
   protected readonly hoveredSliceId = this.session.hoveredSeriesId;
   protected readonly rovingKey = this.session.rovingKey;
-  protected readonly showTable = this.session.showTable;
+  protected readonly showTable = computed(
+    () => this.session.showTable() && this.tableToggleEnabled(),
+  );
+  protected readonly toggleTable = this.session.toggleTable;
   protected readonly formatValue = this.session.formatValue;
   protected readonly onSlicesPointerMove = this.session.onPointerMove;
   protected readonly onSlicesPointerLeave = this.session.onPointerLeave;
   protected readonly onSlicesFocusOut = this.session.onFocusOut;
+  protected readonly onSlicesClickable = (): boolean => this.session.clickable;
   protected readonly onSlicesKeydown = this.session.onKeydown;
   protected readonly toggleSlice = this.session.toggle;
   protected readonly isSliceHidden = this.session.isHidden;
+
+  /**
+   * Emits the slice the user clicked, or chose with Enter or Space. While it is listened to, each
+   * slice is a button for assistive technology.
+   */
+  readonly pointClick = outputFromObservable(this.session.pointClicks);
 
   private readonly donutChartDefaults = inject(KuiDefaults).get('donutChart');
   private readonly destroyRef = inject(DestroyRef);
@@ -186,6 +219,10 @@ export class KuiDonutChart implements KuiChartLegendSource {
 
   protected readonly legendEnabled = computed(
     () => this.legend() ?? this.donutChartDefaults()?.legend ?? this.slices().length > 1,
+  );
+
+  protected readonly tableToggleEnabled = computed(
+    () => this.tableToggle() ?? this.donutChartDefaults()?.tableToggle ?? true,
   );
 
   /** Visible slices' shares, recomputed with hidden slices excluded from the total -- see class
@@ -430,6 +467,10 @@ export class KuiDonutChart implements KuiChartLegendSource {
 
   protected onSliceEnter(slice: KuiDonutChartSlice, event: PointerEvent, group: Element): void {
     this.session.enter(slice.sliceId, slice.sliceId, this.sliceLabel(slice), event, group);
+  }
+
+  protected onSlicesClick(event: MouseEvent): void {
+    this.session.click(event);
   }
 
   protected onSliceFocus(slice: KuiDonutChartSlice, target: Element): void {
