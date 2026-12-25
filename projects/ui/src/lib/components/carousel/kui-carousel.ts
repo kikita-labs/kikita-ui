@@ -39,6 +39,9 @@ import { KuiCarouselSlide } from './kui-carousel-slide';
 /** How far, in pixels, the mouse has to move before a press becomes a drag. */
 const DRAG_THRESHOLD = 5;
 
+/** The longest time, in milliseconds, a smooth scroll to a slide is waited for. */
+const OWN_SCROLL_LIMIT = 1000;
+
 function autoplayIntervalAttribute(value: unknown): number | undefined {
   if (value === undefined || value === null) return undefined;
   const parsed = Number(value);
@@ -187,6 +190,12 @@ export class KuiCarousel {
   private readonly manuallyPaused = signal(false);
   private autoplayTimer: ReturnType<typeof setInterval> | null = null;
   private scrollSyncTimer: ReturnType<typeof setTimeout> | null = null;
+  /**
+   * Until then a scroll started by `scrollToIndex` may still be on its way. On a slow page the
+   * debounce can end in the middle of it, and reading that position back would undo the navigation.
+   * Any scroll gesture of the user ends it.
+   */
+  private ownScrollUntil = 0;
   private lastSyncedIndex = -1;
 
   /** True while a mouse drag-to-scroll gesture is in progress. */
@@ -378,12 +387,22 @@ export class KuiCarousel {
     }, 120);
   }
 
+  protected onScrollGesture(): void {
+    this.ownScrollUntil = 0;
+  }
+
   private syncIndexFromScroll(): void {
     const track = this.trackRef()?.nativeElement;
     if (!track) return;
 
     const clamped = this.nearestSlideIndex(track);
     if (clamped === null || clamped === this.index()) return;
+
+    // The own smooth scroll has not arrived yet, look again later.
+    if (Date.now() < this.ownScrollUntil) {
+      this.onTrackScroll();
+      return;
+    }
 
     // The scroll already landed here -- mark it synced so the index-driven effect below doesn't
     // immediately re-animate `scrollTo` back to the same spot it was just read from.
@@ -455,6 +474,7 @@ export class KuiCarousel {
     // of those writes by re-snapping instantly, freezing the visible position while `index` (read
     // from pointer movement, not from the now-stuck `scrollLeft`) keeps changing underneath it.
     this.cancelPendingSnapRestore();
+    this.onScrollGesture();
 
     this.dragPending = false;
     this.dragging.set(true);
@@ -537,6 +557,7 @@ export class KuiCarousel {
     const slideEl = this.slides()[index]?.elementRef.nativeElement;
     if (!track || !slideEl || typeof track.scrollTo !== 'function') return;
 
+    this.ownScrollUntil = Date.now() + OWN_SCROLL_LIMIT;
     track.scrollTo({ left: slideEl.offsetLeft, behavior: 'smooth' });
   }
 

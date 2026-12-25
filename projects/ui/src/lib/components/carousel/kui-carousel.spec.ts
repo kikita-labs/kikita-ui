@@ -100,6 +100,34 @@ describe('KuiCarousel', () => {
     expect(host.index()).toBe(2);
   });
 
+  it('does not read a position in the middle of its own smooth scroll', () => {
+    vi.useFakeTimers();
+    const fixture = createFixture(BasicHost);
+    const host = fixture.componentInstance;
+    const track = fixture.nativeElement.querySelector('.kui-carousel__track') as HTMLElement;
+    fixture.nativeElement
+      .querySelectorAll('.kui-carousel__slide')
+      .forEach((slide: HTMLElement, i: number) =>
+        Object.defineProperty(slide, 'offsetLeft', { value: i * 300 }),
+      );
+    let scrollLeft = 0;
+    Object.defineProperty(track, 'scrollLeft', { get: () => scrollLeft });
+    track.scrollTo = vi.fn();
+
+    getButtons(fixture, /next/i)[0].click();
+    fixture.detectChanges();
+    scrollLeft = 40;
+    track.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(300);
+    expect(host.index()).toBe(1);
+
+    scrollLeft = 0;
+    track.dispatchEvent(new WheelEvent('wheel'));
+    track.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(130);
+    expect(host.index()).toBe(0);
+  });
+
   it('shows a grab cursor and no overflow lock when draggable (default)', () => {
     const fixture = createFixture(BasicHost);
     const track = fixture.nativeElement.querySelector('.kui-carousel__track') as HTMLElement;
