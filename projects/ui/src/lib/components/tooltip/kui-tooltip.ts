@@ -9,7 +9,6 @@ import {
   input,
   numberAttribute,
   PLATFORM_ID,
-  signal,
 } from '@angular/core';
 
 import { KuiDefaults } from '../../providers/kui-defaults';
@@ -40,7 +39,6 @@ function optionalTooltipOffset(value: unknown): number | undefined {
 @Directive({
   selector: '[kuiTooltip]',
   host: {
-    '[attr.aria-describedby]': 'describedBy()',
     '(pointerdown)': 'rememberPointer($event)',
     '(pointercancel)': 'forgetPointer()',
     '(pointerenter)': 'showOnPointerEnter($event)',
@@ -75,8 +73,6 @@ export class KuiTooltip implements OnDestroy {
   private readonly tooltipDefaults = inject(KuiDefaults).get('tooltip');
 
   protected readonly tooltipId = kuiNextId('kui-tooltip', 1);
-  private readonly visibleTooltipId = signal<string | null>(null);
-  protected readonly describedBy = computed(() => this.visibleTooltipId());
   protected readonly effectiveTrigger = computed(
     () => this.triggerType() ?? this.tooltipDefaults()?.triggerType ?? KuiTooltipTriggerType.Auto,
   );
@@ -188,7 +184,7 @@ export class KuiTooltip implements OnDestroy {
     }
 
     presenter.show(this.el.nativeElement, text, this.tooltipId);
-    if (presenter.isOpen) this.visibleTooltipId.set(this.tooltipId);
+    if (presenter.isOpen) this.setDescribed(true);
   }
 
   /** Update text of an already-visible tooltip. */
@@ -200,8 +196,23 @@ export class KuiTooltip implements OnDestroy {
   protected hide(): void {
     this.stopTapDismissal();
     if (!this.presenter?.isOpen) return;
-    this.visibleTooltipId.set(null);
+    this.setDescribed(false);
     this.presenter.hide();
+  }
+
+  /**
+   * Adds or removes only the id of this tooltip: a host binding would drop the ids the template or
+   * another directive on the same element, such as `kuiInput`, put into `aria-describedby`.
+   */
+  private setDescribed(described: boolean): void {
+    const host = this.el.nativeElement;
+    const ids = (host.getAttribute('aria-describedby') ?? '')
+      .split(/\s+/)
+      .filter((id) => id && id !== this.tooltipId);
+    if (described) ids.push(this.tooltipId);
+
+    if (ids.length > 0) host.setAttribute('aria-describedby', ids.join(' '));
+    else host.removeAttribute('aria-describedby');
   }
 
   private ensurePresenter(): KuiTooltipPresenter {
@@ -213,7 +224,7 @@ export class KuiTooltip implements OnDestroy {
       touchEnabled: () =>
         this.effectiveTrigger() === KuiTooltipTriggerType.Auto ||
         this.effectiveTrigger() === KuiTooltipTriggerType.Click,
-      onHide: () => this.visibleTooltipId.set(null),
+      onHide: () => this.setDescribed(false),
     });
 
     return this.presenter;

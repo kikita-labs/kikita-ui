@@ -15,6 +15,7 @@ import {
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
 import { blockKuiClickWhile } from '../../utils/kui-block-click.util';
 import { KuiIcon, type KuiIconName } from '../icon';
 import { KuiText } from '../typography';
@@ -44,7 +45,7 @@ type KuiLinkEndSlot =
     '[attr.target]': 'target()',
     '[attr.rel]': 'effectiveRel()',
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
-    '[attr.tabindex]': 'disabled() ? "-1" : null',
+    '[attr.tabindex]': 'disabled() ? "-1" : authoredTabIndex',
     '[attr.disabled]': 'nativeDisabledAttribute()',
   },
 })
@@ -83,6 +84,9 @@ export class KuiLink {
 
   private readonly linkDefaults = inject(KuiDefaults).get('link');
   private readonly messages = injectKuiMessages('link');
+  /** @internal */
+  protected readonly authoredTabIndex = injectKuiAuthoredAttribute('tabindex');
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
   private readonly viewContainerRef = inject(ViewContainerRef);

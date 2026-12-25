@@ -17,6 +17,7 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
 import { blockKuiClickWhile } from '../../utils/kui-block-click.util';
 import { KuiIcon, type KuiIconName } from '../icon';
 import type { KuiButtonAppearance } from './kui-button-appearance.type';
@@ -35,7 +36,7 @@ import type { KuiButtonShape } from './kui-button-shape.type';
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
     '[attr.aria-busy]': 'loading() ? "true" : null',
     '[attr.disabled]': 'nativeDisabledAttribute()',
-    '[attr.tabindex]': 'isDisabled() ? "-1" : null',
+    '[attr.tabindex]': 'isDisabled() ? "-1" : authoredTabIndex',
   },
 })
 export class KuiButton {
@@ -62,6 +63,9 @@ export class KuiButton {
 
   /** Decorative icon rendered after the button's projected content. */
   readonly iconEnd = input<KuiIconName | undefined>();
+
+  /** @internal */
+  protected readonly authoredTabIndex = injectKuiAuthoredAttribute('tabindex');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);

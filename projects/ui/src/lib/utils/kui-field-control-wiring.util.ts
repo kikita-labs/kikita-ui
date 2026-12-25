@@ -2,6 +2,7 @@ import type { Signal } from '@angular/core';
 import { computed } from '@angular/core';
 
 import type { KuiSize } from '../types';
+import { injectKuiAuthoredAttribute } from './kui-authored-attribute.util';
 
 /**
  * What a control reads from its ancestor `kui-field`. `KuiField` satisfies it; the
@@ -58,7 +59,10 @@ export interface KuiFieldWiring {
    */
   readonly invalid: Signal<boolean>;
 
-  /** Hint and error ids to expose through `aria-describedby`, or `null`. */
+  /**
+   * Ids to expose through `aria-describedby`: the ones written on the control, then the hint and
+   * error of the field, or `null`.
+   */
   readonly describedBy: Signal<string | null>;
 
   /** Value for `aria-required`: `'true'` when the ancestor field is required, otherwise `null`. */
@@ -67,10 +71,12 @@ export interface KuiFieldWiring {
 
 /**
  * Derives the host id, invalid state, `aria-describedby` and `aria-required` of a control from its
- * ancestor `kui-field`. Shared by the native controls so they keep one definition of each.
+ * ancestor `kui-field`. Shared by the native controls so they keep one definition of each. Call it in
+ * an injection context.
  */
 export function createKuiFieldWiring(options: KuiFieldWiringOptions): KuiFieldWiring {
   const { field, id, invalid } = options;
+  const authoredDescription = injectKuiAuthoredAttribute('aria-describedby');
 
   return {
     hostId: computed(() => id() ?? field?.controlId ?? null),
@@ -79,7 +85,9 @@ export function createKuiFieldWiring(options: KuiFieldWiringOptions): KuiFieldWi
         ? Boolean(field.invalid())
         : invalid() || Boolean(field?.invalid()),
     ),
-    describedBy: computed(() => field?.describedBy() ?? null),
+    describedBy: computed(
+      () => [authoredDescription, field?.describedBy()].filter(Boolean).join(' ') || null,
+    ),
     ariaRequired: computed(() => field?.ariaRequired() ?? null),
   };
 }

@@ -24,6 +24,7 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import {
   optionalBooleanAttribute,
@@ -158,6 +159,7 @@ export class KuiOtpInput implements FormValueControl<string> {
   readonly complete = output<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly authoredDescription = injectKuiAuthoredAttribute('aria-describedby');
   private readonly instanceId = kuiNextId('kui-otp-input');
 
   private readonly chars = signal<string[]>([]);
@@ -212,7 +214,9 @@ export class KuiOtpInput implements FormValueControl<string> {
   );
 
   /** Forwards the ancestor `kui-field`'s hint/error ids so screen readers announce them for the group. */
-  protected readonly describedBy = computed(() => this.field?.describedBy() ?? null);
+  protected readonly describedBy = computed(
+    () => [this.authoredDescription, this.field?.describedBy()].filter(Boolean).join(' ') || null,
+  );
 
   /**
    * `invalid()` resolved for display, matching `KuiInput.invalid`'s exact three-way

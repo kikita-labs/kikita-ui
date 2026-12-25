@@ -43,6 +43,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - OTP Input fills every cell when the browser autofills a one-time code.
 - OTP Input is one tab stop, and a code wider than the page scrolls with square cells instead of squeezing them.
 - A disabled `a[kuiButton]`, `a[kuiIconButton]`, `a[kuiLink]` and `a[kuiMenuItem]` no longer runs `(click)` handlers.
+- Controls and tooltips keep an `aria-describedby` written in the template and add their own ids to it; buttons and links keep an authored `tabindex`.
 
 ## [2.1.0] - 2026-12-25
 
