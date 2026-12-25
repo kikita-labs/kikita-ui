@@ -207,10 +207,13 @@ export class KuiFileUpload {
     const t = this.t();
     const visible =
       this.dragState() === 'invalid'
-        ? t.invalidType
-        : `${t.promptBefore}${t.promptAction}${t.promptAfter}`;
+        ? [t.invalidType]
+        : [
+            `${t.promptBefore}${t.promptAction}${t.promptAfter}`,
+            this.hasFiles() ? '' : t.chooseFile,
+          ];
 
-    return [t.dropzoneLabel, visible, this.acceptLabel()].filter(Boolean).join(' ');
+    return [t.dropzoneLabel, ...visible, this.acceptLabel()].filter(Boolean).join(' ');
   });
 
   protected readonly acceptAttr = computed(() => this.accept()?.join(',') ?? null);

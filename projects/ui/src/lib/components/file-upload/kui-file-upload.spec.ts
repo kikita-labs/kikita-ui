@@ -91,7 +91,9 @@ describe('KuiFileUpload', () => {
   it('renders a role=button dropzone with an accessible name by default', () => {
     const zone = dropzone();
     expect(zone.getAttribute('role')).toBe('button');
-    expect(zone.getAttribute('aria-label')).toBe('Upload file. Drag files here or choose a file');
+    expect(zone.getAttribute('aria-label')).toBe(
+      'Upload file. Drag files here or choose a file Choose file',
+    );
   });
 
   it('keeps the dropzone the only interactive control and hides the native input from AT', () => {
