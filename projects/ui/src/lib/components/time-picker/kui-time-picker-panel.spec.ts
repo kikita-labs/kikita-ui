@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { KuiTimePickerPanel } from './kui-time-picker-panel';
 
@@ -172,6 +172,31 @@ describe('KuiTimePickerPanel', () => {
     cellByLabel(columns()[0], '09')?.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.value()?.toTimeString()).toContain('09:30:00');
+  });
+
+  it('"Now" writes once, on an available time that matches the steps', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 0, 1, 15, 53, 10));
+    const writes: (string | undefined)[] = [];
+    const panel = fixture.debugElement.children[0].componentInstance as KuiTimePickerPanel;
+    panel.value.subscribe((value) => writes.push(value?.toTimeString().slice(0, 5)));
+
+    fixture.componentInstance.hourStep.set(5);
+    fixture.detectChanges();
+    const now = Array.from(host.querySelectorAll('button')).find(
+      (button) => button.textContent?.trim() === 'Now',
+    );
+    now?.click();
+    fixture.detectChanges();
+    vi.useRealTimers();
+
+    expect(writes).toEqual(['15:53']);
+
+    writes.length = 0;
+    fixture.componentInstance.disabledMinutes.set(() => Array.from({ length: 60 }, (_, i) => i));
+    fixture.detectChanges();
+    now?.click();
+    expect(writes).toEqual([]);
   });
 
   it('disabledMinutes(hour) disables the given minutes for every hour', () => {

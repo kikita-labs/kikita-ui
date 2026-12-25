@@ -21,7 +21,7 @@ import { KuiDropdown } from '../dropdown/kui-dropdown';
 import { KUI_FIELD_TIME_PICKER_PANEL, registerKuiFieldPart } from '../field/kui-field-host.token';
 import { KuiSegment, KuiSegmented } from '../segmented';
 import { KuiTimeAvailability, type KuiTimeOfDay } from './kui-time-availability.util';
-import { formatTwoDigits, nearestStep } from './kui-time-format.util';
+import { formatTwoDigits } from './kui-time-format.util';
 import type { KuiTimePickerFormat, KuiTimePickerPeriod } from './kui-time-picker.types';
 
 /** @internal One selectable cell inside a `kui-time-picker-panel` column. */
@@ -469,26 +469,16 @@ export class KuiTimePickerPanel {
     if (settled) this.value.set(withTime(base, settled));
   }
 
+  /** Picks the available time closest to the current one and writes it once. */
   protected applyNow(): void {
-    // Clamp into [minTime, maxTime] first (at minute granularity) so "Now" never lands on a
-    // time whose own wheel cells would render as disabled -- e.g. minTime="09:00" at 3am picks
-    // 09:00, not the real (out-of-range) current time.
-    let now = new Date();
-    const min = this.minTime();
-    const max = this.maxTime();
-    if (min && timeOfDaySeconds(now) < timeOfDaySeconds(min)) {
-      now = new Date(now);
-      now.setHours(min.getHours(), min.getMinutes(), min.getSeconds(), 0);
-    } else if (max && timeOfDaySeconds(now) > timeOfDaySeconds(max)) {
-      now = new Date(now);
-      now.setHours(max.getHours(), max.getMinutes(), max.getSeconds(), 0);
-    }
+    const now = new Date();
+    const closest = this.availability().closest({
+      hour: now.getHours(),
+      minute: now.getMinutes(),
+      second: this.showSeconds() ? now.getSeconds() : 0,
+    });
 
-    this.applyField('hours', now.getHours());
-    this.applyField('minutes', nearestStep(now.getMinutes(), Math.max(1, this.minuteStep())));
-    if (this.showSeconds()) {
-      this.applyField('seconds', nearestStep(now.getSeconds(), Math.max(1, this.secondStep())));
-    }
+    if (closest) this.value.set(withTime(this.base(), closest));
   }
 
   protected done(): void {

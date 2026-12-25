@@ -24,6 +24,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Calendar Range clears the hover preview when the pointer leaves the grid and no longer previews onto disabled days.
 - Calendars left open overnight mark the new day as today.
 - Time Picker: an hour or minute stays selectable while some time in it is allowed (`minTime` 09:30 no longer disables hour 9 and every minute of an empty picker). A pick moves the smaller fields to the nearest allowed value.
+- Time Picker "Now" respects `hourStep` and the disabled hours, minutes and seconds, and writes the value once.
 
 ## [2.1.0] - 2026-12-25
 

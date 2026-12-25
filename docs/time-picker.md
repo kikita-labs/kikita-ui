@@ -252,10 +252,6 @@ styles.
 ## Known Gaps
 
 - Range picking (a "from–to" time range) is not implemented.
-- `applyNow` ("Now" button) only clamps into `[minTime, maxTime]`, not around
-  `disabledHours`/`disabledMinutes`/`disabledSeconds` — "Now" can still land on a disabled slot
-  those functions name (marked `aria-invalid` like any other disabled-slot value, just not
-  avoided upfront the way `minTime`/`maxTime` are).
 - `aria-controls` on the trigger does not point at the real `kui-dropdown` panel id while the
   panel component itself hasn't rendered it yet on first open — the same pre-existing gap
   `kuiDatePicker` has (the dropdown doesn't expose its id outward before attaching).
