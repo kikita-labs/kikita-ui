@@ -41,8 +41,17 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The commit passed CI in its pull request; this repeats what does not need a browser, so that a
+      # tag on a commit CI never saw cannot publish.
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm lint:css
+      - run: pnpm typecheck:e2e
+      - run: pnpm audit:static
+      - run: pnpm audit:architecture
+      - run: pnpm test:scripts
       - run: pnpm test
-
       - run: pnpm build
+      - run: pnpm audit:bundle
 
       - run: npm publish ./dist/ui --access public
