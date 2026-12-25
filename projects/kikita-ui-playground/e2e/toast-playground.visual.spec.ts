@@ -300,21 +300,23 @@ test('renders every supported appearance with its current live role @visual', as
   }
 });
 
-test('uses a native keyboard action and keeps the action toast open @visual', async ({ page }) => {
+test('uses a native keyboard action and closes the toast after it @visual', async ({ page }) => {
   const copy = await readToastLocale(page, 'en');
   const actionCase = page.getByRole('group', { name: copy.accessibility.actionCase, exact: true });
   await actionCase.getByRole('button', { name: copy.actions['showAction'], exact: true }).click();
 
   const toast = getToast(page, 'status', copy.labels['actionTitle']);
   const action = toast.getByRole('button', { name: copy.actions['undo'], exact: true });
+  // A key press first, so that the focus ring shows as it does for keyboard users.
+  await page.keyboard.press('Shift');
   await action.focus();
-  await action.press('Enter');
-
-  await expect(actionCase.getByRole('status')).toHaveText(copy.labels['actionReceived']);
-  await expect(toast).toBeVisible();
-  await expect(toast).toHaveScreenshot('toast-action-activated.png');
+  await expect(toast).toHaveScreenshot('toast-action-focused.png');
   await page.setViewportSize(mobileViewport);
-  await expectMobileToastScreenshot(page, toast, 'toast-action-activated-320.png');
+  await expectMobileToastScreenshot(page, toast, 'toast-action-focused-320.png');
+
+  await action.press('Enter');
+  await expect(actionCase.getByRole('status')).toHaveText(copy.labels['actionReceived']);
+  await expect(toast).toBeHidden();
 });
 
 test('supports a wrapping message and hides an appearance icon on request @visual', async ({

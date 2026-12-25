@@ -93,9 +93,7 @@ test('shows every linear color and size combination with the xl thickness fallba
   }
 });
 
-test('shows every circular color and size combination with the xs geometry fallback @visual', async ({
-  page,
-}) => {
+test('shows every circular color and size combination @visual', async ({ page }) => {
   const matrix = page.getByRole('group', { name: 'Circular progress variants', exact: true });
   const progressbars = matrix.getByRole('progressbar');
 
@@ -123,8 +121,8 @@ test('shows every circular color and size combination with the xs geometry fallb
 
   expect(extraSmallBox).not.toBeNull();
   expect(mediumBox).not.toBeNull();
-  expect(extraSmallBox?.width).toBe(mediumBox?.width);
-  expect(extraSmallBox?.height).toBe(mediumBox?.height);
+  expect(extraSmallBox).toMatchObject({ width: 16, height: 16 });
+  expect(mediumBox).toMatchObject({ width: 36, height: 36 });
   await expect(extraSmall).toHaveAttribute('data-kui-size', 'xs');
   await page.setViewportSize(tabletViewport);
   await expect

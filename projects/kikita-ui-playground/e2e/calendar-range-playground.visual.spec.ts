@@ -280,7 +280,7 @@ test('drills from days to months and decade years and back @visual', async ({ pa
   });
 
   await example.getByRole('button', { name: 'Next decade', exact: true }).click();
-  await expect(example.getByText('2031–2040', { exact: true })).toBeVisible();
+  await expect(example.locator('.kui-calendar-title')).toHaveText('2031–2040');
   await example.getByRole('button', { name: 'Previous decade', exact: true }).click();
 
   await example.getByRole('button', { name: '2026', exact: true }).click();

@@ -49,7 +49,6 @@
       "neutral": "Нейтральный"
     },
     "linearXlFallback": "та же толщина, что у md",
-    "circularXsFallback": "использует геометрию md",
     "valueCase": "Введено {{input}} → отображается {{reported}}%",
     "invalidValue": "Некорректное числовое значение",
     "linear": "Линейный",
