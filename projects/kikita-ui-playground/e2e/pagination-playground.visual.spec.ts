@@ -356,12 +356,9 @@ test('shows a real keyboard focus ring on a page button @visual', async ({ page 
   await expect(example).toHaveScreenshot('pagination-default-focus-desktop.png');
 });
 
-test.fixme('keeps keyboard focus in the navigation after Next reaches the last page', async ({
+test('keeps keyboard focus in the navigation after Next reaches the last page', async ({
   page,
 }) => {
-  // Reproduced: at page 9 of 10, focus Next and press Enter. The page changes to 10, Next becomes
-  // disabled in the same update, and focus falls to document.body, so a keyboard user loses their
-  // place. Library defect owned by kui-pagination; this page must not work around it.
   const example = getGroup(page, 'Default pagination example');
   const nav = example.getByRole('navigation', { name: 'Pagination', exact: true });
 
@@ -369,8 +366,7 @@ test.fixme('keeps keyboard focus in the navigation after Next reaches the last p
   await nav.getByRole('button', { name: 'Previous page', exact: true }).click();
   await nav.getByRole('button', { name: 'Next page', exact: true }).focus();
   await page.keyboard.press('Enter');
-  await expect(nav.getByRole('button', { name: 'Page 10, current', exact: true })).toBeVisible();
-  await expect(nav.locator(':focus')).toHaveCount(1);
+  await expect(nav.getByRole('button', { name: 'Page 10, current', exact: true })).toBeFocused();
 });
 
 test('translates page-owned and library text and formats numbers per language', async ({

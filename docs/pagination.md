@@ -219,6 +219,8 @@ Each option resolves as `local input > defaults.pagination.<option> > built-in d
   tab order -- it is never a button.
 - Range boundaries use the native `disabled` attribute on First/Prev (`currentPage === 1`) and
   Next/Last (`currentPage === totalPages`), which removes them from tab order, not just dims them.
+  When the pressed button itself is disabled this way, the focus moves to the current page button (to
+  the other arrow in `simple`).
 - The `variant="full"` summary is `aria-live="polite"`, announcing the changed range without
   interrupting the user.
 - Focus-visible is `Button`/`IconButton`'s own native focus ring -- nothing custom.

@@ -474,4 +474,20 @@ describe('KuiCarousel', () => {
     ).map((dot) => dot.getAttribute('aria-controls'));
     expect(controls).toEqual(slides.map((slide) => slide.id));
   });
+
+  it('moves the focus to Previous when Next reaches the last slide', () => {
+    const fixture = createFixture(BasicHost);
+    document.body.append(fixture.nativeElement);
+    fixture.componentInstance.index.set(1);
+    fixture.detectChanges();
+
+    const [next] = getButtons(fixture, /next/i);
+    next.focus();
+    next.click();
+    fixture.detectChanges();
+
+    expect(next.disabled).toBe(true);
+    expect(document.activeElement).toBe(getButtons(fixture, /previous/i)[0]);
+    fixture.nativeElement.remove();
+  });
 });

@@ -25,6 +25,7 @@ import {
   optionalBooleanAttribute,
   optionalPositiveIntegerAttribute,
 } from '../../utils/kui-input-transform.util';
+import { injectKuiKeepFocus } from '../../utils/kui-keep-focus.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import {
   KUI_GLYPH_CHEVRON_LEFT,
@@ -301,13 +302,23 @@ export class KuiCarousel {
     this.goTo(this.clampedIndex() + 1);
   }
 
+  /** Without `loop` an arrow is disabled on the outer slide; the focus then moves to the other arrow. */
+  private readonly keepFocus = injectKuiKeepFocus((button) =>
+    button
+      .closest('.kui-carousel')
+      ?.querySelector<HTMLElement>('.kui-carousel__control-slot button:not(:disabled)'),
+  );
+
   protected goTo(target: number): void {
     const max = this.maxIndex();
     const next = this.effectiveLoop()
       ? ((target % (max + 1)) + (max + 1)) % (max + 1)
       : Math.min(Math.max(target, 0), max);
 
-    if (next !== this.index()) this.index.set(next);
+    if (next === this.index()) return;
+
+    this.index.set(next);
+    this.keepFocus();
   }
 
   protected togglePlay(): void {

@@ -199,6 +199,7 @@ Each option resolves as `local input > defaults.carousel.<option> > built-in def
 - Prev/Next/Play/Pause are `button[kuiIconButton]` with a required `aria-label`, no visible text.
 - Range boundaries (when `loop` is `false`) use the native `disabled` attribute on Prev/Next,
   removing them from tab order, not just dimming them.
+  When the pressed arrow itself is disabled this way, the focus moves to the other arrow.
 - Play/Pause order and pausing autoplay on hover/focus follow the W3C APG "Auto-Rotating Image
   Carousel Example".
 - Mouse drag-to-scroll (`draggable`, default `true`) is an added affordance on top of the required

@@ -19,6 +19,7 @@ import {
   optionalNonNegativeIntegerAttribute,
   positiveIntegerAttribute,
 } from '../../utils/kui-input-transform.util';
+import { injectKuiKeepFocus } from '../../utils/kui-keep-focus.util';
 import { KuiButton } from '../button';
 import { KuiDropdown, KuiOption } from '../dropdown';
 import { KuiField } from '../field';
@@ -245,9 +246,19 @@ export class KuiPagination {
     return this.t().summary({ start, end, total });
   });
 
+  /** Next and Previous are disabled on the outer pages; the focus then moves to the current page. */
+  private readonly keepFocus = injectKuiKeepFocus(
+    ({ parentElement: nav }) =>
+      nav?.querySelector<HTMLElement>('[aria-current="page"]') ??
+      nav?.querySelector<HTMLElement>('button:not(:disabled)'),
+  );
+
   protected setPage(page: number): void {
     const clamped = Math.min(Math.max(page, 1), this.totalPages());
-    if (clamped !== this.currentPage()) this.currentPage.set(clamped);
+    if (clamped === this.currentPage()) return;
+
+    this.currentPage.set(clamped);
+    this.keepFocus();
   }
 
   protected goFirst(): void {

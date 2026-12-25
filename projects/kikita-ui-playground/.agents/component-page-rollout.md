@@ -33,7 +33,7 @@ Status definitions: `Queued` means the page has not been assigned; `In progress`
 | Icon button     | Done     | Independent review cleared; 16/16 E2E, SSR build, lint/static audit, and pre-commit passed; commit `4d766f7`                                                                                                                                                                                            |
 | Link            | Verified | Audit accepted before implementation; 15 behavior + 21 visual E2E passed twice plus 1 fixme (consumer click handler runs on a disabled anchor); all 22 captures reviewed at desktop and 320px; axe sweep clean; page commit `20e93b6` (integrated as `0e387d3`); independent per-capture review pending |
 | Menu            | Done     | Page-specific source audit, independent visual review, build, targeted lint, Prettier, locale parity, and 28/28 Playwright twice passed; parent SSR/hydration and responsive integration passed; page-only commit `9f1487b`                                                                             |
-| Pagination      | Verified | Audit accepted before implementation; 15 E2E passed twice plus 1 fixme (focus falls to body when Next reaches the last page); all 20 captures reviewed; axe sweep clean; page commit `2da252d` (integrated as `e41a870`); independent per-capture review pending                                        |
+| Pagination      | Verified | Audit accepted before implementation; 16 E2E passed twice; all 20 captures reviewed; axe sweep clean; page commit `2da252d` (integrated as `e41a870`); independent per-capture review pending                                                                                                           |
 
 ### Forms
 
