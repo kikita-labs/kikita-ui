@@ -196,15 +196,16 @@ See `projects/ui/src/lib/components/drawer/kui-drawer.css` for the full token li
 Set any of these on the component or an ancestor to restyle one part. Each token is optional: when it
 is not set, the part uses the semantic role in the Default column.
 
-| Token                            | Default                      | Controls                |
-| -------------------------------- | ---------------------------- | ----------------------- |
-| `--kui-drawer-color`             | `--kui-color-text`           | Color                   |
-| `--kui-drawer-title-color`       | `--kui-color-text`           | Title color             |
-| `--kui-drawer-subtitle-color`    | `--kui-color-text-secondary` | Subtitle color          |
-| `--kui-drawer-close-color`       | `--kui-color-text-secondary` | Close color             |
-| `--kui-drawer-close-bg-hover`    | `--kui-color-state-hover`    | Close background, hover |
-| `--kui-drawer-close-color-hover` | `--kui-color-text`           | Close color, hover      |
-| `--kui-drawer-body-color`        | `--kui-color-text-secondary` | Body color              |
+| Token                                 | Default                      | Controls                |
+| ------------------------------------- | ---------------------------- | ----------------------- |
+| `--kui-drawer-color`                  | `--kui-color-text`           | Color                   |
+| `--kui-drawer-title-color`            | `--kui-color-text`           | Title color             |
+| `--kui-drawer-subtitle-color`         | `--kui-color-text-secondary` | Subtitle color          |
+| `--kui-drawer-close-color`            | `--kui-color-text-secondary` | Close color             |
+| `--kui-drawer-close-bg-hover`         | `--kui-color-state-hover`    | Close background, hover |
+| `--kui-drawer-close-color-hover`      | `--kui-color-text`           | Close color, hover      |
+| `--kui-drawer-close-focus-ring-color` | `--kui-color-focus`          | Close focus ring color  |
+| `--kui-drawer-body-color`             | `--kui-color-text-secondary` | Body color              |
 
 <!-- color-tokens:end -->
 

@@ -91,9 +91,14 @@
 
   .kui-command__clear:hover,
   .kui-command__clear:focus-visible {
-    outline: 0;
     background: var(--kui-command-item-bg-hover, var(--kui-color-surface));
     color: var(--kui-command-item-text, var(--kui-color-text));
+  }
+
+  .kui-command__clear:focus-visible {
+    outline: var(--kui-focus-ring-width) solid
+      var(--kui-command-clear-focus-ring-color, var(--kui-color-focus));
+    outline-offset: var(--kui-focus-ring-offset);
   }
 
   .kui-command__list {
