@@ -23,6 +23,8 @@ import type { KuiSize } from '../../types';
 import { kuiNextId } from '../../utils/kui-id.util';
 import { KuiButton } from '../button';
 import { KuiFieldAction } from '../field';
+import { wireKuiFieldGroup } from '../field/kui-field-group-wiring.util';
+import { KUI_FIELD } from '../field/kui-field-host.token';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import {
   KUI_GLYPH_CHECK,
@@ -96,6 +98,7 @@ function detectKind(name: string): KuiFileKind | null {
   imports: [KuiButton, KuiFieldAction, KuiLink, KuiProgress, KuiGlyph],
   host: {
     class: 'kui-file-upload',
+    '[attr.role]': 'field ? "group" : null',
     '[attr.data-kui-size]': 'effectiveSize()',
     '[attr.data-kui-variant]': 'effectiveVariant()',
     '[attr.data-kui-disabled]': 'disabled() ? "" : null',
@@ -207,7 +210,11 @@ export class KuiFileUpload {
   private dragCounter = 0;
   private readonly previewUrls = new Map<string, string>();
 
+  /** The whole control is a named group inside a field; the trigger itself carries the hint. */
+  protected readonly field = inject(KUI_FIELD, { optional: true, host: true });
+
   constructor() {
+    wireKuiFieldGroup();
     inject(DestroyRef).onDestroy(() => {
       for (const url of this.previewUrls.values()) this.revokeUrl(url);
       this.previewUrls.clear();

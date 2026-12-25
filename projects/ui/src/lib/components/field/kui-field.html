@@ -1,5 +1,5 @@
 @if (label(); as fieldLabel) {
-  <label class="kui-field__label" [attr.for]="labelTarget()">
+  <label class="kui-field__label" [id]="labelId" [attr.for]="labelTarget()">
     <span>{{ fieldLabel }}</span>
     @if (isRequired()) {
       <span class="kui-field__required" aria-hidden="true">*</span>

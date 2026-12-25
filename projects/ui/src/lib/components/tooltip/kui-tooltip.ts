@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { replaceKuiIdTokens } from '../../utils/kui-authored-attribute.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import type { KuiTooltipPlacement } from './kui-tooltip-placement.type';
 import { KuiTooltipPresenter } from './kui-tooltip-presenter';
@@ -205,14 +206,8 @@ export class KuiTooltip implements OnDestroy {
    * another directive on the same element, such as `kuiInput`, put into `aria-describedby`.
    */
   private setDescribed(described: boolean): void {
-    const host = this.el.nativeElement;
-    const ids = (host.getAttribute('aria-describedby') ?? '')
-      .split(/\s+/)
-      .filter((id) => id && id !== this.tooltipId);
-    if (described) ids.push(this.tooltipId);
-
-    if (ids.length > 0) host.setAttribute('aria-describedby', ids.join(' '));
-    else host.removeAttribute('aria-describedby');
+    const own = [this.tooltipId];
+    replaceKuiIdTokens(this.el.nativeElement, 'aria-describedby', own, described ? own : []);
   }
 
   private ensurePresenter(): KuiTooltipPresenter {

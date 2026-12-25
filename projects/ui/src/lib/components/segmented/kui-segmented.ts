@@ -22,6 +22,7 @@ import type {
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { wireKuiFieldGroup } from '../field/kui-field-group-wiring.util';
 import { KuiSegment } from './kui-segment';
 import type { KuiSegmentedContext } from './kui-segmented-context.token';
 import { KUI_SEGMENTED_CONTEXT } from './kui-segmented-context.token';
@@ -99,6 +100,7 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
   readonly groupDisabled = computed(() => this.disabled());
 
   constructor() {
+    wireKuiFieldGroup();
     afterEveryRender(() => this.positionThumb());
 
     /**

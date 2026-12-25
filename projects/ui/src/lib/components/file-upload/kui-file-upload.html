@@ -16,6 +16,7 @@
     role="button"
     [tabIndex]="disabled() ? -1 : 0"
     [attr.aria-label]="dropzoneAriaLabel()"
+    [attr.aria-describedby]="field?.describedBy() ?? null"
     [attr.aria-disabled]="disabled() ? 'true' : null"
     [attr.data-kui-drag]="dragState()"
     [attr.data-kui-disabled]="disabled() ? '' : null"
@@ -62,6 +63,7 @@
       size="sm"
       type="button"
       [disabled]="disabled()"
+      [attr.aria-describedby]="field?.describedBy() ?? null"
       (click)="onTriggerClick($event)"
     >
       <svg width="14" height="14" [kuiGlyph]="plusGlyph" [kuiGlyphStroke]="1.5"></svg>

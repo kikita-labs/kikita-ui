@@ -36,6 +36,9 @@ export interface KuiFieldWiringSource {
   /** Whether a Signal Forms `[formField]` is projected into the field. */
   readonly hasSignalFormField: Signal<boolean>;
 
+  /** Id of the label element, or `null` without a label. */
+  readonly labelledBy: Signal<string | null>;
+
   /** Space-separated ids of the hint and error elements, or `null`. */
   readonly describedBy: Signal<string | null>;
 

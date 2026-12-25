@@ -174,6 +174,9 @@ is nested inside another. Upload progress reuses `kui-progress`
 `maxCount` form error is its own `aria-live="polite"` region. The remove
 button has `aria-label="Remove {name}"`.
 
+Inside `kui-field` the component is a `role="group"` named by the field label, and the dropzone or
+button is described by the hint and error.
+
 The errored-item Retry control is a native `button[kuiLink]` with caption
 typography and an always-visible underline. It remains an action: it has
 `type="button"`, does not navigate or submit a surrounding form, and emits the

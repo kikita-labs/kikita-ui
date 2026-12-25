@@ -82,6 +82,9 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
   /** Stable id used by the first descendant control without its own id, for label association. */
   readonly controlId = this.idGenerator.nextControlId();
 
+  /** Stable id for the label element of the `label` input. */
+  readonly labelId = `${this.controlId}-label`;
+
   /** Stable id for hint text. */
   readonly hintId = `${this.controlId}-hint`;
 
@@ -180,6 +183,11 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
 
   /** @internal */
   readonly labelledControl = this.partSignal(KUI_FIELD_CONTROL);
+
+  /** Id of the rendered label, for controls that are named by `aria-labelledby`. */
+  readonly labelledBy = computed(() =>
+    this.label() ? this.labelId : (this.projectedLabel()?.id ?? null),
+  );
 
   /** Id the label points at. */
   protected readonly labelTarget = computed(() => this.labelledControl()?.id() ?? this.controlId);
