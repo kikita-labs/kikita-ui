@@ -44,6 +44,20 @@ import { KuiAccordion, KuiAccordionItem } from '@kikita-labs/ui';
 </kui-accordion-item>
 ```
 
+## Header Template
+
+`header` is plain text. For richer content, such as a badge next to the title, use a template:
+
+```html
+<kui-accordion-item>
+  <ng-template kuiAccordionHeader>Members <span kuiBadge>12</span></ng-template>
+
+  Members content.
+</kui-accordion-item>
+```
+
+The template is rendered inside the trigger button, so it must not contain controls of its own.
+
 ## Inputs
 
 ### `kui-accordion`
@@ -54,17 +68,18 @@ import { KuiAccordion, KuiAccordionItem } from '@kikita-labs/ui';
 | `appearance`    | `'default' \| 'bordered' \| 'ghost'` | `'default'`   | Container and divider treatment.                           |
 | `size`          | `KuiSize`                            | `'md'`        | Trigger height and text size.                              |
 | `expandedItems` | `string[]`                           | `[]`          | IDs of currently expanded items. Supports two-way binding. |
+| `headingLevel`  | `number`                             | -             | Makes each trigger the content of a heading of this level. |
 
 `mode`, `appearance`, and `size` are configuration inputs. Only
 `expandedItems` is component-owned mutable state and supports two-way binding.
 
 ### `kui-accordion-item`
 
-| Input      | Type      | Default | Notes                                                     |
-| ---------- | --------- | ------- | --------------------------------------------------------- |
-| `header`   | `string`  | `''`    | Trigger label.                                            |
-| `id`       | `string`  | auto    | Stable ID for state and ARIA wiring.                      |
-| `disabled` | `boolean` | `false` | Removes the trigger from tab order and prevents toggling. |
+| Input      | Type      | Default | Notes                                                         |
+| ---------- | --------- | ------- | ------------------------------------------------------------- |
+| `header`   | `string`  | `''`    | Trigger label. `ng-template[kuiAccordionHeader]` replaces it. |
+| `id`       | `string`  | auto    | Stable ID for state and ARIA wiring.                          |
+| `disabled` | `boolean` | `false` | Removes the trigger from tab order and prevents toggling.     |
 
 ## Provider Defaults
 
@@ -103,6 +118,10 @@ Each option resolves as `local input > defaults.accordion.<option> > built-in de
 
 Each item renders a native button trigger with `aria-expanded`, `aria-controls`,
 and a region body linked through `aria-labelledby`.
+
+Set `headingLevel` when the sections belong to the outline of the page, for example `headingLevel="3"`
+under an `h2`. Each trigger then sits in a `role="heading"` element of that level, and screen reader
+users can jump between the sections.
 
 ## Styles
 

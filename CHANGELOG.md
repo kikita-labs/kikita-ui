@@ -18,6 +18,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Select and Combobox: `compareWith` input to match object values that were loaded separately.
 - `kuiDialog()`, `kuiConfirm()`, `kuiMediaViewer()` and `kuiDrawer()` return a `KuiDialogRef` or `KuiDrawerRef`: the same result observable, with a `close()` method.
 - The theme `<style>` element carries the Content Security Policy nonce of the application (`ngCspNonce` or `CSP_NONCE`).
+- `ng-template[kuiAccordionHeader]` for custom trigger content, and `headingLevel` on `kui-accordion` to put the triggers into the heading outline of the page.
 
 ### Fixed
 

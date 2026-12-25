@@ -3,6 +3,7 @@ import { Component, computed, inject, input, model, ViewEncapsulation } from '@a
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { optionalPositiveIntegerAttribute } from '../../utils/kui-input-transform.util';
 import type { KuiAccordionContext } from './kui-accordion-context.token';
 import { KUI_ACCORDION_CONTEXT } from './kui-accordion-context.token';
 
@@ -50,6 +51,15 @@ export class KuiAccordion implements KuiAccordionContext {
 
   /** Trigger height and font size. Defaults to `defaults.accordion.size`, then the root size, then `md`. */
   readonly size = input<KuiSize | undefined>();
+
+  /**
+   * Makes every trigger the content of a heading of this level (1 to 6), so that screen reader users can
+   * jump between the sections. Choose the level that follows the heading above the accordion. There is
+   * no heading by default.
+   */
+  readonly headingLevel = input<number | undefined, unknown>(undefined, {
+    transform: optionalPositiveIntegerAttribute,
+  });
 
   /**
    * IDs of currently expanded items. Supports two-way binding.

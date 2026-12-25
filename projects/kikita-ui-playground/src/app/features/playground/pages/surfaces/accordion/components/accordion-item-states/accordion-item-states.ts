@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 
 import {
   KuiAccordion,
+  KuiAccordionHeader,
   KuiAccordionIcon,
   KuiAccordionItem,
   KuiIcon,
@@ -16,6 +17,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   selector: 'app-accordion-item-states',
   imports: [
     KuiAccordion,
+    KuiAccordionHeader,
     KuiAccordionIcon,
     KuiAccordionItem,
     KuiIcon,

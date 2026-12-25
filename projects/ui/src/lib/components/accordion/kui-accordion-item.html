@@ -1,23 +1,42 @@
-<button
-  class="kui-accordion-trigger"
-  type="button"
-  [id]="triggerId()"
-  [attr.aria-expanded]="isOpen()"
-  [attr.aria-controls]="bodyId()"
-  [attr.aria-disabled]="disabled() || null"
-  [attr.tabindex]="disabled() ? -1 : null"
-  (click)="onTriggerClick()"
->
-  @if (iconTplRef(); as tpl) {
-    <span class="kui-accordion-icon">
-      <ng-container [ngTemplateOutlet]="tpl" />
+<!-- An ARIA heading rather than h1-h6: the level is dynamic, and heading styles of the page must not
+     reach the trigger. -->
+@if (headingLevel(); as level) {
+  <div role="heading" [attr.aria-level]="level">
+    <ng-container [ngTemplateOutlet]="trigger" />
+  </div>
+} @else {
+  <ng-container [ngTemplateOutlet]="trigger" />
+}
+
+<ng-template #trigger>
+  <button
+    class="kui-accordion-trigger"
+    type="button"
+    [id]="triggerId()"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="bodyId()"
+    [attr.aria-disabled]="disabled() || null"
+    [attr.tabindex]="disabled() ? -1 : null"
+    (click)="onTriggerClick()"
+  >
+    @if (iconTplRef(); as tpl) {
+      <span class="kui-accordion-icon">
+        <ng-container [ngTemplateOutlet]="tpl" />
+      </span>
+    }
+    <span class="kui-accordion-trigger-text">
+      @if (headerTplRef(); as tpl) {
+        <ng-container [ngTemplateOutlet]="tpl" />
+      } @else {
+        {{ header() }}
+      }
     </span>
-  }
-  <span class="kui-accordion-trigger-text">{{ header() }}</span>
-  <span class="kui-accordion-chevron" aria-hidden="true">
-    <svg width="16" height="16" [kuiGlyph]="disclosureGlyph()" [kuiGlyphStroke]="1.5"></svg>
-  </span>
-</button>
+    <span class="kui-accordion-chevron" aria-hidden="true">
+      <svg width="16" height="16" [kuiGlyph]="disclosureGlyph()" [kuiGlyphStroke]="1.5"></svg>
+    </span>
+  </button>
+</ng-template>
+
 <div
   class="kui-accordion-body-wrap"
   [class.is-open]="isOpen()"

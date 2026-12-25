@@ -303,6 +303,7 @@ test('disabled items are named, out of tab order, and visually distinct @visual'
   );
 
   await expect(iconExample.locator('kui-icon')).toHaveAttribute('aria-hidden', 'true');
+  await expect(iconExample.getByRole('heading', { name: 'Workspace', level: 4 })).toBeVisible();
   await expect(iconTrigger).toHaveAttribute('aria-expanded', 'false');
   await expectWorkspaceScreenshot(page, states, 'accordion-item-states-desktop.png');
 
