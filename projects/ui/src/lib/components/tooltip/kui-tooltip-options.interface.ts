@@ -11,4 +11,7 @@ export interface KuiTooltipOptions {
 
   /** Gap in px between the trigger and the tooltip. */
   readonly offset?: number;
+
+  /** Time in ms the pointer rests on the trigger before the tooltip shows. */
+  readonly showDelay?: number;
 }
