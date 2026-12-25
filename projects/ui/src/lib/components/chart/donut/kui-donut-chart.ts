@@ -13,6 +13,7 @@ import {
 
 import type { KuiChartMessages } from '../../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../../providers/kui-defaults';
+import { optionalBooleanAttribute } from '../../../utils/kui-input-transform.util';
 import { KuiButton } from '../../button';
 import { KuiCell, KuiRow, KuiTable, KuiTh, KuiThGroup } from '../../table';
 import type {
@@ -126,7 +127,9 @@ export class KuiDonutChart implements KuiChartLegendSource {
   readonly patterns = input(false, { transform: booleanAttribute });
 
   /** Shows the legend. Defaults to `defaults.donutChart.legend`, then `true` when there is more than one slice. */
-  readonly legend = input<boolean | undefined>(undefined);
+  readonly legend = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
 
   /** Formats the default tooltip/legend number formatting. Defaults to the locale's compact notation (`1.2K` in English). */
   readonly valueFormat = input<KuiChartValueFormat | undefined>(undefined);

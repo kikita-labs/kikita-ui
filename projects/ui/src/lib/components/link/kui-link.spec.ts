@@ -63,6 +63,18 @@ class DefaultHost {}
 class CustomRelHost {}
 
 describe('KuiLink', () => {
+  it('accepts external as a plain attribute', () => {
+    @Component({
+      imports: [KuiLink],
+      template: '<a kuiLink external href="https://example.com">Docs</a>',
+    })
+    class AttributeHost {}
+    const fixture = TestBed.createComponent(AttributeHost);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('a')?.rel).toContain('noopener');
+  });
+
   it('reflects tone and underline as host attributes, and forwards variant to composed [kuiText]', () => {
     const fixture = createFixture(ToneUnderlineHost);
 

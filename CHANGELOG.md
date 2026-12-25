@@ -54,6 +54,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Combobox, Select, Date Picker and Time Picker become touched when focus leaves them, not only when their dropdown closes.
 - Combobox no longer swallows Space and Enter while its list is closed: a space can be typed after Escape and Enter submits the form.
 - The Select chevron is no longer an extra tab stop after the input.
+- `clearable` on Select, `external` on Link and `legend` on the charts work as plain attributes.
 
 ## [2.1.0] - 2026-12-25
 

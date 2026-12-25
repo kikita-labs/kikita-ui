@@ -17,6 +17,7 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
 import { blockKuiClickWhile } from '../../utils/kui-block-click.util';
+import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
 import { KuiIcon, type KuiIconName } from '../icon';
 import { KuiText } from '../typography';
 import { KUI_TEXT_IGNORES_DEFAULTS } from '../typography/kui-text-defaults-opt-out.token';
@@ -75,7 +76,9 @@ export class KuiLink {
   /** Marks the link as leaving the app. Defaults to `target() === '_blank'` when unset. Adds
    * `rel="noopener noreferrer"`, the static external-link chrome glyph (unless `iconEnd` is set),
    * and a visually-hidden "(opens in a new tab)" suffix in the accessible name. */
-  readonly external = input<boolean | undefined>();
+  readonly external = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
 
   /** Disables the link: `aria-disabled` + removed from tab order + blocked click. `<a>` has no
    * native `disabled` attribute, so this is the same convention `[kuiButton]` already applies for

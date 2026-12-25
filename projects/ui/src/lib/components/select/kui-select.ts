@@ -19,6 +19,7 @@ import type {
 
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { createKuiFieldWiring } from '../../utils/kui-field-control-wiring.util';
+import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
 import { KUI_FIELD } from '../field/kui-field-host.token';
 import { emitKuiFieldTouch } from '../field/kui-field-touch.util';
 import type { KuiOptionContext } from '../field/kui-option-context.token';
@@ -131,7 +132,9 @@ export class KuiSelect<T = unknown>
    * Shows a clear button when a value is selected.
    * Falls back to the `select` defaults, then the `field` defaults, when undefined.
    */
-  readonly clearable = input<boolean | undefined>();
+  readonly clearable = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
 
   private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef);
   private readonly vcr = inject(ViewContainerRef);

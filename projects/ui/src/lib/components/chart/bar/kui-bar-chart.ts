@@ -11,6 +11,7 @@ import {
 
 import type { KuiChartMessages } from '../../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../../providers/kui-defaults';
+import { optionalBooleanAttribute } from '../../../utils/kui-input-transform.util';
 import { KuiButton } from '../../button';
 import { KuiSkeleton } from '../../skeleton';
 import { KuiCell, KuiRow, KuiTable, KuiTh, KuiThGroup } from '../../table';
@@ -155,7 +156,9 @@ export class KuiBarChart implements KuiChartLegendSource {
   readonly loading = input(false, { transform: booleanAttribute });
 
   /** Shows the legend. Defaults to `defaults.barChart.legend`, then `true` when there is more than one series. */
-  readonly legend = input<boolean | undefined>(undefined);
+  readonly legend = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
 
   /** Axis visibility, titles and grid line configuration. */
   readonly axes = input<KuiChartAxesOptions>({});
