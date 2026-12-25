@@ -25,6 +25,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Menu and every option list (Dropdown, Select, Combobox) move focus to the item that starts with the typed letters; option lists also support `Home` and `End`.
 - Alert has a `live` input (`assertive`, `polite` or `off`) that overrides the announcement chosen by its appearance.
 - Tooltip has a `showDelay` input and default for the pointer; keyboard focus and a tap still show it at once.
+- Dialog and Drawer configs accept `panelClass` for the overlay element, for example to set tokens for one dialog.
 
 ### Changed
 

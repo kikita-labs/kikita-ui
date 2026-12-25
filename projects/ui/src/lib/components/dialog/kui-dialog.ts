@@ -45,6 +45,7 @@ export class KuiDialog {
       positionStrategy: this.overlay.position().global().centerHorizontally().centerVertically(),
       scrollStrategy: this.overlay.scrollStrategies.block(),
       hasBackdrop: false,
+      panelClass: config.panelClass,
     });
 
     let container: KuiDialogContainer | null = null;

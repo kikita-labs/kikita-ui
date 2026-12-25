@@ -47,6 +47,7 @@ export class KuiDrawer {
       positionStrategy: this.overlay.position().global().top('0').left('0'),
       scrollStrategy: this.overlay.scrollStrategies.block(),
       hasBackdrop: false,
+      panelClass: config.panelClass,
     });
 
     let container: KuiDrawerContainer | null = null;

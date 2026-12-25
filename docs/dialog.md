@@ -90,13 +90,14 @@ The public `kuiDialog()` factory excludes `data` from its config argument. Pass 
 the opener it returns, for example `openEditUser({ userId: user.id })`. The `data` option in
 `KuiDialogConfig` is used by the low-level dialog service.
 
-| Option        | Type                  | Default     | Description                                                     |
-| ------------- | --------------------- | ----------- | --------------------------------------------------------------- |
-| `data`        | `TData`               | `undefined` | Low-level service option; not accepted by `kuiDialog()` config. |
-| `size`        | `KuiDialogSize`       | `'md'`      | Panel width preset.                                             |
-| `appearance`  | `KuiDialogAppearance` | `'default'` | Colors `.kui-dialog-icon` via CSS variable.                     |
-| `dismissable` | `boolean`             | `true`      | Allow Escape and backdrop-click to close.                       |
-| `closable`    | `boolean`             | `true`      | Render the close button, top-right of the panel.                |
+| Option        | Type                  | Default     | Description                                                              |
+| ------------- | --------------------- | ----------- | ------------------------------------------------------------------------ |
+| `data`        | `TData`               | `undefined` | Low-level service option; not accepted by `kuiDialog()` config.          |
+| `size`        | `KuiDialogSize`       | `'md'`      | Panel width preset.                                                      |
+| `appearance`  | `KuiDialogAppearance` | `'default'` | Colors `.kui-dialog-icon` via CSS variable.                              |
+| `dismissable` | `boolean`             | `true`      | Allow Escape and backdrop-click to close.                                |
+| `closable`    | `boolean`             | `true`      | Render the close button, top-right of the panel.                         |
+| `panelClass`  | `string \| string[]`  | -           | Class for the overlay element, for example to set tokens for one dialog. |
 
 ## KuiDialogSize
 

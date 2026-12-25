@@ -89,6 +89,7 @@ Unsubscribing only stops listening, the drawer stays open.
 | `closeOnBackdropClick` | `boolean`                                  | `true`    | Disable for required actions.                                                                            |
 | `closeOnEscape`        | `boolean`                                  | `true`    | Disable for required actions.                                                                            |
 | `closable`             | `boolean`                                  | `true`    | Render the close button, top-right of the panel.                                                         |
+| `panelClass`           | `string \| string[]`                       | -         | Class for the overlay element, for example to set tokens for one drawer.                                 |
 
 ## CSS Structure
 
