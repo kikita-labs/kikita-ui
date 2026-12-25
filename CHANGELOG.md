@@ -123,6 +123,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Table: `td[kuiCell]` has the documented `sticky` input.
 - File Upload: the accessible name of the dropzone contains the text on screen, so voice control finds it by that text.
 - Time Picker and Date Picker keep a character typed right after the text was cleared. The cleared value used to be drawn over it.
+- Toast: the label of the action button is readable. It used the border color of the accent bar in the neutral appearance.
 
 ## [2.1.0] - 2026-12-25
 

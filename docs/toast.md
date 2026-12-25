@@ -205,7 +205,7 @@ bottom-start bottom-center bottom-end   <- default
 - **Auto-dismiss:** 5 s by default. Hover or keyboard focus on the toast pauses the timer; it goes on with the remaining time once both have left.
 - **Persistent lifecycle:** `persistent: true`, `persistent: signal(true)`, or `duration: Infinity` keeps a toast open until it is closed or its state changes. Persistent toasts can still be evicted when `maxVisible` is exceeded.
 - **Programmatic control:** `KuiToastRef.close()` closes one toast, `update()` changes it in place, and `KuiToast.dismissAll()` closes the service's active toasts.
-- **Action:** clicking the action button emits `action$` once and closes the toast. Call `ref.update()` in the handler to keep it open, for example to show a retry in progress.
+- **Action:** clicking the action button emits `action$` once and closes the toast. Call `ref.update()` in the handler to keep it open, for example to show a retry in progress. Its text uses `--kui-toast-accent-color` when set and the color of the icon of the appearance otherwise.
 - **Eviction:** when `maxVisible` is reached, the oldest visible toast is dismissed before the new one appears.
 - **No focus steal:** toast does not capture keyboard focus on appear (unlike Dialog).
 - **`aria-live="polite"`** on the region, screen readers announce new toasts without interrupting current speech.
