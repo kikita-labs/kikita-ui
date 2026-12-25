@@ -10,6 +10,7 @@
   /* Header */
 
   .kui-th {
+    position: relative;
     padding: var(--kui-table-th-py, var(--_kui-table-th-py, 10px))
       var(--kui-table-cell-px, var(--_kui-table-cell-px, 14px));
     font-size: var(--kui-text-xs-size);
@@ -98,7 +99,6 @@
   .kui-th--sort-asc,
   .kui-th--sort-desc {
     color: var(--kui-table-sort-active-color, var(--kui-color-primary-text));
-    position: relative;
   }
 
   /* Active sort column underline. */
