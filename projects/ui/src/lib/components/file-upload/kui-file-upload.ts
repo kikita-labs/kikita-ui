@@ -1,16 +1,20 @@
-import type { ElementRef } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
+  Injector,
   input,
   model,
   numberAttribute,
   output,
   signal,
   viewChild,
+  viewChildren,
   ViewEncapsulation,
 } from '@angular/core';
 
@@ -203,6 +207,12 @@ export class KuiFileUpload {
   protected readonly acceptAttr = computed(() => this.accept()?.join(',') ?? null);
 
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  private readonly trigger = viewChild<unknown, ElementRef<HTMLElement>>('trigger', {
+    read: ElementRef,
+  });
+  private readonly fileItems = viewChildren<ElementRef<HTMLElement>>('fileItem');
+  private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
   private readonly fileUploadDefaults = inject(KuiDefaults).get('fileUpload');
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
   private readonly instanceId = kuiNextId('kui-file-upload');
@@ -344,11 +354,14 @@ export class KuiFileUpload {
   }
 
   protected removeFile(entry: KuiUploadFile): void {
+    const index = this.files().indexOf(entry);
+    const hadFocus = this.fileItems()[index]?.nativeElement.contains(this.document.activeElement);
     const url = this.previewUrls.get(entry.id);
     if (url) {
       this.revokeUrl(url);
       this.previewUrls.delete(entry.id);
     }
+    if (hadFocus) this.focusAfterRemoval(index);
     this.files.set(this.files().filter((f) => f.id !== entry.id));
     this.formErrorMax.set(null);
   }
@@ -356,6 +369,18 @@ export class KuiFileUpload {
   protected onRetryClick(entry: KuiUploadFile, event: Event): void {
     event.stopPropagation();
     this.retry.emit(entry);
+  }
+
+  /** Removing the focused row would drop the keyboard focus to the page; keep it in the list. */
+  private focusAfterRemoval(index: number): void {
+    afterNextRender(
+      () => {
+        const items = this.fileItems();
+        const target = items[Math.min(index, items.length - 1)] ?? this.trigger();
+        target?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   private openPicker(): void {

@@ -76,6 +76,8 @@ Wires a native element as the trigger. The directive sets:
 - `aria-expanded`
 - `aria-controls` only while the overlay panel exists
 
+A trigger without a bound menu gets none of them.
+
 ### `button[kuiMenuItem]`, `a[kuiMenuItem]`
 
 | Input        | Type                         | Default     | Description                                                       |

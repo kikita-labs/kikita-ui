@@ -6,8 +6,8 @@ import type { KuiMenu } from './kui-menu';
 @Directive({
   selector: '[kuiMenuFor]',
   host: {
-    '[attr.aria-expanded]': 'menu()?.isOpen() ?? false',
-    '[attr.aria-haspopup]': '"menu"',
+    '[attr.aria-expanded]': 'menu()?.isOpen() ?? null',
+    '[attr.aria-haspopup]': 'menu() ? "menu" : null',
     '[attr.aria-controls]': 'menu()?.isOpen() ? menu()?.panelId : null',
   },
 })

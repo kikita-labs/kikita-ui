@@ -26,6 +26,7 @@ import { KuiMenuItem } from './kui-menu-item';
     <kui-menu #wideMenu ariaLabel="Wide actions" minWidth="220px">
       <button type="button" kuiMenuItem>Open</button>
     </kui-menu>
+    <button type="button" [kuiMenuFor]="undefined" id="no-menu">No menu</button>
     <button type="button" id="after">After</button>
   `,
 })
@@ -45,6 +46,13 @@ describe('KuiMenu', () => {
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(trigger.getAttribute('aria-controls')).toBeNull();
+  });
+
+  it('announces no popup on a trigger without a menu', () => {
+    const trigger = createFixture().nativeElement.querySelector('#no-menu') as HTMLElement;
+
+    expect(trigger.hasAttribute('aria-haspopup')).toBe(false);
+    expect(trigger.hasAttribute('aria-expanded')).toBe(false);
   });
 
   it('opens an accessible menu panel and sets aria-controls only while open', () => {

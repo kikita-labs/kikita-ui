@@ -119,11 +119,11 @@ contract; it is plain projected content inside `kui-field` (see Known Gaps).
 
 ## Keyboard
 
-| Key                    | Action                                                                      |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `Enter` / `Space`      | On the dropzone or the "Attach file" button — opens the native file picker. |
-| `Tab`                  | Moves between the trigger, each file item, and its remove button.           |
-| `Delete` / `Backspace` | Removes the focused file item.                                              |
+| Key                    | Action                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `Enter` / `Space`      | On the dropzone or the "Attach file" button — opens the native file picker.                 |
+| `Tab`                  | Moves between the trigger, each file item, and its remove button.                           |
+| `Delete` / `Backspace` | Removes the focused file item and moves focus to the next one, the last one or the trigger. |
 
 ## Provider Defaults
 

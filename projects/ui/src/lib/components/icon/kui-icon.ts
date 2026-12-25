@@ -121,7 +121,9 @@ export class KuiIcon {
     params: () => {
       const name = this.name();
 
-      return name && !this.registered() ? { name, iconSets: this.iconSets } : undefined;
+      return name && this.source() === undefined && !this.registered()
+        ? { name, iconSets: this.iconSets }
+        : undefined;
     },
     loader: ({ params }) => this.resolveIcon(params.name, params.iconSets),
   });

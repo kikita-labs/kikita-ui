@@ -200,6 +200,25 @@ describe('KuiFileUpload', () => {
     expect(host.files().length).toBe(0);
   });
 
+  it('keeps the keyboard focus after removing a focused file', async () => {
+    document.body.append(fixture.nativeElement);
+    host.mode.set('multiple');
+    fixture.detectChanges();
+    selectFiles(makeFile('a.txt', 'text/plain', 10), makeFile('b.txt', 'text/plain', 10));
+    fixture.detectChanges();
+
+    items()[0].focus();
+    items()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete' }));
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(items()[0]);
+    expect(document.activeElement?.textContent).toContain('b.txt');
+
+    items()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete' }));
+    await fixture.whenStable();
+    expect(document.activeElement?.getAttribute('role')).toBe('button');
+    fixture.nativeElement.remove();
+  });
+
   it('retry uses a native Link-styled button and emits without mutating the model', () => {
     host.files.set([
       {

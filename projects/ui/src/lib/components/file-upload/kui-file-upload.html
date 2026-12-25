@@ -12,6 +12,7 @@
 
 @if (effectiveVariant() === 'dropzone') {
   <div
+    #trigger
     class="kui-file-upload-dropzone"
     role="button"
     [tabIndex]="disabled() ? -1 : 0"
@@ -58,6 +59,7 @@
 } @else {
   <div class="kui-file-upload-compact-trigger">
     <button
+      #trigger
       kuiButton
       shape="outline"
       size="sm"
@@ -86,6 +88,7 @@
   <div class="kui-file-upload-list" aria-live="polite">
     @for (entry of files(); track entry.id) {
       <div
+        #fileItem
         class="kui-file-upload-item"
         [attr.data-kui-status]="entry.status"
         tabindex="0"

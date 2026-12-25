@@ -134,6 +134,17 @@
     height: 100%;
   }
 
+  /* The small Empty State is a start-aligned row; over the photo area it belongs in the middle. */
+  .kui-media-viewer__placeholder[data-kui-context='error'] {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .kui-media-viewer__placeholder[data-kui-context='error'] > .kui-empty__body {
+    flex: 0 1 auto;
+    justify-items: center;
+  }
+
   /* The scrim is dark in both themes, so the text of the placeholder does not follow the theme. */
   .kui-media-viewer .kui-empty__title {
     color: var(--kui-empty-title-color, var(--kui-media-viewer-fg, var(--_kui-media-viewer-fg)));
