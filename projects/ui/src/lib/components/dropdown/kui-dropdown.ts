@@ -20,6 +20,7 @@ import {
 } from '@angular/core';
 
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import {
   clampPanelToAvailableSpace,
   createFloatingPositionStrategy,
@@ -166,6 +167,11 @@ export class KuiDropdown implements OnDestroy {
 
   constructor() {
     registerKuiFieldPart(KUI_FIELD_DROPDOWN, this);
+    finishKuiExit({
+      isClosing: this.isClosing,
+      element: () => this.getPanel(),
+      finish: () => this._finishClose(),
+    });
 
     effect(() => {
       const requestedOpen = this.openState();
@@ -370,12 +376,10 @@ export class KuiDropdown implements OnDestroy {
     }
   }
 
-  protected onAnimationEnd(event: AnimationEvent): void {
-    if (this.isClosing() && event.animationName === 'kui-dropdown-out') {
-      this.isOpen.set(false);
-      this.isClosing.set(false);
-      this._detachOverlay();
-    }
+  private _finishClose(): void {
+    this.isOpen.set(false);
+    this.isClosing.set(false);
+    this._detachOverlay();
   }
 
   ngOnDestroy(): void {

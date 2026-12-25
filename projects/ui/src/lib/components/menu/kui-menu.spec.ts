@@ -126,6 +126,7 @@ describe('KuiMenu', () => {
     const panel = getPanel()!;
     panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     after.focus();
+    fixture.detectChanges();
     panel.dispatchEvent(animationEndEvent());
     fixture.detectChanges();
 
@@ -141,6 +142,7 @@ describe('KuiMenu', () => {
 
     const panel = getPanel()!;
     panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
     panel.dispatchEvent(animationEndEvent());
     fixture.detectChanges();
 

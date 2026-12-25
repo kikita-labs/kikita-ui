@@ -13,6 +13,7 @@ import {
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import { kuiIdFactory } from '../../utils/kui-id.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_X } from '../icon/kui-chrome-glyphs';
@@ -48,6 +49,7 @@ export class KuiDialogContainer {
   });
 
   private readonly portalOutlet = viewChild.required(CdkPortalOutlet);
+  private readonly backdrop = viewChild.required<ElementRef<HTMLElement>>('backdrop');
   private readonly dialogPanel = viewChild.required<ElementRef<HTMLElement>>('dialogPanel');
 
   protected readonly isClosing = signal(false);
@@ -66,6 +68,14 @@ export class KuiDialogContainer {
 
   /** Emits the close result after the exit animation finishes. */
   readonly closed = new EventEmitter<unknown>();
+
+  constructor() {
+    finishKuiExit({
+      isClosing: this.isClosing,
+      element: () => this.backdrop().nativeElement,
+      finish: () => this.closed.emit(this._closeResult),
+    });
+  }
 
   /** Attach the user-provided dialog component inside the panel. */
   attachContent<T>(portal: ComponentPortal<T>): ComponentRef<T> {
@@ -87,7 +97,7 @@ export class KuiDialogContainer {
     return ref;
   }
 
-  /** Begin the close animation; resolves after `animationend`. */
+  /** Begin the close animation; `closed` emits after it. */
   close(result?: unknown): void {
     if (this.isClosing()) return;
     this._closeResult = result;
@@ -103,12 +113,6 @@ export class KuiDialogContainer {
     this._backdropPointerDownOnBackdrop = false;
 
     if (startedOnBackdrop && this._dismissable) this.close();
-  }
-
-  protected onAnimationEnd(event: AnimationEvent): void {
-    if (this.isClosing() && event.animationName === 'kui-bd-out') {
-      this.closed.emit(this._closeResult);
-    }
   }
 
   private bindAccessibleName(): void {

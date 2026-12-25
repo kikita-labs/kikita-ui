@@ -16,7 +16,6 @@
   cdkTrapFocus
   [cdkTrapFocusAutoCapture]="true"
   (click)="$event.stopPropagation()"
-  (animationend)="onAnimationEnd($event)"
 >
   <ng-template cdkPortalOutlet />
   @if (_closable()) {

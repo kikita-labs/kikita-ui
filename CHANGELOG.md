@@ -62,6 +62,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Carousel no longer changes the slide when arrow keys, Home or End are pressed in a text field inside a slide.
 - Carousel autoplay: the Play/Pause control shows the choice of the user, autoplay stays paused until both the pointer and focus have left, and it stops on the last slide without `loop`.
 - Carousel no longer jumps back a slide when a slow page interrupts its smooth scroll.
+- Dialog, Drawer, Dropdown, Menu and Popover close and emit when their exit animation is switched off or cancelled.
 
 ## [2.1.0] - 2026-12-25
 

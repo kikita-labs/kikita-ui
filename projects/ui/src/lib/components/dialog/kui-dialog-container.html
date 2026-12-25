@@ -1,9 +1,9 @@
 <div
+  #backdrop
   class="kui-dialog-backdrop"
   [class.kui-dialog-backdrop--closing]="isClosing()"
   (pointerdown)="onBackdropPointerDown($event)"
   (click)="onBackdropClick()"
-  (animationend)="onAnimationEnd($event)"
 >
   <div
     #dialogPanel

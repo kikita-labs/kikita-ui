@@ -22,6 +22,7 @@ import {
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import {
   createFloatingPositionStrategy,
   observeViewportResize,
@@ -173,6 +174,11 @@ export class KuiPopover implements OnDestroy {
   private _closeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    finishKuiExit({
+      isClosing: this._closing,
+      element: () => this._overlayRef?.overlayElement.querySelector<HTMLElement>('.kui-popover'),
+      finish: () => this._finishClose(),
+    });
     this.destroyRef.onDestroy(() => {
       this._clearCloseTimer();
       this._cleanup();
@@ -229,20 +235,17 @@ export class KuiPopover implements OnDestroy {
     if (this.effectiveTriggerType() === 'hover') this.scheduleClose(this.effectiveHoverDelay());
   }
 
-  protected onAnimationEnd(event: AnimationEvent): void {
-    if (this._closing() && event.animationName.startsWith('kui-pop-out')) {
-      this._closing.set(false);
-      this.open.set(false);
-      const trigger = this._triggerEl;
-      this._triggerEl = null;
-      this._detach();
-      // Only restore focus for click/keyboard-opened popovers. A hover-triggered popover's
-      // trigger listens for `focusin` to reopen on hover -- focusing it here would immediately
-      // reopen the popover that just closed, permanently stuck open until the pointer leaves
-      // and re-enters the trigger.
-      if (trigger instanceof HTMLElement && this.effectiveTriggerType() !== 'hover')
-        trigger.focus();
-    }
+  private _finishClose(): void {
+    this._closing.set(false);
+    this.open.set(false);
+    const trigger = this._triggerEl;
+    this._triggerEl = null;
+    this._detach();
+    // Only restore focus for click/keyboard-opened popovers. A hover-triggered popover's
+    // trigger listens for `focusin` to reopen on hover -- focusing it here would immediately
+    // reopen the popover that just closed, permanently stuck open until the pointer leaves
+    // and re-enters the trigger.
+    if (trigger instanceof HTMLElement && this.effectiveTriggerType() !== 'hover') trigger.focus();
   }
 
   private _doOpen(anchor: Element): void {

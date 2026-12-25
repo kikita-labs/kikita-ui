@@ -20,6 +20,7 @@ import {
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import {
   clampPanelToAvailableSpace,
   createFloatingPositionStrategy,
@@ -132,6 +133,11 @@ export class KuiMenu implements OnDestroy {
   private restoreFocusOnClose = true;
 
   constructor() {
+    finishKuiExit({
+      isClosing: this.isClosing,
+      element: () => this.overlayRef?.overlayElement.querySelector<HTMLElement>('.kui-menu'),
+      finish: () => this.finishClose(),
+    });
     this.destroyRef.onDestroy(() => this.cleanup());
   }
 
@@ -171,9 +177,7 @@ export class KuiMenu implements OnDestroy {
     this.restoreFocusOnClose = restoreFocus;
     this.isClosing.set(true);
 
-    if (!this.overlayRef || this.prefersReducedMotion()) {
-      this.finishClose();
-    }
+    if (this.prefersReducedMotion()) this.finishClose();
   }
 
   protected onPanelClick(event: MouseEvent): void {
@@ -207,12 +211,6 @@ export class KuiMenu implements OnDestroy {
       case 'Tab':
         this.close(false);
         break;
-    }
-  }
-
-  protected onAnimationEnd(event: AnimationEvent): void {
-    if (this.isClosing() && event.animationName === 'kui-menu-out') {
-      this.finishClose();
     }
   }
 

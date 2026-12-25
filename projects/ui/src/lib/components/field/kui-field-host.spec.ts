@@ -124,7 +124,7 @@ describe('kui-field host contract', () => {
 
     expect(fieldElement.hasAttribute('data-dropdown-open')).toBe(false);
 
-    dropdown.isOpen.set(true);
+    dropdown.open();
     fixture.detectChanges();
 
     expect(fieldElement.hasAttribute('data-dropdown-open')).toBe(true);

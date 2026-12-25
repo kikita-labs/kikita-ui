@@ -15,6 +15,7 @@ import {
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import { kuiIdFactory } from '../../utils/kui-id.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_X } from '../icon/kui-chrome-glyphs';
@@ -70,6 +71,14 @@ export class KuiDrawerContainer {
   /** Emits the close result after the exit animation finishes. */
   readonly closed = new EventEmitter<unknown>();
 
+  constructor() {
+    finishKuiExit({
+      isClosing: this.isClosing,
+      element: () => this.drawerPanel().nativeElement,
+      finish: () => this.closed.emit(this._closeResult),
+    });
+  }
+
   /** Attach the user-provided drawer component inside the panel. */
   attachContent<T>(portal: ComponentPortal<T>): ComponentRef<T> {
     const ref = this.portalOutlet().attachComponentPortal(portal);
@@ -87,7 +96,7 @@ export class KuiDrawerContainer {
     return ref;
   }
 
-  /** Begin the close animation; resolves after `animationend`. */
+  /** Begin the close animation; `closed` emits after it. */
   close(result?: unknown): void {
     if (this.isClosing()) return;
     this._closeResult = result;
@@ -103,12 +112,6 @@ export class KuiDrawerContainer {
     this._backdropPointerDownOnBackdrop = false;
 
     if (startedOnBackdrop && this._closeOnBackdropClick) this.close();
-  }
-
-  protected onAnimationEnd(event: AnimationEvent): void {
-    if (this.isClosing() && event.animationName.startsWith('kui-drawer-out')) {
-      this.closed.emit(this._closeResult);
-    }
   }
 
   private bindAccessibleName(): void {
