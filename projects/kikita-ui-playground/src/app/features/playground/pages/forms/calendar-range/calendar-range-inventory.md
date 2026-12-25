@@ -42,7 +42,6 @@ Outputs are only the generated `valueChange` and `viewDateChange`, used through 
 - **Arrow keys do not move DOM focus** (`test.fixme` reproduces it). `onGridKeyDown` queries the tab stop in `queueMicrotask` before the re-render, so focus stays on the previous cell and lags one keypress; `kui-calendar` uses `afterNextRender`. The page tests assert the roving tab stop and re-focus it between keys.
 - **No tab stop after leaving today's month** (`test.fixme`). `focusedDate` starts at today and there is no `ngOnInit` re-anchor like `kui-calendar`'s; after Next month no cell has `tabindex="0"`.
 - **Announcements**: docs say month and year changes use the live region; only picking a month from the month grid writes to it (verified `June 2026`); the Next/Previous buttons, keyboard month changes and year picks announce nothing (`test.fixme`).
-- **Decade label mismatch**: the year view header reads `2021–2032` while the grid shows `2020`–`2031` (first and last muted). Inherited from Calendar.
 - **`sm` keeps its border**: docs say `sm` drops border and padding; CSS keeps the border and only `sm` + `flat` removes padding.
 - **Hover preview**: mouse only (keyboard movement never previews), it persists after the pointer leaves the grid until a click, and hovering a disabled date previews through it and marks it as the preview end.
 - **`aria-selected` on the hovered day**: while a range is open the hovered day receives `aria-selected="true"` as the preview end; docs describe it only for committed endpoints.

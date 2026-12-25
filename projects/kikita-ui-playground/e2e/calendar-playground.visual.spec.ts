@@ -234,9 +234,9 @@ test('opens month and year pickers and navigates the decade range', async ({ pag
   await expect(yearButton).toBeVisible();
   await yearButton.click();
 
-  await expect(example.getByText('2021–2032', { exact: true })).toBeVisible();
+  await expect(example.getByText('2021–2030', { exact: true })).toBeVisible();
   await example.getByRole('button', { name: 'Next decade', exact: true }).click();
-  await expect(example.getByText('2031–2042', { exact: true })).toBeVisible();
+  await expect(example.getByText('2031–2040', { exact: true })).toBeVisible();
   await example.getByRole('button', { name: 'Previous decade', exact: true }).click();
 
   await example.getByRole('button', { name: '2026', exact: true }).click();

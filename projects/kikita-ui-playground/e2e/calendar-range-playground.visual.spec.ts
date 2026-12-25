@@ -272,7 +272,7 @@ test('drills from days to months and decade years and back @visual', async ({ pa
   });
 
   await example.getByRole('button', { name: '2026', exact: true }).click();
-  await expect(example.getByText('2021–2032', { exact: true })).toBeVisible();
+  await expect(example.getByText('2021–2030', { exact: true })).toBeVisible();
   await expect(example.getByRole('button', { name: 'Previous decade', exact: true })).toBeVisible();
   await page.mouse.move(0, 0);
   await expect(example).toHaveScreenshot('calendar-range-years-view.png', {
@@ -280,7 +280,7 @@ test('drills from days to months and decade years and back @visual', async ({ pa
   });
 
   await example.getByRole('button', { name: 'Next decade', exact: true }).click();
-  await expect(example.getByText('2031–2042', { exact: true })).toBeVisible();
+  await expect(example.getByText('2031–2040', { exact: true })).toBeVisible();
   await example.getByRole('button', { name: 'Previous decade', exact: true }).click();
 
   await example.getByRole('button', { name: '2026', exact: true }).click();

@@ -191,7 +191,7 @@ export class KuiCalendarEngine {
     if (view === 'months') return String(year);
     if (view === 'years') {
       const start = decadeStart(year);
-      return `${start}–${start + 11}`;
+      return `${start}–${start + 9}`;
     }
     return this.monthYearLabel(year, this.viewMonth());
   });

@@ -260,4 +260,22 @@ describe('KuiCalendar', () => {
       expect(markedDays(dayClassFixture.nativeElement as HTMLElement)).toHaveLength(0);
     });
   });
+
+  it('names the decade of the year view after its unmuted cells', () => {
+    const fixture = TestBed.createComponent(CalendarInitialValueHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const title = () => element.querySelector('.kui-calendar-title') as HTMLButtonElement;
+
+    title().click();
+    fixture.detectChanges();
+    title().click();
+    fixture.detectChanges();
+
+    const years = Array.from(
+      element.querySelectorAll('.kui-calendar-picker-cell:not(.kui-calendar-picker-cell--muted)'),
+      (cell) => cell.textContent?.trim(),
+    );
+    expect(title().textContent).toContain(`${years[0]}–${years.at(-1)}`);
+  });
 });
