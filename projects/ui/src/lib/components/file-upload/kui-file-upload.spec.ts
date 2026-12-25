@@ -250,6 +250,18 @@ describe('KuiFileUpload', () => {
     expect(clickSpy).not.toHaveBeenCalled();
   });
 
+  it('cancels a drop while disabled without taking the files', () => {
+    host.disabled.set(true);
+    fixture.detectChanges();
+
+    for (const type of ['dragover', 'drop']) {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      dropzone().dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+    expect(host.files()).toHaveLength(0);
+  });
+
   it('drag enter/leave toggles data-kui-drag on the dropzone', () => {
     // jsdom has no DragEvent constructor; a plain Event carries preventDefault(), which is all
     // the component reads off it when dataTransfer is absent.

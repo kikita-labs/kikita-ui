@@ -99,6 +99,8 @@ function detectKind(name: string): KuiFileKind | null {
     '[attr.data-kui-size]': 'effectiveSize()',
     '[attr.data-kui-variant]': 'effectiveVariant()',
     '[attr.data-kui-disabled]': 'disabled() ? "" : null',
+    '(dragover)': 'refuseDrag($event)',
+    '(drop)': 'refuseDrag($event)',
   },
   encapsulation: ViewEncapsulation.None,
 })
@@ -289,6 +291,16 @@ export class KuiFileUpload {
     const input = event.target as HTMLInputElement;
     this.addFiles(input.files);
     input.value = '';
+  }
+
+  /**
+   * A disabled zone takes no pointer events, so its drags land on the host. Without a cancelled
+   * event the browser would leave the page and open the dropped file.
+   */
+  protected refuseDrag(event: DragEvent): void {
+    if (!this.disabled()) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'none';
   }
 
   protected onDragEnter(event: DragEvent): void {

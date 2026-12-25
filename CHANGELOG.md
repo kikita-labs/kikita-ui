@@ -39,6 +39,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Slider no longer leaves its container in the page when the host is destroyed.
 - Slider shows values with the precision of its `step` in the tooltip instead of rounding to an integer.
 - File Upload `accept` follows the native rules: `image/*`, `.pdf` and exact MIME types are checked the way the file dialog does.
+- A file dropped on a disabled File Upload no longer replaces the page.
 
 ## [2.1.0] - 2026-12-25
 
