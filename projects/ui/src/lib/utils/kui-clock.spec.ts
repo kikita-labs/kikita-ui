@@ -56,6 +56,21 @@ describe('KuiClock', () => {
     expect(clock.today()).toEqual(new Date(2026, 11, 5));
   });
 
+  it('moves to the next day at local midnight', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date(2026, 11, 5, 23, 59, 0));
+
+    const clock = TestBed.inject(KuiClock);
+    TestBed.inject(ApplicationRef).tick();
+    expect(clock.today()).toEqual(new Date(2026, 11, 5));
+
+    vi.advanceTimersByTime(61_000);
+    expect(clock.today()).toEqual(new Date(2026, 11, 6));
+
+    vi.advanceTimersByTime(24 * 60 * 60 * 1000);
+    expect(clock.today()).toEqual(new Date(2026, 11, 7));
+  });
+
   it('records the server calendar date for the browser', () => {
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
 
