@@ -69,7 +69,7 @@ export class KuiFieldAffix {
  * supports projected content when `name`/`source`/`src` are unset, rendered synchronously, no
  * `provideKuiIcons` registration needed) -- `kuiFieldAffix` then auto-detects the icon look and
  * delegates `aria-hidden` to `kui-icon` itself. Kept for markup written before that existed;
- * planned for removal in the next major version.
+ * planned for removal in 3.0.
  *
  * @example
  * ```html
@@ -93,8 +93,7 @@ export class KuiFieldAffixIcon {}
  *
  * @deprecated Use `kuiFieldAffix` directly on the `<button>` instead -- it auto-detects any
  * `<button>` host and applies this same action styling, no separate directive needed. Kept for
- * markup written before that auto-detection existed; planned for removal in the next major
- * version.
+ * markup written before that auto-detection existed; planned for removal in 3.0.
  *
  * @example
  * ```html

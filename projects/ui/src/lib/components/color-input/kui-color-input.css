@@ -95,7 +95,7 @@
    */
   .kui-color-input-popover {
     box-sizing: border-box;
-    inline-size: min(260px, calc(100vw - var(--kui-space-4)));
+    inline-size: min(var(--kui-color-input-picker-width, 260px), calc(100vw - var(--kui-space-4)));
     padding: var(--kui-color-input-popover-padding, var(--kui-space-3));
     color: var(--kui-color-input-popover-color, var(--kui-color-text));
   }

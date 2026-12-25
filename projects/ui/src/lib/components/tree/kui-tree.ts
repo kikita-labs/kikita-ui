@@ -91,7 +91,7 @@ export class KuiTree implements KuiTreeContext {
    * Controlled id of the selected node (`display` mode).
    *
    * @deprecated Use `value` instead. Kept in sync with `value` for markup written before this was
-   * renamed; planned for removal in the next major version.
+   * renamed; planned for removal in 3.0.
    */
   readonly selected = model<string | null>(null);
 

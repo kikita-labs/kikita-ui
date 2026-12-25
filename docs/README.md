@@ -51,6 +51,7 @@ is defined in [the maintenance rules](../.agents/documentation.md).
 - [Media Viewer](media-viewer.md)
 - [Menu](menu.md)
 - [Migrating to 2.0](migration-v2.md)
+- [Removals planned for 3.0](removals-v3.md)
 - [Number Input](number-input.md)
 - [OTP Input](otp-input.md)
 - [Pagination](pagination.md)

@@ -5,6 +5,11 @@
       "version": "2.0.0-0",
       "description": "Renames the Kikita UI exports that lost their Component, Directive or Service suffix in 2.0.0.",
       "factory": "./ng-update/index.cjs#renameSymbolsV2"
+    },
+    "report-deprecations": {
+      "version": "2.2.0",
+      "description": "Reports the Kikita UI names in use that 3.0 removes, with their replacements.",
+      "factory": "./ng-update/report-deprecations.cjs#reportDeprecations"
     }
   }
 }

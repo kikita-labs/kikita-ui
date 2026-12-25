@@ -66,7 +66,7 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
    *
    * @deprecated Use `value` instead -- required to satisfy `FormValueControl` for `[formField]`
    * integration. Kept in sync with `value` for markup written before this existed; planned for
-   * removal in the next major version.
+   * removal in 3.0.
    */
   readonly selected = model<string>('');
 

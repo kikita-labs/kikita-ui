@@ -21,6 +21,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `ng-template[kuiAccordionHeader]` for custom trigger content, and `headingLevel` on `kui-accordion` to put the triggers into the heading outline of the page.
 - A `messages` input on Avatar, Avatar Group, Combobox, Link, Number Input, OTP Input, Select, Splitter, Stepper, Table and Tabs.
 - The bar, line, scatter and donut charts have a `pointClick` output with the chosen bar, point or slice (a click, a tap, Enter or Space), and a `tableToggle` input and default that hides the Table button.
+- `ng update` to 2.2 reports the deprecated exports, attributes, inputs and tokens a workspace uses, and [Removals planned for 3.0](docs/removals-v3.md) lists them all. Fourteen generated tokens that no component reads are deprecated (chart heights, donut thickness and tooltip, select dropdown and option, skeleton gap, segmented shadow); `--kui-color-input-picker-width` now sets the width of the picker.
 
 ### Changed
 

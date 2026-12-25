@@ -59,6 +59,8 @@ The local tarball should contain:
 - `schematics/migration.json`
 - `schematics/ng-update/index.cjs`
 - `schematics/ng-update/renames.json`
+- `schematics/ng-update/report-deprecations.cjs`
+- `schematics/ng-update/deprecations.json`
 - `package.json`
 - `README.md`
 

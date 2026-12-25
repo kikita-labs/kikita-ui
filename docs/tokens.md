@@ -170,9 +170,9 @@ A fill is a background colour only: text and icons read `-text`, borders and mar
 To recolour a solid inside a subtree, override the fill together with `-on-fill`, `-fill-away` and
 `-indicator`, or set a different seed through the provider.
 
-Deprecated: `--kui-color-on-fill` (a constant white; use `--kui-color-<role>-on-fill`) and
-`--kui-color-primary-focus-ring` (a translucent halo; use `--kui-color-focus`). Both are removed in
-3.0.
+Deprecated, removed in 3.0: the tokens listed in [Removals planned for 3.0](removals-v3.md#css-custom-properties),
+among them `--kui-color-on-fill` (a constant white; use `--kui-color-<role>-on-fill`) and
+`--kui-color-primary-focus-ring` (a translucent halo; use `--kui-color-focus`).
 
 ## Radius
 
@@ -437,7 +437,6 @@ Skeleton tokens:
 --kui-skeleton-duration
 --kui-skeleton-line-height
 --kui-skeleton-heading-height
---kui-skeleton-gap
 ```
 
 Scrollbar tokens:
