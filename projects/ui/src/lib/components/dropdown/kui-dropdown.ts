@@ -31,6 +31,7 @@ import {
   optionalBooleanAttribute,
   optionalOverlayOffsetAttribute,
 } from '../../utils/kui-input-transform.util';
+import { KuiTypeahead } from '../../utils/kui-typeahead.util';
 import { KUI_FIELD_DROPDOWN, registerKuiFieldPart } from '../field/kui-field-host.token';
 import { KUI_OPTION_CONTEXT } from '../field/kui-option-context.token';
 
@@ -161,6 +162,7 @@ export class KuiDropdown implements OnDestroy {
   private _anchorEl: HTMLElement | null = null;
   private _outsideClickIgnoreEl: HTMLElement | null = null;
   private _focusReturnTarget: (() => HTMLElement | null) | null = null;
+  private readonly typeahead = new KuiTypeahead();
   private overlayRef: OverlayRef | null = null;
   private openSubs: { unsubscribe: () => void }[] = [];
 
@@ -374,9 +376,18 @@ export class KuiDropdown implements OnDestroy {
       return;
     }
 
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-
     const target = e.target as HTMLElement | null;
+    if (e.key !== 'Enter' && e.key !== ' ') {
+      // Letters typed in a search field inside the panel belong to that field.
+      if (target?.matches('.kui-listbox-option')) {
+        const options = (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
+          '.kui-listbox-option:not(.kui-listbox-option--disabled)',
+        );
+        this.typeahead.match(e, [...options])?.focus();
+      }
+      return;
+    }
+
     // The same rule as a click: a multiple Select keeps the panel open, whatever `closeOnSelect` says.
     if (
       (this.optionContext?.shouldCloseOnSelect?.() ?? this.effectiveCloseOnSelect()) &&

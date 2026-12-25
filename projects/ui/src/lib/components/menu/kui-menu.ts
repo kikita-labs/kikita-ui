@@ -28,6 +28,7 @@ import {
 } from '../../utils/kui-floating-panel.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import { optionalOverlayOffsetAttribute } from '../../utils/kui-input-transform.util';
+import { KuiTypeahead } from '../../utils/kui-typeahead.util';
 import type { KuiMenuAlign } from './kui-menu-align.type';
 import { KuiMenuItem } from './kui-menu-item';
 import type { KuiMenuPlacement } from './kui-menu-placement.type';
@@ -126,6 +127,7 @@ export class KuiMenu implements OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly viewportRuler = inject(ViewportRuler);
 
+  private readonly typeahead = new KuiTypeahead();
   private overlayRef: OverlayRef | null = null;
   private triggerEl: HTMLElement | null = null;
   private openSubs: { unsubscribe: () => void }[] = [];
@@ -213,6 +215,10 @@ export class KuiMenu implements OnDestroy {
         this.triggerEl?.focus();
         this.close(false);
         break;
+      default: {
+        const items = this.focusableItems().map((item) => item.getElement());
+        this.typeahead.match(event, items)?.focus();
+      }
     }
   }
 

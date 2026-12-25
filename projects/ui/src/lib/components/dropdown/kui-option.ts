@@ -93,6 +93,13 @@ export class KuiOption<T = unknown> {
         prev?.focus();
         break;
       }
+      case 'Home':
+      case 'End': {
+        e.preventDefault();
+        const opts = this.navigableOptions(panel);
+        opts[e.key === 'Home' ? 0 : opts.length - 1]?.focus();
+        break;
+      }
       case 'Enter':
       case ' ':
         e.preventDefault();

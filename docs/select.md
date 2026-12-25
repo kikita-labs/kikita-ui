@@ -211,6 +211,8 @@ and automatic error messages from the projected form field.
 | `Enter` / `Space` | Open dropdown, then select focused option.  |
 | `ArrowDown`       | Open dropdown and focus first option.       |
 | `ArrowUp`         | Open dropdown and focus last option.        |
+| `Home` / `End`    | Focus first or last option.                 |
+| Letters           | Focus next option that starts with them.    |
 | `Escape`          | Close dropdown.                             |
 | `Tab`             | Close dropdown through focused option flow. |
 

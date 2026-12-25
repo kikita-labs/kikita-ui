@@ -107,6 +107,18 @@ describe('KuiMenu', () => {
     expect(document.activeElement).toBe(firstItem);
   });
 
+  it('focuses the next enabled item that starts with a typed letter', () => {
+    const fixture = createFixture();
+    getTrigger(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    fixture.detectChanges();
+
+    const press = (key: string): void => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    };
+    press('d');
+    expect(document.activeElement?.textContent?.trim()).toBe('Delete');
+  });
+
   it('ArrowDown focuses the first enabled item after pointer opening', () => {
     const fixture = createFixture();
     const trigger = getTrigger(fixture);

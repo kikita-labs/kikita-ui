@@ -479,6 +479,22 @@ describe('KuiSelect', () => {
       expect(fixture.componentInstance.val()).toEqual(['b', 'c']);
     });
 
+    it('moves between options with Home, End and typed letters', () => {
+      clickSelectInput(createFixture(MultipleHost));
+      const options = [...document.querySelectorAll<HTMLElement>('.kui-listbox-option')];
+      const press = (key: string): void => {
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      };
+
+      options[0].focus();
+      press('End');
+      expect(document.activeElement).toBe(options[2]);
+      press('Home');
+      expect(document.activeElement).toBe(options[0]);
+      press('o');
+      expect(document.activeElement).toBe(options[1]);
+    });
+
     it('has no remove buttons while the select is read-only', () => {
       const fixture = createFixture(MultipleHost);
       fixture.componentInstance.locked.set(true);

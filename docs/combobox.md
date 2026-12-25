@@ -160,6 +160,7 @@ clears the selected value until the user selects a projected `kuiOption`.
 - `kui-dropdown` renders the popup listbox through Angular CDK overlay.
 - `kuiOption` provides `role="option"`, `aria-selected`, disabled state, click selection, and keyboard navigation.
 - Arrow keys open the dropdown and move focus to the first or last enabled option.
+- Between options, `ArrowDown`, `ArrowUp`, `Home` and `End` move focus.
 - Escape closes the dropdown.
 
 ## Provider Defaults
