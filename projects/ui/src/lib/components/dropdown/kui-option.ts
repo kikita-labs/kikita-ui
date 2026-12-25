@@ -29,14 +29,14 @@ import { KUI_OPTION_CONTEXT } from '../field/kui-option-context.token';
   },
 })
 /** Marks projected dropdown content as a selectable Kikita UI option. */
-export class KuiOption {
+export class KuiOption<T = unknown> {
   /** The value emitted and passed to the selection context when this option is chosen. */
-  readonly value = input.required<unknown>();
+  readonly value = input.required<T>();
   /** Prevents selection and applies disabled styling. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Emitted when the option is selected. Useful for standalone usage without a select context. */
-  readonly kuiOptionSelect = output<unknown>();
+  readonly kuiOptionSelect = output<T>();
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly ctx = inject(KUI_OPTION_CONTEXT, { optional: true });
@@ -91,6 +91,13 @@ export class KuiOption {
         const opts = this.navigableOptions(panel);
         const prev = opts[opts.indexOf(this.el.nativeElement) - 1];
         prev?.focus();
+        break;
+      }
+      case 'Home':
+      case 'End': {
+        e.preventDefault();
+        const opts = this.navigableOptions(panel);
+        opts[e.key === 'Home' ? 0 : opts.length - 1]?.focus();
         break;
       }
       case 'Enter':

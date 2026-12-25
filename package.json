@@ -9,8 +9,7 @@
     "build": "ng build ui",
     "build:playground": "ng build kikita-ui-playground",
     "build:all": "ng build ui && ng build kikita-ui-playground",
-    "publish": "npm run publish:ui",
-    "publish:ui": "npm run build && npm publish ./dist/ui --access public --@kikita-labs:registry=https://registry.npmjs.org/",
+    "publish:ui": "pnpm run build && npm publish ./dist/ui --access public --@kikita-labs:registry=https://registry.npmjs.org/",
     "watch": "ng build ui --watch --configuration development",
     "test": "ng test ui",
     "test:scripts": "vitest run scripts",
@@ -21,6 +20,7 @@
     "test:visual": "node scripts/visual-docker.mjs playground",
     "test:visual:update": "node scripts/visual-docker.mjs playground --update",
     "lint": "ng lint",
+    "lint:css": "stylelint \"projects/**/*.{css,scss}\"",
     "typecheck:e2e": "tsc -p tsconfig.tools.json",
     "audit:static": "node scripts/verify-static-audit.mjs",
     "audit:architecture": "node scripts/verify-architecture.mjs",
@@ -35,46 +35,43 @@
     "serve:ssr:kikita-ui-playground": "node dist/kikita-ui-playground/server/server.mjs"
   },
   "dependencies": {
-    "@angular/cdk": "22.0.0",
-    "@angular/common": "^22.0.0",
-    "@angular/compiler": "^22.0.0",
-    "@angular/core": "^22.0.0",
-    "@angular/forms": "^22.0.0",
-    "@angular/platform-browser": "^22.0.0",
-    "@angular/platform-server": "^22.0.0",
-    "@angular/router": "^22.0.0",
-    "@angular/ssr": "^22.0.7",
-    "@jsverse/transloco": "^8.4.0",
-    "express": "^5.1.0",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "@angular/cdk": "^22.3.5",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/platform-server": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@angular/ssr": "^22.3.2",
+    "@jsverse/transloco": "^8.4.1",
+    "express": "^5.3.0",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@angular-eslint/builder": "22.0.0",
-    "@angular/build": "^22.0.7",
-    "@angular/cli": "^22.0.7",
-    "@angular/compiler-cli": "^22.0.0",
-    "@angular/platform-server": "^22.0.7",
-    "@angular/ssr": "^22.0.7",
+    "@angular-eslint/builder": "22.9.0",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
     "@eslint/js": "^10.0.1",
-    "@kikita-labs/ui-mcp": "^1.1.17",
-    "@playwright/test": "^1.61.1",
-    "@types/express": "^5.0.1",
-    "@types/node": "^26.1.1",
-    "angular-eslint": "22.0.0",
-    "axe-core": "^4.12.1",
-    "eslint": "^10.3.0",
-    "eslint-plugin-simple-import-sort": "^13.0.0",
+    "@kikita-labs/ui-mcp": "^2.0.9",
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "angular-eslint": "22.9.0",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
     "husky": "^9.1.7",
-    "jsdom": "^28.0.0",
-    "lint-staged": "^17.0.8",
-    "ng-packagr": "^22.0.0",
-    "prettier": "^3.8.1",
-    "stylelint": "^17.15.0",
-    "stylelint-config-standard-scss": "^17.0.0",
-    "typescript": "~6.0.2",
-    "typescript-eslint": "8.60.1",
-    "vitest": "^4.0.8"
+    "jsdom": "^30.1.3",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*.ts": [
@@ -85,11 +82,11 @@
       "eslint --fix",
       "prettier --write"
     ],
-    "*.scss": [
+    "*.{css,scss}": [
       "stylelint --fix",
       "prettier --write"
     ],
-    "*.{mjs,json,md,css,yaml,yml}": [
+    "*.{mjs,json,md,yaml,yml}": [
       "prettier --write"
     ]
   }

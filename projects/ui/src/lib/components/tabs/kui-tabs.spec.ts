@@ -222,4 +222,73 @@ describe('KuiTabs', () => {
     expect(tabs[0].getAttribute('aria-selected')).toBe('false');
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
   });
+
+  it('keeps the first tab in the tab order while nothing is selected', () => {
+    const fixture = createFixture();
+    fixture.componentInstance.tab.set('');
+    fixture.detectChanges();
+    const tabs = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]'),
+    ];
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1]);
+
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, 0]);
+  });
+
+  it('skips a disabled tab with pointer and keyboard', () => {
+    @Component({
+      imports: [KuiTabs, KuiTab],
+      template: `<kui-tabs [(value)]="tab" [controlsPanels]="false">
+        <button kuiTab value="a">A</button>
+        <button kuiTab value="b" disabled>B</button>
+        <button kuiTab value="c">C</button>
+      </kui-tabs>`,
+    })
+    class DisabledTabHost {
+      readonly tab = signal('a');
+    }
+    const fixture = TestBed.createComponent(DisabledTabHost);
+    fixture.detectChanges();
+    const tabs = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button[kuiTab]')];
+
+    tabs[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(fixture.componentInstance.tab()).toBe('a');
+    expect((tabs[1] as HTMLButtonElement).disabled).toBe(true);
+
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(fixture.componentInstance.tab()).toBe('c');
+  });
+
+  it('gives every tab its own id whatever the script of its value', () => {
+    @Component({
+      imports: [KuiTabs, KuiTab, KuiTabPanel],
+      template: `
+        <kui-tabs [value]="values[0]">
+          @for (value of values; track value) {
+            <button kuiTab [value]="value">{{ value }}</button>
+          }
+          @for (value of values; track value) {
+            <div kuiTabPanel [value]="value">{{ value }}</div>
+          }
+        </kui-tabs>
+      `,
+    })
+    class ScriptsHost {
+      readonly values = ['\u041e\u0431', '\u041f\u0440', 'a b', 'a-b', '/a', ''];
+    }
+    const fixture = TestBed.createComponent(ScriptsHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const tabs = [...element.querySelectorAll('[kuiTab]')];
+
+    expect(new Set(tabs.map((tab) => tab.id)).size).toBe(6);
+    for (const tab of tabs) {
+      expect(tab.id).toMatch(/^\S+$/);
+      expect(
+        element.querySelector(`[id="${tab.getAttribute('aria-controls')}"]`)?.textContent,
+      ).toBe(tab.textContent);
+    }
+  });
 });

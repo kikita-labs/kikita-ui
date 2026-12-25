@@ -19,10 +19,11 @@ pane needs no special API since each splitter only ever measures its own contain
 import { KuiSplitter, KuiSplitterPane } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Usage
@@ -81,6 +82,7 @@ Only meaningful on the **first or last** pane in the row -- collapsing a middle 
 supported (matches the design spec's own scope cut; a middle pane's `collapsible` flag is silently
 ignored). A collapsible edge pane gets a small one-touch button on its adjacent gutter that toggles
 it between its `minSize` and its size before collapsing; `Enter` on that gutter does the same thing.
+The pane counts as collapsed whenever it is at its `minSize`, also after a drag, an arrow key or `Home`.
 
 ## Multiple panes
 
@@ -129,10 +131,11 @@ interactive); only the resize affordance is disabled.
 
 ### `kui-splitter`
 
-| Input         | Type                         | Default        | Description            |
-| ------------- | ---------------------------- | -------------- | ---------------------- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Pane layout direction. |
-| `disabled`    | `boolean`                    | `false`        | Disables every gutter. |
+| Input         | Type                           | Default        | Description                                                                                           |
+| ------------- | ------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------- |
+| `orientation` | `'horizontal' \| 'vertical'`   | `'horizontal'` | Pane layout direction.                                                                                |
+| `disabled`    | `boolean`                      | `false`        | Disables every gutter.                                                                                |
+| `messages`    | `Partial<KuiSplitterMessages>` | -              | Text overrides for this instance (`collapsePane`, `expandPane`). See [Internationalization](i18n.md). |
 
 | Output        | Payload             | Description                                                      |
 | ------------- | ------------------- | ---------------------------------------------------------------- |
@@ -158,18 +161,14 @@ Set `defaults.splitter` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    splitter: {
-      /* options below */
-    },
+    splitter: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    splitter: {
-      /* options below */
-    },
+    splitter: {/* options below */},
   }),
 ];
 ```

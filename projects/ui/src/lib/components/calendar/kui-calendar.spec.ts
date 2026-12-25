@@ -38,11 +38,16 @@ class CalendarProjectedFooterHost {
 
 @Component({
   imports: [KuiCalendar],
-  template: `<kui-calendar [value]="value()" [viewDate]="viewDate()" />`,
+  template: `<kui-calendar
+    [value]="value()"
+    [viewDate]="viewDate()"
+    [firstDayOfWeek]="firstDayOfWeek()"
+  />`,
 })
 class CalendarInitialValueHost {
   readonly value = signal<Date | null>(new Date(2026, 4, 14));
   readonly viewDate = signal(new Date(2026, 4, 1));
+  readonly firstDayOfWeek = signal<number | undefined>(undefined);
 }
 
 @Component({
@@ -259,5 +264,73 @@ describe('KuiCalendar', () => {
 
       expect(markedDays(dayClassFixture.nativeElement as HTMLElement)).toHaveLength(0);
     });
+  });
+
+  it('names the decade of the year view after its unmuted cells', () => {
+    const fixture = TestBed.createComponent(CalendarInitialValueHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const title = () => element.querySelector('.kui-calendar-title') as HTMLButtonElement;
+
+    title().click();
+    fixture.detectChanges();
+    title().click();
+    fixture.detectChanges();
+
+    const years = Array.from(
+      element.querySelectorAll('.kui-calendar-picker-cell:not(.kui-calendar-picker-cell--muted)'),
+      (cell) => cell.textContent?.trim(),
+    );
+    expect(title().textContent).toContain(`${years[0]}–${years.at(-1)}`);
+  });
+
+  it('shows the month of its value until another month is chosen', () => {
+    const fixture = TestBed.createComponent(CalendarHost);
+    fixture.componentInstance.value.set(new Date(2020, 4, 15));
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const title = () => element.querySelector('.kui-calendar-title')?.textContent;
+
+    expect(title()).toContain('May 2020');
+    expect(element.querySelector('.kui-calendar-day[tabindex="0"]')?.textContent?.trim()).toBe(
+      '15',
+    );
+
+    fixture.componentInstance.value.set(new Date(2021, 0, 2));
+    fixture.detectChanges();
+    expect(title()).toContain('January 2021');
+
+    (element.querySelectorAll('.kui-calendar-header button')[2] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    fixture.componentInstance.value.set(new Date(2020, 4, 15));
+    fixture.detectChanges();
+    expect(title()).toContain('February 2021');
+  });
+
+  it('announces the month shown by the navigation buttons', () => {
+    const fixture = TestBed.createComponent(CalendarInitialValueHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    (element.querySelectorAll('.kui-calendar-header button')[2] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(element.querySelector('[aria-live]')?.textContent).toBe('June 2026');
+  });
+
+  it('starts the week on firstDayOfWeek instead of the locale day', () => {
+    const fixture = TestBed.createComponent(CalendarInitialValueHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const headers = () =>
+      Array.from(element.querySelectorAll('.kui-calendar-weekday'), (item) => item.textContent);
+
+    expect(headers()[0]).toBe('Sun');
+    fixture.componentInstance.firstDayOfWeek.set(1);
+    fixture.detectChanges();
+
+    expect(headers()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    // 1 May 2026 is a Friday, so the fifth cell of a Monday week.
+    expect(element.querySelectorAll('.kui-calendar-day')[4].textContent?.trim()).toBe('1');
   });
 });

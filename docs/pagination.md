@@ -21,10 +21,11 @@ network-dependent, name-resolved `icon` input. Replace them with `defaults.pagin
 import { KuiPagination } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Usage
@@ -177,18 +178,14 @@ Set `defaults.pagination` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    pagination: {
-      /* options below */
-    },
+    pagination: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    pagination: {
-      /* options below */
-    },
+    pagination: {/* options below */},
   }),
 ];
 ```
@@ -218,6 +215,8 @@ Each option resolves as `local input > defaults.pagination.<option> > built-in d
   tab order -- it is never a button.
 - Range boundaries use the native `disabled` attribute on First/Prev (`currentPage === 1`) and
   Next/Last (`currentPage === totalPages`), which removes them from tab order, not just dims them.
+  When the pressed button itself is disabled this way, the focus moves to the current page button (to
+  the other arrow in `simple`).
 - The `variant="full"` summary is `aria-live="polite"`, announcing the changed range without
   interrupting the user.
 - Focus-visible is `Button`/`IconButton`'s own native focus ring -- nothing custom.

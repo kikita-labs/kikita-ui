@@ -30,21 +30,27 @@ import { KUI_TABS_CONTEXT } from './kui-tabs-context.token';
     '[attr.id]': 'tabId()',
     '[attr.aria-controls]': 'panelId()',
     '[attr.aria-selected]': 'isSelected()',
-    '[attr.tabindex]': 'isSelected() ? 0 : -1',
+    '[attr.tabindex]': 'isTabStop() ? 0 : -1',
     '[attr.data-kui-selected]': 'isSelected() ? "" : null',
+    '[attr.disabled]': 'disabled() ? "" : null',
     '(click)': 'select()',
   },
 })
 export class KuiTab {
   /** Value that identifies this tab. Must match the corresponding kuiTabPanel value. */
   readonly value = input<string>('');
+  /**
+   * Makes the tab unavailable: it takes no click and no focus, and the arrow keys skip it. A selected
+   * tab that becomes disabled keeps its panel.
+   */
+  readonly disabled = input(false, { transform: booleanAttribute });
   /** Shows a small danger dot next to the label without affecting selected state. */
   readonly hasError = input(false, { transform: booleanAttribute });
   /** Screen-reader text announced alongside the error dot. Defaults to the `tabs.errorIndicator` message. */
   readonly errorLabel = input<string | undefined>();
 
   private readonly context = inject(KUI_TABS_CONTEXT);
-  private readonly t = injectKuiMessages('tabs');
+  private readonly t = injectKuiMessages('tabs', () => this.context.messages());
   readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly renderer = inject(Renderer2);
 
@@ -52,6 +58,10 @@ export class KuiTab {
   private errorSrEl: HTMLElement | null = null;
 
   protected readonly isSelected = computed(() => this.context.value() === this.value());
+  /** The selected tab, or the first one while nothing is selected. */
+  protected readonly isTabStop = computed(
+    () => this.context.tabStop() === this.elementRef.nativeElement,
+  );
   protected readonly tabId = computed(() => this.context.tabId(this.value()));
   protected readonly panelId = computed(() =>
     this.context.controlsPanels() ? this.context.panelId(this.value()) : null,
@@ -68,7 +78,13 @@ export class KuiTab {
   }
 
   /** @internal */
+  isDisabled(): boolean {
+    return this.disabled();
+  }
+
+  /** @internal */
   select(): void {
+    if (this.disabled()) return;
     this.context.select(this.value());
   }
 

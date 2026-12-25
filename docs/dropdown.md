@@ -28,7 +28,7 @@ panel when the field is clicked. This is the normal pattern for `input[kuiSelect
   <input kuiSelect [(value)]="fruit" placeholder="Pick..." />
   <kui-dropdown>
     @for (option of options; track option) {
-    <div [kuiOption]="option">{{ option }}</div>
+    <div kuiOption [value]="option">{{ option }}</div>
     }
   </kui-dropdown>
 </kui-field>
@@ -128,9 +128,9 @@ The panel also closes itself if the anchor (trigger) scrolls out of the viewport
 | `kuiOption` | `unknown` | The value this option represents.   |
 | `disabled`  | `boolean` | Disables click and keyboard select. |
 
-| Output            | Description                          |
-| ----------------- | ------------------------------------ |
-| `kuiOptionSelect` | Emits the option value on selection. |
+| Output            | Description                                                      |
+| ----------------- | ---------------------------------------------------------------- |
+| `kuiOptionSelect` | Emits the option value on selection, typed as the bound `value`. |
 
 `kuiOption` renders `role="option"`, roving focus targets, selected/disabled
 state classes, and Enter/Space selection. Selection state comes from
@@ -145,18 +145,14 @@ Set `defaults.dropdown` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    dropdown: {
-      /* options below */
-    },
+    dropdown: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    dropdown: {
-      /* options below */
-    },
+    dropdown: {/* options below */},
   }),
 ];
 ```
@@ -177,7 +173,7 @@ Each option resolves as `local input > defaults.dropdown.<option> > built-in def
   `aria-controls`, and `aria-describedby` through their own directive.
 - Options use `role="option"` inside the dropdown `role="listbox"` panel.
 - Escape closes the panel. Enter/Space selects an option and, by default, closes
-  it. Tab closes without stealing focus back from the next tabbable element.
+  it. Tab closes a listbox panel and moves on to the element next to the trigger.
 
 ## CSS Tokens
 

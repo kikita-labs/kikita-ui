@@ -9,7 +9,6 @@ import {
   computed,
   contentChildren,
   DestroyRef,
-  ElementRef,
   inject,
   input,
   signal,
@@ -20,6 +19,7 @@ import {
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import {
   clampPanelToAvailableSpace,
   createFloatingPositionStrategy,
@@ -28,6 +28,7 @@ import {
 } from '../../utils/kui-floating-panel.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import { optionalOverlayOffsetAttribute } from '../../utils/kui-input-transform.util';
+import { KuiTypeahead } from '../../utils/kui-typeahead.util';
 import type { KuiMenuAlign } from './kui-menu-align.type';
 import { KuiMenuItem } from './kui-menu-item';
 import type { KuiMenuPlacement } from './kui-menu-placement.type';
@@ -126,12 +127,18 @@ export class KuiMenu implements OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly viewportRuler = inject(ViewportRuler);
 
+  private readonly typeahead = new KuiTypeahead();
   private overlayRef: OverlayRef | null = null;
   private triggerEl: HTMLElement | null = null;
   private openSubs: { unsubscribe: () => void }[] = [];
   private restoreFocusOnClose = true;
 
   constructor() {
+    finishKuiExit({
+      isClosing: this.isClosing,
+      element: () => this.overlayRef?.overlayElement.querySelector<HTMLElement>('.kui-menu'),
+      finish: () => this.finishClose(),
+    });
     this.destroyRef.onDestroy(() => this.cleanup());
   }
 
@@ -171,9 +178,7 @@ export class KuiMenu implements OnDestroy {
     this.restoreFocusOnClose = restoreFocus;
     this.isClosing.set(true);
 
-    if (!this.overlayRef || this.prefersReducedMotion()) {
-      this.finishClose();
-    }
+    if (this.prefersReducedMotion()) this.finishClose();
   }
 
   protected onPanelClick(event: MouseEvent): void {
@@ -205,14 +210,15 @@ export class KuiMenu implements OnDestroy {
         this.close();
         break;
       case 'Tab':
+        // The menu renders at the end of the document. Starting from the trigger, the browser's own
+        // Tab lands on the element next to it instead of leaving the page.
+        this.triggerEl?.focus();
         this.close(false);
         break;
-    }
-  }
-
-  protected onAnimationEnd(event: AnimationEvent): void {
-    if (this.isClosing() && event.animationName === 'kui-menu-out') {
-      this.finishClose();
+      default: {
+        const items = this.focusableItems().map((item) => item.getElement());
+        this.typeahead.match(event, items)?.focus();
+      }
     }
   }
 

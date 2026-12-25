@@ -177,7 +177,7 @@
   }
 
   /* Reserve room in the header so a long title doesn't run under the close button. */
-  .kui-dialog:has(> .kui-dialog-close) > .kui-dialog-header {
+  .kui-dialog:has(.kui-dialog-close) .kui-dialog-header {
     padding-right: calc(
       var(--kui-dialog-padding-x, var(--kui-space-6)) + var(--kui-dialog-close-size) +
         var(--kui-space-2)

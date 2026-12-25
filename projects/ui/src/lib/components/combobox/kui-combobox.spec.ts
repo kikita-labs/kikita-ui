@@ -62,7 +62,7 @@ class TestComboboxHost {
 @Component({
   template: `
     <kui-field label="Free">
-      <input kuiCombobox mode="free" [(value)]="value" [(query)]="query" />
+      <input kuiCombobox mode="free" clearable [(value)]="value" [(query)]="query" />
       <kui-dropdown>
         <button kuiOption value="Alpha">Alpha</button>
       </kui-dropdown>
@@ -191,6 +191,19 @@ describe('KuiCombobox', () => {
     expect(document.querySelector('.kui-dropdown')).toBeNull();
   });
 
+  it('leaves Space and Enter to the browser while the list is closed', () => {
+    const input = host.querySelector('input') as HTMLInputElement;
+
+    for (const key of [' ', 'Enter']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      input.dispatchEvent(event);
+      fixture.detectChanges();
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(input.getAttribute('aria-expanded')).toBe('false');
+    }
+  });
+
   it('clears value and query through the suffix action', () => {
     fixture.componentInstance.value.set(fixture.componentInstance.options[0]);
     fixture.detectChanges();
@@ -242,6 +255,14 @@ describe('KuiCombobox', () => {
     freeFixture.detectChanges();
 
     expect(freeFixture.componentInstance.value()).toBe('Custom');
+    expect(freeFixture.nativeElement.querySelector('.kui-combobox-clear')).not.toBeNull();
+
+    // Erasing the text leaves an empty string, which is nothing to clear.
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    freeFixture.detectChanges();
+    expect(freeFixture.componentInstance.value()).toBe('');
+    expect(freeFixture.nativeElement.querySelector('.kui-combobox-clear')).toBeNull();
   });
 
   it('does not clear or open when disabled', async () => {
@@ -318,5 +339,37 @@ describe('KuiCombobox', () => {
     expect(input.getAttribute('aria-invalid')).toBeNull();
     expect(field.hasAttribute('data-kui-invalid')).toBe(false);
     expect(field.querySelector('.kui-field__error')).toBeNull();
+  });
+
+  it('finds object values loaded separately with compareWith', () => {
+    @Component({
+      imports: [KuiField, KuiDropdown, KuiOption, KuiCombobox],
+      template: `
+        <kui-field label="User">
+          <input kuiCombobox [(value)]="value" [kuiLabelFn]="label" [compareWith]="sameId" />
+          <kui-dropdown>
+            <button kuiOption [value]="{ id: 1, name: 'Ann' }">Ann</button>
+            <button kuiOption [value]="{ id: 2, name: 'Bob' }">Bob</button>
+          </kui-dropdown>
+        </kui-field>
+      `,
+    })
+    class CompareHost {
+      readonly value = signal<{ id: number; name: string } | null>({ id: 2, name: 'Bob' });
+      readonly label = (item: { name: string }): string => item.name;
+      readonly sameId = (a: { id: number }, b: { id: number }): boolean => a.id === b.id;
+    }
+    const compareFixture = TestBed.createComponent(CompareHost);
+    compareFixture.detectChanges();
+    const input = (compareFixture.nativeElement as HTMLElement).querySelector('input')!;
+    input.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    input.click();
+    compareFixture.detectChanges();
+
+    const options = [...document.querySelectorAll<HTMLElement>('.kui-listbox-option')].slice(-2);
+    expect(options.map((option) => option.getAttribute('aria-selected'))).toEqual([
+      'false',
+      'true',
+    ]);
   });
 });

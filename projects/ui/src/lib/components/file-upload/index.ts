@@ -1,3 +1,4 @@
+export type { KuiFileRejection } from './kui-file-rejection.interface';
 export type { KuiFileUploadMode, KuiFileUploadVariant } from './kui-file-upload';
 export { KuiFileUpload } from './kui-file-upload';
 export * from './kui-file-upload-options.interface';

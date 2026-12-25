@@ -26,7 +26,7 @@ export interface KuiLucideResolverOptions {
 
 /**
  * Creates a resolver that fetches Lucide icon SVGs by name and caches them in memory, shared by every
- * `kui-icon` that asks for the same name.
+ * `kui-icon` that asks for the same name. A failed request is not cached.
  *
  * The fetched text is never inserted as markup: it is converted to {@link KuiIconGlyph} data with an
  * element and attribute allowlist, so a compromised or replaced file cannot inject script or
@@ -43,10 +43,15 @@ export function createKuiLucideResolver(options: KuiLucideResolverOptions = {}):
     try {
       const response = await fetch(`${baseUrl}/${name}.svg`);
 
-      return response.ok ? parseKuiSvgToGlyph(await response.text()) : undefined;
+      if (response.ok) return parseKuiSvgToGlyph(await response.text());
+      if (response.status === 404) return undefined;
     } catch {
-      return undefined;
+      // Handled like an unexpected status below.
     }
+
+    // The request failed, which says nothing about the icon: the next one asks again.
+    cache.delete(name);
+    return undefined;
   }
 
   return (name) => {

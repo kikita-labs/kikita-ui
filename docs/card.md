@@ -40,18 +40,14 @@ Set `defaults.card` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    card: {
-      /* options below */
-    },
+    card: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    card: {
-      /* options below */
-    },
+    card: {/* options below */},
   }),
 ];
 ```

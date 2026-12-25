@@ -9,17 +9,17 @@ import {
   input,
   numberAttribute,
   PLATFORM_ID,
-  signal,
 } from '@angular/core';
 
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { replaceKuiIdTokens } from '../../utils/kui-authored-attribute.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import type { KuiTooltipPlacement } from './kui-tooltip-placement.type';
 import { KuiTooltipPresenter } from './kui-tooltip-presenter';
 import type { KuiTooltipTrigger } from './kui-tooltip-trigger.type';
 import { KuiTooltipTriggerType } from './kui-tooltip-trigger.type';
 
-function optionalTooltipOffset(value: unknown): number | undefined {
+function optionalTooltipNumber(value: unknown): number | undefined {
   const parsed = numberAttribute(value, Number.NaN);
 
   return Number.isFinite(parsed) ? parsed : undefined;
@@ -40,7 +40,6 @@ function optionalTooltipOffset(value: unknown): number | undefined {
 @Directive({
   selector: '[kuiTooltip]',
   host: {
-    '[attr.aria-describedby]': 'describedBy()',
     '(pointerdown)': 'rememberPointer($event)',
     '(pointercancel)': 'forgetPointer()',
     '(pointerenter)': 'showOnPointerEnter($event)',
@@ -59,7 +58,15 @@ export class KuiTooltip implements OnDestroy {
 
   /** Gap in px between the trigger and the tooltip. Defaults to `defaults.tooltip.offset`, then `6`. */
   readonly offset = input<number | undefined, unknown>(undefined, {
-    transform: optionalTooltipOffset,
+    transform: optionalTooltipNumber,
+  });
+
+  /**
+   * Time in ms the pointer rests on the trigger before the tooltip shows. Keyboard focus and a tap
+   * show it at once. Defaults to `defaults.tooltip.showDelay`, then `0`.
+   */
+  readonly showDelay = input<number | undefined, unknown>(undefined, {
+    transform: optionalTooltipNumber,
   });
 
   /**
@@ -75,13 +82,12 @@ export class KuiTooltip implements OnDestroy {
   private readonly tooltipDefaults = inject(KuiDefaults).get('tooltip');
 
   protected readonly tooltipId = kuiNextId('kui-tooltip', 1);
-  private readonly visibleTooltipId = signal<string | null>(null);
-  protected readonly describedBy = computed(() => this.visibleTooltipId());
   protected readonly effectiveTrigger = computed(
     () => this.triggerType() ?? this.tooltipDefaults()?.triggerType ?? KuiTooltipTriggerType.Auto,
   );
   private presenter: KuiTooltipPresenter | null = null;
   private pointerType: string | null = null;
+  private showTimer: ReturnType<typeof setTimeout> | null = null;
   private tapDismissalCleanup: (() => void) | null = null;
 
   /** @internal */
@@ -100,13 +106,14 @@ export class KuiTooltip implements OnDestroy {
 
     const trigger = this.effectiveTrigger();
     if (trigger === KuiTooltipTriggerType.Auto || trigger === KuiTooltipTriggerType.Hover) {
-      this.show();
+      this.showAfterDelay();
     }
   }
 
   /** @internal */
   protected hideOnPointerLeave(event: PointerEvent): void {
     if (!this.isMousePointer(event.pointerType)) return;
+    this.cancelShow();
 
     const trigger = this.effectiveTrigger();
     if (trigger === KuiTooltipTriggerType.Auto || trigger === KuiTooltipTriggerType.Hover) {
@@ -139,6 +146,7 @@ export class KuiTooltip implements OnDestroy {
 
   /** @internal */
   protected show(): void {
+    this.cancelShow();
     const text = this.kuiTooltip().trim();
     if (
       !text ||
@@ -160,6 +168,23 @@ export class KuiTooltip implements OnDestroy {
     if (this.isTouchPointer(this.pointerType)) return;
     if (!this.el.nativeElement.matches(':focus-visible')) return;
     this.show();
+  }
+
+  private showAfterDelay(): void {
+    const delay = this.showDelay() ?? this.tooltipDefaults()?.showDelay ?? 0;
+    // Coming back from the tooltip itself must not let its scheduled close win over the delay.
+    if (delay <= 0 || this.presenter?.isOpen) {
+      this.show();
+      return;
+    }
+
+    this.cancelShow();
+    this.showTimer = setTimeout(() => this.show(), delay);
+  }
+
+  private cancelShow(): void {
+    if (this.showTimer !== null) clearTimeout(this.showTimer);
+    this.showTimer = null;
   }
 
   private toggleFromTap(): void {
@@ -188,7 +213,7 @@ export class KuiTooltip implements OnDestroy {
     }
 
     presenter.show(this.el.nativeElement, text, this.tooltipId);
-    if (presenter.isOpen) this.visibleTooltipId.set(this.tooltipId);
+    if (presenter.isOpen) this.setDescribed(true);
   }
 
   /** Update text of an already-visible tooltip. */
@@ -198,10 +223,20 @@ export class KuiTooltip implements OnDestroy {
 
   /** @internal */
   protected hide(): void {
+    this.cancelShow();
     this.stopTapDismissal();
     if (!this.presenter?.isOpen) return;
-    this.visibleTooltipId.set(null);
+    this.setDescribed(false);
     this.presenter.hide();
+  }
+
+  /**
+   * Adds or removes only the id of this tooltip: a host binding would drop the ids the template or
+   * another directive on the same element, such as `kuiInput`, put into `aria-describedby`.
+   */
+  private setDescribed(described: boolean): void {
+    const own = [this.tooltipId];
+    replaceKuiIdTokens(this.el.nativeElement, 'aria-describedby', own, described ? own : []);
   }
 
   private ensurePresenter(): KuiTooltipPresenter {
@@ -213,7 +248,7 @@ export class KuiTooltip implements OnDestroy {
       touchEnabled: () =>
         this.effectiveTrigger() === KuiTooltipTriggerType.Auto ||
         this.effectiveTrigger() === KuiTooltipTriggerType.Click,
-      onHide: () => this.visibleTooltipId.set(null),
+      onHide: () => this.setDescribed(false),
     });
 
     return this.presenter;

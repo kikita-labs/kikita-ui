@@ -9,7 +9,6 @@ import {
   input,
   model,
   output,
-  signal,
   untracked,
   ViewContainerRef,
 } from '@angular/core';
@@ -18,6 +17,7 @@ import type {
   ValidationError,
   WithOptionalFieldTree,
 } from '@angular/forms/signals';
+import { transformedValue } from '@angular/forms/signals';
 
 import { sameNullableDate } from '../../foundation/date/kui-date-equality.util';
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
@@ -29,6 +29,8 @@ import {
   optionalBooleanAttribute,
   optionalPositiveIntegerAttribute,
 } from '../../utils/kui-input-transform.util';
+import { pushKuiModel, syncKuiModels } from '../../utils/kui-sync-model.util';
+import { createKuiFieldDropdown } from '../field/kui-field-dropdown.util';
 import { KUI_FIELD } from '../field/kui-field-host.token';
 import {
   autoMaskTimeInputText,
@@ -152,7 +154,7 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
   readonly errors = input<readonly WithOptionalFieldTree<ValidationError>[]>([]);
   /** Whether the control has been touched. Set by `[formField]`. */
   readonly touched = input(false, { transform: booleanAttribute });
-  /** Emitted when the popover closes; marks the control as touched in the form system. */
+  /** Emitted when the popover closes or focus leaves the control; marks the control as touched in the form system. */
   readonly touch = output<void>();
   /** Explicit id override. If omitted inside `kui-field`, the field id is used. */
   readonly id = input<string | undefined>();
@@ -169,7 +171,6 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
   private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef);
   private readonly vcr = inject(ViewContainerRef);
   private readonly field = inject(KUI_FIELD, { optional: true });
-  private readonly fieldDefaults = inject(KuiDefaults).get('field');
   private readonly timePickerDefaults = inject(KuiDefaults).get('timePicker');
 
   private readonly i18n = inject(KuiI18n);
@@ -195,15 +196,52 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
     () => this.showSeconds() ?? this.timePickerDefaults()?.showSeconds ?? false,
   );
   private readonly affixRef: ComponentRef<KuiTimePickerInputAffix>;
-  private wasOpen = false;
-  private pointerStartedOnInput = false;
-  private readonly rawText = signal('');
-  private readonly parseFailed = signal(false);
+  /** The typed text, kept in step with `value`. See `KuiDatePicker.rawText`. */
+  private readonly rawText = transformedValue<Date | null, string>(this.value, {
+    parse: (text) => {
+      if (!text.trim()) return { value: null };
+      const parsed = parseDisplayTime(
+        text,
+        this.effectiveFormat(),
+        this.effectiveShowSeconds(),
+        this.value() ?? new Date(),
+        this.layout(),
+        this.effectiveHourStep(),
+        this.effectiveMinuteStep(),
+        this.effectiveSecondStep(),
+      );
 
-  protected readonly dropdownOpen = computed(() => this.field?.getDropdown()?.isOpen() ?? false);
-  protected readonly dropdownPanelId = computed(() =>
-    this.dropdownOpen() ? (this.field?.getDropdown()?.getPanelId() ?? null) : null,
-  );
+      return parsed ? { value: parsed } : { error: { kind: 'kuiTime' } };
+    },
+    format: (value) =>
+      value
+        ? formatDisplayTime(
+            value,
+            this.effectiveFormat(),
+            this.effectiveShowSeconds(),
+            this.layout(),
+          )
+        : '',
+  });
+  private readonly parseFailed = computed(() => this.rawText.parseErrors().length > 0);
+
+  private readonly dropdown = createKuiFieldDropdown({
+    field: this.field,
+    disabled: this.disabled,
+    readonly: this.readonly,
+    clearable: this.clearable,
+    keyClearable: () => this.timePickerDefaults()?.clearable,
+    clearableFallback: true,
+    hasValue: () => this.hasValue(),
+    touch: () => this.touch.emit(),
+  });
+
+  protected readonly dropdownOpen = this.dropdown.isOpen;
+  protected readonly dropdownPanelId = this.dropdown.panelId;
+  protected readonly effectiveClearable = this.dropdown.clearable;
+  protected readonly showClear = this.dropdown.showClear;
+  protected readonly handleClick = this.dropdown.onClick;
+  protected readonly handlePointerdown = this.dropdown.onPointerdown;
   private readonly wiring = createKuiFieldWiring({
     field: this.field,
     id: this.id,
@@ -214,17 +252,6 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
   protected readonly describedBy = this.wiring.describedBy;
   protected readonly ariaRequired = this.wiring.ariaRequired;
   protected readonly hasValue = computed(() => this.value() != null || this.rawText().length > 0);
-  protected readonly effectiveClearable = computed(() => {
-    const own = this.clearable();
-    if (own !== undefined) return own;
-    if (this.timePickerDefaults()?.clearable !== undefined)
-      return this.timePickerDefaults()!.clearable!;
-    if (this.fieldDefaults()?.clearable !== undefined) return this.fieldDefaults()!.clearable!;
-    return true;
-  });
-  protected readonly showClear = computed(
-    () => this.effectiveClearable() && this.hasValue() && !this.disabled() && !this.readonly(),
-  );
   /** Max typed length for the current `format`/`showSeconds` (e.g. `hh:mm:ss AM` = 11). */
   protected readonly effectiveMaxLength = computed(() =>
     maxTimeInputLength(this.effectiveFormat(), this.effectiveShowSeconds(), this.layout()),
@@ -297,7 +324,9 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
 
     effect(() => {
       const value = this.value();
-      this.parseFailed.set(false);
+      // Text typed since the value changed is newer than the value and must stay.
+      if (untracked(this.parseFailed)) return;
+
       this.writeNativeValue(
         value
           ? formatDisplayTime(
@@ -310,133 +339,28 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
       );
     });
 
-    effect(() => {
-      this.field?.setSelectDisabled(this.disabled() || this.readonly());
-    });
+    // Auto-wire a paired `kui-time-picker-panel` found as a sibling inside the same `kui-field`. Only
+    // the value flows both ways: the panel never changes the other settings on its own.
+    const panel = () => this.field?.getTimePickerPanel();
 
-    effect(() => {
-      const dropdown = this.field?.getDropdown();
-      if (!dropdown) return;
-      const isOpen = dropdown.isOpen();
-
-      if (this.wasOpen && !isOpen) {
-        this.touch.emit();
-      }
-
-      this.wasOpen = isOpen;
-    });
-
-    // Auto-wire a paired `kui-time-picker-panel` found as a sibling inside the same `kui-field`
-    // -- same push/pull pattern `input[kuiDatePicker]` uses for `kui-calendar` (see there for why
-    // each effect only tracks its own driving side).
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const value = this.value();
-      if (!sameNullableDate(untracked(panel.value), value)) {
-        panel.value.set(value);
-      }
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const panelValue = panel.value();
-      if (!sameNullableDate(panelValue, untracked(this.value))) {
-        this.value.set(panelValue);
-      }
-    });
-
-    // `format`/`minuteStep`/`secondStep`/`showSeconds` only flow one way (this directive is the
-    // source of truth; the panel never changes them on its own), so push-only.
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const format = this.effectiveFormat();
-      if (untracked(panel.format) !== format) panel.format.set(format);
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const hourStep = this.effectiveHourStep();
-      if (untracked(panel.hourStep) !== hourStep) panel.hourStep.set(hourStep);
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const minuteStep = this.effectiveMinuteStep();
-      if (untracked(panel.minuteStep) !== minuteStep) panel.minuteStep.set(minuteStep);
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const secondStep = this.effectiveSecondStep();
-      if (untracked(panel.secondStep) !== secondStep) panel.secondStep.set(secondStep);
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const showSeconds = this.effectiveShowSeconds();
-      if (untracked(panel.showSeconds) !== showSeconds) panel.showSeconds.set(showSeconds);
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const min = this.minTime();
-      if (untracked(panel.minTime)?.getTime() !== min?.getTime()) panel.minTime.set(min);
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const max = this.maxTime();
-      if (untracked(panel.maxTime)?.getTime() !== max?.getTime()) panel.maxTime.set(max);
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const fn = this.disabledHours();
-      if (untracked(panel.disabledHours) !== fn) panel.disabledHours.set(fn);
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const fn = this.disabledMinutes();
-      if (untracked(panel.disabledMinutes) !== fn) panel.disabledMinutes.set(fn);
-    });
-
-    effect(() => {
-      const panel = this.field?.getTimePickerPanel();
-      if (!panel) return;
-      const fn = this.disabledSeconds();
-      if (untracked(panel.disabledSeconds) !== fn) panel.disabledSeconds.set(fn);
-    });
+    syncKuiModels({ own: this.value, part: () => panel()?.value, equal: sameNullableDate });
+    pushKuiModel({ own: this.effectiveFormat, part: () => panel()?.format });
+    pushKuiModel({ own: this.effectiveHourStep, part: () => panel()?.hourStep });
+    pushKuiModel({ own: this.effectiveMinuteStep, part: () => panel()?.minuteStep });
+    pushKuiModel({ own: this.effectiveSecondStep, part: () => panel()?.secondStep });
+    pushKuiModel({ own: this.effectiveShowSeconds, part: () => panel()?.showSeconds });
+    pushKuiModel({ own: this.minTime, part: () => panel()?.minTime, equal: sameNullableDate });
+    pushKuiModel({ own: this.maxTime, part: () => panel()?.maxTime, equal: sameNullableDate });
+    pushKuiModel({ own: this.disabledHours, part: () => panel()?.disabledHours });
+    pushKuiModel({ own: this.disabledMinutes, part: () => panel()?.disabledMinutes });
+    pushKuiModel({ own: this.disabledSeconds, part: () => panel()?.disabledSeconds });
 
     this.affixRef.instance.cleared.subscribe(() => this.clear());
-    this.affixRef.instance.toggled.subscribe(() => this.toggleDropdown());
-  }
-
-  protected handleClick(event: MouseEvent): void {
-    event.stopPropagation();
-    if (this.disabled() || this.readonly()) return;
-    if (!this.pointerStartedOnInput) return;
-    this.pointerStartedOnInput = false;
-    this.toggleDropdown();
-  }
-
-  protected handlePointerdown(): void {
-    this.pointerStartedOnInput = true;
+    this.affixRef.instance.toggled.subscribe(() => this.dropdown.toggle());
   }
 
   protected handleInput(event: Event): void {
-    if (this.disabled() || this.readonly()) return;
+    if (this.dropdown.locked()) return;
 
     const target = event.target as HTMLInputElement;
     // Auto-inserts `:` as digits are typed (and strips anything that could never be part of a
@@ -451,84 +375,41 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
     if (target.value !== text) target.value = text;
 
     this.rawText.set(text);
-    const parsed = parseDisplayTime(
-      text,
-      this.effectiveFormat(),
-      this.effectiveShowSeconds(),
-      this.value() ?? new Date(),
-      this.layout(),
-      this.effectiveHourStep(),
-      this.effectiveMinuteStep(),
-      this.effectiveSecondStep(),
-    );
-
-    if (parsed) {
-      this.parseFailed.set(false);
-      this.value.set(parsed);
-    } else {
-      this.parseFailed.set(text.length > 0);
-    }
-
-    this.openDropdown();
+    this.dropdown.open();
   }
 
   protected handleKeydown(event: KeyboardEvent): void {
-    if (this.disabled() || this.readonly()) return;
+    if (this.dropdown.locked()) return;
 
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
         if (this.dropdownOpen()) {
-          this.focusFirstColumn();
+          // ArrowDown has no caret meaning, so it hands over to the first column of the open panel.
+          this.dropdown.focusInPanel('.kui-timepicker-col');
         } else {
-          this.openDropdown();
+          this.dropdown.open();
         }
         break;
       case 'Enter':
         event.preventDefault();
-        this.dropdownOpen() ? this.field?.getDropdown()?.close() : this.openDropdown();
+        this.dropdownOpen() ? this.dropdown.close() : this.dropdown.open();
         break;
       case 'Escape':
-        this.field?.getDropdown()?.close();
+        this.dropdown.close();
         break;
       case 'Tab':
-        this.field?.getDropdown()?.close();
+        this.dropdown.close();
         break;
     }
   }
 
   private clear(): void {
-    if (this.disabled() || this.readonly()) return;
+    if (this.dropdown.locked()) return;
     this.rawText.set('');
-    this.parseFailed.set(false);
-    this.value.set(null);
     this.writeNativeValue('');
-    this.field?.getDropdown()?.close();
+    this.dropdown.close();
     this.el.nativeElement.focus();
-  }
-
-  private toggleDropdown(): void {
-    if (this.disabled() || this.readonly()) return;
-    this.el.nativeElement.focus();
-    this.field?.getDropdown()?.toggle();
-  }
-
-  protected openDropdown(): void {
-    if (this.disabled() || this.readonly()) return;
-    this.field?.getDropdown()?.open();
-  }
-
-  /**
-   * Moves DOM focus from the text input into the open panel's first unit column, so a second
-   * ArrowDown starts column navigation instead of doing nothing -- same rationale as
-   * `KuiDatePicker.focusCalendarGrid`.
-   */
-  private focusFirstColumn(): void {
-    this.field
-      ?.getDropdown()
-      ?.getPanel()
-      ?.querySelector<HTMLElement>('.kui-timepicker-col')
-      ?.focus();
   }
 
   private writeNativeValue(value: string): void {
@@ -538,7 +419,6 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
   }
 
   ngOnDestroy(): void {
-    this.field?.setSelectDisabled(false);
     this.affixRef.destroy();
   }
 }

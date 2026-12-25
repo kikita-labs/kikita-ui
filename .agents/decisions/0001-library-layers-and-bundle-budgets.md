@@ -59,7 +59,7 @@ Causes found in the source:
 8. **Templates** longer than 3 lines live in an external `.html` file beside the component.
 9. **CSS source lives beside its component; delivery stays one ordered `kikita-ui.css`** inside
    `@layer kui.components`, usable without Angular. `kikita-ui.css` imports
-   `../lib/<path>/kui-<name>.css`; `ng-package.json` mirrors `lib/**/*.css` into `dist/ui/lib/` so the
+   `../lib/<path>/kui-<name>.css`; `angular.json` mirrors `lib/**/*.css` into `dist/ui/lib/` so the
    same relative paths resolve in the repository and in the package. Per-component CSS delivery is
    not built: twelve stylesheets depend on other components' classes, and lazily injected styles would
    make the cascade order inside a layer depend on first use.
@@ -123,6 +123,13 @@ chunks, one export imported alone):
 
 The misses come from the shared icon renderer, the i18n service with its English pack and the runtime
 theme generator, which decisions 12 to 14 above explain.
+
+Measured again for 2.2 (2026-12-25), by source file: of the 24 kB of `kui-button`, the icon renderer is
+9 kB, the i18n service with its English pack 10 kB and the button itself 3 kB; `kui-pagination` adds
+Select, Dropdown, Field and Chip (about 28 kB) to the same base; `provideKikitaUi` is half theme
+generator. The decisions stand. What could go was about 1 kB that every export carried for no reason:
+selector lists joined at module level and the chart patterns. The audit rule of decision 15 now catches
+those too.
 
 ## Alternatives rejected
 

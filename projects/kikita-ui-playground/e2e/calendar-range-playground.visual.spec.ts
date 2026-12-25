@@ -78,7 +78,7 @@ test('server renders the Calendar Range route and hydrates its fixed catalogue',
   const russian = await (await page.request.get('/i18n/calendar-range/ru.json')).json();
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
   await expect(page.getByRole('heading', { level: 1, name: russian.title })).toBeVisible();
 });
@@ -272,7 +272,7 @@ test('drills from days to months and decade years and back @visual', async ({ pa
   });
 
   await example.getByRole('button', { name: '2026', exact: true }).click();
-  await expect(example.getByText('2021–2032', { exact: true })).toBeVisible();
+  await expect(example.getByText('2021–2030', { exact: true })).toBeVisible();
   await expect(example.getByRole('button', { name: 'Previous decade', exact: true })).toBeVisible();
   await page.mouse.move(0, 0);
   await expect(example).toHaveScreenshot('calendar-range-years-view.png', {
@@ -280,7 +280,7 @@ test('drills from days to months and decade years and back @visual', async ({ pa
   });
 
   await example.getByRole('button', { name: 'Next decade', exact: true }).click();
-  await expect(example.getByText('2031–2042', { exact: true })).toBeVisible();
+  await expect(example.locator('.kui-calendar-title')).toHaveText('2031–2040');
   await example.getByRole('button', { name: 'Previous decade', exact: true }).click();
 
   await example.getByRole('button', { name: '2026', exact: true }).click();
@@ -434,7 +434,7 @@ test('updates page labels and verifies the Russian calendar month and week', asy
 
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   await expect(page.getByRole('heading', { level: 1, name: russian.title })).toBeVisible();
@@ -487,9 +487,7 @@ test('moves DOM focus to the next day when an arrow key is pressed', async ({ pa
   await expect(grid.locator('.kui-calendar-day').filter({ hasText: /^15$/ })).toBeFocused();
 });
 
-test.fixme('announces the new month when the Next month button is used', async ({ page }) => {
-  // Library gap: docs/calendar-range.md says month and year changes use an aria-live region, but
-  // only picking a month from the month grid writes to it.
+test('announces the new month when the Next month button is used', async ({ page }) => {
   const example = group(page, sections[0].name);
 
   await expectBrowserLocaleWeek(example);

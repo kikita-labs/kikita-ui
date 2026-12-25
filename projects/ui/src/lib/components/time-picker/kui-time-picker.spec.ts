@@ -79,6 +79,36 @@ describe('KuiTimePicker', () => {
     return host.querySelector('input') as HTMLInputElement;
   }
 
+  it('keeps text typed before the cleared value is rendered', () => {
+    const input = host.querySelector('input') as HTMLInputElement;
+    fixture.componentInstance.value.set(new Date(2026, 4, 20, 14, 30));
+    fixture.detectChanges();
+
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.value = '1';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBeNull();
+    expect(input.value).toBe('1');
+  });
+
+  it('replaces unreadable text when the value changes from outside', () => {
+    const input = host.querySelector('input') as HTMLInputElement;
+    fixture.componentInstance.value.set(new Date(2026, 4, 20, 14, 30));
+    fixture.detectChanges();
+
+    input.value = '1';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(input.value).toBe('1');
+
+    fixture.componentInstance.value.set(null);
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+  });
+
   it('opens the popover with a role of dialog, not listbox', () => {
     clickInput(getInput());
     fixture.detectChanges();
@@ -132,6 +162,19 @@ describe('KuiTimePicker', () => {
     expect(input.value).toBe('22:1');
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(fixture.componentInstance.value()?.getHours()).toBe(14);
+  });
+
+  it('sets the value to null when the text is cleared by hand', () => {
+    fixture.componentInstance.value.set(new Date(2026, 0, 1, 10, 30));
+    fixture.detectChanges();
+
+    const input = getInput();
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBeNull();
+    expect(input.value).toBe('');
   });
 
   it('clamps a typed hour/minute to the valid maximum instead of leaving an out-of-range value', () => {
@@ -237,6 +280,20 @@ describe('KuiTimePicker', () => {
     expect(fixture.componentInstance.value()?.getHours()).toBe(12);
     expect(fixture.componentInstance.value()?.getMinutes()).toBe(32);
     expect(input.value).toBe('12:32 PM');
+  });
+
+  it('reads 00:30 in the 12-hour format as 12:30 AM', () => {
+    fixture.componentInstance.format.set('12h');
+    fixture.componentInstance.value.set(new Date(2026, 0, 1, 14, 15, 0));
+    fixture.detectChanges();
+
+    const input = getInput();
+    input.value = '0030';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()?.getHours()).toBe(0);
+    expect(fixture.componentInstance.value()?.getMinutes()).toBe(30);
   });
 
   it('marks a typed time landing on a disabledMinutes slot as aria-invalid, same as out-of-range min/max', () => {

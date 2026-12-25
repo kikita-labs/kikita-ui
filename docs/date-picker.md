@@ -77,7 +77,8 @@ And on `kui-calendar`:
 
 `minDate`/`maxDate` are enforced on typed text (marks the field invalid) by the directive, and
 auto-wired into a sibling `kui-calendar` the same way `value`/`viewDate` are — no need to bind
-them on the calendar too.
+them on the calendar too. A bound that the picker does not set is left to the calendar's own
+`[minDate]`/`[maxDate]`.
 
 ## Clearable
 
@@ -95,6 +96,7 @@ them on the calendar too.
 <input kuiDatePicker [(value)]="date" [readonly]="true" />
 ```
 
+Dates matched by the `[disabledDates]` of the calendar mark the field invalid when they are typed.
 `readonly` shows the value but never opens the popover.
 
 ## Invalid Input
@@ -103,15 +105,17 @@ Typing an out-of-format value (`32.13.2026`) sets `aria-invalid`/`data-kui-inval
 without replacing the last successfully parsed `value`. A parseable date outside `minDate` or
 `maxDate` updates `value` and `viewDate` to the typed date but keeps the field invalid; the linked
 calendar continues to disable dates outside the configured range. Typing a valid in-range date
-clears the invalid state.
+clears the invalid state. Deleting the whole text sets `value` to `null`. Unreadable text keeps the last valid value and adds a
+`kuiDate` parse error to the bound Signal Forms field, so the form is not valid while the field shows
+something other than its value.
 
 ## Inputs
 
 - `value`: two-way model, `Date | null` (default: `null`). Its `valueChange` model output is
   available for one-way output binding. Auto-wired into a sibling `kui-calendar` inside the same
   `kui-field` (see Usage above); manual binding on the calendar is optional.
-- `viewDate`: two-way model, first-of-month `Date` (defaults to the first day of the current
-  month). Its `viewDateChange` model output is available for one-way output binding. Auto-wired into a sibling
+- `viewDate`: two-way model, first-of-month `Date` (follows the month of `value` until
+  another month is chosen, and defaults to the current month). Its `viewDateChange` model output is available for one-way output binding. Auto-wired into a sibling
   `kui-calendar`, keeping the popover's displayed month in sync as a valid date is typed or the
   calendar is navigated.
 - `minDate` / `maxDate`: `Date | undefined` (default: `undefined`). These are inclusive local
@@ -136,18 +140,14 @@ Set `defaults.datePicker` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    datePicker: {
-      /* options below */
-    },
+    datePicker: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    datePicker: {
-      /* options below */
-    },
+    datePicker: {/* options below */},
   }),
 ];
 ```

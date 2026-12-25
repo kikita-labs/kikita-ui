@@ -16,7 +16,9 @@
       aria-atomic="true"
       [style.animation]="toast.closing() ? _outAnim() : _inAnim()"
       (mouseenter)="pauseTimer(toast.id)"
-      (mouseleave)="resumeTimer(toast.id)"
+      (mouseleave)="releaseTimer(toast.id, $event)"
+      (focusin)="pauseTimer(toast.id)"
+      (focusout)="releaseTimer(toast.id, $event)"
     >
       @if (toast.config.showIcon !== false && hasIcon(toast.config.appearance)) {
         <span class="kui-toast-icon">
@@ -43,7 +45,7 @@
             style="
               align-self: flex-start;
               margin-top: var(--kui-space-1);
-              --kui-btn-ghost-fg: var(--kui-toast-accent-color, var(--_kui-toast-accent-color));
+              --kui-btn-ghost-fg: var(--kui-toast-accent-color, var(--_kui-toast-icon-color));
             "
             (click)="onAction(toast)"
           >

@@ -9,8 +9,11 @@ classes.
 
 ## Import
 
-```ts
-import '@kikita-labs/ui/styles/kikita-ui.css';
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
+
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Usage
@@ -83,6 +86,9 @@ an icon, or a visible label when the state matters.
 | `variant` | `KuiTextVariant` | `'body'`    | Semantic typography role. |
 | `tone`    | `KuiTextTone`    | `'default'` | Semantic text color tone. |
 
+`kuiText` reflects both values on its host as `data-kui-text-variant` and `data-kui-text-tone`, for
+styles and tests that need the resolved role.
+
 ## Tokens
 
 Each role has a size, line-height, and weight token:
@@ -111,18 +117,14 @@ Set `defaults.typography` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    typography: {
-      /* options below */
-    },
+    typography: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    typography: {
-      /* options below */
-    },
+    typography: {/* options below */},
   }),
 ];
 ```

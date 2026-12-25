@@ -9,6 +9,9 @@ export interface KuiCalendarViewOptions {
   /** Strips the calendar's own background, border and padding. */
   readonly flat?: boolean;
 
+  /** First day of the week, from 0 (Sunday) to 6 (Saturday), instead of the locale's week start. */
+  readonly firstDayOfWeek?: number;
+
   /** Shows Saturday and Sunday in a muted colour. */
   readonly showWeekend?: boolean;
 

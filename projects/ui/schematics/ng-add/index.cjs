@@ -1,5 +1,9 @@
 const { SchematicsException } = require('@angular-devkit/schematics');
 
+const WORKSPACE_PATH = '/angular.json';
+const PACKAGE_NAME = '@kikita-labs/ui';
+/** Matches the stylesheet under any of its paths. */
+const STYLE_REFERENCE = /@kikita-labs\/ui\/styles/;
 const STYLE_ENTRYPOINT = 'node_modules/@kikita-labs/ui/styles/kikita-ui.css';
 const PROVIDER_IMPORT = "import { provideKikitaUi } from '@kikita-labs/ui';";
 const DEFAULT_PROVIDER_CALL = 'provideKikitaUi()';
@@ -22,9 +26,14 @@ const THEMED_PROVIDER_CALL = `provideKikitaUi({
 
 function ngAdd(options = {}) {
   return (tree, context) => {
-    const workspace = readWorkspace(tree);
+    const ts = loadTypescript();
+    const workspace = readWorkspace(tree, ts);
     const projectName = resolveProjectName(workspace, options.project);
-    const project = workspace.projects[projectName];
+    const project = workspace.projects?.[projectName];
+
+    if (!projectName) {
+      throw new SchematicsException('The workspace has no application project.');
+    }
 
     if (!project) {
       throw new SchematicsException(`Project "${projectName}" was not found.`);
@@ -35,26 +44,54 @@ function ngAdd(options = {}) {
     }
 
     if (!options.skipStyles) {
-      addStyles(tree, workspace, projectName);
+      addStyles(tree, ts, project, projectName);
     }
 
     if (!options.skipProvider) {
-      addProvider(tree, project, context, options);
+      addProvider(tree, ts, project, context, options);
     }
 
     return tree;
   };
 }
 
-function readWorkspace(tree) {
-  const path = '/angular.json';
+function loadTypescript() {
+  for (const load of [
+    () => require('typescript'),
+    () => require(require.resolve('typescript', { paths: [process.cwd()] })),
+  ]) {
+    try {
+      const ts = load();
+      // TypeScript 7 has no JavaScript compiler API.
+      if (typeof ts.createSourceFile === 'function') return ts;
+    } catch {
+      // Try the next location.
+    }
+  }
 
-  if (!tree.exists(path)) {
+  throw new SchematicsException(
+    'A "typescript" package with the compiler API (6.x) could not be resolved. Install it in the workspace and try again.',
+  );
+}
+
+function readWorkspace(tree, ts) {
+  if (!tree.exists(WORKSPACE_PATH)) {
     throw new SchematicsException('Could not find angular.json.');
   }
 
-  const content = tree.readText(path);
-  return JSON.parse(content);
+  // angular.json may contain comments and trailing commas.
+  const { config, error } = ts.parseConfigFileTextToJson(
+    WORKSPACE_PATH,
+    tree.readText(WORKSPACE_PATH),
+  );
+
+  if (error) {
+    throw new SchematicsException(
+      `Could not read angular.json: ${ts.flattenDiagnosticMessageText(error.messageText, ' ')}`,
+    );
+  }
+
+  return config;
 }
 
 function resolveProjectName(workspace, requestedProject) {
@@ -66,49 +103,88 @@ function resolveProjectName(workspace, requestedProject) {
     return workspace.defaultProject;
   }
 
-  return Object.entries(workspace.projects).find(([, project]) => {
+  return Object.entries(workspace.projects ?? {}).find(([, project]) => {
     return project.projectType === 'application';
   })?.[0];
 }
 
-function addStyles(tree, workspace, projectName) {
-  const project = workspace.projects[projectName];
-  const buildTarget = project.targets?.build ?? project.architect?.build;
+function addStyles(tree, ts, project, projectName) {
+  const targetsKey = project.targets ? 'targets' : 'architect';
+  const buildTarget = project[targetsKey]?.build;
 
   if (!buildTarget) {
     throw new SchematicsException(`Project "${projectName}" does not have a build target.`);
   }
 
-  const options = (buildTarget.options ??= {});
-  const styles = normalizeStyles(options.styles);
-
-  if (!hasStyleEntry(styles, STYLE_ENTRYPOINT)) {
-    styles.push(STYLE_ENTRYPOINT);
-  }
-
-  options.styles = styles;
-  tree.overwrite('/angular.json', `${JSON.stringify(workspace, null, 2)}\n`);
-}
-
-function normalizeStyles(styles) {
-  if (!styles) {
-    return [];
-  }
+  const styles = buildTarget.options?.styles ?? [];
 
   if (!Array.isArray(styles)) {
     throw new SchematicsException('Build target styles option must be an array.');
   }
 
-  return styles;
+  if (styles.some((style) => loadsKikitaStyles(tree, style))) {
+    return;
+  }
+
+  // Edited in place, so that comments and formatting stay.
+  const source = tree.readText(WORKSPACE_PATH);
+  const file = ts.parseJsonText(WORKSPACE_PATH, source);
+  const root = file.statements[0].expression;
+  const build = ['projects', projectName, targetsKey, 'build'].reduce(
+    (node, key) => jsonProperty(node, key),
+    root,
+  );
+  const options = jsonProperty(build, 'options');
+  const list = options && jsonProperty(options, 'styles');
+  const entry = JSON.stringify(STYLE_ENTRYPOINT);
+
+  const edited = list
+    ? addToList(source, file, list, list.elements, entry)
+    : options
+      ? addToList(source, file, options, options.properties, `"styles": [${entry}]`)
+      : addToList(source, file, build, build.properties, `"options": { "styles": [${entry}] }`);
+  tree.overwrite(WORKSPACE_PATH, edited);
 }
 
-function hasStyleEntry(styles, entrypoint) {
-  return styles.some((style) => {
-    return (typeof style === 'string' ? style : style.input) === entrypoint;
-  });
+function jsonProperty(object, key) {
+  return object.properties.find((property) => property.name.text === key)?.initializer;
 }
 
-function addProvider(tree, project, context, options) {
+/** Whether a style entry is the library stylesheet, or a stylesheet of the project that imports it. */
+function loadsKikitaStyles(tree, style) {
+  const path = typeof style === 'string' ? style : (style?.input ?? '');
+
+  if (STYLE_REFERENCE.test(path)) {
+    return true;
+  }
+
+  const file = normalizePath(path);
+  return tree.exists(file) && STYLE_REFERENCE.test(stripCssComments(tree.readText(file)));
+}
+
+function stripCssComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+}
+
+/** Adds an entry after the last one of a list or an object, on a line of its own if they are too. */
+function addToList(source, file, container, entries, text) {
+  const last = entries.at(-1);
+
+  if (!last) {
+    const start = container.getStart(file) + 1;
+    return source.slice(0, start) + text + source.slice(start);
+  }
+
+  const start = last.getStart(file);
+  const before = source.slice(container.getStart(file) + 1, entries[0].getStart(file));
+  const lineStart = source.lastIndexOf('\n', start) + 1;
+  const indent = /^\s*/.exec(source.slice(lineStart))[0];
+  const separator = before.includes('\n') ? `,\n${indent}` : ', ';
+
+  return source.slice(0, last.end) + separator + text + source.slice(last.end);
+}
+
+function addProvider(tree, ts, project, context, options) {
   const sourceRoot = project.sourceRoot ?? `${project.root}/src`;
   const appConfigPath = normalizePath(`${sourceRoot}/app/app.config.ts`);
 
@@ -117,59 +193,84 @@ function addProvider(tree, project, context, options) {
     return;
   }
 
-  const original = tree.readText(appConfigPath);
-  let updated = original;
+  const source = tree.readText(appConfigPath);
+  const file = ts.createSourceFile(appConfigPath, source, ts.ScriptTarget.Latest, true);
 
-  if (!updated.includes(PROVIDER_IMPORT)) {
-    updated = addImport(updated);
-  }
-
-  if (/provideKikitaUi\s*\(/.test(updated)) {
-    tree.overwrite(appConfigPath, updated);
+  if (findNode(ts, file, (node) => isProviderCall(ts, node))) {
     return;
   }
 
-  updated = addProviderToProvidersArray(
-    updated,
-    options.theme ? THEMED_PROVIDER_CALL : DEFAULT_PROVIDER_CALL,
+  const providers = findNode(
+    ts,
+    file,
+    (node) =>
+      ts.isPropertyAssignment(node) &&
+      node.name.getText(file) === 'providers' &&
+      ts.isArrayLiteralExpression(node.initializer),
   );
-  tree.overwrite(appConfigPath, updated);
-}
 
-function addProviderToProvidersArray(source, providerCall) {
-  const providersMatch = /providers\s*:\s*\[/.exec(source);
-
-  if (!providersMatch) {
-    throw new SchematicsException(
-      'Could not find providers array in app.config.ts; add provideKikitaUi() manually.',
+  if (!providers) {
+    context.logger.warn(
+      `Could not find a providers array in ${appConfigPath}; add provideKikitaUi() manually.`,
     );
+    return;
   }
 
-  const insertAt = providersMatch.index + providersMatch[0].length;
-  const closeAt = source.indexOf(']', insertAt);
-  const existingProviders = source.slice(insertAt, closeAt).trim();
-
-  if (!existingProviders) {
-    return `${source.slice(0, insertAt)}${providerCall}${source.slice(insertAt)}`;
-  }
-
-  return `${source.slice(0, insertAt)}${providerCall}, ${source.slice(insertAt)}`;
+  const providerCall = options.theme ? THEMED_PROVIDER_CALL : DEFAULT_PROVIDER_CALL;
+  const list = providers.initializer;
+  const insertAt = list.getStart(file) + 1;
+  const separator = list.elements.length ? ', ' : '';
+  // The later position first, so that the import does not move it.
+  const withProvider =
+    source.slice(0, insertAt) + providerCall + separator + source.slice(insertAt);
+  tree.overwrite(appConfigPath, addImport(ts, file, withProvider));
 }
 
-function addImport(source) {
-  const imports = [...source.matchAll(/^import .+;$/gm)];
-  const lastImport = imports.at(-1);
+function isProviderCall(ts, node) {
+  return (
+    ts.isCallExpression(node) &&
+    ts.isIdentifier(node.expression) &&
+    node.expression.text === 'provideKikitaUi'
+  );
+}
 
-  if (!lastImport) {
-    return `${PROVIDER_IMPORT}\n${source}`;
+function findNode(ts, node, matches) {
+  return matches(node) ? node : ts.forEachChild(node, (child) => findNode(ts, child, matches));
+}
+
+/** Imports the provider function. `file` is the source before the provider was inserted. */
+function addImport(ts, file, source) {
+  const imports = file.statements.filter((statement) => ts.isImportDeclaration(statement));
+  const existing = imports.find((statement) => {
+    const clause = statement.importClause;
+
+    return (
+      statement.moduleSpecifier.text === PACKAGE_NAME &&
+      clause?.namedBindings &&
+      ts.isNamedImports(clause.namedBindings) &&
+      !statement.getText(file).startsWith('import type')
+    );
+  });
+
+  if (existing) {
+    const names = existing.importClause.namedBindings;
+
+    if (names.elements.some((element) => element.name.text === 'provideKikitaUi')) {
+      return source;
+    }
+
+    return addToList(source, file, names, names.elements, 'provideKikitaUi');
   }
 
-  const insertAt = lastImport.index + lastImport[0].length;
-  return `${source.slice(0, insertAt)}\n${PROVIDER_IMPORT}${source.slice(insertAt)}`;
+  const last = imports.at(-1);
+
+  return last
+    ? `${source.slice(0, last.end)}\n${PROVIDER_IMPORT}${source.slice(last.end)}`
+    : `${PROVIDER_IMPORT}\n${source}`;
 }
 
 function normalizePath(path) {
-  return path.replace(/\\/g, '/').replace(/^\/?/, '/');
+  return path.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/?/, '/');
 }
 
 exports.ngAdd = ngAdd;

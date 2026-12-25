@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { KuiTree } from './kui-tree';
-import type { KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
+import type { KuiTreeLoadError, KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
 
 const NODES: KuiTreeNode[] = [
   {
@@ -29,6 +30,7 @@ const NODES: KuiTreeNode[] = [
       [(checkedIds)]="checkedIds"
       [(expandedIds)]="expandedIds"
       [loadChildren]="loadChildren"
+      (loadError)="errors.push($event)"
     />
   `,
 })
@@ -38,6 +40,8 @@ class TreeHost {
   readonly selected = signal<string | null>(null);
   readonly checkedIds = signal<string[]>([]);
   readonly expandedIds = signal<string[]>(['root-a']);
+
+  readonly errors: KuiTreeLoadError[] = [];
 
   loadChildrenImpl: (node: KuiTreeNode) => Promise<KuiTreeNode[]> = () =>
     Promise.resolve([{ id: 'lazy-1', label: 'Lazy child' }]);
@@ -179,10 +183,54 @@ describe('KuiTree', () => {
     expect(host.selected()).toBeNull();
   });
 
+  it('a disabled parent neither expands nor collapses', () => {
+    const fixture = TestBed.createComponent(TreeHost);
+    const host = fixture.componentInstance;
+    (host as { nodes: KuiTreeNode[] }).nodes = [
+      { id: 'open', label: 'Open', disabled: true, children: [{ id: 'o1', label: 'Child' }] },
+      { id: 'closed', label: 'Closed', disabled: true, children: [{ id: 'c1', label: 'Child' }] },
+    ];
+    host.expandedIds.set(['open']);
+    fixture.detectChanges();
+
+    for (const toggle of fixture.nativeElement.querySelectorAll('.kui-tree-toggle')) toggle.click();
+    for (const id of ['open', 'closed']) {
+      const row = fixture.nativeElement.querySelector(`[data-node-id="${id}"]`) as HTMLElement;
+      for (const key of ['ArrowLeft', ' ', 'ArrowRight']) {
+        row.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      }
+    }
+
+    expect(host.expandedIds()).toEqual(['open']);
+  });
+
   it('disabled node stays reachable by arrow navigation', () => {
     rowById('child-a1').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
     fixture.detectChanges();
     expect(document.activeElement).toBe(rowById('child-a2'));
+  });
+
+  it('loads the children again after resetChildren', async () => {
+    let label = 'First';
+    host.loadChildrenImpl = () => Promise.resolve([{ id: 'lazy-1', label }]);
+    const toggle = async (): Promise<void> => {
+      rowById('root-c').querySelector<HTMLElement>('.kui-tree-toggle')!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    await toggle();
+    expect(rowById('lazy-1').textContent).toContain('First');
+
+    label = 'Second';
+    const tree = fixture.debugElement.query(By.directive(KuiTree)).componentInstance as KuiTree;
+    tree.resetChildren('root-c');
+    fixture.detectChanges();
+    expect(rowById('root-c').getAttribute('aria-expanded')).toBe('false');
+    expect(host.expandedIds()).toEqual(['root-a']);
+
+    await toggle();
+    expect(rowById('lazy-1').textContent).toContain('Second');
   });
 
   it('aria-level/aria-setsize/aria-posinset describe depth and position', () => {
@@ -211,6 +259,27 @@ describe('KuiTree', () => {
     expect(host.expandedIds()).toContain('root-c');
   });
 
+  it('reports a failed load and retries on the next expand', async () => {
+    const toggle = (): void =>
+      rowById('root-c').querySelector<HTMLButtonElement>('.kui-tree-toggle')!.click();
+    const error = new Error('offline');
+    host.loadChildrenImpl = () => Promise.reject(error);
+
+    toggle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(host.errors.map((entry) => [entry.node.id, entry.error])).toEqual([['root-c', error]]);
+    expect(host.expandedIds()).not.toContain('root-c');
+    expect(rowById('root-c').querySelector('.kui-tree-spinner')).toBeNull();
+
+    host.loadChildrenImpl = () => Promise.resolve([{ id: 'lazy-1', label: 'Lazy child' }]);
+    toggle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(rows().map((r) => r.dataset['nodeId'])).toContain('lazy-1');
+  });
+
   describe('checkable mode', () => {
     beforeEach(() => {
       host.mode.set('checkable');
@@ -236,6 +305,36 @@ describe('KuiTree', () => {
       expect(host.checkedIds()).toContain('child-a1');
       expect(host.checkedIds()).not.toContain('child-a2');
       expect(rowById('root-a').getAttribute('aria-checked')).toBe('mixed');
+    });
+
+    it('unchecks a parent whose disabled child stays unchecked', () => {
+      const checkbox = rowById('root-a').querySelector<HTMLInputElement>('.kui-checkbox')!;
+      checkbox.click();
+      fixture.detectChanges();
+      expect(host.checkedIds()).toContain('child-a1');
+
+      checkbox.click();
+      fixture.detectChanges();
+      expect(host.checkedIds()).toEqual([]);
+    });
+
+    it('checks the children loaded into a checked node, except the disabled ones', async () => {
+      const fixture = TestBed.createComponent(TreeHost);
+      const host = fixture.componentInstance;
+      host.mode.set('checkable');
+      host.checkedIds.set(['root-c']);
+      host.loadChildrenImpl = () =>
+        Promise.resolve([
+          { id: 'lazy-1', label: 'One' },
+          { id: 'lazy-2', label: 'Two', disabled: true },
+        ]);
+      fixture.detectChanges();
+
+      const row = fixture.nativeElement.querySelector('[data-node-id="root-c"]') as HTMLElement;
+      row.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      await fixture.whenStable();
+
+      expect(host.checkedIds()).toEqual(['root-c', 'lazy-1']);
     });
 
     it('disabled node checkbox is disabled and unaffected by parent cascade', () => {

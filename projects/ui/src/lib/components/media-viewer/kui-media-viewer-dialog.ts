@@ -2,6 +2,7 @@ import { Component, computed, inject, signal, ViewEncapsulation } from '@angular
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiI18n } from '../../i18n/kui-i18n';
+import { injectKuiKeepFocus } from '../../utils/kui-keep-focus.util';
 import type { KuiDialogContext, KuiDialogHost } from '../dialog/kui-dialog-context.token';
 import { KUI_DIALOG_CONTEXT } from '../dialog/kui-dialog-context.token';
 import { KuiEmptyState } from '../empty-state/kui-empty-state';
@@ -91,10 +92,12 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
 
   private readonly photoStatus = signal<ReadonlyMap<string, KuiMediaViewerPhotoStatus>>(new Map());
 
-  protected readonly current = computed(() => this.items()[this.index()]);
-  protected readonly currentStatus = computed<KuiMediaViewerPhotoStatus>(
-    () => this.photoStatus().get(this.itemKey(this.current())) ?? 'loading',
-  );
+  protected readonly current = computed(() => this.items().at(this.index()));
+  protected readonly currentStatus = computed<KuiMediaViewerPhotoStatus>(() => {
+    const photo = this.current();
+
+    return (photo && this.photoStatus().get(this.itemKey(photo))) ?? 'loading';
+  });
 
   /**
    * A single photo needs no counter, Prev/Next, or thumbnail strip -- the same gallery API just
@@ -119,11 +122,23 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
 
   protected readonly prevDisabled = computed(() => this.index() <= 0);
   protected readonly nextDisabled = computed(() => this.index() >= this.items().length - 1);
-  protected readonly zoomInDisabled = computed(() => this.zoom() >= this.maxZoom);
+  protected readonly zoomInDisabled = computed(
+    () => !this.current() || this.zoom() >= this.maxZoom,
+  );
   protected readonly zoomOutDisabled = computed(() => this.zoom() <= 1);
 
   protected readonly imageTransform = computed(
     () => `translate(${this.panX()}px, ${this.panY()}px) scale(${this.zoom()})`,
+  );
+
+  /**
+   * Zoom and Previous/Next are disabled at their limits. The focus then moves to the other button of
+   * the pair, because the arrow keys of the viewer only work with the focus inside.
+   */
+  private readonly keepFocus = injectKuiKeepFocus((button) =>
+    button
+      .closest('.kui-media-viewer__toolbar-actions, .kui-media-viewer__stage')
+      ?.querySelector<HTMLElement>('button:not(:disabled)'),
   );
 
   private dragStart: { pointerX: number; pointerY: number; panX: number; panY: number } | null =
@@ -132,7 +147,7 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
   private pinchStart: { distance: number; zoom: number } | null = null;
 
   constructor() {
-    this.ctx.data.onIndexChange?.(this.index());
+    if (this.current()) this.ctx.data.onIndexChange?.(this.index());
   }
 
   protected close(): void {
@@ -148,6 +163,7 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
     this.panX.set(0);
     this.panY.set(0);
     this.ctx.data.onIndexChange?.(index);
+    this.keepFocus();
   }
 
   protected goPrev(): void {
@@ -173,6 +189,7 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
       this.panX.set(0);
       this.panY.set(0);
     }
+    this.keepFocus();
   }
 
   /** `item.id` when given; `item.src` otherwise -- see the `id` field's own JSDoc. */

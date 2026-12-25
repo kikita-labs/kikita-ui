@@ -58,6 +58,25 @@ class RangeCalendarDropdownHost {
 }
 
 describe('KuiDropdown', () => {
+  it('closes on Tab and lets the browser continue from the trigger', () => {
+    const fixture = TestBed.createComponent(ControlledDropdownHost);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('#trigger') as HTMLButtonElement;
+    document.body.append(fixture.nativeElement);
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    const option = document.querySelector('[role="option"], .kui-listbox-option') as HTMLElement;
+    option.focus();
+
+    const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    option.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    expect(fixture.componentInstance.open()).toBe(false);
+    fixture.nativeElement.remove();
+  });
+
   afterEach(() => {
     TestBed.inject(OverlayContainer).getContainerElement().innerHTML = '';
   });

@@ -261,7 +261,8 @@
   }
 
   /* Action button: .kui-button[data-kui-shape='ghost'][data-kui-size='xs']
-     with --kui-btn-ghost-fg overridden to --kui-toast-accent-color inline */
+     with --kui-btn-ghost-fg set inline to --kui-toast-accent-color or the icon color, which is
+     readable as text, unlike the color of the accent bar */
 
   .kui-toast-close {
     flex: 0 0 auto;

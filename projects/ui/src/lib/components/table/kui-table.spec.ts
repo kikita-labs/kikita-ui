@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { provideKuiLocale } from '../../i18n';
 import { KuiCell } from './kui-cell';
 import { KuiRow } from './kui-row';
 import { KuiSelectCell } from './kui-select-cell';
@@ -38,7 +39,7 @@ interface Row {
         @for (row of table.sortedData(); track row.id) {
           <tr kuiRow [value]="row">
             <td kuiSelectCell [ariaLabel]="'Select ' + row.name"></td>
-            <td kuiCell>{{ row.name }}</td>
+            <td kuiCell sticky>{{ row.name }}</td>
             <td kuiCell>{{ row.score }}</td>
           </tr>
         }
@@ -67,6 +68,15 @@ function getSortableButtons(fixture: ComponentFixture<TableHost>): HTMLButtonEle
 }
 
 describe('KuiTable', () => {
+  it('pins a body cell marked as sticky', () => {
+    const cells = createFixture().nativeElement.querySelectorAll('tbody tr:first-child .kui-cell');
+
+    expect([...cells].map((cell) => cell.classList.contains('kui-cell--sticky'))).toEqual([
+      true,
+      false,
+    ]);
+  });
+
   it('allows a presentational row without a selection value', () => {
     @Component({
       imports: [KuiCell, KuiRow, KuiTable],
@@ -180,5 +190,165 @@ describe('KuiTable', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.selected).toEqual([fixture.componentInstance.rows[0]]);
+  });
+
+  it('sorts dates by time and text by the library locale', () => {
+    @Component({
+      imports: [KuiTable, KuiTh],
+      providers: [provideKuiLocale('sv-SE')],
+      template: `<table kuiTable #table="kuiTable" [data]="rows">
+        <thead>
+          <tr>
+            <th kuiTh sortKey="date">Date</th>
+            <th kuiTh sortKey="name">Name</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.sortedData(); track row) {
+            <tr>
+              <td>{{ row.id }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>`,
+    })
+    class DateHost {
+      readonly rows = [
+        { id: 1, date: new Date(2024, 0, 5), name: 'Zeta' },
+        { id: 2, date: new Date(2024, 0, 2), name: '\u00c4rla' },
+        { id: 3, date: new Date(2024, 0, 6), name: 'Alva' },
+        { id: 4, date: new Date(2024, 0, 1), name: 'Bo' },
+      ];
+    }
+
+    TestBed.configureTestingModule({ imports: [DateHost] });
+    const fixture = TestBed.createComponent(DateHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const buttons = element.querySelectorAll<HTMLButtonElement>('.kui-th__sort-button');
+    const ids = () => [...element.querySelectorAll('td')].map((cell) => cell.textContent).join('');
+
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(ids()).toBe('4213');
+
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(ids()).toBe('3412');
+  });
+
+  it('keeps the selection of reloaded rows and of other pages', () => {
+    @Component({
+      imports: [KuiRow, KuiSelectCell, KuiSelectTh, KuiTable],
+      template: `<table
+        kuiTable
+        #table="kuiTable"
+        [data]="rows()"
+        [rowKey]="rowKey"
+        (selectionChange)="selected = $event"
+      >
+        <thead>
+          <tr>
+            <th kuiSelectTh></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.sortedData(); track row.id) {
+            <tr kuiRow [value]="row">
+              <td kuiSelectCell></td>
+            </tr>
+          }
+        </tbody>
+      </table>`,
+    })
+    class ReloadHost {
+      readonly rows = signal([
+        { id: 1, name: 'a' },
+        { id: 2, name: 'b' },
+      ]);
+      readonly rowKey = (row: { id: number }) => row.id;
+      selected: { id: number; name: string }[] = [];
+    }
+
+    TestBed.configureTestingModule({ imports: [ReloadHost] });
+    const fixture = TestBed.createComponent(ReloadHost);
+    const host = fixture.componentInstance;
+    fixture.detectChanges();
+    const boxes = () =>
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('.kui-table__cb');
+
+    boxes()[1].click();
+    host.rows.set([
+      { id: 1, name: 'fresh' },
+      { id: 2, name: 'b' },
+    ]);
+    fixture.detectChanges();
+    expect(boxes()[1].checked).toBe(true);
+
+    host.rows.set([
+      { id: 3, name: 'c' },
+      { id: 4, name: 'd' },
+    ]);
+    fixture.detectChanges();
+    boxes()[0].click();
+    fixture.detectChanges();
+    expect(host.selected.map((row) => row.id)).toEqual([1, 3, 4]);
+
+    boxes()[0].click();
+    fixture.detectChanges();
+    expect(host.selected.map((row) => row.id)).toEqual([1]);
+  });
+
+  it('takes the selection and the sort from outside', () => {
+    @Component({
+      imports: [KuiRow, KuiSelectCell, KuiTable, KuiTh],
+      template: `<table
+        kuiTable
+        #table="kuiTable"
+        [data]="rows"
+        [(selected)]="selected"
+        [sort]="sort()"
+      >
+        <thead>
+          <tr>
+            <th kuiTh sortKey="name" [comparator]="byLength">Name</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.sortedData(); track row) {
+            <tr kuiRow [value]="row">
+              <td kuiSelectCell [ariaLabel]="row.name"></td>
+            </tr>
+          }
+        </tbody>
+      </table>`,
+    })
+    class ControlledHost {
+      readonly rows = [{ name: 'aaa' }, { name: 'b' }, { name: 'cc' }];
+      readonly selected = signal<readonly { name: string }[]>([this.rows[0]]);
+      readonly sort = signal<KuiSortState>({ key: 'name', direction: 'asc' });
+      readonly byLength = (a: { name: string }, b: { name: string }) =>
+        a.name.length - b.name.length;
+    }
+
+    TestBed.configureTestingModule({ imports: [ControlledHost] });
+    const fixture = TestBed.createComponent(ControlledHost);
+    const host = fixture.componentInstance;
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const boxes = () => [...element.querySelectorAll<HTMLInputElement>('.kui-table__cb')];
+
+    expect(boxes().map((box) => box.getAttribute('aria-label'))).toEqual(['b', 'cc', 'aaa']);
+    expect(boxes().map((box) => box.checked)).toEqual([false, false, true]);
+
+    boxes()[0].click();
+    fixture.detectChanges();
+    expect(host.selected()).toEqual([host.rows[0], host.rows[1]]);
+
+    host.selected.set([]);
+    host.sort.set({ key: 'name', direction: 'desc' });
+    fixture.detectChanges();
+    expect(boxes().map((box) => box.getAttribute('aria-label'))).toEqual(['aaa', 'cc', 'b']);
+    expect(boxes().some((box) => box.checked)).toBe(false);
   });
 });

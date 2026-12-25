@@ -3,8 +3,15 @@
    * The scrim is the strong one: this is a standalone fullscreen viewer rather than a modal layered
    * over visible page content.
    */
+  /*
+   * The dialog container gives this host `display: contents`, so the scrim has to be painted by the
+   * panel around it.
+   */
+  .kui-dialog:has(> .kui-media-viewer) {
+    background: var(--kui-media-viewer-scrim-bg, var(--kui-color-scrim-strong));
+  }
+
   .kui-media-viewer {
-    --_kui-media-viewer-scrim-bg: var(--kui-color-scrim-strong);
     --_kui-media-viewer-fg: var(--kui-color-on-scrim);
     --_kui-media-viewer-fg-muted: color-mix(in oklch, var(--kui-color-on-scrim) 65%, transparent);
     --_kui-media-viewer-hover-bg: color-mix(in oklch, var(--kui-color-on-scrim) 16%, transparent);
@@ -19,7 +26,6 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    background: var(--kui-media-viewer-scrim-bg, var(--_kui-media-viewer-scrim-bg));
     color: var(--kui-media-viewer-fg, var(--_kui-media-viewer-fg));
     /* App-like chrome (counter, thumbnails, the photo itself), not a text surface -- the same
        treatment `button[kuiIconButton]` already applies to itself in icon-button.css. Without it
@@ -33,7 +39,7 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
     white-space: nowrap;
   }
 
@@ -128,6 +134,26 @@
     height: 100%;
   }
 
+  /* The small Empty State is a start-aligned row; over the photo area it belongs in the middle. */
+  .kui-media-viewer__placeholder[data-kui-context='error'] {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .kui-media-viewer__placeholder[data-kui-context='error'] > .kui-empty__body {
+    flex: 0 1 auto;
+    justify-items: center;
+  }
+
+  /* The scrim is dark in both themes, so the text of the placeholder does not follow the theme. */
+  .kui-media-viewer .kui-empty__title {
+    color: var(--kui-empty-title-color, var(--kui-media-viewer-fg, var(--_kui-media-viewer-fg)));
+  }
+
+  .kui-media-viewer .kui-empty__description {
+    color: var(--kui-empty-description-color, var(--_kui-media-viewer-fg-muted));
+  }
+
   .kui-media-viewer__image {
     display: block;
     width: 100%;
@@ -213,5 +239,11 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kui-media-viewer__image {
+      transition: none;
+    }
   }
 }

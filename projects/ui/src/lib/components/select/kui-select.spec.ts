@@ -121,6 +121,7 @@ class InvalidFieldHost {
         kuiSelect
         [multiple]="true"
         [(value)]="val"
+        [readonly]="locked()"
         [clearable]="true"
         [maxVisibleChips]="2"
         placeholder="Pick..."
@@ -134,6 +135,7 @@ class InvalidFieldHost {
   `,
 })
 class MultipleHost {
+  readonly locked = signal(false);
   val = signal<readonly string[]>(['a', 'b', 'c']);
 }
 
@@ -410,6 +412,7 @@ describe('KuiSelect', () => {
       ) as HTMLButtonElement;
 
       expect(chevron.tagName.toLowerCase()).toBe('button');
+      expect(chevron.tabIndex).toBe(-1);
 
       chevron.click();
       fixture.detectChanges();
@@ -476,6 +479,41 @@ describe('KuiSelect', () => {
       expect(fixture.componentInstance.val()).toEqual(['b', 'c']);
     });
 
+    it('moves between options with Home, End and typed letters', () => {
+      clickSelectInput(createFixture(MultipleHost));
+      const options = [...document.querySelectorAll<HTMLElement>('.kui-listbox-option')];
+      const press = (key: string): void => {
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      };
+
+      options[0].focus();
+      press('End');
+      expect(document.activeElement).toBe(options[2]);
+      press('Home');
+      expect(document.activeElement).toBe(options[0]);
+      press('o');
+      expect(document.activeElement).toBe(options[1]);
+    });
+
+    it('has no remove buttons while the select is read-only', () => {
+      const fixture = createFixture(MultipleHost);
+      fixture.componentInstance.locked.set(true);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelectorAll('[kuiChip]')).toHaveLength(3);
+      expect(fixture.nativeElement.querySelector('[kuiChipRemove]')).toBeNull();
+    });
+
+    it.each([
+      [MultipleHost, 'true'],
+      [BasicHost, null],
+    ])('says in the listbox whether several options can be selected (%#)', (host, expected) => {
+      clickSelectInput(createFixture<MultipleHost | BasicHost>(host));
+
+      const listbox = document.querySelector('[role="listbox"]');
+      expect(listbox?.getAttribute('aria-multiselectable')).toBe(expected);
+    });
+
     it('can render multiple selected values as custom text instead of chips', () => {
       const fixture = createFixture(MultipleTextHost);
 
@@ -521,5 +559,40 @@ describe('KuiSelect', () => {
 
       expect(fixture.componentInstance.val()).toEqual(['b', 'c']);
     });
+  });
+
+  it('finds object values loaded separately with compareWith', () => {
+    @Component({
+      imports: [KuiField, KuiDropdown, KuiOption, KuiSelect],
+      template: `
+        <kui-field label="User">
+          <input kuiSelect multiple [(value)]="value" [kuiLabelFn]="label" [compareWith]="sameId" />
+          <kui-dropdown>
+            <button kuiOption [value]="{ id: 1, name: 'Ann' }">Ann</button>
+            <button kuiOption [value]="{ id: 2, name: 'Bob' }">Bob</button>
+          </kui-dropdown>
+        </kui-field>
+      `,
+    })
+    class CompareHost {
+      readonly value = signal<readonly { id: number; name: string }[]>([{ id: 2, name: 'Bob' }]);
+      readonly label = (item: { name: string }): string => item.name;
+      readonly sameId = (a: { id: number }, b: { id: number }): boolean => a.id === b.id;
+    }
+    const compareFixture = TestBed.createComponent(CompareHost);
+    compareFixture.detectChanges();
+    const input = (compareFixture.nativeElement as HTMLElement).querySelector('input')!;
+    input.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    input.click();
+    compareFixture.detectChanges();
+
+    const options = [...document.querySelectorAll<HTMLElement>('.kui-listbox-option')].slice(-2);
+    expect(options.map((option) => option.getAttribute('aria-selected'))).toEqual([
+      'false',
+      'true',
+    ]);
+
+    options[1].click();
+    expect(compareFixture.componentInstance.value()).toEqual([]);
   });
 });

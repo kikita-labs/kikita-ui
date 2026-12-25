@@ -20,10 +20,11 @@ Prev and Next can be replaced through `defaults.carousel.previousIcon` and `next
 import { KuiCarousel, KuiCarouselSlide } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Usage
@@ -51,7 +52,7 @@ already announces that to screen readers.
 ```
 
 How many slides are visible at once. Defaults to `1`. The highest reachable `index` is
-`slideCount - itemsPerView` (clamped to `0`), and the dot picker renders exactly that many dots --
+`slideCount - itemsPerView` (clamped to `0`), and the dot picker renders one dot per position, one more than that --
 not one per slide -- since intermediate positions past that point are unreachable.
 
 ## Loop
@@ -72,7 +73,8 @@ Defaults to `false`, which disables Prev at `index === 0` and Next at the last r
 Defaults to `false`. When enabled, a Play/Pause control is always visible (never hidden behind
 `autoplay`, per the design spec) and autoplay pauses while the pointer, focus, or a touch
 interaction is inside the region -- a deliberate compromise with the general accessibility guidance
-to avoid autoplay entirely. The track's `aria-live` toggles between `off` while autoplay is actually
+to avoid autoplay entirely. Hover and focus are tracked separately and never change the control: it
+says Pause until the user presses it. Without `loop` autoplay stops on the last slide. The track's `aria-live` toggles between `off` while autoplay is actually
 advancing and `polite` whenever it is paused (manually, by hover, or by focus), so manual navigation
 is still announced.
 
@@ -95,6 +97,9 @@ Setting `draggable` to `false` also switches the track to `overflow-x: hidden`, 
 the drag gesture would still leave wheel/trackpad scroll able to move it (matching a known gap in
 some other kits' carousels, where a single "draggable" boolean doesn't stop native container
 scroll on its own).
+
+A press becomes a drag after 5px of movement, so links and buttons inside a slide keep their click. A
+press on a text field never drags.
 
 Mouse drag disables `scroll-snap-type` for the gesture's duration and restores it only once the
 release's snap-to-nearest-slide scroll has actually settled (`scrollend`, with a timeout fallback),
@@ -146,18 +151,14 @@ Set `defaults.carousel` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    carousel: {
-      /* options below */
-    },
+    carousel: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    carousel: {
-      /* options below */
-    },
+    carousel: {/* options below */},
   }),
 ];
 ```
@@ -194,6 +195,7 @@ Each option resolves as `local input > defaults.carousel.<option> > built-in def
 - Prev/Next/Play/Pause are `button[kuiIconButton]` with a required `aria-label`, no visible text.
 - Range boundaries (when `loop` is `false`) use the native `disabled` attribute on Prev/Next,
   removing them from tab order, not just dimming them.
+  When the pressed arrow itself is disabled this way, the focus moves to the other arrow.
 - Play/Pause order and pausing autoplay on hover/focus follow the W3C APG "Auto-Rotating Image
   Carousel Example".
 - Mouse drag-to-scroll (`draggable`, default `true`) is an added affordance on top of the required

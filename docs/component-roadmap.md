@@ -117,11 +117,6 @@ fixing or closing them; record new evidence in state coverage.
   inputs, native-event output names, template keyboard/focus warnings, unused variables in tests,
   and expression-statement cleanup.
 
-- Angular workspace package versions should be aligned before release hardening. `pnpm peers check`
-  currently reports that `@angular/platform-server@22.0.7` wants
-  `@angular/common`, `@angular/compiler`, `@angular/core`, and `@angular/platform-browser` at
-  `22.0.7`, while the lockfile has `22.0.1` for those packages.
-
 - Browser test gaps found while building the shared harness (Plan 11, 2026-09-29/30). Full list with
   owners is in [browser test coverage](browser-test-coverage.md#known-gaps-and-owners). Decisions of
   2026-09-30, recorded in the local v2 plan:

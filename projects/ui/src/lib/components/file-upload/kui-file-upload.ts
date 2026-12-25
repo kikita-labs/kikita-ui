@@ -1,16 +1,20 @@
-import type { ElementRef } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
+  Injector,
   input,
   model,
   numberAttribute,
   output,
   signal,
   viewChild,
+  viewChildren,
   ViewEncapsulation,
 } from '@angular/core';
 
@@ -23,6 +27,8 @@ import type { KuiSize } from '../../types';
 import { kuiNextId } from '../../utils/kui-id.util';
 import { KuiButton } from '../button';
 import { KuiFieldAction } from '../field';
+import { wireKuiFieldGroup } from '../field/kui-field-group-wiring.util';
+import { KUI_FIELD } from '../field/kui-field-host.token';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import {
   KUI_GLYPH_CHECK,
@@ -35,6 +41,8 @@ import {
 import { KuiGlyph } from '../icon/kui-glyph';
 import { KuiLink } from '../link';
 import { KuiProgress } from '../progress';
+import { isFileAccepted, mayAcceptType } from './kui-file-accept.util';
+import type { KuiFileRejection } from './kui-file-rejection.interface';
 import type { KuiUploadFile, KuiUploadFileStatus } from './kui-upload-file.interface';
 
 /** Visual layout of `kui-file-upload`. */
@@ -95,9 +103,12 @@ function detectKind(name: string): KuiFileKind | null {
   imports: [KuiButton, KuiFieldAction, KuiLink, KuiProgress, KuiGlyph],
   host: {
     class: 'kui-file-upload',
+    '[attr.role]': 'field ? "group" : null',
     '[attr.data-kui-size]': 'effectiveSize()',
     '[attr.data-kui-variant]': 'effectiveVariant()',
     '[attr.data-kui-disabled]': 'disabled() ? "" : null',
+    '(dragover)': 'refuseDrag($event)',
+    '(drop)': 'refuseDrag($event)',
   },
   encapsulation: ViewEncapsulation.None,
 })
@@ -128,7 +139,10 @@ export class KuiFileUpload {
    */
   readonly mode = input<KuiFileUploadMode | undefined>();
 
-  /** Allowed MIME types. Omit to accept any file type. */
+  /**
+   * Allowed files, by the rules of the native `accept` attribute: MIME types (`image/png`), type
+   * wildcards (`image/*`) and extensions (`.pdf`). Omit to accept any file type.
+   */
   readonly accept = input<readonly string[] | undefined>();
 
   /** Format/limit hint text rendered under the dropzone or compact trigger. */
@@ -159,6 +173,9 @@ export class KuiFileUpload {
   /** Emits the file entry when its retry action is activated. Does not change `files` itself. */
   readonly retry = output<KuiUploadFile>();
 
+  /** Emits the files of one pick or drop that broke `accept`, `maxSize` or `maxCount`. */
+  readonly rejected = output<readonly KuiFileRejection[]>();
+
   /** Per-instance text overrides; they win over the scoped and root messages. */
   readonly messages = input<Partial<KuiFileUploadMessages> | undefined>();
 
@@ -185,15 +202,29 @@ export class KuiFileUpload {
     () => this.mode() ?? this.fileUploadDefaults()?.mode ?? 'multiple',
   );
 
+  /** Contains the visible text word for word, so that voice control finds the dropzone by it. */
   protected readonly dropzoneAriaLabel = computed(() => {
-    const base = this.t().dropzoneLabel;
-    const hint = this.acceptLabel();
-    return hint ? `${base} ${hint}` : base;
+    const t = this.t();
+    const visible =
+      this.dragState() === 'invalid'
+        ? [t.invalidType]
+        : [
+            `${t.promptBefore}${t.promptAction}${t.promptAfter}`,
+            this.hasFiles() ? '' : t.chooseFile,
+          ];
+
+    return [t.dropzoneLabel, ...visible, this.acceptLabel()].filter(Boolean).join(' ');
   });
 
   protected readonly acceptAttr = computed(() => this.accept()?.join(',') ?? null);
 
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  private readonly trigger = viewChild<unknown, ElementRef<HTMLElement>>('trigger', {
+    read: ElementRef,
+  });
+  private readonly fileItems = viewChildren<ElementRef<HTMLElement>>('fileItem');
+  private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
   private readonly fileUploadDefaults = inject(KuiDefaults).get('fileUpload');
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
   private readonly instanceId = kuiNextId('kui-file-upload');
@@ -201,7 +232,11 @@ export class KuiFileUpload {
   private dragCounter = 0;
   private readonly previewUrls = new Map<string, string>();
 
+  /** The whole control is a named group inside a field; the trigger itself carries the hint. */
+  protected readonly field = inject(KUI_FIELD, { optional: true, host: true });
+
   constructor() {
+    wireKuiFieldGroup();
     inject(DestroyRef).onDestroy(() => {
       for (const url of this.previewUrls.values()) this.revokeUrl(url);
       this.previewUrls.clear();
@@ -287,6 +322,16 @@ export class KuiFileUpload {
     input.value = '';
   }
 
+  /**
+   * A disabled zone takes no pointer events, so its drags land on the host. Without a cancelled
+   * event the browser would leave the page and open the dropped file.
+   */
+  protected refuseDrag(event: DragEvent): void {
+    if (!this.disabled()) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'none';
+  }
+
   protected onDragEnter(event: DragEvent): void {
     if (this.disabled()) return;
     event.preventDefault();
@@ -321,11 +366,14 @@ export class KuiFileUpload {
   }
 
   protected removeFile(entry: KuiUploadFile): void {
+    const index = this.files().indexOf(entry);
+    const hadFocus = this.fileItems()[index]?.nativeElement.contains(this.document.activeElement);
     const url = this.previewUrls.get(entry.id);
     if (url) {
       this.revokeUrl(url);
       this.previewUrls.delete(entry.id);
     }
+    if (hadFocus) this.focusAfterRemoval(index);
     this.files.set(this.files().filter((f) => f.id !== entry.id));
     this.formErrorMax.set(null);
   }
@@ -333,6 +381,18 @@ export class KuiFileUpload {
   protected onRetryClick(entry: KuiUploadFile, event: Event): void {
     event.stopPropagation();
     this.retry.emit(entry);
+  }
+
+  /** Removing the focused row would drop the keyboard focus to the page; keep it in the list. */
+  private focusAfterRemoval(index: number): void {
+    afterNextRender(
+      () => {
+        const items = this.fileItems();
+        const target = items[Math.min(index, items.length - 1)] ?? this.trigger();
+        target?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   private openPicker(): void {
@@ -346,16 +406,9 @@ export class KuiFileUpload {
   }
 
   private isDragValid(event: DragEvent): boolean {
-    const accepted = this.accept();
-    if (!accepted || !accepted.length) return true;
+    const items = Array.from(event.dataTransfer?.items ?? []);
 
-    const items = event.dataTransfer?.items;
-    if (!items) return true;
-
-    for (const item of Array.from(items)) {
-      if (item.kind === 'file' && item.type && !accepted.includes(item.type)) return false;
-    }
-    return true;
+    return items.every((item) => item.kind !== 'file' || mayAcceptType(item.type, this.accept()));
   }
 
   private nextId(): string {
@@ -363,14 +416,13 @@ export class KuiFileUpload {
   }
 
   private buildEntry(file: File): KuiUploadFile {
-    const accepted = this.accept();
     const maxSizeVal = this.maxSize();
 
     let status: KuiUploadFileStatus = 'pending';
     let errorMsg: string | undefined;
     let errorKind: KuiUploadFile['errorKind'];
 
-    if (accepted && accepted.length && !accepted.includes(file.type)) {
+    if (!isFileAccepted(file, this.accept())) {
       status = 'error';
       errorKind = 'type';
       errorMsg = this.t().invalidType;
@@ -398,12 +450,15 @@ export class KuiFileUpload {
 
     if (this.effectiveMode() === 'single') {
       this.formErrorMax.set(null);
-      this.files.set([this.buildEntry(picked[0])]);
+      const entry = this.buildEntry(picked[0]);
+      this.files.set([entry]);
+      this.emitRejected([entry], picked.slice(1));
       return;
     }
 
     const maxCountVal = this.maxCount();
     const next = [...this.files()];
+    const added: KuiUploadFile[] = [];
     let error: number | null = null;
 
     for (const file of picked) {
@@ -411,10 +466,22 @@ export class KuiFileUpload {
         error = maxCountVal;
         break;
       }
-      next.push(this.buildEntry(file));
+      const entry = this.buildEntry(file);
+      added.push(entry);
+      next.push(entry);
     }
 
     this.formErrorMax.set(error);
     this.files.set(next);
+    this.emitRejected(added, picked.slice(added.length));
+  }
+
+  private emitRejected(added: readonly KuiUploadFile[], left: readonly File[]): void {
+    const rejections: KuiFileRejection[] = [
+      ...added.flatMap(({ file, errorKind }) => (errorKind ? [{ file, reason: errorKind }] : [])),
+      ...left.map((file) => ({ file, reason: 'count' as const })),
+    ];
+
+    if (rejections.length) this.rejected.emit(rejections);
   }
 }

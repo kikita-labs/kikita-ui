@@ -73,14 +73,9 @@ the page does not reproduce them with its own CSS.
 - A malformed static value reproduces the unit-tested numeric-attribute coercion edge and becomes
   indeterminate. It has no `aria-valuenow`.
 - Separate linear and circular samples show the indeterminate state. Under
-  `prefers-reduced-motion: reduce`, the stylesheet intends to disable animation, but the later,
-  equal-specificity linear indeterminate rule overrides `animation: none`: the fill still reports
-  `kui-progress-slide` with infinite iterations and remains 35% wide instead of the reduced-motion
-  rule's 50%. Circular motion is disabled by its `!important` declaration and displays a static
-  quarter ring. This is a KUI stylesheet defect; the Playground records the actual result without a
-  page-level shim. E2E checks the reduced-motion media preference and these computed results, plus
-  confirms the linear slide/circular spin animations are active with `no-preference`. The visual spec
-  emulates reduced motion before taking screenshots.
+  `prefers-reduced-motion: reduce` both stop: the linear fill rests at 50% and the circle shows a static
+  quarter ring. E2E checks the computed result for both preferences; the visual spec emulates reduced
+  motion before taking screenshots.
 - There is no internal loading lifecycle, completion event, timer, or value animation control.
   Determinate linear width transitions use the library's normal duration token.
 
@@ -106,7 +101,7 @@ success, warning, danger, and neutral respectively. The track falls back to
 | Linear variants      | All 25 color × size combinations at 60%, including the labeled `xl` thickness fallback.                                                                                                                |
 | Circular variants    | All 25 color × size combinations at 60%, including the labeled `xs` geometry fallback.                                                                                                                 |
 | Value boundaries     | `-20`, `0`, `12.5`, `50`, `100`, `120`, and an invalid static numeric attribute; verifies clamp and indeterminate semantics.                                                                           |
-| Indeterminate        | Both visual types under reduced-motion emulation and no-preference animation checks; documents the current linear reduced-motion cascade defect.                                                       |
+| Indeterminate        | Both visual types under reduced-motion emulation and no-preference animation checks.                                                                                                                   |
 | Consumer composition | External linear text/percentage and projected circular center text with host accessible names.                                                                                                         |
 | Live consumer value  | Keyboard-operable native range control updates the progressbar and visible percentage readout; English and runtime Russian range/progress names are checked; focus belongs to the range, not Progress. |
 

@@ -20,6 +20,7 @@ import type { KuiChartCartesianSeries, KuiChartPoint } from '@kikita-labs/ui';
 
 import {
   ChartAxesExamples,
+  ChartClickExamples,
   ChartDenseExamples,
   ChartExample,
   ChartSizeExamples,
@@ -54,6 +55,7 @@ const PLAN_KEYS = ['free', 'pro', 'business', 'enterprise', 'team'] as const;
   selector: 'app-chart',
   imports: [
     ChartAxesExamples,
+    ChartClickExamples,
     ChartDenseExamples,
     ChartExample,
     ChartSizeExamples,

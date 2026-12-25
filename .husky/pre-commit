@@ -1,3 +1,6 @@
-pnpm.cmd lint-staged
-pnpm.cmd audit:static
-pnpm.cmd skills:check
+# Git for Windows cannot run the `pnpm` shell shim in every setup, so prefer `pnpm.cmd` there.
+if command -v pnpm.cmd >/dev/null 2>&1; then pnpm() { pnpm.cmd "$@"; }; fi
+
+pnpm lint-staged
+pnpm audit:static
+pnpm skills:check

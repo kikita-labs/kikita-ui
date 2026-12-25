@@ -76,6 +76,8 @@ Wires a native element as the trigger. The directive sets:
 - `aria-expanded`
 - `aria-controls` only while the overlay panel exists
 
+A trigger without a bound menu gets none of them.
+
 ### `button[kuiMenuItem]`, `a[kuiMenuItem]`
 
 | Input        | Type                         | Default     | Description                                                       |
@@ -91,18 +93,14 @@ Set `defaults.menu` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    menu: {
-      /* options below */
-    },
+    menu: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    menu: {
-      /* options below */
-    },
+    menu: {/* options below */},
   }),
 ];
 ```
@@ -125,8 +123,9 @@ Each option resolves as `local input > defaults.menu.<option> > built-in default
 - Disabled items expose `aria-disabled="true"`.
 - `ArrowDown` / `ArrowUp` opens from the trigger and focuses first/last item.
 - Inside the menu, `ArrowDown`, `ArrowUp`, `Home`, and `End` move focus.
+- Typing the first letters of an item moves focus to it.
 - `Escape` closes the menu and returns focus to the trigger.
-- `Tab` closes the menu and lets focus continue normally.
+- `Tab` closes the menu and moves on to the element next to the trigger.
 - When `prefers-reduced-motion: reduce` is active, closing completes without waiting for an exit
   animation.
 

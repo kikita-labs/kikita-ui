@@ -318,7 +318,7 @@ test('reports sizes through the output only for changes and shows them as percen
   );
 });
 
-test('documents that cancelling a drag with Escape emits no further sizes', async ({ page }) => {
+test('reports the restored sizes when Escape cancels a drag', async ({ page }) => {
   const example = group(page, 'Splitter resize output example');
   const splitter = example.locator('kui-splitter');
   const gutter = example.getByRole('separator');
@@ -327,13 +327,10 @@ test('documents that cancelling a drag with Escape emits no further sizes', asyn
   await dragGutter(page, gutter, { x: 100, y: 0 }, false);
   await expect(readout.first()).not.toHaveText('None yet');
 
-  const emitted = await readout.first().textContent();
-
   await page.keyboard.press('Escape');
   await page.mouse.up();
   await expectLayout(splitter, 'x', [50, 50]);
-  // Observed contract: the revert is silent, so the consumer's last value is the abandoned drag.
-  await expect(readout.first()).toHaveText(emitted ?? '');
+  await expect(readout.first()).toHaveText('50 / 50');
 });
 
 test('collapses and restores the first pane with the gutter button, Enter, and readouts', async ({
@@ -399,10 +396,7 @@ test('ignores the collapsible flag on a middle pane', async ({ page }) => {
   await expectLayout(splitter, 'x', [33.3, 33.3, 33.3]);
 });
 
-// Library defect (not fixed here): `collapsed()` and the collapse button label change only inside
-// `toggleCollapse()`, so Home moves the pane to its minimum size without reporting it as collapsed.
-// Reproduced on 2026-09-30 before marking fixme: the readout showed 15 / No. Owner: Kikita UI library.
-test.fixme('reports a pane moved to its minimum size with Home as collapsed', async ({ page }) => {
+test('reports a pane moved to its minimum size with Home as collapsed', async ({ page }) => {
   const example = group(page, 'Collapsible first pane');
   const gutter = example.getByRole('separator');
   const readout = example.getByRole('definition');
@@ -413,12 +407,7 @@ test.fixme('reports a pane moved to its minimum size with Home as collapsed', as
   await expect(readout).toHaveText(['15', 'Yes']);
 });
 
-// Library defect (not fixed here): after a button collapse the pane grows back with the keyboard
-// but `collapsed()` stays true and the button still reads "Expand pane". Reproduced on 2026-09-30
-// before marking fixme: the readout showed 25 / Yes. Owner: Kikita UI library.
-test.fixme('leaves the collapsed state when the pane grows back with the keyboard', async ({
-  page,
-}) => {
+test('leaves the collapsed state when the pane grows back with the keyboard', async ({ page }) => {
   const example = group(page, 'Collapsible first pane');
   const gutter = example.getByRole('separator');
   const readout = example.getByRole('definition');
@@ -608,7 +597,7 @@ test('translates the collapse button labels of the library when the language cha
   expect(shellResponse.ok()).toBeTruthy();
   const shellTranslations = await shellResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: translations.title, exact: true }),
   ).toBeVisible();

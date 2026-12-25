@@ -2,9 +2,11 @@ import { isPlatformServer } from '@angular/common';
 import type { Signal } from '@angular/core';
 import {
   afterNextRender,
+  DestroyRef,
   inject,
   Injector,
   makeStateKey,
+  NgZone,
   PLATFORM_ID,
   Service,
   signal,
@@ -40,6 +42,8 @@ const SEED_MAX_AGE_MS = 10 * 60 * 1000;
 @Service()
 export class KuiClock {
   private readonly seed: Date | null;
+  private readonly zone = inject(NgZone);
+  private midnightTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly todaySignal = signal(new Date());
 
   /** Start of the current local day: the seeded day first, the real one after the first render. */
@@ -70,8 +74,30 @@ export class KuiClock {
     this.today = this.todaySignal.asReadonly();
 
     if (!isServer) {
-      afterNextRender(() => this.todaySignal.set(startOfDay(new Date())), { injector });
+      afterNextRender(() => this.refreshToday(), { injector });
+      inject(DestroyRef).onDestroy(() => clearTimeout(this.midnightTimer));
     }
+  }
+
+  /**
+   * Reads the date again and schedules the next read for the coming local midnight, so a page left
+   * open overnight does not keep yesterday as today. The timer runs outside Angular: it must not
+   * keep a zone-based application unstable for hours.
+   */
+  private refreshToday(): void {
+    const now = new Date();
+    const today = startOfDay(now);
+    const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+
+    if (this.todaySignal().getTime() !== today.getTime()) this.todaySignal.set(today);
+
+    clearTimeout(this.midnightTimer);
+    this.zone.runOutsideAngular(() => {
+      this.midnightTimer = setTimeout(
+        () => this.refreshToday(),
+        midnight.getTime() - now.getTime() + 1000,
+      );
+    });
   }
 
   /**

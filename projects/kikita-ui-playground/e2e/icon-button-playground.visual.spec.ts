@@ -320,7 +320,7 @@ test('follows the enabled icon link to its named in-page states target', async (
 test('keeps translated icon button names available after switching to Russian', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   const russianAccessibleName = /[\u0400-\u04FF]/;
 
   await expect(page.locator('#icon-button-states')).toHaveAttribute(

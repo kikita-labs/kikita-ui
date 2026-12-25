@@ -8,10 +8,11 @@ Floating content panel anchored to a trigger element. Unlike Tooltip (text only,
 import { KuiButton, KuiPopover, KuiPopoverFor } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Usage
@@ -34,7 +35,7 @@ import '@kikita-labs/ui/styles';
   <div class="kui-popover-title">Delete record?</div>
   <div class="kui-popover-desc" style="margin-bottom: 12px">This cannot be undone.</div>
   <div style="display: flex; gap: 8px; justify-content: flex-end">
-    <button kuiButton appearance="outline" size="sm" (click)="confirmPop.close()">Cancel</button>
+    <button kuiButton shape="outline" size="sm" (click)="confirmPop.close()">Cancel</button>
     <button kuiButton appearance="danger" size="sm" (click)="delete()">Delete</button>
   </div>
 </kui-popover>
@@ -62,7 +63,7 @@ import '@kikita-labs/ui/styles';
 | `hoverDelay`  | `number`                | `100`                   | Delay (ms) before closing on mouseleave; lets the mouse travel to the panel.                            |
 | `offset`      | `number`                | `8`                     | Gap in px between anchor and panel. Arrow adds 6 px automatically.                                      |
 | `trapFocus`   | `boolean`               | `false`                 | Trap focus inside the panel and auto-focus the first focusable element on open.                         |
-| `open`        | `boolean` (model)       | `false`                 | Current open state exposed for trigger integrations. Do not use as a standalone controlled API.         |
+| `open`        | `boolean` (model)       | `false`                 | Whether the popover is open. Two-way: write `true` or `false` to open or close it from code.            |
 
 ## KuiPopoverFor
 
@@ -116,7 +117,8 @@ All other layout (buttons, forms, images) is developer-provided via `<ng-content
 
 ## Behaviour
 
-- **Click mode:** trigger click toggles open/closed. Click outside or ESC closes. Trigger receives focus back on close.
+- **Click mode:** trigger click toggles open/closed. Click outside or ESC closes. Focus returns to the trigger unless the user already moved it elsewhere.
+- **From code:** `[(open)]` opens the panel at its `[kuiPopoverFor]` trigger: the one used last, or the first one. Without a trigger call `openFor(element)`.
 - **Hover mode:** `mouseenter` on trigger opens. `mouseleave` starts a `hoverDelay` timer. Mouse entering the panel cancels the timer. `mouseleave` on the panel closes.
 - **Flip:** CDK `FlexibleConnectedPositionStrategy` prefers stated `placement` and flips to the opposite side if needed. `align` is preserved after flip.
 - **No backdrop:** click anywhere outside the panel closes it via document `mousedown` listener.
@@ -153,18 +155,14 @@ Set `defaults.popover` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    popover: {
-      /* options below */
-    },
+    popover: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    popover: {
-      /* options below */
-    },
+    popover: {/* options below */},
   }),
 ];
 ```

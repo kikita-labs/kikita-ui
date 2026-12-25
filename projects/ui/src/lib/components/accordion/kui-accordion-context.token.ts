@@ -4,6 +4,8 @@ import { InjectionToken } from '@angular/core';
 /** Shared context provided by KuiAccordion to item children. */
 export interface KuiAccordionContext {
   readonly expandedItems: Signal<string[]>;
+  /** Level of the headings around the triggers, or `undefined` for no headings. */
+  readonly headingLevel: Signal<number | undefined>;
   toggle(id: string): void;
 }
 

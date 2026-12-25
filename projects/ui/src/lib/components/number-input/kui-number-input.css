@@ -1,8 +1,10 @@
 @layer kui.components {
   .kui-number-input {
+    box-sizing: border-box;
     display: flex;
     align-items: stretch;
     inline-size: 100%;
+    block-size: var(--_h);
     border: var(--kui-input-border-width, 1px) solid
       var(
         --kui-number-input-border,
@@ -21,14 +23,20 @@
     --_icon: 12px;
   }
 
+  .kui-number-input[data-kui-size='xs'] {
+    --_h: var(--kui-input-height-xs, var(--kui-control-height-xs));
+    --_fs: var(--kui-text-xs-size);
+    --_icon: 10px;
+  }
+
   .kui-number-input[data-kui-size='sm'] {
-    --_h: var(--kui-control-height-sm);
+    --_h: var(--kui-input-height-sm, var(--kui-control-height-sm));
     --_fs: var(--kui-text-sm-size);
     --_icon: 10px;
   }
 
   .kui-number-input[data-kui-size='lg'] {
-    --_h: var(--kui-control-height-lg);
+    --_h: var(--kui-input-height-lg, var(--kui-control-height-lg));
     --_fs: var(--kui-text-md-size);
     --_icon: 14px;
   }
@@ -62,7 +70,6 @@
   .kui-number-input__btn {
     flex: 0 0 var(--_h);
     width: var(--_h);
-    height: var(--_h);
     font-size: var(--_icon);
     display: flex;
     align-items: center;
@@ -103,7 +110,6 @@
     color: var(--kui-input-color, var(--kui-input-text, var(--kui-color-text, FieldText)));
     font: inherit;
     font-size: var(--_fs);
-    height: var(--_h);
     padding: 0 var(--kui-number-input-field-padding-inline, var(--kui-space-3));
     text-align: center;
     -moz-appearance: textfield;

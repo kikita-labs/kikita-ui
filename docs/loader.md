@@ -43,18 +43,14 @@ Set `defaults.loader` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    loader: {
-      /* options below */
-    },
+    loader: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    loader: {
-      /* options below */
-    },
+    loader: {/* options below */},
   }),
 ];
 ```

@@ -1,6 +1,6 @@
 {
   "name": "@kikita-labs/ui",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Angular 22+ UI library and design system.",
   "license": "MIT",
   "repository": {
@@ -43,7 +43,7 @@
     "@angular/forms": "^22.0.0",
     "@angular/platform-browser": "^22.0.0",
     "rxjs": "^7.8.0",
-    "typescript": ">=6.0"
+    "typescript": ">=6.0 <7.0"
   },
   "peerDependenciesMeta": {
     "typescript": {
@@ -51,8 +51,7 @@
     }
   },
   "dependencies": {
-    "@angular-devkit/schematics": "^22.0.0",
-    "tslib": "^2.3.0"
+    "@angular-devkit/schematics": "^22.0.0"
   },
   "exports": {
     "./styles": {
@@ -62,7 +61,8 @@
     "./styles/kikita-ui.css": {
       "style": "./styles/kikita-ui.css",
       "default": "./styles/kikita-ui.css"
-    }
+    },
+    ".": "./src/public-api.ts"
   },
   "sideEffects": [
     "**/*.css",

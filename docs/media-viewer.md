@@ -124,8 +124,8 @@ prev/next/thumbnail/keyboard navigation while the lightbox stays open.
 | `src` | `string`  | Image URL. The viewer never fetches or transforms it.                                                                                                                                                                                 |
 | `alt` | `string`  | Accessible/alt text for the photo. Required, not defaulted to `''` -- pass `alt: ''` explicitly for a genuinely decorative photo.                                                                                                     |
 
-The returned `Observable` completes when the lightbox closes (Close button, Escape, or backdrop
-click); it carries no result value.
+The returned `Observable` completes when the lightbox closes (Close button or Escape); it carries no
+result value. The viewer fills the whole viewport, so there is no backdrop to click.
 
 ## Pointer, Wheel, and Touch
 
@@ -152,7 +152,8 @@ click); it carries no result value.
 - The counter is `aria-live="polite"`, announced on navigation without reopening the dialog. Not
   rendered at all for a single photo -- "1 / 1" carries no information.
 - Close/Prev/Next/Zoom in/Zoom out are `button[kuiIconButton]`; Prev/Next/Zoom in/Zoom out get
-  native `disabled` at their bounds instead of only a dimmed appearance. Prev/Next are not rendered
+  native `disabled` at their bounds instead of only a dimmed appearance; when the pressed button is
+  disabled this way, the focus moves to the other one of the pair. Prev/Next are not rendered
   at all for a single photo, rather than shown permanently disabled.
 - Every thumbnail is a real `<button>` with an `aria-label` ("Go to photo N of total") and
   `aria-current="true"` on the currently viewed one.

@@ -20,6 +20,7 @@ pnpm start
 ```bash
 pnpm format:check
 pnpm lint
+pnpm lint:css
 pnpm audit:static
 pnpm test
 pnpm build

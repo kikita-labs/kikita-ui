@@ -1,5 +1,6 @@
 import { booleanAttribute, Directive, ElementRef, inject, input } from '@angular/core';
 
+import { blockKuiClickWhile } from '../../utils/kui-block-click.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import type { KuiMenuItemAppearance } from './kui-menu-item-appearance.type';
 
@@ -12,10 +13,9 @@ import type { KuiMenuItemAppearance } from './kui-menu-item-appearance.type';
     '[attr.id]': 'itemId',
     '[attr.aria-disabled]': 'disabled() || null',
     '[attr.disabled]': 'isButton() && disabled() ? "" : null',
-    '[attr.tabindex]': 'disabled() ? "-1" : "-1"',
+    tabindex: '-1',
     '[attr.data-kui-appearance]': 'appearance()',
     '[class.kui-menu-item--disabled]': 'disabled()',
-    '(click)': 'onClick($event)',
   },
 })
 export class KuiMenuItem {
@@ -29,6 +29,10 @@ export class KuiMenuItem {
   protected readonly itemId = kuiNextId('kui-menu-item');
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    blockKuiClickWhile(() => this.disabled());
+  }
 
   /** Focuses the host item. */
   focus(): void {
@@ -47,12 +51,5 @@ export class KuiMenuItem {
 
   protected isButton(): boolean {
     return this.el.nativeElement.tagName === 'BUTTON';
-  }
-
-  protected onClick(event: Event): void {
-    if (!this.disabled()) return;
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
   }
 }

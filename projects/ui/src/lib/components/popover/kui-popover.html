@@ -12,7 +12,6 @@
       role="dialog"
       [attr.aria-label]="ariaLabel() ?? messages().label"
       [cdkTrapFocus]="trapFocus()"
-      (animationend)="onAnimationEnd($event)"
       (mouseenter)="onPanelMouseEnter()"
       (mouseleave)="onPanelMouseLeave()"
     >

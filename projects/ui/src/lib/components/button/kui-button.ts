@@ -17,6 +17,8 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
+import { blockKuiClickWhile } from '../../utils/kui-block-click.util';
 import { KuiIcon, type KuiIconName } from '../icon';
 import type { KuiButtonAppearance } from './kui-button-appearance.type';
 import type { KuiButtonShape } from './kui-button-shape.type';
@@ -34,8 +36,7 @@ import type { KuiButtonShape } from './kui-button-shape.type';
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
     '[attr.aria-busy]': 'loading() ? "true" : null',
     '[attr.disabled]': 'nativeDisabledAttribute()',
-    '[attr.tabindex]': 'isDisabled() ? "-1" : null',
-    '(click)': 'handleClick($event)',
+    '[attr.tabindex]': 'isDisabled() ? "-1" : authoredTabIndex',
   },
 })
 export class KuiButton {
@@ -62,6 +63,9 @@ export class KuiButton {
 
   /** Decorative icon rendered after the button's projected content. */
   readonly iconEnd = input<KuiIconName | undefined>();
+
+  /** @internal */
+  protected readonly authoredTabIndex = injectKuiAuthoredAttribute('tabindex');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
@@ -98,6 +102,8 @@ export class KuiButton {
   );
 
   constructor() {
+    blockKuiClickWhile(() => this.isDisabled());
+
     /**
      * Angular's hydration reconciliation matches server DOM against the compiled template, not
      * against whatever this directive mutates at runtime. Running these Renderer2 mutations
@@ -124,15 +130,6 @@ export class KuiButton {
     effect(() => {
       this.iconEndRef = this.syncIcon('end', this.iconEnd(), this.iconEndRef);
     });
-  }
-
-  protected handleClick(event: Event): void {
-    if (!this.isDisabled()) {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
   }
 
   private showLoader(size: KuiSize, label: string): void {

@@ -49,7 +49,6 @@
       "neutral": "Neutral"
     },
     "linearXlFallback": "same thickness as md",
-    "circularXsFallback": "uses md geometry",
     "valueCase": "Input {{input}} → reports {{reported}}%",
     "invalidValue": "Invalid numeric value",
     "linear": "Linear",

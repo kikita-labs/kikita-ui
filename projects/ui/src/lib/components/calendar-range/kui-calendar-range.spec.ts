@@ -3,7 +3,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { KUI_LOCALE } from '../../i18n/kui-locale.token';
-import type { KuiDateRange } from '../calendar/kui-calendar.types';
+import type { KuiCalendarDayClass, KuiDateRange } from '../calendar/kui-calendar.types';
 import { KuiCalendarRange } from './kui-calendar-range';
 
 @Component({
@@ -14,6 +14,7 @@ import { KuiCalendarRange } from './kui-calendar-range';
       [minDate]="minDate()"
       [size]="size()"
       [showFooter]="showFooter()"
+      [dayClass]="dayClass()"
     />
   `,
 })
@@ -22,6 +23,7 @@ class CalendarRangeHost {
   readonly minDate = signal<Date | undefined>(undefined);
   readonly size = signal<'md' | 'sm'>('md');
   readonly showFooter = signal(false);
+  readonly dayClass = signal<KuiCalendarDayClass | undefined>(undefined);
 }
 
 describe('KuiCalendarRange', () => {
@@ -82,6 +84,35 @@ describe('KuiCalendarRange', () => {
     const today = new Date();
     const cell = dayButton(String(today.getDate()));
     expect(cell.getAttribute('aria-current')).toBe('date');
+  });
+
+  it('drops the preview when the pointer leaves and does not preview onto disabled days', () => {
+    host.minDate.set(new Date(new Date().getFullYear(), new Date().getMonth(), 5));
+    fixture.detectChanges();
+    dayButton('10').click();
+    fixture.detectChanges();
+    const previews = () => el().querySelectorAll('.kui-calendar-day--preview').length;
+
+    dayButton('4').dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(previews()).toBe(0);
+
+    dayButton('15').dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(previews()).toBeGreaterThan(0);
+
+    el().querySelector('.kui-calendar-grid')?.dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(previews()).toBe(0);
+  });
+
+  it('adds the classes returned by dayClass to the matching days', () => {
+    host.dayClass.set((date) => (date.getDate() === 9 ? 'holiday' : undefined));
+    fixture.detectChanges();
+
+    expect(dayButton('9').classList).toContain('holiday');
+    expect(dayButton('10').classList).not.toContain('holiday');
+    expect(dayButton('10').className).not.toContain('undefined');
   });
 
   it('builds a range across two clicks', () => {

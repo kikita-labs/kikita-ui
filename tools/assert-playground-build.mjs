@@ -18,6 +18,6 @@ export default function assertPlaygroundBuild() {
       'projects/kikita-ui-playground/public',
       'projects/kikita-ui-playground/tsconfig.app.json',
     ],
-    buildCommand: 'pnpm.cmd build:playground',
+    buildCommand: 'pnpm build:playground',
   });
 }

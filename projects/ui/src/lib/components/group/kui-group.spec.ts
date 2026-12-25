@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -71,6 +71,33 @@ describe('KuiGroup', () => {
     const group = fixture.nativeElement.querySelector('[kuiGroup]') as HTMLDivElement;
 
     expect(group.style.gridTemplateColumns).toBe('minmax(0, 1fr) minmax(0, 1fr)');
+  });
+
+  it('recomputes the columns when a field is added later', async () => {
+    @Component({
+      imports: [KuiGroup],
+      template: `
+        <div kuiGroup>
+          @if (withField()) {
+            <div class="kui-field"></div>
+          }
+          <button type="button">Go</button>
+        </div>
+      `,
+    })
+    class LateFieldHost {
+      readonly withField = signal(false);
+    }
+    const fixture = createFixture(LateFieldHost);
+    const group = fixture.nativeElement.querySelector('[kuiGroup]') as HTMLDivElement;
+    expect(group.style.gridTemplateColumns).toBe('');
+
+    fixture.componentInstance.withField.set(true);
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(group.style.gridTemplateColumns).toBe('minmax(0, 1fr)');
   });
 
   it('keeps buttons before a field auto-sized and stops the explicit list at the last field', () => {

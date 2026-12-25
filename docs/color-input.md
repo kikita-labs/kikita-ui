@@ -29,7 +29,7 @@ OKLCH values are accepted as text seed values:
 </kui-field>
 ```
 
-Hex values also enable the browser-native color picker from the swatch button:
+The value may be a hex color as well:
 
 ```html
 <kui-field label="Danger seed">
@@ -98,18 +98,14 @@ Set `defaults.colorInput` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    colorInput: {
-      /* options below */
-    },
+    colorInput: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    colorInput: {
-      /* options below */
-    },
+    colorInput: {/* options below */},
   }),
 ];
 ```

@@ -131,9 +131,8 @@ export class KuiToastRegion implements OnDestroy {
 
     // Evict oldest visible toast if at capacity
     const visible = this._toasts().filter((t) => !t.closing());
-    if (visible.length >= this._maxVisible()) {
-      this.dismiss(visible[0].id);
-    }
+    const oldest = visible.at(0);
+    if (oldest && visible.length >= this._maxVisible()) this.dismiss(oldest.id);
 
     this._toasts.update((list) => [
       ...list,
@@ -225,7 +224,17 @@ export class KuiToastRegion implements OnDestroy {
     this.freezeTimer(id, toast);
   }
 
-  protected resumeTimer(id: number): void {
+  /** The pointer or the focus left the toast. The timer goes on once neither of them is on it. */
+  protected releaseTimer(id: number, event: MouseEvent | FocusEvent): void {
+    const element = event.currentTarget as HTMLElement;
+    const focused = event.type === 'focusout' ? event.relatedTarget : this.document.activeElement;
+    if (element.contains(focused as Node | null)) return;
+    if (event.type === 'focusout' && element.matches(':hover')) return;
+
+    this.resumeTimer(id);
+  }
+
+  private resumeTimer(id: number): void {
     const toast = this._toasts().find((item) => item.id === id);
     if (!toast) return;
     toast.paused.set(false);
@@ -236,7 +245,15 @@ export class KuiToastRegion implements OnDestroy {
   }
 
   protected onAction(toast: InternalToastItem): void {
+    if (toast.closing()) return;
+
+    const config = toast.config;
     toast.actionSubject.next();
+    // A handler that updated the toast, for example to show a retry in progress, still needs it.
+    if (toast.config !== config) return;
+
+    toast.actionSubject.complete();
+    this.dismiss(toast.id);
   }
 
   protected statusGlyph(appearance: KuiToastAppearance | undefined): KuiIconGlyph {

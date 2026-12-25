@@ -1,4 +1,4 @@
-import type { ComponentRef, OnDestroy } from '@angular/core';
+import type { ComponentRef, OnDestroy, Signal, WritableSignal } from '@angular/core';
 import {
   afterNextRender,
   booleanAttribute,
@@ -10,7 +10,6 @@ import {
   input,
   model,
   output,
-  signal,
   untracked,
   ViewContainerRef,
 } from '@angular/core';
@@ -19,6 +18,7 @@ import type {
   ValidationError,
   WithOptionalFieldTree,
 } from '@angular/forms/signals';
+import { transformedValue } from '@angular/forms/signals';
 
 import { startOfDay, startOfMonth } from '../../foundation/date/kui-calendar-date.util';
 import { sameNullableDate } from '../../foundation/date/kui-date-equality.util';
@@ -30,6 +30,9 @@ import { KuiDefaults } from '../../providers/kui-defaults';
 import { KuiClock } from '../../utils/kui-clock';
 import { createKuiFieldWiring } from '../../utils/kui-field-control-wiring.util';
 import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
+import { syncKuiModels } from '../../utils/kui-sync-model.util';
+import type { KuiCalendar } from '../calendar/kui-calendar';
+import { createKuiFieldDropdown } from '../field/kui-field-dropdown.util';
 import { KUI_FIELD } from '../field/kui-field-host.token';
 import { KuiDatePickerInputAffix } from './kui-date-picker-input-affix';
 
@@ -111,7 +114,7 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   readonly errors = input<readonly WithOptionalFieldTree<ValidationError>[]>([]);
   /** Whether the control has been touched. Set by `[formField]`. */
   readonly touched = input(false, { transform: booleanAttribute });
-  /** Emitted when the popover closes; marks the control as touched in the form system. */
+  /** Emitted when the popover closes or focus leaves the control; marks the control as touched in the form system. */
   readonly touch = output<void>();
   /** Explicit id override. If omitted inside `kui-field`, the field id is used. */
   readonly id = input<string | undefined>();
@@ -141,7 +144,6 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef);
   private readonly vcr = inject(ViewContainerRef);
   private readonly field = inject(KUI_FIELD, { optional: true });
-  private readonly fieldDefaults = inject(KuiDefaults).get('field');
   private readonly datePickerDefaults = inject(KuiDefaults).get('datePicker');
   private readonly i18n = inject(KuiI18n);
   protected readonly t = injectKuiMessages('datePicker', () => this.messages());
@@ -165,15 +167,39 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   });
 
   private readonly affixRef: ComponentRef<KuiDatePickerInputAffix>;
-  private wasOpen = false;
-  private pointerStartedOnInput = false;
-  private readonly rawText = signal('');
-  private readonly parseFailed = signal(false);
+  /**
+   * The typed text, kept in step with `value`. Empty text sets `null`; unreadable text keeps the
+   * last date and reports a `kuiDate` parse error to the form, so the form is not valid while the
+   * field shows something else than its value.
+   */
+  private readonly rawText = transformedValue<Date | null, string>(this.value, {
+    parse: (text) => {
+      if (!text.trim()) return { value: null };
+      const parsed = parseKuiDate(text, this.layout());
 
-  protected readonly dropdownOpen = computed(() => this.field?.getDropdown()?.isOpen() ?? false);
-  protected readonly dropdownPanelId = computed(() =>
-    this.dropdownOpen() ? (this.field?.getDropdown()?.getPanelId() ?? null) : null,
-  );
+      return parsed ? { value: parsed } : { error: { kind: 'kuiDate' } };
+    },
+    format: (value) => (value ? formatKuiDate(value, this.layout()) : ''),
+  });
+  private readonly parseFailed = computed(() => this.rawText.parseErrors().length > 0);
+
+  private readonly dropdown = createKuiFieldDropdown({
+    field: this.field,
+    disabled: this.disabled,
+    readonly: this.readonly,
+    clearable: this.clearable,
+    keyClearable: () => this.datePickerDefaults()?.clearable,
+    clearableFallback: true,
+    hasValue: () => this.hasValue(),
+    touch: () => this.touch.emit(),
+  });
+
+  protected readonly dropdownOpen = this.dropdown.isOpen;
+  protected readonly dropdownPanelId = this.dropdown.panelId;
+  protected readonly effectiveClearable = this.dropdown.clearable;
+  protected readonly showClear = this.dropdown.showClear;
+  protected readonly handleClick = this.dropdown.onClick;
+  protected readonly handlePointerdown = this.dropdown.onPointerdown;
   private readonly wiring = createKuiFieldWiring({
     field: this.field,
     id: this.id,
@@ -184,17 +210,6 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   protected readonly describedBy = this.wiring.describedBy;
   protected readonly ariaRequired = this.wiring.ariaRequired;
   protected readonly hasValue = computed(() => this.value() != null || this.rawText().length > 0);
-  protected readonly effectiveClearable = computed(() => {
-    const own = this.clearable();
-    if (own !== undefined) return own;
-    if (this.datePickerDefaults()?.clearable !== undefined)
-      return this.datePickerDefaults()!.clearable!;
-    if (this.fieldDefaults()?.clearable !== undefined) return this.fieldDefaults()!.clearable!;
-    return true;
-  });
-  protected readonly showClear = computed(
-    () => this.effectiveClearable() && this.hasValue() && !this.disabled() && !this.readonly(),
-  );
 
   private readonly outOfRange = computed(() => {
     const value = this.value();
@@ -204,7 +219,7 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
     const valueDay = startOfDay(value).getTime();
     if (min && valueDay < startOfDay(min).getTime()) return true;
     if (max && valueDay > startOfDay(max).getTime()) return true;
-    return false;
+    return this.field?.getCalendar()?.isDateDisabled(value) ?? false;
   });
 
   /**
@@ -216,8 +231,16 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   );
 
   constructor() {
+    // The month this picker chose itself. While `viewDate` is still this very object, neither the
+    // consumer nor the user has picked a month, so it may follow the value.
+    let ownMonth = this.viewDate();
+
     // The server's month is shown first during hydration; follow the browser's once it is settled.
-    afterNextRender(() => this.clock.followBrowserDate(this.viewDate, startOfMonth));
+    afterNextRender(() => {
+      const followsValue = this.viewDate() === ownMonth;
+      this.clock.followBrowserDate(this.viewDate, startOfMonth);
+      if (followsValue) ownMonth = this.viewDate();
+    });
 
     this.affixRef = this.vcr.createComponent(KuiDatePickerInputAffix);
 
@@ -232,188 +255,106 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
 
     effect(() => {
       const value = this.value();
-      this.parseFailed.set(false);
+      // Text typed since the value changed is newer than the value and must stay.
+      if (untracked(this.parseFailed)) return;
+
       this.writeNativeValue(value ? formatKuiDate(value, this.layout()) : '');
     });
 
     effect(() => {
-      this.field?.setSelectDisabled(this.disabled() || this.readonly());
-    });
-
-    effect(() => {
-      const dropdown = this.field?.getDropdown();
-      if (!dropdown) return;
-      const isOpen = dropdown.isOpen();
-
-      if (this.wasOpen && !isOpen) {
-        this.touch.emit();
-      }
-
-      this.wasOpen = isOpen;
-    });
-
-    // Auto-wire a paired `kui-calendar` found as a sibling inside the same `kui-field` (see
-    // the class doc). Push effects mirror this directive's own `value`/`viewDate` into the
-    // calendar; pull effects mirror the calendar's back. Each effect only *tracks* the one
-    // signal it drives from (its own `this.value`/`this.viewDate` for push, the calendar's for
-    // pull) and reads the other side with `untracked()` purely for the equality check -- reading
-    // both sides as tracked dependencies would make the push effect re-fire whenever the
-    // calendar changes (e.g. a day click) too, and since it would still see this directive's own
-    // (stale, not-yet-updated) value as different from the calendar's fresh one, it would
-    // immediately stomp the calendar's new value back down before the pull effect below ever got
-    // to propagate it. Tracking only the driving side keeps the two effects from fighting, while
-    // the equality check still lets a manual `[(value)]`/`[(viewDate)]` binding on the calendar
-    // (e.g. bound to the same signal as the input) keep working -- the extra writes are no-ops
-    // once both sides agree, and the pair converges without looping regardless of which side
-    // changed first.
-    effect(() => {
-      const calendar = this.field?.getCalendar();
-      if (!calendar) return;
       const value = this.value();
-      if (!sameNullableDate(untracked(calendar.value), value)) {
-        calendar.value.set(value);
-      }
+      if (!value || untracked(this.viewDate) !== ownMonth) return;
+
+      const month = startOfMonth(value);
+      if (month.getTime() === ownMonth.getTime()) return;
+
+      ownMonth = month;
+      this.viewDate.set(month);
     });
 
-    effect(() => {
-      const calendar = this.field?.getCalendar();
-      if (!calendar) return;
-      const calendarValue = calendar.value();
-      if (!sameNullableDate(calendarValue, untracked(this.value))) {
-        this.value.set(calendarValue);
-      }
+    // Auto-wire a paired `kui-calendar` found as a sibling inside the same `kui-field` (see the class
+    // doc). A manual `[(value)]`/`[(viewDate)]` binding on the calendar keeps working.
+    syncKuiModels({
+      own: this.value,
+      part: () => this.field?.getCalendar()?.value,
+      equal: sameNullableDate,
+    });
+    syncKuiModels({
+      own: this.viewDate,
+      part: () => this.field?.getCalendar()?.viewDate,
+      equal: sameNullableDate,
     });
 
-    effect(() => {
-      const calendar = this.field?.getCalendar();
-      if (!calendar) return;
-      const viewDate = this.viewDate();
-      if (untracked(calendar.viewDate).getTime() !== viewDate.getTime()) {
-        calendar.viewDate.set(viewDate);
-      }
-    });
-
-    effect(() => {
-      const calendar = this.field?.getCalendar();
-      if (!calendar) return;
-      const calendarViewDate = calendar.viewDate();
-      if (calendarViewDate.getTime() !== untracked(this.viewDate).getTime()) {
-        this.viewDate.set(calendarViewDate);
-      }
-    });
-
-    // `minDate`/`maxDate` only flow one way (this directive is the source of truth for them,
-    // the calendar never changes them on its own), so push-only, no matching pull effect.
-    effect(() => {
-      const calendar = this.field?.getCalendar();
-      if (!calendar) return;
-      const min = this.minDate();
-      if (untracked(calendar.minDate)?.getTime() !== min?.getTime()) {
-        calendar.minDate.set(min);
-      }
-    });
-
-    effect(() => {
-      const calendar = this.field?.getCalendar();
-      if (!calendar) return;
-      const max = this.maxDate();
-      if (untracked(calendar.maxDate)?.getTime() !== max?.getTime()) {
-        calendar.maxDate.set(max);
-      }
-    });
+    // `minDate`/`maxDate` flow one way, from this directive to the calendar. A bound that this
+    // directive does not set is left to the calendar's own `[minDate]`/`[maxDate]`.
+    this.pushBound(this.minDate, (calendar) => calendar.minDate);
+    this.pushBound(this.maxDate, (calendar) => calendar.maxDate);
 
     this.affixRef.instance.cleared.subscribe(() => this.clear());
-    this.affixRef.instance.toggled.subscribe(() => this.toggleDropdown());
+    this.affixRef.instance.toggled.subscribe(() => this.dropdown.toggle());
   }
 
-  protected handleClick(event: MouseEvent): void {
-    event.stopPropagation();
-    if (this.disabled() || this.readonly()) return;
-    if (!this.pointerStartedOnInput) return;
-    this.pointerStartedOnInput = false;
-    this.toggleDropdown();
-  }
+  private pushBound(
+    own: Signal<Date | undefined>,
+    target: (calendar: KuiCalendar) => WritableSignal<Date | undefined>,
+  ): void {
+    let pushed = false;
 
-  protected handlePointerdown(): void {
-    this.pointerStartedOnInput = true;
+    effect(() => {
+      const calendar = this.field?.getCalendar();
+      const bound = own();
+      if (!calendar || (!bound && !pushed)) return;
+      pushed = !!bound;
+
+      const targetBound = target(calendar);
+      if (untracked(targetBound)?.getTime() !== bound?.getTime()) targetBound.set(bound);
+    });
   }
 
   protected handleInput(event: Event): void {
-    if (this.disabled() || this.readonly()) return;
+    if (this.dropdown.locked()) return;
 
     const text = (event.target as HTMLInputElement).value;
     this.rawText.set(text);
-    const parsed = parseKuiDate(text, this.layout());
 
-    if (parsed) {
-      this.parseFailed.set(false);
-      this.value.set(parsed);
-      this.viewDate.set(startOfMonth(parsed));
-    } else {
-      this.parseFailed.set(text.length > 0);
-    }
+    const value = this.value();
+    if (value && !this.parseFailed()) this.viewDate.set(startOfMonth(value));
 
-    this.openDropdown();
+    this.dropdown.open();
   }
 
   protected handleKeydown(event: KeyboardEvent): void {
-    if (this.disabled() || this.readonly()) return;
+    if (this.dropdown.locked()) return;
 
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
         if (this.dropdownOpen()) {
-          this.focusCalendarGrid();
+          // ArrowDown has no caret meaning, so it hands over to the grid of the open calendar.
+          this.dropdown.focusInPanel('.kui-calendar-day[tabindex="0"]');
         } else {
-          this.openDropdown();
+          this.dropdown.open();
         }
         break;
       case 'Enter':
         event.preventDefault();
-        this.dropdownOpen() ? this.field?.getDropdown()?.close() : this.openDropdown();
+        this.dropdownOpen() ? this.dropdown.close() : this.dropdown.open();
         break;
       case 'Escape':
-        this.field?.getDropdown()?.close();
+        this.dropdown.close();
         break;
       case 'Tab':
-        this.field?.getDropdown()?.close();
+        this.dropdown.close();
         break;
     }
   }
 
   private clear(): void {
-    if (this.disabled() || this.readonly()) return;
+    if (this.dropdown.locked()) return;
     this.rawText.set('');
-    this.parseFailed.set(false);
-    this.value.set(null);
     this.writeNativeValue('');
-    this.field?.getDropdown()?.close();
+    this.dropdown.close();
     this.el.nativeElement.focus();
-  }
-
-  private toggleDropdown(): void {
-    if (this.disabled() || this.readonly()) return;
-    this.el.nativeElement.focus();
-    this.field?.getDropdown()?.toggle();
-  }
-
-  protected openDropdown(): void {
-    if (this.disabled() || this.readonly()) return;
-    this.field?.getDropdown()?.open();
-  }
-
-  /**
-   * Moves DOM focus from the text input into the open `kui-calendar`'s day grid (its roving
-   * `tabindex="0"` cell), so a second ArrowDown starts grid navigation instead of doing nothing
-   * -- ArrowLeft/Right already move the text caret while focus stays on the input, which is
-   * correct, but ArrowDown has no caret meaning and should hand off to the calendar.
-   */
-  private focusCalendarGrid(): void {
-    this.field
-      ?.getDropdown()
-      ?.getPanel()
-      ?.querySelector<HTMLButtonElement>('.kui-calendar-day[tabindex="0"]')
-      ?.focus();
   }
 
   private writeNativeValue(value: string): void {
@@ -423,7 +364,6 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   }
 
   ngOnDestroy(): void {
-    this.field?.setSelectDisabled(false);
     this.affixRef.destroy();
   }
 }

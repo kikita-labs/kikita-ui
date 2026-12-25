@@ -81,18 +81,14 @@ Set `defaults.breadcrumbs` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    breadcrumbs: {
-      /* options below */
-    },
+    breadcrumbs: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    breadcrumbs: {
-      /* options below */
-    },
+    breadcrumbs: {/* options below */},
   }),
 ];
 ```

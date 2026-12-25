@@ -75,7 +75,7 @@ test('loads the Accordion scope and switches its accessible names to Russian', a
     status: { openItems: string; none: string };
   };
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(
@@ -303,6 +303,7 @@ test('disabled items are named, out of tab order, and visually distinct @visual'
   );
 
   await expect(iconExample.locator('kui-icon')).toHaveAttribute('aria-hidden', 'true');
+  await expect(iconExample.getByRole('heading', { name: 'Workspace', level: 4 })).toBeVisible();
   await expect(iconTrigger).toHaveAttribute('aria-expanded', 'false');
   await expectWorkspaceScreenshot(page, states, 'accordion-item-states-desktop.png');
 

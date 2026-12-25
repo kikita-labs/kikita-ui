@@ -7,7 +7,7 @@
  * slot; `kui-field` re-implements the same focus delegation directly using these selectors so the
  * dynamically-toggled case still works. Kept exported so both stay in lockstep.
  */
-export const KUI_INPUT_GROUP_INTERACTIVE_SELECTOR = [
+export const KUI_INPUT_GROUP_INTERACTIVE_SELECTOR = /* @__PURE__ */ [
   'button',
   'a[href]',
   'input',
@@ -19,7 +19,7 @@ export const KUI_INPUT_GROUP_INTERACTIVE_SELECTOR = [
 ].join(',');
 
 /** @internal See {@link KUI_INPUT_GROUP_INTERACTIVE_SELECTOR}. */
-export const KUI_INPUT_GROUP_CONTROL_SELECTOR = [
+export const KUI_INPUT_GROUP_CONTROL_SELECTOR = /* @__PURE__ */ [
   'input:not(:disabled)',
   'textarea:not(:disabled)',
   'select:not(:disabled)',
@@ -37,8 +37,8 @@ export function focusInputGroupControl(group: HTMLElement, target: Element | nul
   }
 
   group
-    .querySelector<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >(KUI_INPUT_GROUP_CONTROL_SELECTOR)
+    .querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+      KUI_INPUT_GROUP_CONTROL_SELECTOR,
+    )
     ?.focus();
 }

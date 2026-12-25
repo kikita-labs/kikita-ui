@@ -205,6 +205,17 @@ describe('KuiMediaViewerDialog', () => {
     expect(title.textContent?.trim()).toBe('Photo viewer');
   });
 
+  it('shows an empty state without navigation for an empty gallery', () => {
+    const onIndexChange = vi.fn();
+    const fixture = create({ items: [], onIndexChange });
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector('kui-empty-state')?.textContent).toContain('No photos');
+    expect(element.querySelector('img')).toBeNull();
+    expect(element.querySelectorAll('.kui-media-viewer__nav')).toHaveLength(0);
+    expect(onIndexChange).not.toHaveBeenCalled();
+  });
+
   it('navigates by clicking a thumbnail', () => {
     const fixture = create();
 
@@ -325,5 +336,27 @@ describe('KuiMediaViewerDialog', () => {
 
     const img: HTMLImageElement = fixture.nativeElement.querySelector('.kui-media-viewer__image');
     expect(img.style.transform).toContain('scale(2)');
+  });
+
+  it('keeps the focus inside when the pressed button reaches its limit', () => {
+    const fixture = create({ index: 1, maxZoom: 1.5, zoomStep: 0.5 });
+    const host: HTMLElement = fixture.nativeElement;
+    document.body.append(host);
+    const [zoomOut, zoomIn] = host.querySelectorAll<HTMLButtonElement>(
+      '.kui-media-viewer__toolbar-actions button',
+    );
+    const previous = host.querySelector<HTMLButtonElement>('.kui-media-viewer__nav--prev');
+    const next = host.querySelector<HTMLButtonElement>('.kui-media-viewer__nav--next');
+
+    zoomIn.focus();
+    zoomIn.click();
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(zoomOut);
+
+    next?.focus();
+    next?.click();
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(previous);
+    host.remove();
   });
 });

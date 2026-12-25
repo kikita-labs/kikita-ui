@@ -100,6 +100,34 @@ describe('KuiCarousel', () => {
     expect(host.index()).toBe(2);
   });
 
+  it('does not read a position in the middle of its own smooth scroll', () => {
+    vi.useFakeTimers();
+    const fixture = createFixture(BasicHost);
+    const host = fixture.componentInstance;
+    const track = fixture.nativeElement.querySelector('.kui-carousel__track') as HTMLElement;
+    fixture.nativeElement
+      .querySelectorAll('.kui-carousel__slide')
+      .forEach((slide: HTMLElement, i: number) =>
+        Object.defineProperty(slide, 'offsetLeft', { value: i * 300 }),
+      );
+    let scrollLeft = 0;
+    Object.defineProperty(track, 'scrollLeft', { get: () => scrollLeft });
+    track.scrollTo = vi.fn();
+
+    getButtons(fixture, /next/i)[0].click();
+    fixture.detectChanges();
+    scrollLeft = 40;
+    track.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(300);
+    expect(host.index()).toBe(1);
+
+    scrollLeft = 0;
+    track.dispatchEvent(new WheelEvent('wheel'));
+    track.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(130);
+    expect(host.index()).toBe(0);
+  });
+
   it('shows a grab cursor and no overflow lock when draggable (default)', () => {
     const fixture = createFixture(BasicHost);
     const track = fixture.nativeElement.querySelector('.kui-carousel__track') as HTMLElement;
@@ -153,6 +181,16 @@ describe('KuiCarousel', () => {
     track.dispatchEvent(
       new PointerEvent('pointerdown', { pointerType: 'mouse', clientX: 200, bubbles: true }),
     );
+    track.dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 198, bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(track.style.cursor).toBe('grab');
+    expect(track.setPointerCapture).not.toHaveBeenCalled();
+
+    track.dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 190, bubbles: true }),
+    );
     fixture.detectChanges();
     expect(track.style.cursor).toBe('grabbing');
 
@@ -193,11 +231,17 @@ describe('KuiCarousel', () => {
     track.dispatchEvent(
       new PointerEvent('pointerdown', { pointerType: 'mouse', clientX: 0, bubbles: true }),
     );
+    track.dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'mouse', clientX: -10, bubbles: true }),
+    );
     track.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse', bubbles: true }));
 
     // A new drag starts before that fallback timer fires.
     track.dispatchEvent(
       new PointerEvent('pointerdown', { pointerType: 'mouse', clientX: 0, bubbles: true }),
+    );
+    track.dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'mouse', clientX: -10, bubbles: true }),
     );
     expect(track.style.scrollSnapType).toBe('none');
 
@@ -300,6 +344,22 @@ describe('KuiCarousel', () => {
     expect(host.index()).toBe(0);
   });
 
+  it('leaves the arrow keys to a text field inside a slide', () => {
+    const fixture = createFixture(BasicHost);
+    const input = document.createElement('input');
+    (fixture.nativeElement as HTMLElement).querySelector('.kui-carousel__slide')?.append(input);
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    input.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.index()).toBe(0);
+  });
+
   it('renders a visible Play/Pause control when autoplay is true', () => {
     const fixture = createFixture(AutoplayHost);
     expect(getButtons(fixture, /autoplay/i).length).toBe(1);
@@ -320,6 +380,40 @@ describe('KuiCarousel', () => {
     fixture.detectChanges();
 
     expect(toggle.getAttribute('aria-label')).toBe('Resume autoplay');
+  });
+
+  it('keeps the Pause label and the pause while the pointer or focus is inside', () => {
+    vi.useFakeTimers();
+    const fixture = createFixture(AutoplayHost);
+    const region = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    const toggle = getButtons(fixture, /autoplay/i)[0];
+    const running = vi.getTimerCount();
+
+    region.dispatchEvent(new MouseEvent('mouseenter'));
+    toggle.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-label')).toBe('Pause autoplay');
+    expect(vi.getTimerCount()).toBe(running - 1);
+
+    region.dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(vi.getTimerCount()).toBe(running - 1);
+
+    toggle.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    fixture.detectChanges();
+    expect(vi.getTimerCount()).toBe(running);
+  });
+
+  it('stops the autoplay timer on the last slide without loop', () => {
+    vi.useFakeTimers();
+    const fixture = createFixture(AutoplayHost);
+    const running = vi.getTimerCount();
+
+    getButtons(fixture, /next/i)[0].click();
+    getButtons(fixture, /next/i)[0].click();
+    fixture.detectChanges();
+
+    expect(vi.getTimerCount()).toBe(running - 1);
   });
 
   it('pauses autoplay while focus is on a page dot, which sits outside the slide region', () => {
@@ -379,5 +473,21 @@ describe('KuiCarousel', () => {
       fixture.nativeElement.querySelectorAll('[aria-controls]'),
     ).map((dot) => dot.getAttribute('aria-controls'));
     expect(controls).toEqual(slides.map((slide) => slide.id));
+  });
+
+  it('moves the focus to Previous when Next reaches the last slide', () => {
+    const fixture = createFixture(BasicHost);
+    document.body.append(fixture.nativeElement);
+    fixture.componentInstance.index.set(1);
+    fixture.detectChanges();
+
+    const [next] = getButtons(fixture, /next/i);
+    next.focus();
+    next.click();
+    fixture.detectChanges();
+
+    expect(next.disabled).toBe(true);
+    expect(document.activeElement).toBe(getButtons(fixture, /previous/i)[0]);
+    fixture.nativeElement.remove();
   });
 });

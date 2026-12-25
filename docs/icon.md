@@ -15,10 +15,11 @@ themselves (close, chevrons, status marks) are a separate system; see
 import { KuiIcon, provideKuiIcons } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Default Icon Set
@@ -138,6 +139,22 @@ Omit `label` for decorative icons. Decorative icons render with `aria-hidden="tr
 renders synchronously. A `name` that is found in a static registry also renders synchronously, on
 the first pass, with no promise and no network request. Only names that need an async resolver
 render when it settles.
+
+### Typed icon names
+
+`KuiIconName`, the type of every icon name input, is `string` until the application declares its names. Declare
+them once, for example in `icons.d.ts`, and a misspelled name becomes a compile error:
+
+```ts
+import '@kikita-labs/ui';
+
+declare module '@kikita-labs/ui' {
+  interface KuiIconNames {
+    bell: true;
+    'chevron-down': true;
+  }
+}
+```
 
 ## Size
 

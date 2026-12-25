@@ -176,6 +176,73 @@ test('stepper separates done, current and upcoming steps', async ({ page }) => {
   );
 });
 
+test('lists show the selected and the active entry', async ({ page }) => {
+  await open(page, '/components/tree');
+  await page.locator('.kui-tree-row[aria-selected="false"]').first().click();
+  await expectDifferent(
+    page.locator('.kui-tree-row[aria-selected="true"]'),
+    page.locator('.kui-tree-row[aria-selected="false"]'),
+    'background-color',
+    'tree row selected',
+  );
+
+  await open(page, '/components/command-palette');
+  await page.getByRole('button', { name: 'Open command palette', exact: true }).first().click();
+  await expectDifferent(
+    page.locator('.kui-command__item--active'),
+    page.locator('.kui-command__item:not(.kui-command__item--active)'),
+    'background-color',
+    'active command',
+  );
+
+  await open(page, '/components/select');
+  await page.getByRole('main').getByRole('combobox').first().click();
+  await page.getByRole('option').first().click();
+  await page.getByRole('main').getByRole('combobox').first().click();
+  await expectDifferent(
+    page.locator('.kui-listbox-option--selected'),
+    page.locator('.kui-listbox-option:not(.kui-listbox-option--selected)'),
+    'background-color',
+    'option selected',
+  );
+});
+
+test('table, calendar range, carousel and avatar keep their states', async ({ page }) => {
+  await open(page, '/components/table');
+  const checkbox = page.locator('.kui-table__cb');
+  await checkbox.nth(1).check();
+  await expectDifferent(
+    page.locator('.kui-table__cb:checked'),
+    page.locator('.kui-table__cb:not(:checked):not(:indeterminate)'),
+    'background-color',
+    'table row checked',
+  );
+
+  await open(page, '/components/calendar-range');
+  await expectDifferent(
+    page.locator('.kui-calendar-day--range-middle'),
+    page.locator('.kui-calendar-day:not([class*="--range"]):not(.kui-calendar-day--disabled)'),
+    'background-color',
+    'calendar range',
+  );
+
+  await open(page, '/components/carousel');
+  await expectDifferent(
+    page.locator('.kui-carousel__dot[data-kui-selected]'),
+    page.locator('.kui-carousel__dot:not([data-kui-selected])'),
+    'background-color',
+    'carousel dot',
+  );
+
+  await open(page, '/components/avatar');
+  await expectDifferent(
+    page.locator('.kui-avatar__status[data-kui-status="online"]'),
+    page.locator('.kui-avatar__status[data-kui-status="offline"]'),
+    'background-color',
+    'avatar status',
+  );
+});
+
 test('every focusable element keeps a visible outline', async ({ page }) => {
   test.setTimeout(240_000);
 

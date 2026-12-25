@@ -8,10 +8,11 @@ Non-blocking notifications displayed over the interface. Imperatively opened via
 import { kuiToast, provideKikitaUi } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Usage
@@ -50,7 +51,7 @@ Lifecycle rules:
 - An explicit `persistent` value, even `false`, wins over `duration: Infinity`; a non-finite or
   missing duration then uses the default duration. `ref.update({ duration: undefined })` also uses
   the default duration the toast was opened with.
-- Hovering the toast pauses the timer; leaving resumes it unless the toast is persistent.
+- Hovering or focusing the toast pauses the timer; leaving resumes it unless the toast is persistent.
 - Updates after the toast starts closing are ignored. Closing the toast or destroying the region
   detaches every signal subscription and timer, and completes `closed$` and `action$`.
 - The server renders no toast and starts no timer.
@@ -82,7 +83,7 @@ const ref = this.toast.open({
   duration: 6000,
 });
 
-ref.action$.pipe(takeUntilDestroyed()).subscribe(() => this.undoDelete());
+ref.action$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.undoDelete());
 ```
 
 ## Global defaults
@@ -100,17 +101,17 @@ export const appConfig: ApplicationConfig = {
 
 ## KuiToastConfig
 
-| Property       | Type                         | Default     | Description                                                   |
-| -------------- | ---------------------------- | ----------- | ------------------------------------------------------------- |
-| `title`        | `string`                     | -           | **Required.** Headline text.                                  |
-| `message`      | `string`                     | -           | Supporting text below the title.                              |
-| `appearance`   | `KuiToastAppearance`         | `'neutral'` | Visual intent, controls accent bar and icon colour.           |
-| `actionLabel`  | `string`                     | -           | Label for inline action button. Clicking emits `ref.action$`. |
-| `duration`     | `number`                     | `5000`      | Auto-dismiss delay in ms; `Infinity` keeps the toast open.    |
-| `persistent`   | `boolean \| Signal<boolean>` | `false`     | Keep the toast open; a signal can control this reactively.    |
-| `closable`     | `boolean`                    | `true`      | Show the close button.                                        |
-| `showIcon`     | `boolean`                    | `true`      | Show the appearance icon (neutral has no icon).               |
-| `showProgress` | `boolean`                    | `false`     | Show a progress bar tracking time until auto-dismiss.         |
+| Property       | Type                         | Default     | Description                                                                        |
+| -------------- | ---------------------------- | ----------- | ---------------------------------------------------------------------------------- |
+| `title`        | `string`                     | -           | **Required.** Headline text.                                                       |
+| `message`      | `string`                     | -           | Supporting text below the title.                                                   |
+| `appearance`   | `KuiToastAppearance`         | `'neutral'` | Visual intent, controls accent bar and icon colour.                                |
+| `actionLabel`  | `string`                     | -           | Label for inline action button. Clicking emits `ref.action$` and closes the toast. |
+| `duration`     | `number`                     | `5000`      | Auto-dismiss delay in ms; `Infinity` keeps the toast open.                         |
+| `persistent`   | `boolean \| Signal<boolean>` | `false`     | Keep the toast open; a signal can control this reactively.                         |
+| `closable`     | `boolean`                    | `true`      | Show the close button.                                                             |
+| `showIcon`     | `boolean`                    | `true`      | Show the appearance icon (neutral has no icon).                                    |
+| `showProgress` | `boolean`                    | `false`     | Show a progress bar tracking time until auto-dismiss.                              |
 
 ## KuiToastRef
 
@@ -179,7 +180,7 @@ top-start    top-center    top-end
 bottom-start bottom-center bottom-end   <- default
 ```
 
-`top-*`: stack grows downward. `bottom-*`: stack grows upward (newest toast closest to viewport edge).
+`top-*`: stack grows downward. `bottom-*`: stack grows upward. In both the newest toast is the farthest from the viewport edge.
 
 ## CSS custom properties
 
@@ -201,13 +202,14 @@ bottom-start bottom-center bottom-end   <- default
 
 ## Behaviour
 
-- **Auto-dismiss:** 5 s by default. Hover on the toast pauses the timer; mouseleave resumes with remaining time.
+- **Auto-dismiss:** 5 s by default. Hover or keyboard focus on the toast pauses the timer; it goes on with the remaining time once both have left.
 - **Persistent lifecycle:** `persistent: true`, `persistent: signal(true)`, or `duration: Infinity` keeps a toast open until it is closed or its state changes. Persistent toasts can still be evicted when `maxVisible` is exceeded.
 - **Programmatic control:** `KuiToastRef.close()` closes one toast, `update()` changes it in place, and `KuiToast.dismissAll()` closes the service's active toasts.
+- **Action:** clicking the action button emits `action$` once and closes the toast. Call `ref.update()` in the handler to keep it open, for example to show a retry in progress. Its text uses `--kui-toast-accent-color` when set and the color of the icon of the appearance otherwise.
 - **Eviction:** when `maxVisible` is reached, the oldest visible toast is dismissed before the new one appears.
 - **No focus steal:** toast does not capture keyboard focus on appear (unlike Dialog).
 - **`aria-live="polite"`** on the region, screen readers announce new toasts without interrupting current speech.
-- **Mobile:** card stretches to `100vw - 32px`; region ignores position side and aligns to the bottom edge.
+- **Mobile:** card stretches to `100vw - 32px`; region ignores the start, center or end part of the position and keeps its top or bottom edge.
 - **`prefers-reduced-motion`:** slide animations replaced with opacity-only fade.
 - **SSR:** `KuiToast.open()` returns a no-op ref on the server; no DOM access occurs.
 
@@ -251,18 +253,14 @@ Set `defaults.toast` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    toast: {
-      /* options below */
-    },
+    toast: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    toast: {
-      /* options below */
-    },
+    toast: {/* options below */},
   }),
 ];
 ```

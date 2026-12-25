@@ -19,11 +19,13 @@ import {
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import type { KuiCarouselMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { isKuiEditableTarget } from '../../utils/kui-editable-target.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import {
   optionalBooleanAttribute,
   optionalPositiveIntegerAttribute,
 } from '../../utils/kui-input-transform.util';
+import { injectKuiKeepFocus } from '../../utils/kui-keep-focus.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import {
   KUI_GLYPH_CHEVRON_LEFT,
@@ -34,6 +36,12 @@ import {
 import { KuiGlyph } from '../icon/kui-glyph';
 import { KuiIconButton } from '../icon-button';
 import { KuiCarouselSlide } from './kui-carousel-slide';
+
+/** How far, in pixels, the mouse has to move before a press becomes a drag. */
+const DRAG_THRESHOLD = 5;
+
+/** The longest time, in milliseconds, a smooth scroll to a slide is waited for. */
+const OWN_SCROLL_LIMIT = 1000;
 
 function autoplayIntervalAttribute(value: unknown): number | undefined {
   if (value === undefined || value === null) return undefined;
@@ -176,15 +184,25 @@ export class KuiCarousel {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly idBase = kuiNextId('kui-carousel');
 
-  /** True while the pointer, focus, or a touch interaction is inside the region. */
-  protected readonly hoverPaused = signal(false);
+  /** True while the pointer is over the region or a finger is on the track. */
+  protected readonly pointerInside = signal(false);
+  /** True while focus is in the region or in the dot picker. */
+  protected readonly focusInside = signal(false);
   private readonly manuallyPaused = signal(false);
   private autoplayTimer: ReturnType<typeof setInterval> | null = null;
   private scrollSyncTimer: ReturnType<typeof setTimeout> | null = null;
+  /**
+   * Until then a scroll started by `scrollToIndex` may still be on its way. On a slow page the
+   * debounce can end in the middle of it, and reading that position back would undo the navigation.
+   * Any scroll gesture of the user ends it.
+   */
+  private ownScrollUntil = 0;
   private lastSyncedIndex = -1;
 
   /** True while a mouse drag-to-scroll gesture is in progress. */
   protected readonly dragging = signal(false);
+  /** The button is down, but the pointer has not moved far enough to be a drag. */
+  private dragPending = false;
   private dragStartClientX = 0;
   private dragStartScrollLeft = 0;
   private restoreSnapTimer: ReturnType<typeof setTimeout> | null = null;
@@ -208,8 +226,18 @@ export class KuiCarousel {
     () => !this.effectiveLoop() && this.clampedIndex() >= this.maxIndex(),
   );
 
+  /** The choice of the user, shown by the Play/Pause control. Hover and focus do not change it. */
+  protected readonly autoplayOn = computed(
+    () => this.effectiveAutoplay() && !this.manuallyPaused(),
+  );
+
+  /** Whether the timer runs: not under the pointer or focus, and not on the last slide without loop. */
   protected readonly effectivePlaying = computed(
-    () => this.effectiveAutoplay() && !this.manuallyPaused() && !this.hoverPaused(),
+    () =>
+      this.autoplayOn() &&
+      !this.pointerInside() &&
+      !this.focusInside() &&
+      (this.effectiveLoop() || this.clampedIndex() < this.maxIndex()),
   );
 
   protected readonly trackCursor = computed(() => {
@@ -274,13 +302,23 @@ export class KuiCarousel {
     this.goTo(this.clampedIndex() + 1);
   }
 
+  /** Without `loop` an arrow is disabled on the outer slide; the focus then moves to the other arrow. */
+  private readonly keepFocus = injectKuiKeepFocus((button) =>
+    button
+      .closest('.kui-carousel')
+      ?.querySelector<HTMLElement>('.kui-carousel__control-slot button:not(:disabled)'),
+  );
+
   protected goTo(target: number): void {
     const max = this.maxIndex();
     const next = this.effectiveLoop()
       ? ((target % (max + 1)) + (max + 1)) % (max + 1)
       : Math.min(Math.max(target, 0), max);
 
-    if (next !== this.index()) this.index.set(next);
+    if (next === this.index()) return;
+
+    this.index.set(next);
+    this.keepFocus();
   }
 
   protected togglePlay(): void {
@@ -288,6 +326,9 @@ export class KuiCarousel {
   }
 
   protected onRegionKeydown(event: KeyboardEvent): void {
+    // A text field or another widget in the slide needs these keys itself.
+    if (event.defaultPrevented || isKuiEditableTarget(event)) return;
+
     switch (event.key) {
       case 'ArrowLeft':
         event.preventDefault();
@@ -357,12 +398,22 @@ export class KuiCarousel {
     }, 120);
   }
 
+  protected onScrollGesture(): void {
+    this.ownScrollUntil = 0;
+  }
+
   private syncIndexFromScroll(): void {
     const track = this.trackRef()?.nativeElement;
     if (!track) return;
 
     const clamped = this.nearestSlideIndex(track);
     if (clamped === null || clamped === this.index()) return;
+
+    // The own smooth scroll has not arrived yet, look again later.
+    if (Date.now() < this.ownScrollUntil) {
+      this.onTrackScroll();
+      return;
+    }
 
     // The scroll already landed here -- mark it synced so the index-driven effect below doesn't
     // immediately re-animate `scrollTo` back to the same spot it was just read from.
@@ -397,36 +448,55 @@ export class KuiCarousel {
    */
   protected onTrackPointerDown(event: PointerEvent): void {
     if (!this.isBrowser || !this.effectiveDraggable() || event.pointerType === 'touch') return;
+    if (event.button !== 0 || isKuiEditableTarget(event)) return;
 
     const track = this.trackRef()?.nativeElement;
     if (!track) return;
 
+    this.dragStartClientX = event.clientX;
+    this.dragStartScrollLeft = track.scrollLeft;
+    this.dragPending = true;
+  }
+
+  protected onTrackPointerMove(event: PointerEvent): void {
+    const track = this.trackRef()?.nativeElement;
+    if (!track) return;
+
+    const distance = event.clientX - this.dragStartClientX;
+    if (this.dragPending && Math.abs(distance) >= DRAG_THRESHOLD) this.startDrag(track, event);
+    if (!this.dragging()) return;
+
+    track.scrollLeft = this.dragStartScrollLeft - distance;
+  }
+
+  /** The browser would otherwise drag an image or a link of the slide and end the gesture. */
+  protected onTrackDragStart(event: DragEvent): void {
+    if (this.dragPending || this.dragging()) event.preventDefault();
+  }
+
+  /**
+   * Begins the drag once the pointer has moved far enough. Capturing it on `pointerdown` would send
+   * the click of a button or link in the slide to the track instead.
+   */
+  private startDrag(track: HTMLElement, event: PointerEvent): void {
     // A previous drag's deferred `restoreSnapAfterScroll` (its `scrollend` listener or fallback
     // timer) could otherwise fire mid-gesture here and flip `scroll-snap-type` back to `mandatory`
     // while this new drag is still writing `scrollLeft` -- the browser would then fight every one
     // of those writes by re-snapping instantly, freezing the visible position while `index` (read
     // from pointer movement, not from the now-stuck `scrollLeft`) keeps changing underneath it.
     this.cancelPendingSnapRestore();
+    this.onScrollGesture();
 
-    event.preventDefault();
-    this.dragStartClientX = event.clientX;
-    this.dragStartScrollLeft = track.scrollLeft;
+    this.dragPending = false;
     this.dragging.set(true);
     track.style.scrollSnapType = 'none';
     track.setPointerCapture?.(event.pointerId);
-  }
-
-  protected onTrackPointerMove(event: PointerEvent): void {
-    if (!this.dragging()) return;
-
-    const track = this.trackRef()?.nativeElement;
-    if (!track) return;
-
-    track.scrollLeft = this.dragStartScrollLeft - (event.clientX - this.dragStartClientX);
+    track.ownerDocument.getSelection()?.removeAllRanges();
   }
 
   /** Ends the drag and snaps to the nearest slide, even when that's the slide it started on. */
   protected onTrackPointerUp(): void {
+    this.dragPending = false;
     if (!this.dragging()) return;
     this.dragging.set(false);
 
@@ -498,6 +568,7 @@ export class KuiCarousel {
     const slideEl = this.slides()[index]?.elementRef.nativeElement;
     if (!track || !slideEl || typeof track.scrollTo !== 'function') return;
 
+    this.ownScrollUntil = Date.now() + OWN_SCROLL_LIMIT;
     track.scrollTo({ left: slideEl.offsetLeft, behavior: 'smooth' });
   }
 

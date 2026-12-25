@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { KuiChartSlice, KuiChartTooltipFormatter } from '../chart.types';
 import { KuiDonutChart } from './kui-donut-chart';
@@ -61,7 +61,7 @@ function legendButtons(fixture: ComponentFixture<HostComponent>): HTMLButtonElem
  * on the component's very first render don't, since those aren't animated.
  */
 async function settleAnimation(fixture: ComponentFixture<HostComponent>): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await vi.advanceTimersByTimeAsync(300);
   fixture.detectChanges();
 }
 
@@ -82,6 +82,21 @@ function expectFullRingPath(d: string | null): void {
 }
 
 describe('KuiDonutChart', () => {
+  // The sweep runs on the test's own clock: waiting for real frames fails on a busy machine.
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: [
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+        'performance',
+        'setTimeout',
+        'clearTimeout',
+      ],
+    });
+  });
+
+  afterEach(() => vi.useRealTimers());
+
   it('uses a generic accessible name when ariaLabel is omitted', () => {
     const fixture = createFixture();
     const graphic = fixture.nativeElement.querySelector('svg.kui-chart__svg') as SVGElement;
@@ -312,7 +327,7 @@ describe('KuiDonutChart', () => {
       expect(slicePaths(fixture)).toHaveLength(3);
 
       stubReducedMotion(true);
-      await new Promise((resolve) => setTimeout(resolve, 60));
+      await vi.advanceTimersByTimeAsync(60);
       fixture.detectChanges();
 
       expect(slicePaths(fixture)).toHaveLength(2);

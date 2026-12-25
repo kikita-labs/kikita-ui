@@ -608,9 +608,7 @@ test.describe('autoplay', () => {
     await expect(readout(example, 1)).toBeVisible();
   });
 
-  test('stops at the last slide without loop while still reporting that it plays', async ({
-    page,
-  }) => {
+  test('stops at the last slide without loop and keeps the Pause label', async ({ page }) => {
     const example = group(page, 'Autoplay without loop carousel example');
     const region = regionIn(example, 'Rotating highlights without loop');
     await expect(region).toBeVisible();
@@ -626,11 +624,7 @@ test.describe('autoplay', () => {
     await expect(region.getByRole('button', { name: 'Pause autoplay', exact: true })).toBeVisible();
   });
 
-  // Reproduced with real hover and keyboard focus: `hoverPaused` feeds the button label, so the
-  // control announces "Resume autoplay" while autoplay was never paused by the user.
-  test.fixme('keeps the Pause label while the pointer or focus is on the control', async ({
-    page,
-  }) => {
+  test('keeps the Pause label while the pointer or focus is on the control', async ({ page }) => {
     const { region } = await scenario(page);
     const control = region.getByRole('button', { name: /autoplay/i });
 
@@ -643,8 +637,7 @@ test.describe('autoplay', () => {
     await expect(control).toHaveAccessibleName('Resume autoplay');
   });
 
-  // Reproduced: the pointer leaving clears the shared pause flag while focus is still inside.
-  test.fixme('stays paused while focus is inside after the pointer leaves', async ({ page }) => {
+  test('stays paused while focus is inside after the pointer leaves', async ({ page }) => {
     const { example, region } = await scenario(page);
     const control = region.getByRole('button', { name: /autoplay/i });
 
@@ -699,7 +692,7 @@ test('switches the Carousel translation scope without overflow at any width', as
   await expectNoOverflow(page, '320px');
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('#carousel-playground-title')).toHaveText(translations.title);
 

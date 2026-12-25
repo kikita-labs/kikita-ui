@@ -12,10 +12,12 @@
 
 @if (effectiveVariant() === 'dropzone') {
   <div
+    #trigger
     class="kui-file-upload-dropzone"
     role="button"
     [tabIndex]="disabled() ? -1 : 0"
     [attr.aria-label]="dropzoneAriaLabel()"
+    [attr.aria-describedby]="field?.describedBy() ?? null"
     [attr.aria-disabled]="disabled() ? 'true' : null"
     [attr.data-kui-drag]="dragState()"
     [attr.data-kui-disabled]="disabled() ? '' : null"
@@ -57,11 +59,13 @@
 } @else {
   <div class="kui-file-upload-compact-trigger">
     <button
+      #trigger
       kuiButton
       shape="outline"
       size="sm"
       type="button"
       [disabled]="disabled()"
+      [attr.aria-describedby]="field?.describedBy() ?? null"
       (click)="onTriggerClick($event)"
     >
       <svg width="14" height="14" [kuiGlyph]="plusGlyph" [kuiGlyphStroke]="1.5"></svg>
@@ -84,6 +88,7 @@
   <div class="kui-file-upload-list" aria-live="polite">
     @for (entry of files(); track entry.id) {
       <div
+        #fileItem
         class="kui-file-upload-item"
         [attr.data-kui-status]="entry.status"
         tabindex="0"

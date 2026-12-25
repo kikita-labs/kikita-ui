@@ -20,6 +20,13 @@ import {
 
 ## Usage
 
+```ts
+protected readonly rows = [
+  { id: 1, name: 'Ada Lovelace', status: 'Active' },
+  { id: 2, name: 'Alan Turing', status: 'Invited' },
+];
+```
+
 ```html
 <table kuiTable [data]="rows" #table="kuiTable">
   <thead>
@@ -45,17 +52,21 @@ import {
 
 ## Inputs: `table[kuiTable]`
 
-| Input  | Type                           | Default | Description                         |
-| ------ | ------------------------------ | ------- | ----------------------------------- |
-| `data` | `T[]`                          | `[]`    | Source rows for sorting/selection.  |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale. |
+| Input      | Type                           | Default | Description                                                                                              |
+| ---------- | ------------------------------ | ------- | -------------------------------------------------------------------------------------------------------- |
+| `data`     | `T[]`                          | `[]`    | Source rows for sorting/selection.                                                                       |
+| `rowKey`   | `(row: T) => unknown`          | -       | Row identity, for example `(row) => row.id`. Rows are compared by reference without it.                  |
+| `selected` | `readonly T[]`                 | -       | Selected rows. Two-way with `[(selected)]`.                                                              |
+| `sort`     | `KuiSortState`                 | -       | Active sort, for example the initial one.                                                                |
+| `size`     | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale.                                                                      |
+| `messages` | `Partial<KuiTableMessages>`    | -       | Text overrides for this instance (row checkboxes and sort buttons). See [Internationalization](i18n.md). |
 
 ## Inputs: `th[kuiTh]`
 
 | Input        | Type                     | Default | Description                                                   |
 | ------------ | ------------------------ | ------- | ------------------------------------------------------------- |
 | `sortKey`    | `string \| undefined`    | -       | Enables sort for this column; usually matches a row property. |
-| `comparator` | `(a: T, b: T) => number` | -       | Custom sort function for the column.                          |
+| `comparator` | `(a: T, b: T) => number` | -       | Custom sort function for the column. `T` is inferred from it. |
 | `sticky`     | `boolean`                | `false` | Pins this header cell to the left with `position: sticky`.    |
 
 Sortable headers render a native `<button type="button">` inside the `<th>`.
@@ -78,13 +89,26 @@ When `(sortChange)` is not observed, `kuiTable` sorts `data` locally. When
 `(sortChange)` is observed, `kuiTable` emits sort state and leaves row ordering
 to the parent. The clear state emits `null`.
 
+Without a `comparator`, numbers and `Date` values are ordered by value and everything else as text
+of the current library locale. Empty values come first in ascending order.
+
+Set the sort from outside with `[sort]`, for example `[sort]="{ key: 'name', direction: 'asc' }"` as
+the initial one; the table still orders the rows. `[(sort)]` observes `(sortChange)`, so the parent
+orders them.
+
 ## Selection
+
+Bind `[(selected)]` to read and set the selected rows. `(selectionChange)` emits the same rows.
 
 `th[kuiSelectTh]` renders a native checkbox for select-all / indeterminate
 state. `td[kuiSelectCell]` renders a native checkbox for each row. Selected
 values are tracked internally; `isSelected(value)` returns `boolean`.
 
-The selection column appears only when `(selectionChange)` is observed.
+The selection covers more than the rows on screen: select-all changes only the rows in `data`, so the
+rows picked on other pages stay selected. Set `rowKey` when `data` is reloaded from a server; the
+selection then survives the new objects, and `(selectionChange)` emits the fresh copies.
+
+The selection column appears only when `selected` is bound or `(selectionChange)` is observed.
 
 The selection checkboxes are named by the `table.selectRow` and `table.selectAllRows` messages (`Select row`, `Select all rows`) and the sort buttons by `sortAscending`, `sortDescending` and `clearSort`. Use `ariaLabel` on selection cells when the row has a human-readable name:
 
@@ -106,18 +130,14 @@ Set `defaults.table` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    table: {
-      /* options below */
-    },
+    table: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    table: {
-      /* options below */
-    },
+    table: {/* options below */},
   }),
 ];
 ```

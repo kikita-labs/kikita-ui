@@ -2,7 +2,7 @@ import type { Injector } from '@angular/core';
 import { afterNextRender } from '@angular/core';
 
 /** Elements that can take focus on their own, before `disabled`, `inert` and visibility checks. */
-const FOCUSABLE_SELECTOR = [
+const FOCUSABLE_SELECTOR = /* @__PURE__ */ [
   'a[href]',
   'area[href]',
   'button',

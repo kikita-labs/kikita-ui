@@ -187,6 +187,92 @@ describe('KuiSlider', () => {
     expect(container().hasAttribute('data-kui-disabled')).toBe(false);
   });
 
+  it('writes the number back through [(value)]', () => {
+    @Component({
+      template: `<input type="range" kuiSlider [(value)]="volume" />`,
+      imports: [KuiSlider],
+    })
+    class ValueHost {
+      readonly volume = signal(20);
+    }
+    const valueFixture = TestBed.createComponent(ValueHost);
+    valueFixture.detectChanges();
+    const input = (valueFixture.nativeElement as HTMLElement).querySelector('input')!;
+    expect(input.value).toBe('20');
+
+    input.value = '35';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(valueFixture.componentInstance.volume()).toBe(35);
+  });
+
+  it('removes the generated container with the host', () => {
+    @Component({
+      template: `
+        @if (shown()) {
+          <input type="range" kuiSlider />
+        }
+      `,
+      imports: [KuiSlider],
+    })
+    class ToggledHost {
+      readonly shown = signal(true);
+    }
+    const toggled = TestBed.createComponent(ToggledHost);
+    const element = toggled.nativeElement as HTMLElement;
+    toggled.detectChanges();
+    expect(element.querySelectorAll('.kui-slider')).toHaveLength(1);
+
+    toggled.componentInstance.shown.set(false);
+    toggled.detectChanges();
+    expect(element.querySelector('.kui-slider, input')).toBeNull();
+
+    toggled.componentInstance.shown.set(true);
+    toggled.detectChanges();
+    expect(element.querySelectorAll('.kui-slider')).toHaveLength(1);
+  });
+
+  it('shows fractional values in the tooltip', () => {
+    native().setAttribute('step', '0.1');
+    host.max.set(1);
+    host.value.set(0.6);
+    fixture.detectChanges();
+
+    native().dispatchEvent(new MouseEvent('mouseenter'));
+    expect(document.querySelector('.kui-tooltip-panel, [role="tooltip"]')?.textContent).toContain(
+      '0.6',
+    );
+    fixture.destroy();
+  });
+
+  it('uses formatValue for the tooltip and aria-valuetext', () => {
+    @Component({
+      template: `<input
+        type="range"
+        kuiSlider
+        [value]="value()"
+        [formatValue]="format() ? percent : undefined"
+      />`,
+      imports: [KuiSlider],
+    })
+    class FormatHost {
+      readonly value = signal(20);
+      readonly format = signal(true);
+      readonly percent = (value: number) => `${value} percent`;
+    }
+    const formatted = TestBed.createComponent(FormatHost);
+    formatted.detectChanges();
+    const input = (formatted.nativeElement as HTMLElement).querySelector('input')!;
+    expect(input.getAttribute('aria-valuetext')).toBe('20 percent');
+
+    formatted.componentInstance.value.set(30);
+    formatted.detectChanges();
+    expect(input.getAttribute('aria-valuetext')).toBe('30 percent');
+
+    formatted.componentInstance.format.set(false);
+    formatted.detectChanges();
+    expect(input.hasAttribute('aria-valuetext')).toBe(false);
+  });
+
   it('no labels div when labels empty', () => {
     expect(fixture.nativeElement.querySelector('.kui-slider-labels')).toBeNull();
   });

@@ -52,9 +52,8 @@ it with Enter.
   Space, the absence of a third row after exceeding `maxCount`, and the
   consumer-owned pending → uploading → success lifecycle. The E2E captures
   both the max-count error and its cleared state after a file is removed.
-- The wildcard group separately records that `accept=['image/*']` does not
-  match `image/png` in the current exact-membership implementation. This is
-  verified by a file-selection E2E assertion, not only by the hint text.
+- The wildcard group checks that `accept=['image/*']` accepts `image/png`, with a file-selection E2E
+  assertion.
 - The single group replaces one picked file with the next. It makes no claim
   that `maxCount` limits single mode; the source ignores that input there.
 - The validation dropzone uses real browser `DragEvent`/`DataTransfer` objects
@@ -128,11 +127,9 @@ it with Enter.
   rule. These are library-owned action styles. The page does not alter those
   visuals or claim the internal controls meet the touch-size requirement; a
   source-level fix or approved touch-target treatment is still needed.
-- A nonempty `accept` value is compared literally. Wildcard expansion and
-  extension-based matching are not implemented. For a drag item with no MIME
-  type, the transient drag indicator can show valid while the dropped File is
-  then rejected by exact selection validation; this source edge is not given a
-  separate catalogue scenario.
+- `accept` follows the native rules for exact MIME types, wildcards and extensions. For a drag item with
+  no MIME type the transient drag indicator can show valid while the dropped file is then rejected; this
+  source edge is not given a separate catalogue scenario.
 - When both MIME and size checks fail, MIME validation wins because it runs
   first. A simultaneous-failure visual is omitted because it adds no distinct
   supported state to the page.

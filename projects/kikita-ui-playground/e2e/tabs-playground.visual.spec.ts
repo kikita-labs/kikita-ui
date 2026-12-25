@@ -420,7 +420,7 @@ test('server-renders, hydrates, and switches the Tabs translation scope', async 
   });
   await expect(defaultExample.getByRole('tablist').getByRole('tab')).toHaveCount(2);
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(heading).toHaveText(translations.title);
   const russianDefault = page.getByRole('group', {

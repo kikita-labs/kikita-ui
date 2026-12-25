@@ -4,10 +4,12 @@
     class="kui-dropdown kui-dropdown--scroll"
     [class.kui-dropdown--closing]="isClosing()"
     [attr.role]="panelRole()"
+    [attr.aria-multiselectable]="
+      panelRole() === 'listbox' && optionContext?.multiple?.() ? 'true' : null
+    "
     (click)="handlePanelClick($event)"
     (keydown)="handlePanelKeydown($event)"
     (kui-picked)="handlePicked()"
-    (animationend)="onAnimationEnd($event)"
   >
     <ng-content />
   </div>

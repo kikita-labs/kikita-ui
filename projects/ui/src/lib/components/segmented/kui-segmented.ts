@@ -22,6 +22,8 @@ import type {
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { nextRovingItem, rovingTabStop } from '../../utils/kui-roving-items.util';
+import { wireKuiFieldGroup } from '../field/kui-field-group-wiring.util';
 import { KuiSegment } from './kui-segment';
 import type { KuiSegmentedContext } from './kui-segmented-context.token';
 import { KUI_SEGMENTED_CONTEXT } from './kui-segmented-context.token';
@@ -64,7 +66,7 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
    *
    * @deprecated Use `value` instead -- required to satisfy `FormValueControl` for `[formField]`
    * integration. Kept in sync with `value` for markup written before this existed; planned for
-   * removal in the next major version.
+   * removal in 3.0.
    */
   readonly selected = model<string>('');
 
@@ -86,6 +88,12 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
   private readonly thumbRef!: ElementRef<HTMLSpanElement>;
 
   private readonly segmentItems = contentChildren(KuiSegment);
+  /** @internal */
+  readonly tabStop = computed(
+    () =>
+      rovingTabStop(this.segmentItems(), (item) => item.value() === this.selected())?.elementRef
+        .nativeElement,
+  );
   private readonly segmentedDefaults = inject(KuiDefaults).get('segmented');
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
   private firstRender = true;
@@ -99,6 +107,7 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
   readonly groupDisabled = computed(() => this.disabled());
 
   constructor() {
+    wireKuiFieldGroup();
     afterEveryRender(() => this.positionThumb());
 
     /**
@@ -139,10 +148,7 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
    * calls this for `focusBoundControl()`. Does nothing while every segment is disabled.
    */
   focus(options?: FocusOptions): void {
-    const enabled = this.segmentItems().filter((item) => !item.isDisabled());
-    const target = enabled.find((item) => item.value() === this.selected()) ?? enabled[0];
-
-    target?.elementRef.nativeElement.focus(options);
+    this.tabStop()?.focus(options);
   }
 
   select(value: string): void {
@@ -186,31 +192,30 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
     const items = this.segmentItems();
     if (!items.length) return;
 
-    const idx = items.findIndex((s) => s.value() === this.value());
+    const index = items.findIndex((item) => item.elementRef.nativeElement === event.target);
+    let target: KuiSegment | undefined;
 
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':
-        event.preventDefault();
-        items[(idx + 1) % items.length].focusSegment();
-        items[(idx + 1) % items.length].select();
+        target = nextRovingItem(items, index, 1);
         break;
       case 'ArrowLeft':
       case 'ArrowUp':
-        event.preventDefault();
-        items[(idx - 1 + items.length) % items.length].focusSegment();
-        items[(idx - 1 + items.length) % items.length].select();
+        target = nextRovingItem(items, index, -1);
         break;
       case 'Home':
-        event.preventDefault();
-        items[0].focusSegment();
-        items[0].select();
+        target = nextRovingItem(items, -1, 1);
         break;
       case 'End':
-        event.preventDefault();
-        items[items.length - 1].focusSegment();
-        items[items.length - 1].select();
+        target = nextRovingItem(items, items.length, -1);
         break;
+      default:
+        return;
     }
+
+    event.preventDefault();
+    target?.focusSegment();
+    target?.select();
   }
 }

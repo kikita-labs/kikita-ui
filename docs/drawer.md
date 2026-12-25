@@ -16,10 +16,11 @@ import {
 } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Basic Usage
@@ -65,6 +66,20 @@ function injectEditDrawer() {
 }
 ```
 
+### Closing From Outside
+
+The opener returns a `KuiDrawerRef`: the observable of the result that also has `close(result?)`. Use it when
+the place that opened the drawer has to close it, for example after a navigation:
+
+```ts
+const opened = this.openDetails(data);
+opened.subscribe((result) => this.apply(result));
+
+opened.close();
+```
+
+Unsubscribing only stops listening, the drawer stays open.
+
 ## Config
 
 | Option                 | Type                                       | Default   | Notes                                                                                                    |
@@ -74,6 +89,7 @@ function injectEditDrawer() {
 | `closeOnBackdropClick` | `boolean`                                  | `true`    | Disable for required actions.                                                                            |
 | `closeOnEscape`        | `boolean`                                  | `true`    | Disable for required actions.                                                                            |
 | `closable`             | `boolean`                                  | `true`    | Render the close button, top-right of the panel.                                                         |
+| `panelClass`           | `string \| string[]`                       | -         | Class for the overlay element, for example to set tokens for one drawer.                                 |
 
 ## CSS Structure
 
@@ -116,18 +132,14 @@ Set `defaults.drawer` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    drawer: {
-      /* options below */
-    },
+    drawer: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    drawer: {
-      /* options below */
-    },
+    drawer: {/* options below */},
   }),
 ];
 ```
@@ -182,15 +194,16 @@ See `projects/ui/src/lib/components/drawer/kui-drawer.css` for the full token li
 Set any of these on the component or an ancestor to restyle one part. Each token is optional: when it
 is not set, the part uses the semantic role in the Default column.
 
-| Token                            | Default                      | Controls                |
-| -------------------------------- | ---------------------------- | ----------------------- |
-| `--kui-drawer-color`             | `--kui-color-text`           | Color                   |
-| `--kui-drawer-title-color`       | `--kui-color-text`           | Title color             |
-| `--kui-drawer-subtitle-color`    | `--kui-color-text-secondary` | Subtitle color          |
-| `--kui-drawer-close-color`       | `--kui-color-text-secondary` | Close color             |
-| `--kui-drawer-close-bg-hover`    | `--kui-color-state-hover`    | Close background, hover |
-| `--kui-drawer-close-color-hover` | `--kui-color-text`           | Close color, hover      |
-| `--kui-drawer-body-color`        | `--kui-color-text-secondary` | Body color              |
+| Token                                 | Default                      | Controls                |
+| ------------------------------------- | ---------------------------- | ----------------------- |
+| `--kui-drawer-color`                  | `--kui-color-text`           | Color                   |
+| `--kui-drawer-title-color`            | `--kui-color-text`           | Title color             |
+| `--kui-drawer-subtitle-color`         | `--kui-color-text-secondary` | Subtitle color          |
+| `--kui-drawer-close-color`            | `--kui-color-text-secondary` | Close color             |
+| `--kui-drawer-close-bg-hover`         | `--kui-color-state-hover`    | Close background, hover |
+| `--kui-drawer-close-color-hover`      | `--kui-color-text`           | Close color, hover      |
+| `--kui-drawer-close-focus-ring-color` | `--kui-color-focus`          | Close focus ring color  |
+| `--kui-drawer-body-color`             | `--kui-color-text-secondary` | Body color              |
 
 <!-- color-tokens:end -->
 

@@ -1,0 +1,48 @@
+{
+  "$comment": "Public names that 3.0 removes, with what to use instead. Read by the report-deprecations migration; docs/removals-v3.md has the same table.",
+  "symbols": {
+    "kuiProvideButtonOptions": "`provideKuiDefaults({ button, iconButton })`",
+    "kuiProvideFieldOptions": "`provideKuiDefaults({ field })`",
+    "kuiProvideSelectOptions": "`provideKuiDefaults({ select })`",
+    "kuiProvideComboboxOptions": "`provideKuiDefaults({ combobox })`",
+    "kuiProvideTooltipOptions": "`provideKuiDefaults({ tooltip })`",
+    "provideKuiToastOptions": "`provideKuiDefaults({ toast })`",
+    "KuiButtonProviderOptions": "`KuiButtonOptions` and `KuiIconButtonOptions`",
+    "KuiButtonPrimitiveOptions": "`KuiButtonBaseOptions`",
+    "KikitaUiDefaults": "`KuiComponentDefaults`",
+    "KuiFieldAffixIcon": "`<kui-icon kuiFieldAffix>`",
+    "KuiFieldAction": "`kuiFieldAffix` on the button"
+  },
+  "attributes": {
+    "kuiFieldAffixIcon": "`<kui-icon kuiFieldAffix>`",
+    "kuiFieldAction": "`kuiFieldAffix` on the button"
+  },
+  "inputs": {
+    "kui-tabs": {
+      "selected": "value"
+    },
+    "kui-tree": {
+      "selected": "value"
+    },
+    "kui-segmented": {
+      "selected": "value"
+    }
+  },
+  "tokens": {
+    "--kui-color-on-fill": "`--kui-color-<role>-on-fill`",
+    "--kui-color-primary-focus-ring": "`--kui-color-focus`",
+    "--kui-chart-height-sm": "the `size` input of the chart",
+    "--kui-chart-height-md": "the `size` input of the chart",
+    "--kui-chart-height-lg": "the `size` input of the chart",
+    "--kui-chart-donut-thickness": "nothing: it never had an effect",
+    "--kui-chart-tooltip-bg": "`--kui-tooltip-bg`",
+    "--kui-chart-tooltip-text": "`--kui-tooltip-fg`",
+    "--kui-chart-tooltip-border": "nothing: the tooltip has no border",
+    "--kui-chart-tooltip-radius": "`--kui-tooltip-radius`",
+    "--kui-seg-item-shadow-active": "nothing: it never had an effect",
+    "--kui-select-dropdown-bg": "`--kui-dropdown-bg`",
+    "--kui-select-option-selected-bg": "`--kui-listbox-option-bg-selected`",
+    "--kui-select-option-selected-fg": "`--kui-listbox-option-color-selected`",
+    "--kui-skeleton-gap": "a `gap` on your own layout"
+  }
+}

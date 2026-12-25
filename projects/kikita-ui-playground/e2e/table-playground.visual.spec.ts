@@ -392,7 +392,7 @@ test('loads the Table locale scope and translates consumer labels and sort actio
     selection: { selectMember: string };
   };
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: russian.title })).toBeVisible();
 
   const sorting = getGroup(page, russian.accessibility.sorting);

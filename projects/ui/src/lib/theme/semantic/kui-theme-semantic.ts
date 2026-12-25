@@ -63,8 +63,11 @@ const CATEGORICAL_VARIABLES = {
 const CHART_ROLE_ALIASES = {
   '--kui-chart-grid-color': 'var(--kui-color-border)',
   '--kui-chart-axis-label-color': 'var(--kui-color-text-secondary)',
+  /** @deprecated No component reads it. Use `--kui-tooltip-bg`. Removed in 3.0. */
   '--kui-chart-tooltip-bg': 'var(--kui-color-surface-elevated)',
+  /** @deprecated No component reads it. Use `--kui-tooltip-fg`. Removed in 3.0. */
   '--kui-chart-tooltip-text': 'var(--kui-color-text)',
+  /** @deprecated No component reads it. The tooltip has no border. Removed in 3.0. */
   '--kui-chart-tooltip-border': 'var(--kui-color-border)',
 } as const satisfies KuiCssVariableMap;
 

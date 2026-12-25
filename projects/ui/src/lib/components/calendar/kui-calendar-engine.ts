@@ -1,5 +1,5 @@
 import type { ElementRef, Injector, ModelSignal, Signal } from '@angular/core';
-import { afterNextRender, computed, inject, signal } from '@angular/core';
+import { afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
 
 import {
   addDays,
@@ -13,7 +13,10 @@ import {
   weekdayIndex,
 } from '../../foundation/date/kui-calendar-date.util';
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
-import { getKuiCalendarLocaleText } from '../../i18n/kui-calendar-locale-text.util';
+import {
+  getKuiCalendarLocaleText,
+  startKuiCalendarWeekOn,
+} from '../../i18n/kui-calendar-locale-text.util';
 import { KuiI18n } from '../../i18n/kui-i18n';
 import { resolveKuiLocale } from '../../i18n/kui-locale-resolve.util';
 import type { KuiCalendarMessages } from '../../i18n/kui-messages.interface';
@@ -76,8 +79,8 @@ export interface KuiCalendarSelection {
   /** Applies a pick of `date` to the value. */
   select(date: Date): void;
 
-  /** The pointer or the focus moved onto `date`; a range uses it to preview the end. */
-  hover(date: Date): void;
+  /** The pointer or the focus moved onto `date`; a range uses it to preview the end. `null`: it left. */
+  hover(date: Date | null): void;
 
   /** The text of the footer value. */
   valueLabel(formatIso: (date: Date) => string): string;
@@ -102,10 +105,11 @@ export interface KuiCalendarEngineOptions {
   readonly showNextNav: Signal<boolean | undefined>;
   readonly minDate: Signal<Date | undefined>;
   readonly maxDate: Signal<Date | undefined>;
-  readonly disabledDates: Signal<Date[] | KuiCalendarDisabledPredicate | undefined>;
+  readonly disabledDates: Signal<readonly Date[] | KuiCalendarDisabledPredicate | undefined>;
 
-  /** Extra classes of a day button; only `kui-calendar` provides it. */
-  readonly dayClass?: Signal<KuiCalendarDayClass | undefined>;
+  /** Extra classes of a day button. */
+  readonly dayClass: Signal<KuiCalendarDayClass | undefined>;
+  readonly firstDayOfWeek: Signal<number | undefined>;
   readonly locale: Signal<string | undefined>;
   readonly messages: Signal<Partial<KuiCalendarMessages> | undefined>;
 
@@ -173,7 +177,10 @@ export class KuiCalendarEngine {
 
   readonly localeText = computed(() => {
     const locale = this.activeLocale();
-    return this.i18n.cached(`calendar:${locale}`, () => getKuiCalendarLocaleText(locale));
+    const text = this.i18n.cached(`calendar:${locale}`, () => getKuiCalendarLocaleText(locale));
+    const own = this.options.firstDayOfWeek() ?? this.options.defaults()?.firstDayOfWeek;
+
+    return own === undefined ? text : startKuiCalendarWeekOn(text, own);
   });
 
   readonly navLabels = computed(() => {
@@ -191,7 +198,7 @@ export class KuiCalendarEngine {
     if (view === 'months') return String(year);
     if (view === 'years') {
       const start = decadeStart(year);
-      return `${start}–${start + 11}`;
+      return `${start}–${start + 9}`;
     }
     return this.monthYearLabel(year, this.viewMonth());
   });
@@ -217,7 +224,7 @@ export class KuiCalendarEngine {
     const month = this.viewMonth();
     const firstDayOfWeek = this.localeText().firstDayOfWeek;
     const focused = this.tabStop();
-    const dayClass = this.options.dayClass?.();
+    const dayClass = this.options.dayClass();
 
     const firstOfMonth = new Date(year, month, 1);
     const leading = weekdayIndex(firstOfMonth, firstDayOfWeek);
@@ -277,7 +284,7 @@ export class KuiCalendarEngine {
         this.options.viewDate.set(new Date(this.viewYear(), idx, 1));
         this.view.set('days');
         this.focusActiveDay();
-        this.liveAnnounce.set(this.monthYearLabel(this.viewYear(), idx));
+        this.liveAnnounce.set(this.headerLabel());
       },
     }));
   });
@@ -296,21 +303,35 @@ export class KuiCalendarEngine {
         this.options.viewDate.set(new Date(year, this.viewMonth(), 1));
         this.view.set('months');
         this.focusActiveDay();
+        this.liveAnnounce.set(this.headerLabel());
       },
     }));
   });
 
   readonly valueLabel = computed(() => this.options.selection.valueLabel((d) => this.formatIso(d)));
 
+  /**
+   * The month this calendar chose itself. While `viewDate` is still this very object, neither the
+   * consumer nor the user has picked a month, so it may follow the value.
+   */
+  private initialViewDate: Date;
+
   constructor(private readonly options: KuiCalendarEngineOptions) {
-    const initial = options.selection.anchor();
-    if (initial) options.viewDate.set(startOfMonth(initial));
+    this.initialViewDate = options.viewDate();
+
+    // A value that arrives later (loaded data, a form) also brings its month into view.
+    effect(() => {
+      options.selection.anchor();
+      untracked(() => this.showValueMonth());
+    });
 
     // A server-rendered page first shows the server's month and day; move to the browser's once
     // hydrated, unless the value or the visible month was already set.
     afterNextRender(
       () => {
+        const followsValue = options.viewDate() === this.initialViewDate;
         this.clock.followBrowserDate(options.viewDate, startOfMonth);
+        if (followsValue) this.initialViewDate = options.viewDate();
         this.clock.followBrowserDate(this.focusedDate, startOfDay);
       },
       { injector: options.injector },
@@ -322,6 +343,7 @@ export class KuiCalendarEngine {
    * the shown month itself. Called once, when the component initialises.
    */
   seedFocus(): void {
+    this.showValueMonth();
     const viewDate = this.options.viewDate();
     const initial = this.options.selection.anchor();
     const isInView = (date: Date): boolean =>
@@ -342,7 +364,11 @@ export class KuiCalendarEngine {
   }
 
   onDayHover(date: Date): void {
-    this.options.selection.hover(date);
+    if (!this.isDisabled(date)) this.options.selection.hover(date);
+  }
+
+  onGridLeave(): void {
+    this.options.selection.hover(null);
   }
 
   drillUp(): void {
@@ -362,6 +388,7 @@ export class KuiCalendarEngine {
     this.view.set('days');
     this.options.viewDate.set(startOfMonth(this.today()));
     this.focusedDate.set(this.today());
+    this.liveAnnounce.set(this.headerLabel());
   }
 
   onGridKeyDown(event: KeyboardEvent): void {
@@ -439,6 +466,17 @@ export class KuiCalendarEngine {
     cells[next].focus();
   }
 
+  private showValueMonth(): void {
+    const value = this.options.selection.anchor();
+    if (!value || this.options.viewDate() !== this.initialViewDate) return;
+
+    const month = startOfMonth(value);
+    if (month.getTime() === this.initialViewDate.getTime()) return;
+
+    this.initialViewDate = month;
+    this.options.viewDate.set(month);
+  }
+
   private navigate(direction: 1 | -1): void {
     const view = this.view();
     const viewDate = this.options.viewDate;
@@ -449,23 +487,26 @@ export class KuiCalendarEngine {
     } else {
       viewDate.set(new Date(this.viewYear() + direction * 10, this.viewMonth(), 1));
     }
+    this.liveAnnounce.set(this.headerLabel());
   }
 
   private moveFocus(date: Date): void {
     if (date.getMonth() !== this.viewMonth() || date.getFullYear() !== this.viewYear()) {
       this.options.viewDate.set(startOfMonth(date));
+      this.liveAnnounce.set(this.headerLabel());
     }
     this.focusedDate.set(date);
   }
 
-  private isDisabled(date: Date): boolean {
+  /** Whether `date` cannot be picked: outside the bounds or matched by `disabledDates`. */
+  isDisabled(date: Date): boolean {
     const min = this.options.minDate();
     const max = this.options.maxDate();
     if (min && date.getTime() < startOfDay(min).getTime()) return true;
     if (max && date.getTime() > startOfDay(max).getTime()) return true;
     const disabledDates = this.options.disabledDates();
     if (typeof disabledDates === 'function') return disabledDates(date);
-    if (Array.isArray(disabledDates)) return disabledDates.some((d) => isSameDay(d, date));
+    if (disabledDates) return disabledDates.some((d) => isSameDay(d, date));
     return false;
   }
 

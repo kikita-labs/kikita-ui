@@ -9,8 +9,11 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+
 import type { KuiChartMessages } from '../../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../../providers/kui-defaults';
+import { optionalBooleanAttribute } from '../../../utils/kui-input-transform.util';
 import { KuiButton } from '../../button';
 import { KuiCell, KuiRow, KuiTable, KuiTh, KuiThGroup } from '../../table';
 import type {
@@ -18,6 +21,7 @@ import type {
   KuiChartLegendEntry,
   KuiChartLegendSource,
   KuiChartMarkerShape,
+  KuiChartPoint,
   KuiChartScatterSeries,
   KuiChartTooltipFormatter,
   KuiChartValueFormat,
@@ -78,6 +82,8 @@ const MIN_HIT_RADIUS = 12;
 
 interface KuiScatterChartMark {
   readonly key: string;
+  /** Position of the point in the data of its series. */
+  readonly index: number;
   readonly seriesId: string;
   readonly seriesName: string;
   readonly seriesColor: string;
@@ -135,7 +141,18 @@ export class KuiScatterChart implements KuiChartLegendSource {
   readonly loading = input(false, { transform: booleanAttribute });
 
   /** Shows the legend. Defaults to `defaults.scatterChart.legend`, then `true` when there is more than one series. */
-  readonly legend = input<boolean | undefined>(undefined);
+  readonly legend = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
+
+  /**
+   * Shows the button that switches to the data table. Defaults to `defaults.scatterChart.tableToggle`, then
+   * `true`. The table is the text alternative of the chart: hide the button only when the page offers the
+   * same data as text elsewhere.
+   */
+  readonly tableToggle = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
 
   /** Axis visibility, titles and grid line configuration. */
   readonly axes = input<KuiChartAxesOptions>({});
@@ -161,8 +178,19 @@ export class KuiScatterChart implements KuiChartLegendSource {
     valueFormat: this.valueFormat,
     tooltip: this.tooltip,
     marks: () => this.navMarks(),
+    clickOf: (key) => {
+      const mark = this.marks().find((candidate) => candidate.key === key);
+
+      return mark && { ...this.pointOf(mark), seriesId: mark.seriesId, index: mark.index };
+    },
     navigation: () => 'sequence',
   });
+
+  /**
+   * Emits the point the user clicked, or chose with Enter or Space. While it is listened to, each
+   * point is a button for assistive technology.
+   */
+  readonly pointClick = outputFromObservable(this.session.pointClicks);
 
   private readonly scatterChartDefaults = inject(KuiDefaults).get('scatterChart');
 
@@ -182,10 +210,14 @@ export class KuiScatterChart implements KuiChartLegendSource {
   protected readonly hoveredSeriesId = this.session.hoveredSeriesId;
   protected readonly hoveredMarkKey = this.session.hoveredMarkKey;
   protected readonly rovingKey = this.session.rovingKey;
-  protected readonly showTable = this.session.showTable;
+  protected readonly showTable = computed(
+    () => this.session.showTable() && this.tableToggleEnabled(),
+  );
+  protected readonly toggleTable = this.session.toggleTable;
   protected readonly formatValue = this.session.formatValue;
   protected readonly onMarksPointerLeave = this.session.onPointerLeave;
   protected readonly onMarksFocusOut = this.session.onFocusOut;
+  protected readonly onMarksClickable = (): boolean => this.session.clickable;
   protected readonly onMarksKeydown = this.session.onKeydown;
   protected readonly toggleSeries = this.session.toggle;
   protected readonly isSeriesHidden = this.session.isHidden;
@@ -218,6 +250,10 @@ export class KuiScatterChart implements KuiChartLegendSource {
 
   protected readonly legendEnabled = computed(
     () => this.legend() ?? this.scatterChartDefaults()?.legend ?? this.series().length > 1,
+  );
+
+  protected readonly tableToggleEnabled = computed(
+    () => this.tableToggle() ?? this.scatterChartDefaults()?.tableToggle ?? true,
   );
 
   /** Domains are computed from every series, including hidden ones -- hiding a series through
@@ -351,6 +387,7 @@ export class KuiScatterChart implements KuiChartLegendSource {
       indexed.forEach(({ point, index }, order) => {
         result.push({
           key: `${s.seriesId}:${index}`,
+          index: point.dataIndex ?? index,
           seriesId: s.seriesId,
           seriesName: s.seriesName,
           seriesColor: s.seriesColor,
@@ -453,13 +490,17 @@ export class KuiScatterChart implements KuiChartLegendSource {
   }
 
   protected markLabel(mark: KuiScatterChartMark): string {
-    return this.session.pointText({
+    return this.session.pointText(this.pointOf(mark));
+  }
+
+  private pointOf(mark: KuiScatterChartMark): KuiChartPoint {
+    return {
       seriesName: mark.seriesName,
       x: mark.dataX,
       y: mark.value,
       value: mark.value,
       r: mark.dataR,
-    });
+    };
   }
 
   protected readonly hitReach = KUI_CHART_PLOT_HIT_REACH;
@@ -481,7 +522,7 @@ export class KuiScatterChart implements KuiChartLegendSource {
     return best;
   }
 
-  private hit(event: PointerEvent, svg: Element) {
+  private hit(event: MouseEvent, svg: Element) {
     const point = toPlotPointer(svg as SVGSVGElement, event);
     const mark = this.markAt(point.x, point.y);
 
@@ -506,6 +547,10 @@ export class KuiScatterChart implements KuiChartLegendSource {
     this.session.moveRoving(hit.key);
     this.session.focusMark(hit.key);
     keepFocusOnPress(event);
+  }
+
+  protected onMarksClick(event: MouseEvent, svg: Element): void {
+    this.session.click(event, () => this.hit(event, svg)?.key);
   }
 
   protected onMarkFocus(mark: KuiScatterChartMark, target: Element): void {

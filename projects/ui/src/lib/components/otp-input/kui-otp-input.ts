@@ -21,10 +21,12 @@ import type {
 import { FormField } from '@angular/forms/signals';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiOtpInputMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
-import { resolveKuiFocusTarget } from '../../utils/kui-focus-when-rendered.util';
+import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
+import { createKuiControlSize } from '../../utils/kui-field-control-wiring.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import {
   optionalBooleanAttribute,
@@ -34,9 +36,6 @@ import { KuiAutoFocus } from '../auto-focus';
 import { KUI_FIELD } from '../field/kui-field-host.token';
 import { KuiInput } from '../input';
 import { KuiLoader } from '../loader';
-
-const INTEGER_CHAR = /^[0-9]$/;
-const ALPHANUMERIC_CHAR = /^[a-zA-Z0-9]$/;
 
 /**
  * Row of single-character cells for entering a one-time verification code (SMS/email/
@@ -88,6 +87,7 @@ const ALPHANUMERIC_CHAR = /^[a-zA-Z0-9]$/;
     '[attr.data-kui-invalid]': 'effectiveInvalid() ? "" : null',
     '[attr.data-kui-disabled]': 'disabled() ? "" : null',
     '[attr.data-kui-loading]': 'loading() ? "" : null',
+    '(focusout)': 'onFocusOut($event)',
   },
   hostDirectives: [{ directive: KuiAutoFocus, inputs: ['kuiAutoFocus: autoFocus'] }],
   encapsulation: ViewEncapsulation.None,
@@ -97,7 +97,7 @@ export class KuiOtpInput implements FormValueControl<string> {
   /** Number of cells. Defaults to `6`, the most common SMS/email code length. */
   readonly length = input(6, { transform: positiveIntegerAttribute });
 
-  /** Control size. Defaults to `defaults.otpInput.size`, then the root size default, then `md`. */
+  /** Cell size. Defaults to the size set on the parent field, then `defaults.otpInput.size`, then the field's own default, then the global `defaults.size`, then `md`. */
   readonly size = input<KuiSize | undefined>();
 
   /**
@@ -116,6 +116,13 @@ export class KuiOtpInput implements FormValueControl<string> {
   readonly integerOnly = input<boolean | undefined, unknown>(undefined, {
     transform: optionalBooleanAttribute,
   });
+
+  /**
+   * Narrows the characters `integerOnly` lets in: each one, upper-cased when letters are allowed, must
+   * match this expression. For example `/[0-9A-F]/` with `[integerOnly]="false"` for a hexadecimal
+   * code. Typing and pasting drop every other character.
+   */
+  readonly allowedCharacters = input<RegExp | undefined>();
 
   /** Accessible label for the cell group. Defaults to the `otpInput.label` message. */
   readonly ariaLabel = input<string | undefined>();
@@ -161,14 +168,21 @@ export class KuiOtpInput implements FormValueControl<string> {
   readonly complete = output<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly authoredDescription = injectKuiAuthoredAttribute('aria-describedby');
   private readonly instanceId = kuiNextId('kui-otp-input');
 
   private readonly chars = signal<string[]>([]);
 
+  /** The one cell in the tab order: the focused one, or the first while focus is outside. */
+  protected readonly activeCell = signal(0);
+
   private readonly cellRefs = viewChildren<ElementRef<HTMLInputElement>>('cellEl');
 
   private readonly otpInputDefaults = inject(KuiDefaults).get('otpInput');
-  protected readonly t = injectKuiMessages('otpInput');
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiOtpInputMessages> | undefined>();
+
+  protected readonly t = injectKuiMessages('otpInput', () => this.messages());
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
 
   /**
@@ -194,9 +208,12 @@ export class KuiOtpInput implements FormValueControl<string> {
    */
   private readonly hasSignalFormField = !!inject(FormField, { optional: true, self: true });
 
-  protected readonly effectiveSize = computed(
-    () => this.size() ?? this.otpInputDefaults()?.size ?? this.rootDefaultSize() ?? 'md',
-  );
+  protected readonly effectiveSize = createKuiControlSize({
+    field: this.field,
+    local: this.size,
+    keyDefault: computed(() => this.otpInputDefaults()?.size),
+    root: this.rootDefaultSize,
+  });
 
   protected readonly effectiveMask = computed(
     () => this.mask() ?? this.otpInputDefaults()?.mask ?? false,
@@ -212,7 +229,9 @@ export class KuiOtpInput implements FormValueControl<string> {
   );
 
   /** Forwards the ancestor `kui-field`'s hint/error ids so screen readers announce them for the group. */
-  protected readonly describedBy = computed(() => this.field?.describedBy() ?? null);
+  protected readonly describedBy = computed(
+    () => [this.authoredDescription, this.field?.describedBy()].filter(Boolean).join(' ') || null,
+  );
 
   /**
    * `invalid()` resolved for display, matching `KuiInput.invalid`'s exact three-way
@@ -247,6 +266,7 @@ export class KuiOtpInput implements FormValueControl<string> {
 
       if (current.length !== length || current.join('') !== value) {
         this.chars.set(Array.from({ length }, (_, i) => value[i] ?? ''));
+        this.activeCell.set(0);
       }
     });
   }
@@ -272,28 +292,51 @@ export class KuiOtpInput implements FormValueControl<string> {
    * otherwise collapses this selection when the button is released, and `maxlength` would then drop
    * the typed character.
    */
-  protected onCellFocus(event: FocusEvent): void {
+  protected onCellFocus(i: number, event: FocusEvent): void {
+    this.activeCell.set(i);
     (event.target as HTMLInputElement).select();
   }
 
   protected onCellInput(i: number, event: Event): void {
     const target = event.target as HTMLInputElement;
-    let char = target.value.slice(-1);
+    const current = this.chars()[i] ?? '';
+    const typed = this.sanitize(target.value);
 
-    if (char) {
-      const allowed = this.effectiveIntegerOnly() ? INTEGER_CHAR : ALPHANUMERIC_CHAR;
-      if (!allowed.test(char)) {
-        target.value = this.chars()[i] ?? '';
-        return;
-      }
-      if (!this.effectiveIntegerOnly()) char = char.toUpperCase();
+    // Typing next to an existing character replaces it. Anything longer is a code the browser filled
+    // in (`one-time-code`), which goes into the cells from here on.
+    const text =
+      typed.length === 2 && current && typed.includes(current) ? typed.replace(current, '') : typed;
+
+    if (!text && target.value) {
+      target.value = current;
+      return;
     }
 
     const next = this.chars().slice();
-    next[i] = char;
+    if (text) {
+      for (let k = 0; k < text.length && i + k < next.length; k++) next[i + k] = text[k];
+    } else {
+      next[i] = '';
+    }
+    // The binding does not run when the cell keeps its character, so the text is trimmed here.
+    target.value = next[i];
     this.commit(next);
 
-    if (char && i < this.length() - 1) this.focusCell(i + 1);
+    const last = this.length() - 1;
+    if (text && i < last) this.focusCell(Math.min(i + text.length, last));
+  }
+
+  /** Keeps the characters the code can have, upper-cased for letter-and-digit codes. */
+  private sanitize(text: string): string {
+    const characters = this.effectiveIntegerOnly()
+      ? text.replace(/[^0-9]/g, '')
+      : text.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    const allowed = this.allowedCharacters();
+
+    // `search` ignores the state a global expression keeps between calls.
+    return allowed
+      ? [...characters].filter((character) => character.search(allowed) >= 0).join('')
+      : characters;
   }
 
   protected onCellKeydown(i: number, event: KeyboardEvent): void {
@@ -338,11 +381,7 @@ export class KuiOtpInput implements FormValueControl<string> {
     if (this.readonly()) return;
 
     const raw = event.clipboardData?.getData('text') ?? '';
-    const allowedOut = this.effectiveIntegerOnly() ? /[^0-9]/g : /[^a-zA-Z0-9]/g;
-    let cleaned = raw.replace(/\s+/g, '').replace(allowedOut, '');
-    if (!this.effectiveIntegerOnly()) cleaned = cleaned.toUpperCase();
-
-    const text = cleaned.slice(0, this.length());
+    const text = this.sanitize(raw).slice(0, this.length());
     if (!text) return;
 
     const next = Array.from({ length: this.length() }, (_, i) => text[i] ?? '');
@@ -366,7 +405,16 @@ export class KuiOtpInput implements FormValueControl<string> {
    * Does nothing while every cell is disabled.
    */
   focus(options?: FocusOptions): void {
-    resolveKuiFocusTarget(this.host.nativeElement)?.focus(options);
+    this.cellRefs()
+      .find((cell) => !cell.nativeElement.disabled)
+      ?.nativeElement.focus(options);
+  }
+
+  /** The next visit starts at the first cell again. */
+  protected onFocusOut(event: FocusEvent): void {
+    if (!this.host.nativeElement.contains(event.relatedTarget as Node | null)) {
+      this.activeCell.set(0);
+    }
   }
 
   private focusCell(i: number): void {

@@ -104,15 +104,19 @@ locale-less mask.
 
 ## Invalid Input
 
-Since every group clamps into range as it's typed, a _fully_ typed value is never out of range on
-its own. What still sets `aria-invalid`/`data-kui-invalid` (red border), without discarding the
+Since every group clamps as it's typed, a _fully_ typed value is always a valid time of day. It may
+still be outside of what the field allows. What sets `aria-invalid`/`data-kui-invalid` (red border), without discarding the
 last valid value:
 
 - An incomplete group -- e.g. typing only `12:3` and stopping (`3` isn't yet a full 2-digit
   minute).
-- A value inside `[minTime, maxTime]`'s excluded range, or matching `disabledHours`/
+- A value outside `[minTime, maxTime]`, or matching `disabledHours`/
   `disabledMinutes`/`disabledSeconds` -- typing is not rejected there, only flagged (same
   convention `kuiDatePicker`'s `minDate`/`maxDate` use).
+
+Deleting the whole text sets `value` to `null`. Text that is not a time keeps the last valid value and
+adds a `kuiTime` parse error to the bound Signal Forms field, so the form is not valid while the field
+shows something other than its value.
 
 ## Inputs
 
@@ -133,7 +137,9 @@ last valid value:
 - `showSeconds`: `boolean` (default: `false`). Also auto-wired (push-only).
 - `minTime` / `maxTime`: `Date | undefined` — earliest/latest selectable time-of-day (inclusive;
   only the hours/minutes/seconds fields are read), the same convention `kuiDatePicker`'s
-  `minDate`/`maxDate` use. Disables every out-of-range wheel cell; typing/selecting an
+  `minDate`/`maxDate` use. Disables every wheel cell that holds no available time: with
+  `minTime` 09:30 hour 9 stays available, and picking it moves the minutes to the nearest available
+  one. Typing an
   out-of-range time is not rejected, only marked `aria-invalid` (same as `kuiDatePicker`). Also
   auto-wired (push-only).
 - `disabledHours`: `(() => readonly number[]) | undefined` — returns the hours to disable. For a
@@ -163,18 +169,14 @@ Set `defaults.timePicker` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    timePicker: {
-      /* options below */
-    },
+    timePicker: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    timePicker: {
-      /* options below */
-    },
+    timePicker: {/* options below */},
   }),
 ];
 ```
@@ -246,10 +248,6 @@ styles.
 ## Known Gaps
 
 - Range picking (a "from–to" time range) is not implemented.
-- `applyNow` ("Now" button) only clamps into `[minTime, maxTime]`, not around
-  `disabledHours`/`disabledMinutes`/`disabledSeconds` — "Now" can still land on a disabled slot
-  those functions name (marked `aria-invalid` like any other disabled-slot value, just not
-  avoided upfront the way `minTime`/`maxTime` are).
 - `aria-controls` on the trigger does not point at the real `kui-dropdown` panel id while the
   panel component itself hasn't rendered it yet on first open — the same pre-existing gap
   `kuiDatePicker` has (the dropdown doesn't expose its id outward before attaching).

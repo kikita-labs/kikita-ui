@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { form, FormField } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -83,6 +84,36 @@ describe('KuiDatePicker', () => {
   function getInput(): HTMLInputElement {
     return host.querySelector('input') as HTMLInputElement;
   }
+
+  it('keeps text typed before the cleared value is rendered', () => {
+    const input = host.querySelector('input') as HTMLInputElement;
+    fixture.componentInstance.value.set(new Date(2026, 4, 20));
+    fixture.detectChanges();
+
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.value = '1';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBeNull();
+    expect(input.value).toBe('1');
+  });
+
+  it('replaces unreadable text when the value changes from outside', () => {
+    const input = host.querySelector('input') as HTMLInputElement;
+    fixture.componentInstance.value.set(new Date(2026, 4, 20));
+    fixture.detectChanges();
+
+    input.value = '1';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(input.value).toBe('1');
+
+    fixture.componentInstance.value.set(null);
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+  });
 
   it('opens the popover with a role of dialog, not listbox', () => {
     clickInput(getInput());
@@ -172,6 +203,61 @@ describe('KuiDatePicker', () => {
 
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(fixture.componentInstance.value()?.getDate()).toBe(17);
+  });
+
+  it('sets the value to null when the text is cleared by hand', () => {
+    fixture.componentInstance.value.set(new Date(2026, 6, 17));
+    fixture.detectChanges();
+
+    const input = getInput();
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBeNull();
+    expect(input.value).toBe('');
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('reports unreadable text to Signal Forms and keeps the text on screen', async () => {
+    @Component({
+      template: `<input kuiDatePicker [formField]="form.date" />`,
+      imports: [FormField, KuiDatePicker],
+    })
+    class FormHost {
+      readonly form = form(signal<{ date: Date | null }>({ date: new Date(2026, 6, 17) }));
+    }
+
+    const formFixture = TestBed.createComponent(FormHost);
+    await formFixture.whenStable();
+    const field = formFixture.componentInstance.form;
+    const input = formFixture.nativeElement.querySelector('input') as HTMLInputElement;
+
+    input.value = '45.99.2026';
+    input.dispatchEvent(new Event('input'));
+    await formFixture.whenStable();
+
+    expect(field().valid()).toBe(false);
+    expect(field.date().errors()[0]?.kind).toBe('kuiDate');
+    expect(input.value).toBe('45.99.2026');
+
+    input.value = '18.07.2026';
+    input.dispatchEvent(new Event('input'));
+    await formFixture.whenStable();
+
+    expect(field().valid()).toBe(true);
+    expect(field.date().value()?.getDate()).toBe(18);
+  });
+
+  it('opens the calendar on the month of a value set from outside', () => {
+    fixture.componentInstance.value.set(new Date(2020, 4, 15));
+    fixture.detectChanges();
+    clickInput(getInput());
+    fixture.detectChanges();
+
+    expect(document.querySelector('.kui-dropdown .kui-calendar-title')?.textContent).toContain(
+      '2020',
+    );
   });
 
   it('marks a date before minDate as invalid', () => {
@@ -327,5 +413,64 @@ describe('KuiDatePicker with a manually-bound calendar (legacy pairing)', () => 
 
     expect(fixture.componentInstance.value()?.getDate()).toBe(20);
     expect(getInput().value).toMatch(/^20\./);
+  });
+
+  describe('with bounds and disabled days on the paired calendar', () => {
+    @Component({
+      template: `
+        <kui-field label="Meeting date">
+          <input kuiDatePicker [(value)]="value" [viewDate]="viewDate" [minDate]="pickerMin()" />
+          <kui-dropdown panelRole="dialog" panelWidth="auto">
+            <kui-calendar flat [minDate]="calendarMin" [disabledDates]="disabledDates" />
+          </kui-dropdown>
+        </kui-field>
+      `,
+      imports: [KuiField, KuiDropdown, KuiDatePicker, KuiCalendar],
+    })
+    class CalendarBoundsHost {
+      readonly value = signal<Date | null>(new Date(2026, 6, 17));
+      readonly viewDate = new Date(2026, 6, 1);
+      readonly pickerMin = signal<Date | undefined>(undefined);
+      readonly calendarMin = new Date(2026, 6, 10);
+      readonly disabledDates = (date: Date) => date.getDate() === 20;
+    }
+
+    function isDayDisabled(day: string): boolean {
+      const cell = Array.from(
+        document.querySelectorAll('.kui-dropdown .kui-calendar-day:not(.kui-calendar-day--muted)'),
+      ).find((item) => item.textContent?.trim() === day);
+
+      return cell?.classList.contains('kui-calendar-day--disabled') ?? false;
+    }
+
+    it('keeps the minDate of the calendar while the picker has none', async () => {
+      const boundsFixture = TestBed.createComponent(CalendarBoundsHost);
+      await boundsFixture.whenStable();
+      clickInput(boundsFixture.nativeElement.querySelector('input'));
+      await boundsFixture.whenStable();
+
+      expect(isDayDisabled('9')).toBe(true);
+      expect(isDayDisabled('11')).toBe(false);
+
+      boundsFixture.componentInstance.pickerMin.set(new Date(2026, 6, 12));
+      await boundsFixture.whenStable();
+      expect(isDayDisabled('11')).toBe(true);
+    });
+
+    it('marks a date that the calendar disables as invalid', async () => {
+      const boundsFixture = TestBed.createComponent(CalendarBoundsHost);
+      await boundsFixture.whenStable();
+      const input: HTMLInputElement = boundsFixture.nativeElement.querySelector('input');
+
+      input.value = '20.07.2026';
+      input.dispatchEvent(new Event('input'));
+      await boundsFixture.whenStable();
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+
+      input.value = '21.07.2026';
+      input.dispatchEvent(new Event('input'));
+      await boundsFixture.whenStable();
+      expect(input.getAttribute('aria-invalid')).toBeNull();
+    });
   });
 });

@@ -19,7 +19,7 @@
   entrypoint for `@kikita-labs/ui/styles`.
 - Author each primitive's styles in `kui-<primitive>.css` beside the component.
   Layer-wide and cross-primitive styles (base, density, glyph, listbox, selection,
-  forced colors) stay under `projects/ui/src/styles/`. `ng-package.json` mirrors
+  forced colors) stay under `projects/ui/src/styles/`. `angular.json` mirrors
   `lib/**/*.css` into the package so `kikita-ui.css` resolves the same relative
   imports in the repository and in `dist`.
 - Import every public primitive style file from `kikita-ui.css`; do not hide

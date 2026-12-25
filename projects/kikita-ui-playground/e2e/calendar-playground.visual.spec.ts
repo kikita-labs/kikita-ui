@@ -234,9 +234,10 @@ test('opens month and year pickers and navigates the decade range', async ({ pag
   await expect(yearButton).toBeVisible();
   await yearButton.click();
 
-  await expect(example.getByText('2021–2032', { exact: true })).toBeVisible();
+  const title = example.locator('.kui-calendar-title');
+  await expect(title).toHaveText('2021–2030');
   await example.getByRole('button', { name: 'Next decade', exact: true }).click();
-  await expect(example.getByText('2031–2042', { exact: true })).toBeVisible();
+  await expect(title).toHaveText('2031–2040');
   await example.getByRole('button', { name: 'Previous decade', exact: true }).click();
 
   await example.getByRole('button', { name: '2026', exact: true }).click();
@@ -320,7 +321,7 @@ test('updates localized page labels and verifies Russian Calendar month and week
 
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   await expect(page.getByRole('heading', { level: 1, name: russian.title })).toBeVisible();

@@ -4,10 +4,9 @@ import { DOCUMENT } from '@angular/common';
 import type { Type } from '@angular/core';
 import { inject, Injector, Service } from '@angular/core';
 
-import type { Observable } from 'rxjs';
-
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { getFocusableElement } from '../../utils/kui-focusable-element.util';
+import { connectKuiModal } from '../../utils/kui-modal.util';
 import type { KuiDrawerConfig } from './kui-drawer.types';
 import { KuiDrawerContainer } from './kui-drawer-container';
 import type { KuiDrawerContext, KuiDrawerHost } from './kui-drawer-context.token';
@@ -27,13 +26,14 @@ export class KuiDrawer {
 
   /**
    * Open `component` in a modal drawer overlay.
-   * Returns an observable that emits the result once the drawer closes.
+   * Returns a reference that emits the result once the drawer closes and can close it.
    */
   open<TResult = void, TData = unknown>(
     component: Type<KuiDrawerHost<TResult, TData>>,
     config: KuiDrawerConfig<TData> & { injector?: Injector },
-  ): Observable<TResult | undefined> {
+  ): KuiDrawerRef<TResult> {
     const ref = new KuiDrawerRef<TResult>();
+    ref._requestClose = (result) => container?.close(result);
     const defaults = (config.injector ?? this.injector).get(KuiDefaults).effective().drawer;
     const side = config.side ?? defaults?.side ?? 'right';
     const size = config.size ?? defaults?.size ?? 'md';
@@ -47,6 +47,7 @@ export class KuiDrawer {
       positionStrategy: this.overlay.position().global().top('0').left('0'),
       scrollStrategy: this.overlay.scrollStrategies.block(),
       hasBackdrop: false,
+      panelClass: config.panelClass,
     });
 
     let container: KuiDrawerContainer | null = null;
@@ -73,27 +74,19 @@ export class KuiDrawer {
     container._closeOnBackdropClick = closeOnBackdropClick;
     container._closable.set(closable);
 
-    container.closed.subscribe((result) => {
-      overlayRef.detach();
-      overlayRef.dispose();
-      if (previouslyFocused?.isConnected) {
-        previouslyFocused.focus();
-      }
-      ref._complete(result as TResult | undefined);
-    });
-
-    overlayRef.keydownEvents().subscribe((event: KeyboardEvent) => {
-      if (event.key === 'Escape' && closeOnEscape) {
-        event.stopPropagation();
-        container?.close();
-      }
+    connectKuiModal({
+      overlayRef,
+      container,
+      closeOnEscape,
+      returnFocusTo: previouslyFocused,
+      finish: (result) => ref._complete(result as TResult | undefined),
     });
 
     container.attachContent(
       new ComponentPortal(component as Type<KuiDrawerHost<unknown, unknown>>, null, childInjector),
     );
 
-    return ref.afterClosed();
+    return ref;
   }
 }
 
@@ -114,7 +107,7 @@ export type InferDrawerData<TComponent> =
 export function kuiDrawer<TComponent extends KuiDrawerHost<unknown, unknown>>(
   component: Type<TComponent>,
   config?: Omit<KuiDrawerConfig, 'data'>,
-): (data: InferDrawerData<TComponent>) => Observable<InferDrawerResult<TComponent> | undefined> {
+): (data: InferDrawerData<TComponent>) => KuiDrawerRef<InferDrawerResult<TComponent>> {
   const service = inject(KuiDrawer);
   const injector = inject(Injector);
   return (data: InferDrawerData<TComponent>) =>

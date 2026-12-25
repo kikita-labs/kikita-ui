@@ -18,4 +18,9 @@ export interface KuiDrawerConfig<TData = unknown> {
   closeOnEscape?: boolean;
   /** Render the close button, top-right of the panel. Defaults to `true`. */
   closable?: boolean;
+  /**
+   * Class or classes for the overlay element around this drawer, for example to set `--kui-drawer-*`
+   * tokens for one drawer only.
+   */
+  panelClass?: string | string[];
 }

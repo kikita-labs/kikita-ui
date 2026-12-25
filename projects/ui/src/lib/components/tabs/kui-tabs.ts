@@ -17,10 +17,12 @@ import {
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiTabsMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
 import { kuiNextId } from '../../utils/kui-id.util';
+import { nextRovingItem, rovingTabStop } from '../../utils/kui-roving-items.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_CHEVRON_LEFT, KUI_GLYPH_CHEVRON_RIGHT } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
@@ -96,6 +98,9 @@ export class KuiTabs implements KuiTabsContext {
    * vertical tabs render panels before the list and the indicator on the start edge.
    */
   readonly inverted = input(false, { transform: booleanAttribute });
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiTabsMessages> | undefined>();
+
   /** Whether tabs should expose `aria-controls` links to projected `kuiTabPanel` elements. */
   readonly controlsPanels = input(true, { transform: booleanAttribute });
   /** Currently selected tab value. Supports two-way binding via `[(value)]`. */
@@ -105,17 +110,23 @@ export class KuiTabs implements KuiTabsContext {
    * Currently selected tab value.
    *
    * @deprecated Use `value` instead. Kept in sync with `value` for markup written before this was
-   * renamed; planned for removal in the next major version.
+   * renamed; planned for removal in 3.0.
    */
   readonly selected = model<string>('');
 
   private readonly tabItems = contentChildren(KuiTab);
+  /** @internal */
+  readonly tabStop = computed(
+    () =>
+      rovingTabStop(this.tabItems(), (tab) => tab.value() === this.value())?.elementRef
+        .nativeElement,
+  );
   private readonly scrollElRef = viewChild<ElementRef<HTMLElement>>('scrollEl');
   private readonly indicatorRef = viewChild<ElementRef<HTMLSpanElement>>('indicator');
   private readonly destroyRef = inject(DestroyRef);
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
   private readonly tabsDefaults = inject(KuiDefaults).get('tabs');
-  protected readonly t = injectKuiMessages('tabs');
+  protected readonly t = injectKuiMessages('tabs', () => this.messages());
   private readonly idBase = kuiNextId('kui-tabs');
   private indicatorFirstRender = true;
   private valueEffectSeeded = false;
@@ -247,8 +258,11 @@ export class KuiTabs implements KuiTabsContext {
     }
   }
 
+  /** Escapes every other character by its code, so different values never share an id. */
   private safeIdPart(value: string): string {
-    return value.trim().replace(/[^a-zA-Z0-9_-]+/g, '-') || 'empty';
+    return (
+      value.replace(/[^a-zA-Z0-9-]/gu, (char) => `_${char.codePointAt(0)!.toString(16)}_`) || '_'
+    );
   }
 
   /** @internal */
@@ -256,31 +270,30 @@ export class KuiTabs implements KuiTabsContext {
     const tabs = this.tabItems();
     if (!tabs.length) return;
 
-    const idx = tabs.findIndex((t) => t.value() === this.value());
+    const index = tabs.findIndex((tab) => tab.elementRef.nativeElement === event.target);
     const nextKey = this.effectiveOrientation() === 'vertical' ? 'ArrowDown' : 'ArrowRight';
     const prevKey = this.effectiveOrientation() === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
+    let target: KuiTab | undefined;
 
     switch (event.key) {
       case nextKey:
-        event.preventDefault();
-        tabs[(idx + 1) % tabs.length].focusTab();
-        tabs[(idx + 1) % tabs.length].select();
+        target = nextRovingItem(tabs, index, 1);
         break;
       case prevKey:
-        event.preventDefault();
-        tabs[(idx - 1 + tabs.length) % tabs.length].focusTab();
-        tabs[(idx - 1 + tabs.length) % tabs.length].select();
+        target = nextRovingItem(tabs, index, -1);
         break;
       case 'Home':
-        event.preventDefault();
-        tabs[0].focusTab();
-        tabs[0].select();
+        target = nextRovingItem(tabs, -1, 1);
         break;
       case 'End':
-        event.preventDefault();
-        tabs[tabs.length - 1].focusTab();
-        tabs[tabs.length - 1].select();
+        target = nextRovingItem(tabs, tabs.length, -1);
         break;
+      default:
+        return;
     }
+
+    event.preventDefault();
+    target?.focusTab();
+    target?.select();
   }
 }

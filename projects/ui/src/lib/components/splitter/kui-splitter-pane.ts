@@ -38,9 +38,10 @@ export class KuiSplitterPane {
   /**
    * Requested initial share of the splitter, as a percentage. Optional -- panes without an
    * explicit `size` split the remaining space evenly among themselves, the same way flex items
-   * without an explicit basis share leftover space.
+   * without an explicit basis share leftover space. Explicit sizes that do not add up to 100 keep
+   * their proportions and fill the splitter.
    */
-  readonly size = input<number | undefined>(undefined, {
+  readonly size = input<number | undefined, unknown>(undefined, {
     transform: percentageOrUndefinedAttribute,
   });
 
@@ -81,7 +82,7 @@ export class KuiSplitterPane {
   /** Current live size, as a percentage -- reflects drag/keyboard changes, not just `size()`. */
   readonly currentSize = computed(() => this.context.sizeOf(this.index()));
 
-  /** True while this pane is collapsed to its `minSize` via the one-touch button or Enter/Home/End. */
+  /** True while this collapsible edge pane is at its `minSize`, whatever moved it there. */
   readonly collapsed = computed(() => this.context.isPaneCollapsed(this.index()));
 
   /** Toggles collapse state. No-op when `collapsible` is `false` or this is a middle pane. */

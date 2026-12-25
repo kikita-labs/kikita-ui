@@ -248,3 +248,24 @@ test('Calendar hover is visible against the surface in both themes', async ({ pa
     expect(delta > 0, `${theme} hover direction`).toBe(theme === 'dark');
   }
 });
+
+for (const [route, trigger, target] of [
+  ['drawer', 'Open default', '.kui-drawer-close'],
+  ['command-palette', 'Open filtered palette', '.kui-command__clear'],
+] as const) {
+  test(`${target} shows a focus ring for the keyboard`, async ({ page }) => {
+    await open(page, `/components/${route}`);
+    await page.getByRole('button', { name: trigger, exact: true }).first().focus();
+    await page.keyboard.press('Enter');
+
+    const button = page.locator(target);
+    await expect(button).toBeVisible();
+    for (let step = 0; step < 10; step += 1) {
+      if (await button.evaluate((element) => element === document.activeElement)) break;
+      await page.keyboard.press('Tab');
+    }
+
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS('outline-style', 'solid');
+  });
+}

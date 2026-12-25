@@ -20,7 +20,7 @@ import { KUI_SEGMENTED_CONTEXT } from './kui-segmented-context.token';
     '[attr.aria-checked]': 'isSelected()',
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
     '[attr.disabled]': 'isDisabled() ? "" : null',
-    '[attr.tabindex]': 'isDisabled() ? -1 : isSelected() ? 0 : -1',
+    '[attr.tabindex]': 'isTabStop() ? 0 : -1',
     '[attr.data-kui-selected]': 'isSelected() ? "" : null',
     '[class.kui-segment--disabled]': 'isDisabled()',
     '(click)': 'select()',
@@ -37,6 +37,11 @@ export class KuiSegment {
 
   readonly isDisabled = computed(() => this.disabled() || this.context.groupDisabled());
   protected readonly isSelected = computed(() => this.context.selected() === this.value());
+
+  /** The selected segment, or the first enabled one while nothing is selected. */
+  protected readonly isTabStop = computed(
+    () => this.context.tabStop() === this.elementRef.nativeElement,
+  );
 
   /** @internal */
   select(): void {

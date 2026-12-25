@@ -14,7 +14,11 @@ import {
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiLinkMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
+import { blockKuiClickWhile } from '../../utils/kui-block-click.util';
+import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
 import { KuiIcon, type KuiIconName } from '../icon';
 import { KuiText } from '../typography';
 import { KUI_TEXT_IGNORES_DEFAULTS } from '../typography/kui-text-defaults-opt-out.token';
@@ -43,9 +47,8 @@ type KuiLinkEndSlot =
     '[attr.target]': 'target()',
     '[attr.rel]': 'effectiveRel()',
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
-    '[attr.tabindex]': 'disabled() ? "-1" : null',
+    '[attr.tabindex]': 'disabled() ? "-1" : authoredTabIndex',
     '[attr.disabled]': 'nativeDisabledAttribute()',
-    '(click)': 'handleClick($event)',
   },
 })
 export class KuiLink {
@@ -74,7 +77,9 @@ export class KuiLink {
   /** Marks the link as leaving the app. Defaults to `target() === '_blank'` when unset. Adds
    * `rel="noopener noreferrer"`, the static external-link chrome glyph (unless `iconEnd` is set),
    * and a visually-hidden "(opens in a new tab)" suffix in the accessible name. */
-  readonly external = input<boolean | undefined>();
+  readonly external = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
 
   /** Disables the link: `aria-disabled` + removed from tab order + blocked click. `<a>` has no
    * native `disabled` attribute, so this is the same convention `[kuiButton]` already applies for
@@ -82,7 +87,13 @@ export class KuiLink {
   readonly disabled = input(false, { transform: booleanAttribute });
 
   private readonly linkDefaults = inject(KuiDefaults).get('link');
-  private readonly messages = injectKuiMessages('link');
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiLinkMessages> | undefined>();
+
+  private readonly t = injectKuiMessages('link', () => this.messages());
+  /** @internal */
+  protected readonly authoredTabIndex = injectKuiAuthoredAttribute('tabindex');
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
   private readonly viewContainerRef = inject(ViewContainerRef);
@@ -121,6 +132,8 @@ export class KuiLink {
   );
 
   constructor() {
+    blockKuiClickWhile(() => this.disabled());
+
     // See KuiButton for why icon/hint DOM mutation is skipped during SSR: it would
     // insert markup the client's hydration pass does not expect and crash it. The client
     // inserts once hydrated instead.
@@ -137,17 +150,8 @@ export class KuiLink {
     });
 
     effect(() => {
-      this.syncExternalHint(this.isExternal(), this.messages().opensInNewTab);
+      this.syncExternalHint(this.isExternal(), this.t().opensInNewTab);
     });
-  }
-
-  protected handleClick(event: Event): void {
-    if (!this.disabled()) {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
   }
 
   private syncStartIcon(

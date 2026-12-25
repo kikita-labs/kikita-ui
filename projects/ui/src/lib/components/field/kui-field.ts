@@ -1,6 +1,5 @@
 import type { Signal, TemplateRef } from '@angular/core';
 import {
-  booleanAttribute,
   Component,
   computed,
   contentChild,
@@ -17,6 +16,7 @@ import { FormField } from '@angular/forms/signals';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import type { KuiFieldControlRef } from '../../utils/kui-field-control-wiring.util';
 import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
 import type { KuiCalendar } from '../calendar/kui-calendar';
 import type { KuiDropdown } from '../dropdown/kui-dropdown';
@@ -26,6 +26,7 @@ import type { KuiFieldHost, KuiFieldPart } from './kui-field-host.token';
 import {
   KUI_FIELD,
   KUI_FIELD_CALENDAR,
+  KUI_FIELD_CONTROL,
   KUI_FIELD_DROPDOWN,
   KUI_FIELD_TIME_PICKER_PANEL,
 } from './kui-field-host.token';
@@ -77,8 +78,11 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
     transform: optionalBooleanAttribute,
   });
 
-  /** Stable id used by descendant controls for label association. */
+  /** Stable id used by the first descendant control without its own id, for label association. */
   readonly controlId = this.idGenerator.nextControlId();
+
+  /** Stable id for the label element of the `label` input. */
+  readonly labelId = `${this.controlId}-label`;
 
   /** Stable id for hint text. */
   readonly hintId = `${this.controlId}-hint`;
@@ -176,6 +180,17 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
     readonly { readonly part: KuiFieldPart<unknown>; readonly instance: unknown }[]
   >([]);
 
+  /** @internal */
+  readonly labelledControl = this.partSignal(KUI_FIELD_CONTROL);
+
+  /** Id of the rendered label, for controls that are named by `aria-labelledby`. */
+  readonly labelledBy = computed(() =>
+    this.label() ? this.labelId : (this.projectedLabel()?.id ?? null),
+  );
+
+  /** Id the label points at. */
+  protected readonly labelTarget = computed(() => this.labelledControl()?.id() ?? this.controlId);
+
   protected readonly dropdown = this.partSignal(KUI_FIELD_DROPDOWN);
   protected readonly dropdownOpen = computed(() => this.dropdown()?.isOpen() ?? false);
   protected readonly projectedLabel = contentChild(KuiLabel);
@@ -239,14 +254,14 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
       if (dropdown && control) {
         dropdown.setAnchor(control.nativeElement, this.hostEl.nativeElement, () =>
           (this.hostEl.nativeElement as HTMLElement).querySelector<HTMLElement>(
-            `[id="${this.controlId}"]`,
+            `[id="${this.labelTarget()}"]`,
           ),
         );
       }
     });
 
     effect(() => {
-      this.projectedLabel()?.setFor(this.controlId);
+      this.projectedLabel()?.setFor(this.labelTarget());
     });
   }
 
@@ -259,6 +274,9 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
   readonly close = (): void => this.dropdown()?.close();
 
   readonly shouldCloseOnSelect = (): boolean => this._selectCtx()?.shouldCloseOnSelect?.() ?? true;
+
+  /** @internal Whether the select of this field takes several values. */
+  readonly multiple = (): boolean => this._selectCtx()?.multiple?.() ?? false;
 
   registerSelectContext(ctx: KuiOptionContext | null): void {
     this._selectCtx.set(ctx);
@@ -285,6 +303,11 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
   /** The `kui-time-picker-panel` registered with this field, if any. See {@link timePickerPanel}. */
   getTimePickerPanel(): KuiTimePickerPanel | undefined {
     return this.timePickerPanel();
+  }
+
+  /** @internal Registers a control of this field. */
+  registerControl(control: KuiFieldControlRef): () => void {
+    return this.registerPart(KUI_FIELD_CONTROL, control);
   }
 
   /** @internal Registers a part of this field; the part unregisters through the returned function. */

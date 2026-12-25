@@ -469,7 +469,7 @@ test('loads the OTP Input scope and switches page text at runtime', async ({ pag
   expect(localeResponse.ok()).toBeTruthy();
   const translations = await localeResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(
     page.getByRole('heading', { level: 1, name: translations.title, exact: true }),
@@ -614,16 +614,23 @@ test('captures Signal Forms validation before and after editing @visual', async 
   });
 });
 
-// Library defect: every cell is a tab stop, so Tab moves between cells although docs/otp-input.md says Tab leaves the group.
-test.fixme('leaves the whole group on Tab as documented', async ({ page }) => {
+test('leaves the whole group on Tab as documented', async ({ page }) => {
   const group = otp(card(page, 'entry'), 'Entry code');
   await cell(group, 1).focus();
   await page.keyboard.press('Tab');
   await expect(group.locator('input:focus')).toHaveCount(0);
 });
 
-// Library defect: cells are flex items without a minimum size, so an 8-cell group shrinks its cells below square at 320px instead of scrolling as documented in otp-input.css.
-test.fixme('keeps cells square in a long group at 320px', async ({ page }) => {
+test('shows every cell of a code that fits its container', async ({ page }) => {
+  const overflow = await page
+    .locator('kui-otp-input')
+    .first()
+    .evaluate((element) => element.scrollWidth - element.clientWidth);
+
+  expect(overflow).toBe(0);
+});
+
+test('keeps cells square in a long group at 320px', async ({ page }) => {
   await page.setViewportSize(mobileCatalogueViewport);
   const box = await cell(otp(card(page, 'lengths'), '8 cells'), 1, 8).boundingBox();
   expect(box?.width).toBe(box?.height);

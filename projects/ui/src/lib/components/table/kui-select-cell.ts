@@ -15,7 +15,7 @@ export class KuiSelectCell {
   /** Accessible label for the row selection checkbox. Defaults to the `table.selectRow` message. */
   readonly ariaLabel = input<string | undefined>();
 
-  protected readonly t = injectKuiMessages('table');
+  protected readonly t = injectKuiMessages('table', () => this.table.messages());
 
   protected readonly table = inject(KUI_TABLE_CTX);
   protected readonly row = inject(KuiRow);

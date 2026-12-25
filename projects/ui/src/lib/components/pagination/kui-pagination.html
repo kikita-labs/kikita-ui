@@ -5,6 +5,7 @@
 <nav class="kui-pagination__nav" [attr.aria-label]="ariaLabel() ?? t().label">
   @if (showEnds()) {
     <button
+      type="button"
       kuiIconButton
       shape="ghost"
       [size]="effectiveSize()"
@@ -17,6 +18,7 @@
   }
 
   <button
+    type="button"
     kuiIconButton
     shape="ghost"
     [size]="effectiveSize()"
@@ -38,6 +40,7 @@
         >
       } @else {
         <button
+          type="button"
           kuiButton
           class="kui-pagination__page"
           [shape]="item.shape"
@@ -61,6 +64,7 @@
   }
 
   <button
+    type="button"
     kuiIconButton
     shape="ghost"
     [size]="effectiveSize()"
@@ -73,6 +77,7 @@
 
   @if (showEnds()) {
     <button
+      type="button"
       kuiIconButton
       shape="ghost"
       [size]="effectiveSize()"

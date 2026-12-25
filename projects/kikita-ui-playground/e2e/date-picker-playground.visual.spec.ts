@@ -340,9 +340,7 @@ test('captures bounded dates and marks malformed or out-of-range typed values in
   await input.fill('');
   await expect(input).toHaveValue('');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(
-    gridcellOf(grid.locator('.kui-calendar-day').filter({ hasText: /^24$/ })),
-  ).toHaveAttribute('aria-selected', 'true');
+  await expect(grid.locator('[aria-selected="true"]')).toHaveCount(0);
 
   await input.fill('05/20/2026');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
@@ -587,7 +585,7 @@ test('keeps the page labels and field names translated in Russian', async ({ pag
   await expect(calendarPanel).toBeHidden();
   await expect(englishInput).toHaveAttribute('aria-expanded', 'false');
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(
     page.getByRole('banner').getByRole('button').filter({ hasText: 'EN' }),

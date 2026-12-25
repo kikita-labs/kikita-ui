@@ -93,9 +93,7 @@ test('shows every linear color and size combination with the xl thickness fallba
   }
 });
 
-test('shows every circular color and size combination with the xs geometry fallback @visual', async ({
-  page,
-}) => {
+test('shows every circular color and size combination @visual', async ({ page }) => {
   const matrix = page.getByRole('group', { name: 'Circular progress variants', exact: true });
   const progressbars = matrix.getByRole('progressbar');
 
@@ -123,8 +121,8 @@ test('shows every circular color and size combination with the xs geometry fallb
 
   expect(extraSmallBox).not.toBeNull();
   expect(mediumBox).not.toBeNull();
-  expect(extraSmallBox?.width).toBe(mediumBox?.width);
-  expect(extraSmallBox?.height).toBe(mediumBox?.height);
+  expect(extraSmallBox).toMatchObject({ width: 16, height: 16 });
+  expect(mediumBox).toMatchObject({ width: 36, height: 36 });
   await expect(extraSmall).toHaveAttribute('data-kui-size', 'xs');
   await page.setViewportSize(tabletViewport);
   await expect
@@ -191,9 +189,7 @@ test('clamps finite values and treats an invalid static value as indeterminate @
   await expect(examples).toHaveScreenshot('progress-values-320.png');
 });
 
-test('records the linear reduced-motion cascade gap and disables circular motion under reduce @visual', async ({
-  page,
-}) => {
+test('stops both indeterminate shapes under reduced motion @visual', async ({ page }) => {
   await expect
     .poll(() => page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches))
     .toBe(true);
@@ -214,17 +210,14 @@ test('records the linear reduced-motion cascade gap and disables circular motion
 
   await expect(linear).toHaveAttribute('data-kui-indeterminate', 'true');
   await expect(circular).toHaveAttribute('data-kui-indeterminate', 'true');
-  // The later, equal-specificity linear indeterminate rule overrides `animation: none`.
   await expect
     .poll(() =>
       linear.evaluate((element) => {
         const fill = element.querySelector('.kui-progress-linear-fill');
-        if (!fill) return null;
-        const style = getComputedStyle(fill);
-        return { name: style.animationName, iterationCount: style.animationIterationCount };
+        return fill ? getComputedStyle(fill).animationName : 'missing';
       }),
     )
-    .toEqual({ name: 'kui-progress-slide', iterationCount: 'infinite' });
+    .toBe('none');
   await expect
     .poll(() =>
       linear.evaluate((element) => {
@@ -234,7 +227,7 @@ test('records the linear reduced-motion cascade gap and disables circular motion
           : -1;
       }),
     )
-    .toBeCloseTo(0.35, 2);
+    .toBeCloseTo(0.5, 2);
   await expect
     .poll(() =>
       circular.evaluate((element) => {
@@ -379,7 +372,7 @@ test('loads the Russian route scope after the shell language changes', async ({ 
 
   await page
     .getByRole('banner')
-    .getByRole('button', { name: 'Switch language to Russian', exact: true })
+    .getByRole('button', { name: 'RU: switch language to Russian', exact: true })
     .click();
 
   await expect(

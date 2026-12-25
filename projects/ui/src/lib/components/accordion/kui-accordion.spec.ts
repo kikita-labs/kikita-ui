@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { KuiAccordion } from './kui-accordion';
+import { KuiAccordionHeader } from './kui-accordion-header';
 import { KuiAccordionItem } from './kui-accordion-item';
 
 @Component({
@@ -20,6 +21,19 @@ class AccordionHost {
   readonly mode = signal<'exclusive' | 'multi'>('exclusive');
   readonly expanded = signal<string[]>([]);
 }
+
+@Component({
+  imports: [KuiAccordion, KuiAccordionHeader, KuiAccordionItem],
+  template: `
+    <kui-accordion headingLevel="3">
+      <kui-accordion-item header="Ignored">
+        <ng-template kuiAccordionHeader>Members <b>12</b></ng-template>
+        Body
+      </kui-accordion-item>
+    </kui-accordion>
+  `,
+})
+class AccordionHeaderHost {}
 
 describe('KuiAccordion', () => {
   let fixture: ComponentFixture<AccordionHost>;
@@ -127,5 +141,19 @@ describe('KuiAccordion', () => {
     host.expanded.set(['b']);
     fixture.detectChanges();
     expect(bodyWraps()[1].classList.contains('is-open')).toBe(true);
+  });
+
+  it('has no heading around the triggers by default', () => {
+    expect(fixture.nativeElement.querySelector('[role="heading"]')).toBeNull();
+  });
+
+  it('renders the header template inside a heading of the given level', () => {
+    const custom = TestBed.createComponent(AccordionHeaderHost);
+    custom.detectChanges();
+    const heading: HTMLElement = custom.nativeElement.querySelector('[role="heading"]');
+
+    expect(heading.getAttribute('aria-level')).toBe('3');
+    expect(heading.querySelector('button.kui-accordion-trigger b')?.textContent).toBe('12');
+    expect(heading.textContent).not.toContain('Ignored');
   });
 });

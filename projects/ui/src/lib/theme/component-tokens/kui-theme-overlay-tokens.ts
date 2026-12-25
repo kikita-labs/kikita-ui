@@ -73,12 +73,17 @@ export function createOverlayTokens(): KuiCssVariableMap {
     '--kui-tree-indent': '24px',
     '--kui-file-upload-dropzone-bg': 'transparent',
     '--kui-timepicker-affordance-size': '20px',
+    /** @deprecated No component reads it. Use the `size` input. Removed in 3.0. */
     '--kui-chart-height-sm': '160px',
+    /** @deprecated No component reads it. Use the `size` input. Removed in 3.0. */
     '--kui-chart-height-md': '240px',
+    /** @deprecated No component reads it. Use the `size` input. Removed in 3.0. */
     '--kui-chart-height-lg': '320px',
     '--kui-chart-stroke-width': '2px',
     '--kui-chart-point-radius': '4px',
+    /** @deprecated No component reads it. It never had an effect. Removed in 3.0. */
     '--kui-chart-donut-thickness': '28px',
+    /** @deprecated No component reads it. Use `--kui-tooltip-radius`. Removed in 3.0. */
     '--kui-chart-tooltip-radius': 'var(--kui-radius-md)',
   };
 }

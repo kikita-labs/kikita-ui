@@ -115,7 +115,7 @@ local input > defaults.<component>.size > defaults.size > md
 ```
 
 Field controls (`kuiInput`, `kuiTextarea`, `kuiNumberInput`, `kuiColorInput`, `kuiCheckbox`,
-`kuiRadio`, `kuiSwitch`) have their own key. An explicit size on the parent `kui-field` is an explicit
+`kuiRadio`, `kuiSwitch`, `kui-otp-input`) have their own key. An explicit size on the parent `kui-field` is an explicit
 choice and wins over the control key; among defaults the more specific one wins:
 
 ```text
@@ -173,13 +173,13 @@ local input or call config > defaults.<overlay> > built-in default
 
 ## Calendars, time, carousel and pagination
 
-| Key             | Options                                                                                       | Built-in default                                      |
-| --------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `calendar`      | `size`, `flat`, `showWeekend`, `showFooter`, `showPrevNav`, `showNextNav`                     | global size, `false`, `true`, `false`, `true`, `true` |
-| `calendarRange` | the same as `calendar`                                                                        | the same as `calendar`                                |
-| `timePicker`    | `clearable`, `format`, `hourStep`, `minuteStep`, `secondStep`, `showSeconds`                  | `true`, `24h`, `1`, `1`, `1`, `false`                 |
-| `carousel`      | `itemsPerView`, `loop`, `autoplay`, `autoplayInterval`, `showArrows`, `showDots`, `draggable` | `1`, `false`, `false`, `4000`, `true`, `true`, `true` |
-| `pagination`    | `variant`, `siblingCount`, `boundaryCount`, `pageSizeOptions`                                 | `compact`, `1`, `1`, `[10, 25, 50, 100]`              |
+| Key             | Options                                                                                       | Built-in default                                              |
+| --------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `calendar`      | `size`, `flat`, `firstDayOfWeek`, `showWeekend`, `showFooter`, `showPrevNav`, `showNextNav`   | global size, `false`, locale, `true`, `false`, `true`, `true` |
+| `calendarRange` | the same as `calendar`                                                                        | the same as `calendar`                                        |
+| `timePicker`    | `clearable`, `format`, `hourStep`, `minuteStep`, `secondStep`, `showSeconds`                  | `true`, `24h`, `1`, `1`, `1`, `false`                         |
+| `carousel`      | `itemsPerView`, `loop`, `autoplay`, `autoplayInterval`, `showArrows`, `showDots`, `draggable` | `1`, `false`, `false`, `4000`, `true`, `true`, `true`         |
+| `pagination`    | `variant`, `siblingCount`, `boundaryCount`, `pageSizeOptions`                                 | `compact`, `1`, `1`, `[10, 25, 50, 100]`                      |
 
 ```text
 local input > defaults.<key> > built-in default
@@ -195,27 +195,27 @@ key: the directive pushes them into its panel.
 Every remaining primitive has a key. Each option resolves as `local input > defaults.<key>.<option> > built-in default`.
 `size` follows the size chain above.
 
-| Key                                                                          | Options                                       |
-| ---------------------------------------------------------------------------- | --------------------------------------------- |
-| `badge`, `breadcrumbs`, `chip`, `emptyState`, `loader`, `segmented`, `table` | `size`                                        |
-| `input`, `textarea`, `checkbox`, `radio`, `switch`, `colorInput`             | `size`                                        |
-| `numberInput`                                                                | `size`, `variant`                             |
-| `slider`, `progress`                                                         | `size`, `color`                               |
-| `accordion`                                                                  | `size`, `mode`, `appearance`                  |
-| `alert`                                                                      | `size`, `shape`, `showIcon`, `closable`       |
-| `card`                                                                       | `size`, `appearance`                          |
-| `tabs`                                                                       | `size`, `variant`, `orientation`              |
-| `stepper`                                                                    | `size`, `orientation`, `linear`, `compact`    |
-| `tree`                                                                       | `size`, `mode`                                |
-| `group`                                                                      | `size`, `orientation`, `collapsed`, `rounded` |
-| `avatar`                                                                     | `size`, `shape`                               |
-| `avatarGroup`                                                                | `size`, `shape`, `max`                        |
-| `link`                                                                       | `tone`, `underline`                           |
-| `separator`                                                                  | `appearance`, `orientation`, `spacing`        |
-| `skeleton`                                                                   | `shape`, `animation`                          |
-| `fileUpload`                                                                 | `size`, `variant`, `mode`                     |
-| `otpInput`                                                                   | `size`, `mask`, `integerOnly`                 |
-| `barChart`, `lineChart`, `donutChart`, `scatterChart`                        | `size` (`sm`, `md`, `lg`), `legend`           |
+| Key                                                                          | Options                                            |
+| ---------------------------------------------------------------------------- | -------------------------------------------------- |
+| `badge`, `breadcrumbs`, `chip`, `emptyState`, `loader`, `segmented`, `table` | `size`                                             |
+| `input`, `textarea`, `checkbox`, `radio`, `switch`, `colorInput`             | `size`                                             |
+| `numberInput`                                                                | `size`, `variant`                                  |
+| `slider`, `progress`                                                         | `size`, `color`                                    |
+| `accordion`                                                                  | `size`, `mode`, `appearance`                       |
+| `alert`                                                                      | `size`, `shape`, `showIcon`, `closable`            |
+| `card`                                                                       | `size`, `appearance`                               |
+| `tabs`                                                                       | `size`, `variant`, `orientation`                   |
+| `stepper`                                                                    | `size`, `orientation`, `linear`, `compact`         |
+| `tree`                                                                       | `size`, `mode`                                     |
+| `group`                                                                      | `size`, `orientation`, `collapsed`, `rounded`      |
+| `avatar`                                                                     | `size`, `shape`                                    |
+| `avatarGroup`                                                                | `size`, `shape`, `max`                             |
+| `link`                                                                       | `tone`, `underline`                                |
+| `separator`                                                                  | `appearance`, `orientation`, `spacing`             |
+| `skeleton`                                                                   | `shape`, `animation`                               |
+| `fileUpload`                                                                 | `size`, `variant`, `mode`                          |
+| `otpInput`                                                                   | `size`, `mask`, `integerOnly`                      |
+| `barChart`, `lineChart`, `donutChart`, `scatterChart`                        | `size` (`sm`, `md`, `lg`), `legend`, `tableToggle` |
 
 Not configurable on purpose: values, open and loading state, `disabled`, `readonly`, validation state,
 data inputs (`series`, `data`, `groups`), ids, accessible names and library message text, and

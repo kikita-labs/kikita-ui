@@ -208,7 +208,7 @@ test('loads the Switch scope in both languages and localizes the field error', a
   expect(localeResponse.ok()).toBeTruthy();
   const translations = await localeResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: translations.title, exact: true }),
   ).toBeVisible();
@@ -258,4 +258,22 @@ test('fits desktop, tablet, and 320px and captures each catalogue section on mob
   await expect(
     page.getByRole('group', { name: 'Switch field examples', exact: true }),
   ).toHaveScreenshot('switch-field-320.png');
+});
+
+test('keeps the thumb of a checked Switch inside the track in a right-to-left page', async ({
+  page,
+}) => {
+  const control = page.locator('#switch-default');
+  const thumbShift = (): Promise<number> =>
+    control.evaluate((element) => {
+      for (const animation of element.getAnimations({ subtree: true })) animation.finish();
+      return new DOMMatrix(getComputedStyle(element, '::before').transform).e;
+    });
+
+  await control.evaluate((element: HTMLInputElement) => (element.checked = true));
+  const shift = await thumbShift();
+  expect(shift).toBeGreaterThan(0);
+
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+  expect(await thumbShift()).toBe(-shift);
 });

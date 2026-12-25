@@ -85,6 +85,24 @@ describe('KuiAvatar', () => {
     expect(avatar.textContent?.trim()).toBe('NR');
   });
 
+  it('falls back to initials when the image failed before the component listened', async () => {
+    const proto = HTMLImageElement.prototype;
+    const complete = vi.spyOn(proto, 'complete', 'get').mockReturnValue(true);
+    const decode = vi.fn().mockRejectedValue(new Error('broken'));
+    Object.defineProperty(proto, 'decode', { configurable: true, value: decode });
+    try {
+      const fixture = createFixture(ImageHost);
+      await fixture.whenStable();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('img')).toBeNull();
+      });
+    } finally {
+      complete.mockRestore();
+      Reflect.deleteProperty(proto, 'decode');
+    }
+  });
+
   it('hides content and accessibility label while loading', () => {
     const fixture = createFixture(LoadingHost);
     const avatar = fixture.nativeElement.querySelector('kui-avatar') as HTMLElement;

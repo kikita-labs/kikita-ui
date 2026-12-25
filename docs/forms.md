@@ -31,7 +31,7 @@ const profileForm = form(model, (path) => {
 </form>
 ```
 
-The local Angular 22.0.1 package exposes the native binding selector as `[formField]`.
+Angular 22 exposes the native binding selector as `[formField]`.
 When a native control with `[formField]` is projected inside `kui-field`, the field wrapper infers
 the required marker from Angular Signal Forms `required(...)` metadata and renders the first error
 message when one is available. Use explicit `required` on `kui-field` only when the marker should be

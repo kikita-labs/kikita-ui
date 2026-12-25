@@ -8,7 +8,6 @@
       [attr.aria-label]="ariaLabel() ?? messages().label"
       (click)="onPanelClick($event)"
       (keydown)="onPanelKeydown($event)"
-      (animationend)="onAnimationEnd($event)"
     >
       <ng-content />
     </div>

@@ -58,7 +58,12 @@
         >
       }
     </div>
-    <div class="kui-calendar-grid" role="rowgroup" (keydown)="engine.onGridKeyDown($event)">
+    <div
+      class="kui-calendar-grid"
+      role="rowgroup"
+      (keydown)="engine.onGridKeyDown($event)"
+      (mouseleave)="engine.onGridLeave()"
+    >
       @for (week of engine.dayWeeks(); track week[0].date.getTime()) {
         <div class="kui-calendar-week" role="row">
           @for (cell of week; track cell.date.getTime()) {

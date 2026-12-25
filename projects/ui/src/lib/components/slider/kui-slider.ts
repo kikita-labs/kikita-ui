@@ -10,6 +10,7 @@ import {
   HostListener,
   inject,
   input,
+  output,
   PLATFORM_ID,
   Renderer2,
 } from '@angular/core';
@@ -43,7 +44,7 @@ export type KuiSliderSize = 'sm' | 'md' | 'lg';
     '[attr.aria-describedby]': 'describedBy()',
     '[attr.aria-invalid]': 'effectiveInvalid() ? "true" : null',
     '[disabled]': 'disabled()',
-    '(input)': 'updateFill()',
+    '(input)': 'onInput()',
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
     '(focus)': 'onFocus()',
@@ -73,6 +74,12 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
   /** Optional label rendered below the maximum side of the slider. */
   readonly maxLabel = input<string>('');
 
+  /**
+   * Text of a value for the tooltip and `aria-valuetext`, for example `(value) => value + ' %'`.
+   * The tooltip shows the plain number without it.
+   */
+  readonly formatValue = input<((value: number) => string) | undefined>();
+
   /** Applies native disabled semantics and mirrors the state onto the generated slider container. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
@@ -81,6 +88,12 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
 
   /** Explicit id override. If omitted inside `kui-field`, the field id is used. */
   readonly id = input<string | undefined>();
+
+  /**
+   * Emits the number the user sets. Together with the native `value` property it makes `[(value)]`
+   * work: `[(value)]="volume"`. Forms bindings (`[formField]`, `[(ngModel)]`) do not need it.
+   */
+  readonly valueChange = output<number>();
 
   private readonly wiring = createKuiFieldWiring({
     field: this.field,
@@ -114,6 +127,7 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
     document: this.doc,
     placement: () => 'top',
   });
+  private ownsValueText = false;
   private tooltipVisible = false;
   private hovered = false;
   private keyboardFocused = false;
@@ -131,6 +145,11 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
       if (!this.containerEl) return;
       this.syncContainerState(color, size, invalid);
       this.syncDisabled(disabled);
+    });
+
+    effect(() => {
+      this.formatValue();
+      this.syncValueText();
     });
 
     effect(() => {
@@ -186,6 +205,7 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
   ngOnDestroy(): void {
     this.stopScrollTracking();
     this.destroyTooltip();
+    this.teardownDOM();
   }
 
   protected onMouseEnter(): void {
@@ -246,7 +266,13 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
     }
   }
 
+  protected onInput(): void {
+    this.updateFill();
+    this.valueChange.emit(Number(this.el.nativeElement.value));
+  }
+
   protected updateFill(): void {
+    this.syncValueText();
     if (!this.fillEl) return;
     const native = this.el.nativeElement;
     const min = readRangeBound(native.min, 0);
@@ -259,7 +285,7 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
     if (this.tooltipVisible) {
       const hadTooltip = this.tooltipPresenter.isOpen;
       this.ensureTooltip();
-      this.tooltipPresenter.updateText(String(Math.round(val)));
+      this.tooltipPresenter.updateText(this.valueText());
       if (hadTooltip) {
         this.tooltipPresenter.updatePosition();
       }
@@ -271,8 +297,26 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
       this.tooltipPresenter.updatePosition();
       return;
     }
-    const val = Math.round(Number(this.el.nativeElement.value) || 0);
-    this.tooltipPresenter.show(this.thumbEl, String(val));
+    this.tooltipPresenter.show(this.thumbEl, this.valueText());
+  }
+
+  /** The browser already keeps the value on a step, so its decimals are those of the step. */
+  private valueText(): string {
+    const value = Number(this.el.nativeElement.value) || 0;
+    return this.formatValue()?.(value) ?? String(value);
+  }
+
+  /** An `aria-valuetext` written in the template stays as it is while there is no `formatValue`. */
+  private syncValueText(): void {
+    const native = this.el.nativeElement;
+
+    if (this.isBrowser && this.formatValue()) {
+      this.renderer.setAttribute(native, 'aria-valuetext', this.valueText());
+      this.ownsValueText = true;
+    } else if (this.ownsValueText) {
+      this.renderer.removeAttribute(native, 'aria-valuetext');
+      this.ownsValueText = false;
+    }
   }
 
   private destroyTooltip(): void {
@@ -327,6 +371,18 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
     this.syncContainerState(color, size, this.effectiveInvalid());
     this.syncDisabled(this.disabled());
     this.lastNativeState = `${native.min}|${native.max}|${native.value}|${native.disabled}`;
+  }
+
+  /** Takes the generated container out of the page; Angular removes only the native input. */
+  private teardownDOM(): void {
+    const parent = this.containerEl?.parentNode;
+    if (!parent) return;
+
+    const native = this.el.nativeElement;
+    if (native.parentNode === this.containerEl) {
+      this.renderer.insertBefore(parent, native, this.containerEl);
+    }
+    this.renderer.removeChild(parent, this.containerEl);
   }
 
   private syncDisabled(disabled: boolean): void {

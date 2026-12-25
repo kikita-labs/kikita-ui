@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiAvatarGroupMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import { optionalPositiveIntegerAttribute } from '../../utils/kui-input-transform.util';
@@ -48,9 +49,12 @@ export class KuiAvatarGroup {
   readonly label = input<string | undefined>();
 
   private readonly avatarGroupDefaults = inject(KuiDefaults).get('avatarGroup');
-  private readonly messages = injectKuiMessages('avatarGroup');
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiAvatarGroupMessages> | undefined>();
 
-  protected readonly effectiveLabel = computed(() => this.label() ?? this.messages().label);
+  private readonly t = injectKuiMessages('avatarGroup', () => this.messages());
+
+  protected readonly effectiveLabel = computed(() => this.label() ?? this.t().label);
   private readonly rootDefaultSize = injectKuiRootSizeDefault<KuiAvatarSize>();
 
   protected readonly effectiveSize = computed(
@@ -76,6 +80,6 @@ export class KuiAvatarGroup {
   );
 
   protected readonly overflowLabel = computed(() =>
-    this.messages().overflow({ count: this.overflowCount() }),
+    this.t().overflow({ count: this.overflowCount() }),
   );
 }

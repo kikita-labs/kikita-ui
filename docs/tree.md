@@ -56,9 +56,15 @@ protected readonly loadChildren = (node: KuiTreeNode): Promise<KuiTreeNode[]> =>
 ```
 
 Mark a node `lazy: true` with no `children`. The first time it's expanded
-(click, Enter/Space, or ArrowRight), `loadChildren` is called once and the
+(its toggle, ArrowRight, or Space in `display` mode), `loadChildren` is called once and the
 node shows a spinner in place of the toggle chevron until it resolves. The
 result is cached for the node's lifetime in this tree instance.
+
+When the promise is rejected, the node stays collapsed and `loadError` emits `{ node, error }`.
+Expanding the node again calls `loadChildren` again.
+
+Call `resetChildren(id)` on the component when the data changed: it forgets the loaded children and
+collapses the node, so the next expand loads them again. Without an id it resets every loaded node.
 
 ## Inputs
 
@@ -75,17 +81,23 @@ result is cached for the node's lifetime in this tree instance.
 | `expandedIds`  | `string[]`                                               | `[]`                 | Controlled expanded node ids. Two-way (`expandedIdsChange`).                                                   |
 | `loadChildren` | `(node: KuiTreeNode) => Promise<readonly KuiTreeNode[]>` | —                    | Called once per `lazy` node the first time it's expanded.                                                      |
 
+## Outputs
+
+| Output      | Payload            | Notes                                                             |
+| ----------- | ------------------ | ----------------------------------------------------------------- |
+| `loadError` | `KuiTreeLoadError` | `loadChildren` was rejected. Contains the `node` and the `error`. |
+
 ### `KuiTreeNode`
 
-| Field      | Type                     | Notes                                                                    |
-| ---------- | ------------------------ | ------------------------------------------------------------------------ |
-| `id`       | `string`                 | Unique, stable node id.                                                  |
-| `label`    | `string`                 | Visible text; truncated with an ellipsis when it overflows.              |
-| `icon`     | `'folder' \| 'file'`     | Optional built-in glyph. Folder icon reflects expanded/collapsed.        |
-| `children` | `readonly KuiTreeNode[]` | Child nodes.                                                             |
-| `disabled` | `boolean`                | Not expandable, selectable, or checkable; still reachable by arrow keys. |
-| `lazy`     | `boolean`                | Children are fetched via `loadChildren` on first expand.                 |
-| `data`     | `T`                      | Arbitrary consumer payload.                                              |
+| Field      | Type                     | Notes                                                                                 |
+| ---------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| `id`       | `string`                 | Unique, stable node id.                                                               |
+| `label`    | `string`                 | Visible text; truncated with an ellipsis when it overflows.                           |
+| `icon`     | `'folder' \| 'file'`     | Optional built-in glyph. Folder icon reflects expanded/collapsed.                     |
+| `children` | `readonly KuiTreeNode[]` | Child nodes.                                                                          |
+| `disabled` | `boolean`                | Not expandable, collapsible, selectable, or checkable; still reachable by arrow keys. |
+| `lazy`     | `boolean`                | Children are fetched via `loadChildren` on first expand.                              |
+| `data`     | `T`                      | Arbitrary consumer payload.                                                           |
 
 ## Keyboard
 
@@ -111,18 +123,14 @@ Set `defaults.tree` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    tree: {
-      /* options below */
-    },
+    tree: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    tree: {
-      /* options below */
-    },
+    tree: {/* options below */},
   }),
 ];
 ```

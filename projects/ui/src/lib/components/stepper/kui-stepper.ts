@@ -8,6 +8,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import type { KuiStepperMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
@@ -56,6 +57,9 @@ const KUI_STEPPER_SIZES = ['sm', 'md', 'lg'] as const;
 })
 /** Coordinates a sequence of Kikita UI steps and exposes stepper context. */
 export class KuiStepper implements KuiStepperContext {
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiStepperMessages> | undefined>();
+
   /**
    * Layout direction of the step list. Defaults to `defaults.stepper.orientation`, then
    * horizontal.

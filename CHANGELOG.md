@@ -7,6 +7,126 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-25
+
+### Added
+
+- `kui-calendar-range` gains the `dayClass` input that `kui-calendar` has since 2.1.0. `KuiCalendarDayClass` may return `undefined`.
+- Calendar and Calendar Range: `firstDayOfWeek` input and `defaults.calendar.firstDayOfWeek` / `defaults.calendarRange.firstDayOfWeek` choose the first column independently of the locale.
+- Table: `selected` (two-way) and `sort` inputs set the selection and the sort from outside.
+- Number Input and Slider: `valueChange` output, so `[(value)]` works with a signal and without a form.
+- Slider: `formatValue` input for the tooltip and `aria-valuetext`.
+- Tabs: `disabled` input on `kuiTab`; keyboard navigation skips the tab.
+- Select and Combobox: `compareWith` input to match object values that were loaded separately.
+- `kuiDialog()`, `kuiConfirm()`, `kuiMediaViewer()` and `kuiDrawer()` return a `KuiDialogRef` or `KuiDrawerRef`: the same result observable, with a `close()` method.
+- The theme `<style>` element carries the Content Security Policy nonce of the application (`ngCspNonce` or `CSP_NONCE`).
+- `ng-template[kuiAccordionHeader]` for custom trigger content, and `headingLevel` on `kui-accordion` to put the triggers into the heading outline of the page.
+- A `messages` input on Avatar, Avatar Group, Combobox, Link, Number Input, OTP Input, Select, Splitter, Stepper, Table and Tabs.
+- The bar, line, scatter and donut charts have a `pointClick` output with the chosen bar, point or slice (a click, a tap, Enter or Space), and a `tableToggle` input and default that hides the Table button.
+- `ng update` to 2.2 reports the deprecated exports, attributes, inputs and tokens a workspace uses, and [Removals planned for 3.0](docs/removals-v3.md) lists them all. Fourteen generated tokens that no component reads are deprecated (chart heights, donut thickness and tooltip, select dropdown and option, skeleton gap, segmented shadow); `--kui-color-input-picker-width` now sets the width of the picker.
+- Menu and every option list (Dropdown, Select, Combobox) move focus to the item that starts with the typed letters; option lists also support `Home` and `End`.
+- Alert has a `live` input (`assertive`, `polite` or `off`) that overrides the announcement chosen by its appearance.
+- Tooltip has a `showDelay` input and default for the pointer; keyboard focus and a tap still show it at once.
+- Dialog and Drawer configs accept `panelClass` for the overlay element, for example to set tokens for one dialog.
+- File Upload emits `rejected` with the files that broke `accept`, `maxSize` or `maxCount` and the reason.
+- OTP Input has an `allowedCharacters` expression that narrows what can be typed or pasted.
+- Tree has `resetChildren(id?)`, which makes the next expand call `loadChildren` again.
+
+### Changed
+
+- Select, Combobox, Date Picker and Time Picker share one implementation of their dropdown, clear button and touch reporting, and the dialog and the drawer share their closing logic. The public API is unchanged.
+- `kuiOption`, `kuiRow` and the `comparator` of `kuiTh` take their type from the bound value, `[data]` of the table and `[disabledDates]` accept readonly arrays, and an application can declare its icon names in `KuiIconNames` to have them checked. A `maxVisible` of 0 no longer makes the toast service throw.
+- The library is built and tested with Angular 22.3; the supported range is still `^22.0.0`. The optional `typescript` peer is limited to 6.x, because the schematics need the compiler API that TypeScript 7 does not have, and they say so instead of failing.
+- The package is built with `@angular/build:library` in place of the deprecated `ng-packagr`. Its files and exports are the same; the unused `tslib` dependency is gone.
+- Every export is about 1 kB smaller: the chart patterns and two selector lists no longer end up in bundles that do not use them (`kuiInput` is 2.7 kB instead of 3.7 kB).
+
+### Fixed
+
+- Date Picker and Time Picker: deleting the text by hand sets `value` to `null` instead of keeping the old value. Unreadable text still keeps the last valid value, and now adds a `kuiDate` or `kuiTime` parse error to the bound Signal Forms field, so the form is invalid.
+- Calendar and Calendar Range: PageUp, PageDown and their Shift variants no longer skip a month from the 29th, 30th or 31st.
+- Calendar and Calendar Range: the year view header names the decade it shows (`2021–2030`) instead of a twelve-year span that did not match the grid.
+- Date Picker no longer resets `minDate` and `maxDate` set on the paired `kui-calendar` while it has no bound of its own.
+- Date Picker marks a typed date invalid when the `disabledDates` of the paired `kui-calendar` matches it.
+- Calendar, Calendar Range and Date Picker open on the month of their value, also when the value arrives later. A bound `viewDate` and a month chosen by the user still win.
+- Calendar and Calendar Range announce the new month, year or decade after every navigation, not only after a pick from the month grid.
+- Calendar Range clears the hover preview when the pointer leaves the grid and no longer previews onto disabled days.
+- Calendars left open overnight mark the new day as today.
+- Time Picker: an hour or minute stays selectable while some time in it is allowed (`minTime` 09:30 no longer disables hour 9 and every minute of an empty picker). A pick moves the smaller fields to the nearest allowed value.
+- Time Picker "Now" respects `hourStep` and the disabled hours, minutes and seconds, and writes the value once.
+- Time Picker in the 12-hour format reads a typed `00:30` as 12:30 AM instead of rejecting it.
+- Table orders `Date` values by time and text by the library locale instead of the browser default.
+- Table select-all changes only the rows in `data` and keeps the selection of other pages. The new `rowKey` input keeps rows selected when `data` is replaced by fresh copies.
+- A sorted `sticky` table header stays sticky.
+- Table rows show their separator line; `--kui-table-row-border` had no visible effect before.
+- Number Input steps once per touch and only with the primary button; screen reader clicks on its buttons work.
+- Number Input keeps the decimals of the value and the step, so 0.1 + 0.2 gives 0.3.
+- Number Input supports `size="xs"`, reads the `--kui-input-height*` tokens and has the same outer height as `kuiInput` (it was 2px taller).
+- Slider no longer leaves its container in the page when the host is destroyed.
+- Slider shows values with the precision of its `step` in the tooltip instead of rounding to an integer.
+- File Upload `accept` follows the native rules: `image/*`, `.pdf` and exact MIME types are checked the way the file dialog does.
+- A file dropped on a disabled File Upload no longer replaces the page.
+- OTP Input fills every cell when the browser autofills a one-time code.
+- OTP Input is one tab stop, and a code wider than the page scrolls with square cells instead of squeezing them.
+- A disabled `a[kuiButton]`, `a[kuiIconButton]`, `a[kuiLink]` and `a[kuiMenuItem]` no longer runs `(click)` handlers.
+- Controls and tooltips keep an `aria-describedby` written in the template and add their own ids to it; buttons and links keep an authored `tabindex`.
+- The `kui-field` label follows an explicit `id` of its control, and several radios in one field no longer share one id.
+- Segmented and File Upload inside `kui-field` are named by its label and described by its hint and error.
+- Tabs whose values have no Latin letters no longer share one id, so `aria-controls` points at the right panel.
+- Tabs and Segmented can be reached with Tab while nothing is selected.
+- Segmented arrow keys, Home and End skip disabled segments.
+- Combobox, Select, Date Picker and Time Picker become touched when focus leaves them, not only when their dropdown closes.
+- Combobox no longer swallows Space and Enter while its list is closed: a space can be typed after Escape and Enter submits the form.
+- The Select chevron is no longer an extra tab stop after the input.
+- `clearable` on Select, `external` on Link and `legend` on the charts work as plain attributes.
+- A Tree parent with a disabled child can be unchecked again.
+- Tree handles a rejected `loadChildren`: the node stays collapsed, can be expanded again, and the new `loadError` output reports the failure.
+- The Dialog and Toast examples pass a `DestroyRef` to `takeUntilDestroyed`, so they no longer throw NG0203 when copied.
+- Links, buttons and text fields inside a Carousel slide react to the mouse: a press becomes a drag only after 5px.
+- Carousel no longer changes the slide when arrow keys, Home or End are pressed in a text field inside a slide.
+- Carousel autoplay: the Play/Pause control shows the choice of the user, autoplay stays paused until both the pointer and focus have left, and it stops on the last slide without `loop`.
+- Carousel no longer jumps back a slide when a slow page interrupts its smooth scroll.
+- Dialog, Drawer, Dropdown, Menu and Popover close and emit when their exit animation is switched off or cancelled.
+- Closing a Popover no longer takes focus back after a click into another control.
+- Popover `[(open)]` opens and closes the panel when it is written from code, instead of only reporting the state.
+- Dialog and Drawer are named by their title also when it is rendered after opening, for example by `@if`.
+- Tooltip moves to the opposite side when the preferred one does not fit into the viewport.
+- Enter on "Clear search" of the Command Palette clears the query instead of running the active command.
+- Circular Progress with `size="xs"` is 16px instead of falling back to the 36px of `md`.
+- Group gives a Field that is added later its share of the width.
+- `<kui-splitter-pane size="30">` compiles in strict templates.
+- Splitter keeps the proportions of explicit pane sizes that do not add up to 100 and fills the container.
+- Splitter emits `sizesChange` with the restored sizes when Escape cancels a drag.
+- A collapsible Splitter pane is reported as collapsed while it is at its minimum, however it got there, so Enter and the button always do what their label says.
+- Toast emits `action$` once, completes it and closes, as documented. A handler that calls `update()` keeps the toast open.
+- Toast pauses its timer while one of its buttons is focused, so keyboard users have time to use it.
+- A rejected icon resolver no longer breaks `kui-icon`: the next icon set or `src` is used. Failed Lucide requests are repeated instead of being cached.
+- Media Viewer opened with an empty `items` array shows "No photos" (`mediaViewer.empty` message) instead of throwing.
+- Avatar falls back to initials when the server-rendered image failed before hydration.
+- Stacked Bar Chart treats the missing values of a short series as gaps instead of throwing.
+- Date fields accept their own text in locales whose numeric date contains a word, such as the year mark after `15.05.2020` in Bulgarian.
+- Pagination, Carousel, Media Viewer, Select and Time Picker controls no longer submit the form around them.
+- Selected options, tree rows, table checkboxes, calendar ranges, carousel dots, avatar status, viewer thumbnails and toast progress stay visible in forced colors.
+- The close button of Drawer and the clear button of Command Palette show the focus ring. Their colour tokens are `--kui-drawer-close-focus-ring-color` and `--kui-command-clear-focus-ring-color`.
+- Tabs, Segmented, Stepper, Checkbox, Radio, Switch, Combobox and the Media Viewer zoom respect `prefers-reduced-motion`.
+- `--kui-checkbox-size` and `--kui-splitter-gutter-size` work when they are set on an ancestor. The generated theme no longer defines `--kui-checkbox-size`; its default is part of the component, as for the other size tokens.
+- `ng add` reads `angular.json` with comments and keeps them, does not add the stylesheet twice, ignores commented code, extends an existing import and only warns when it finds no `providers` array.
+- Pagination and Carousel move the focus to the current page button or to the other arrow when the pressed arrow becomes disabled. The focus was lost to the page.
+- Media Viewer keeps the focus inside when a zoom or arrow button reaches its limit, and paints its dark scrim in the light theme as well.
+- A long title of Dialog and Drawer no longer runs under the close button.
+- `clip` (deprecated) is replaced by `clip-path` in the visually hidden texts, and `word-break: break-word` by `overflow-wrap: anywhere` in the tooltip.
+- Tooltip and Popover open on the left or right when there is room; the library styles made CDK measure a panel as wide as the window.
+- Tab in an open Menu or standalone Dropdown closes the panel and moves on to the element after the trigger; the focus used to leave the page.
+- Tree: a disabled parent no longer expands or collapses, and children loaded into a checked node are checked with it.
+- The listbox of a multiple Select has `aria-multiselectable`, a disabled or read-only Select has no chip remove buttons, and Combobox shows no clear button for an empty string.
+- Switch: the thumb of a checked switch stays inside the track in a right-to-left page.
+- OTP Input takes the size of its Field.
+- Icon does not ask a resolver while `source` is set, a `kuiMenuFor` without a menu announces no popup, File Upload keeps keyboard focus in the list after a removal, and the Media Viewer error text is centered.
+- Progress: the linear indeterminate bar no longer moves when the user asks for reduced motion.
+- Table: `td[kuiCell]` has the documented `sticky` input.
+- File Upload: the accessible name of the dropzone contains the text on screen, so voice control finds it by that text.
+- Time Picker and Date Picker keep a character typed right after the text was cleared. The cleared value used to be drawn over it.
+- Toast: the label of the action button is readable. It used the border color of the accent bar in the neutral appearance.
+
 ## [2.1.0] - 2026-12-25
 
 ### Added
@@ -1345,7 +1465,8 @@ booleanAttribute })`.
 
 Not tracked in this file. See `git log` for history up to `efd5a45`.
 
-[Unreleased]: https://github.com/kikita-labs/kikita-ui/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/kikita-labs/kikita-ui/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/kikita-labs/kikita-ui/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/kikita-labs/kikita-ui/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/kikita-labs/kikita-ui/compare/v1.8.0...v2.0.0
 [1.8.0]: https://github.com/kikita-labs/kikita-ui/compare/v1.7.4...v1.8.0

@@ -39,7 +39,7 @@ test('loads the Tooltip scope and switches its accessible names to Russian', asy
   expect(localeResponse.ok()).toBeTruthy();
   const translations = await localeResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(
@@ -59,6 +59,21 @@ test('loads the Tooltip scope and switches its accessible names to Russian', asy
   const tooltip = page.getByRole('tooltip');
   await expect(tooltip).toHaveText(translations.messages.top);
   await expectDescriptionLink(trigger, tooltip);
+});
+
+test('moves the tooltip below the trigger when there is no room above it', async ({ page }) => {
+  const trigger = page.getByRole('button', { name: 'Top (default)', exact: true });
+  await trigger.evaluate((element) => {
+    element.style.position = 'fixed';
+    element.style.insetBlockStart = '0';
+    element.style.zIndex = '999';
+  });
+  await trigger.hover();
+
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toHaveAttribute('data-kui-placement', 'bottom');
+  const [anchor, surface] = [await trigger.boundingBox(), await tooltip.boundingBox()];
+  expect(surface!.y).toBeGreaterThanOrEqual(anchor!.y + anchor!.height);
 });
 
 test('captures every Tooltip catalogue group at desktop and 320px @visual', async ({ page }) => {

@@ -9,6 +9,7 @@ import {
   input,
   Renderer2,
   signal,
+  untracked,
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
@@ -26,14 +27,17 @@ import { KUI_TABLE_CTX } from './kui-table';
   },
 })
 /** Applies Kikita UI header-cell behavior and optional sort state to a table header. */
-export class KuiTh implements AfterViewInit, OnDestroy {
+export class KuiTh<T = unknown> implements AfterViewInit, OnDestroy {
   private readonly table = inject(KUI_TABLE_CTX, { optional: true });
   private readonly el = inject<ElementRef<HTMLTableCellElement>>(ElementRef);
   private readonly renderer = inject(Renderer2);
-  private readonly t = injectKuiMessages('table');
+  private readonly t = injectKuiMessages('table', () => this.table?.messages());
 
+  /** Makes the column sortable: the property of the row to sort by, and the key of the sort state. */
   readonly sortKey = input<string | undefined>(undefined);
-  readonly comparator = input<((a: unknown, b: unknown) => number) | undefined>(undefined);
+  /** Orders two rows in ascending order. Replaces the default comparison of the `sortKey` values. */
+  readonly comparator = input<((a: T, b: T) => number) | undefined>(undefined);
+  /** Pins the header cell to the inline start while the table scrolls sideways. */
   readonly sticky = input(false, { transform: booleanAttribute });
 
   protected readonly sortDir = computed(() => {
@@ -65,6 +69,15 @@ export class KuiTh implements AfterViewInit, OnDestroy {
   private removeSortListener: (() => void) | null = null;
 
   constructor() {
+    // Registered up front: a sort set through `kuiTable [sort]` needs it before any click.
+    effect(() => {
+      const key = this.sortKey();
+      const comparator = this.comparator();
+      if (key && comparator) {
+        untracked(() => this.table?.registerComparator(key, comparator as never));
+      }
+    });
+
     effect(() => {
       const label = this.sortButtonLabel();
       if (this.sortButton) {
@@ -114,8 +127,6 @@ export class KuiTh implements AfterViewInit, OnDestroy {
     const key = this.sortKey();
     if (!key || !this.table) return;
 
-    const comp = this.comparator();
-    if (comp) this.table.registerComparator(key, comp as never);
     this.table.updateSort(key);
   }
 

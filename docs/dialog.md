@@ -14,10 +14,11 @@ import {
 } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Usage
@@ -38,16 +39,31 @@ export function injectEditUserDialog() {
 // 3. Use in a component
 class MyPage {
   private readonly openEditUser = injectEditUserDialog();
+  private readonly destroyRef = inject(DestroyRef);
 
   edit(user: User) {
     this.openEditUser({ userId: user.id })
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         if (result === 'saved') this.reload();
       });
   }
 }
 ```
+
+### Closing From Outside
+
+The opener returns a `KuiDialogRef`: the observable of the result that also has `close(result?)`. Use it when
+the place that opened the dialog has to close it, for example after a navigation:
+
+```ts
+const opened = this.openEditUser(data);
+opened.subscribe((result) => this.apply(result));
+
+opened.close();
+```
+
+Unsubscribing only stops listening, the dialog stays open.
 
 ## Dialog Component Contract
 
@@ -74,13 +90,14 @@ The public `kuiDialog()` factory excludes `data` from its config argument. Pass 
 the opener it returns, for example `openEditUser({ userId: user.id })`. The `data` option in
 `KuiDialogConfig` is used by the low-level dialog service.
 
-| Option        | Type                  | Default     | Description                                                     |
-| ------------- | --------------------- | ----------- | --------------------------------------------------------------- |
-| `data`        | `TData`               | `undefined` | Low-level service option; not accepted by `kuiDialog()` config. |
-| `size`        | `KuiDialogSize`       | `'md'`      | Panel width preset.                                             |
-| `appearance`  | `KuiDialogAppearance` | `'default'` | Colors `.kui-dialog-icon` via CSS variable.                     |
-| `dismissable` | `boolean`             | `true`      | Allow Escape and backdrop-click to close.                       |
-| `closable`    | `boolean`             | `true`      | Render the close button, top-right of the panel.                |
+| Option        | Type                  | Default     | Description                                                              |
+| ------------- | --------------------- | ----------- | ------------------------------------------------------------------------ |
+| `data`        | `TData`               | `undefined` | Low-level service option; not accepted by `kuiDialog()` config.          |
+| `size`        | `KuiDialogSize`       | `'md'`      | Panel width preset.                                                      |
+| `appearance`  | `KuiDialogAppearance` | `'default'` | Colors `.kui-dialog-icon` via CSS variable.                              |
+| `dismissable` | `boolean`             | `true`      | Allow Escape and backdrop-click to close.                                |
+| `closable`    | `boolean`             | `true`      | Render the close button, top-right of the panel.                         |
+| `panelClass`  | `string \| string[]`  | -           | Class for the overlay element, for example to set tokens for one dialog. |
 
 ## KuiDialogSize
 
@@ -170,18 +187,14 @@ Set `defaults.dialog` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    dialog: {
-      /* options below */
-    },
+    dialog: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    dialog: {
-      /* options below */
-    },
+    dialog: {/* options below */},
   }),
 ];
 ```
@@ -215,6 +228,7 @@ Pre-built confirmation dialog. No custom component required.
 ```ts
 class MyPage {
   private readonly confirm = kuiConfirm();
+  private readonly destroyRef = inject(DestroyRef);
 
   delete(id: string) {
     this.confirm({
@@ -223,16 +237,20 @@ class MyPage {
       appearance: 'danger',
       confirmLabel: 'Delete',
     })
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((ok) => {
         if (ok) this.deleteItem(id);
       });
+  }
+
+  private deleteItem(id: string): void {
+    // Call the API and refresh the list.
   }
 }
 ```
 
 `kuiConfirm()` always sets `dismissable: false` and `closable: false`; the user
-must choose. It returns `Observable<boolean>` where `true` means confirmed and
+must choose. It returns a `KuiDialogRef<boolean>` observable where `true` means confirmed and
 `false` means cancelled.
 
 ### KuiConfirmConfig
@@ -258,7 +276,7 @@ must choose. It returns `Observable<boolean>` where `true` means confirmed and
 | `KuiDialogSize`       | Width preset union type.                |
 | `KuiDialogAppearance` | Visual intent union type.               |
 | `KuiConfirmConfig`    | Options passed to `kuiConfirm()`.       |
-| `KuiDialogRef`        | Observable handle for advanced use.     |
+| `KuiDialogRef`        | Open dialog: its result and `close()`.  |
 
 <!-- color-tokens:begin -->
 

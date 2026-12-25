@@ -18,6 +18,8 @@ export interface KuiChartCartesianPoint {
   readonly x: number;
   readonly y: number;
   readonly r?: number;
+  /** Position in the data given to the chart, set for scatter points, counting the entries that were dropped. */
+  readonly dataIndex?: number;
 }
 
 /**
@@ -31,6 +33,8 @@ export interface KuiChartSlicePoint {
   readonly label: string;
   readonly color: string;
   readonly value: number;
+  /** Position in the data given to the chart, counting the entries that were dropped. */
+  readonly dataIndex: number;
 }
 
 /**
@@ -190,6 +194,7 @@ export function normalizeScatterSeries(
       seriesName: s.name,
       seriesColor: color,
       points: s.points
+        .map((p, dataIndex) => ({ ...p, dataIndex }))
         .filter(
           (p) =>
             isFiniteNumber(p.x) &&
@@ -204,6 +209,7 @@ export function normalizeScatterSeries(
           x: p.x,
           y: p.y,
           r: p.r,
+          dataIndex: p.dataIndex,
         })),
     };
   });
@@ -230,5 +236,6 @@ export function normalizeSlices(slices: readonly KuiChartSlice[]): readonly KuiC
       label: slice.label,
       color: resolveSeriesColor(index, slice.color),
       value: slice.value,
+      dataIndex: index,
     }));
 }

@@ -2,6 +2,7 @@ export * from './kui-alert';
 export * from './kui-alert-actions';
 export * from './kui-alert-appearance.type';
 export * from './kui-alert-icon';
+export * from './kui-alert-live.type';
 export * from './kui-alert-message';
 export * from './kui-alert-options.interface';
 export * from './kui-alert-shape.type';

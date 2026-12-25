@@ -467,9 +467,7 @@ test('types a 12-hour value with an optional period from the fixed clock', async
   await closeWithEscape(page, input);
 });
 
-test('flags a typed 12-hour hour of 00 as invalid without committing it', async ({ page }) => {
-  // Observed edge case: the mask clamps only the upper bound (12), so `00` stays in the field and
-  // the parser rejects it. The docs say a fully typed value is never out of range; this is not.
+test('reads a typed 12-hour hour of 00 as midnight', async ({ page }) => {
   const input = group(page, 'formats').getByRole('combobox', {
     name: '12-hour time',
     exact: true,
@@ -477,10 +475,9 @@ test('flags a typed 12-hour hour of 00 as invalid without committing it', async 
 
   await input.fill('');
   await input.pressSequentially('0030');
-  await expect(input).toHaveValue('00:30');
-  await expect(input).toHaveAttribute('aria-invalid', 'true');
-  // The rejected text is not committed: the panel keeps showing the previous 02:30 PM value.
-  await expect(cell(page.getByRole('dialog'), 'Hours', '02')).toHaveAttribute(
+  await expect(input).toHaveValue('12:30 AM');
+  await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(cell(page.getByRole('dialog'), 'Hours', '12')).toHaveAttribute(
     'aria-selected',
     'true',
   );
@@ -510,10 +507,11 @@ test('disables cells outside the bounds and blocked slots for click and keyboard
   await cell(panel, 'Hours', '08').click({ force: true });
   await expect(business).toHaveValue('10:30');
   await column(panel, 'Hours').focus();
+  // Hour 18 is allowed only at 18:00, so the pick moves the minutes there.
   await page.keyboard.press('End');
-  await expect(business).toHaveValue('17:30');
+  await expect(business).toHaveValue('18:00');
   await page.keyboard.press('Home');
-  await expect(business).toHaveValue('09:30');
+  await expect(business).toHaveValue('09:00');
   await closeWithEscape(page, business);
 
   await business.fill('0830');
@@ -694,7 +692,7 @@ test('switches the page copy and the library-owned panel strings to Russian', as
     fields: { meetingTime: string };
   } = await response.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(
     page.getByRole('main').getByRole('heading', { level: 1, name: russian.title }),

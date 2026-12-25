@@ -170,7 +170,7 @@ test('loads the Russian scope and updates accessible region names', async ({ pag
     accessibility: { vertical: string };
   };
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: translations.title })).toBeVisible();
   await expect(

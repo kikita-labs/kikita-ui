@@ -23,4 +23,9 @@ export interface KuiDialogConfig<TData = unknown> {
   dismissable?: boolean;
   /** Show the close button in the dialog header. Defaults to `true`. */
   closable?: boolean;
+  /**
+   * Class or classes for the overlay element around this dialog, for example to set `--kui-dialog-*`
+   * tokens for one dialog only.
+   */
+  panelClass?: string | string[];
 }

@@ -132,7 +132,7 @@ test('shows both layouts, supported sizes, and local size precedence over Field'
 
   const sizes = page.getByRole('group', { name: 'Number Input sizes', exact: true });
   const sizeCases = [
-    ['Extra small (md appearance)', 'xs'],
+    ['Extra small', 'xs'],
     ['Small', 'sm'],
     ['Medium', 'md'],
     ['Large', 'lg'],
@@ -156,25 +156,15 @@ test('shows both layouts, supported sizes, and local size precedence over Field'
   );
 
   const xsHeight = await sizes
-    .getByRole('spinbutton', { name: 'Extra small (md appearance)' })
+    .getByRole('spinbutton', { name: 'Extra small' })
     .locator('xpath=..')
     .evaluate((element) => (element as HTMLElement).offsetHeight);
-  const xsIconSize = await sizes
-    .getByRole('spinbutton', { name: 'Extra small (md appearance)' })
-    .locator('xpath=..')
-    .getByRole('button', { name: 'Increase value' })
-    .evaluate((element) => getComputedStyle(element).fontSize);
   const mdHeight = await sizes
     .getByRole('spinbutton', { name: 'Medium' })
     .locator('xpath=..')
     .evaluate((element) => (element as HTMLElement).offsetHeight);
-  const mdIconSize = await sizes
-    .getByRole('spinbutton', { name: 'Medium' })
-    .locator('xpath=..')
-    .getByRole('button', { name: 'Increase value' })
-    .evaluate((element) => getComputedStyle(element).fontSize);
-  expect(xsHeight).toBe(mdHeight);
-  expect(xsIconSize).toBe(mdIconSize);
+  expect(xsHeight).toBe(28);
+  expect(mdHeight).toBe(40);
 });
 
 test('enforces native bounds, step size, disabled, read-only, and explicit invalid state', async ({
@@ -432,7 +422,7 @@ test('loads the Number Input scope and translates the generated stepper names', 
   expect(localeResponse.ok()).toBeTruthy();
   const translations = await localeResponse.json();
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(
     page.getByRole('heading', { level: 1, name: translations.title, exact: true }),

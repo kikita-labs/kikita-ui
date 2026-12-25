@@ -123,6 +123,51 @@ describe('KuiIcon', () => {
     expect(icon.querySelector('svg path')?.getAttribute('d')).toContain('M4 4');
   });
 
+  it('does not ask a resolver for a name that `source` replaces', async () => {
+    @Component({
+      imports: [KuiIcon],
+      template: '<kui-icon name="spark" [source]="icon" />',
+    })
+    class SourceIconHost {
+      readonly icon = CLOSE_ICON;
+    }
+
+    const resolver = vi.fn(async () => undefined);
+    TestBed.configureTestingModule({
+      imports: [SourceIconHost],
+      providers: [provideKuiIcons(resolver)],
+    });
+
+    const fixture = TestBed.createComponent(SourceIconHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(resolver).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('svg path')).not.toBeNull();
+  });
+
+  it('treats a failing resolver as a missing icon and asks the next set', async () => {
+    @Component({
+      imports: [KuiIcon],
+      template: '<kui-icon name="check" /><kui-icon name="unknown" src="/unknown.png" />',
+    })
+    class FailingResolverHost {}
+    TestBed.configureTestingModule({
+      imports: [FailingResolverHost],
+      providers: [
+        provideKuiIcons({ check: '<svg data-icon="fallback"></svg>' }),
+        provideKuiIcons(() => Promise.reject(new Error('offline'))),
+      ],
+    });
+    const fixture = TestBed.createComponent(FailingResolverHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-icon="fallback"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('img')).not.toBeNull();
+  });
+
   it('lets a later provided icon set override an earlier one for the same name', async () => {
     TestBed.configureTestingModule({
       imports: [NamedIconHost],

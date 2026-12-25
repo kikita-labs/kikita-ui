@@ -186,11 +186,19 @@ export function formatKuiDate(date: Date, pattern: KuiDatePattern): string {
 }
 
 /**
- * Parses typed text with a layout. Separators are not compared: the text must hold three digit
+ * Parses typed text with a layout. Separators are not compared and words of the layout may be left out:
+ * the text must hold three digit
  * groups in the layout's order, day and month of one or two digits, and a four digit year.
  */
 export function parseKuiDate(text: string, pattern: KuiDatePattern): Date | null {
-  const clean = stripKuiBidiMarks(text).trim();
+  // Words of the layout itself, such as the year mark of "15.05.2020 \u0433." in Bulgarian, are not typos.
+  const words = pattern.parts.flatMap((part) =>
+    part.type === 'literal' ? (part.value.match(/\p{L}+/gu) ?? []) : [],
+  );
+  const clean = words.reduce(
+    (rest, word) => rest.replace(word, ' '),
+    stripKuiBidiMarks(text).trim(),
+  );
   const groups = clean.match(/\d+/g);
   const fields = pattern.parts.filter((part) => part.type !== 'literal');
 

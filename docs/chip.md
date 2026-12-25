@@ -13,10 +13,11 @@ Chip is different from Badge:
 import { KuiChip, KuiChipRemove } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Usage
@@ -85,18 +86,14 @@ Set `defaults.chip` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    chip: {
-      /* options below */
-    },
+    chip: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    chip: {
-      /* options below */
-    },
+    chip: {/* options below */},
   }),
 ];
 ```

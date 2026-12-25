@@ -1,6 +1,8 @@
 import {
+  afterNextRender,
   afterRenderEffect,
   computed,
+  DestroyRef,
   Directive,
   ElementRef,
   inject,
@@ -85,8 +87,19 @@ export class KuiGroup {
    */
   protected readonly fieldColumns = signal<string | null>(null);
 
+  /** Changes when a child is added, removed or moved. */
+  private readonly contentVersion = signal(0);
+
   constructor() {
+    let observer: MutationObserver | null = null;
+    afterNextRender(() => {
+      observer = new MutationObserver(() => this.contentVersion.update((version) => version + 1));
+      observer.observe(this.elementRef.nativeElement, { childList: true });
+    });
+    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+
     afterRenderEffect(() => {
+      this.contentVersion();
       const children = Array.from(this.elementRef.nativeElement.children) as HTMLElement[];
       let lastFieldIndex = -1;
       const tracks = children.map((child, index) => {

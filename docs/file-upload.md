@@ -88,7 +88,7 @@ contract; it is plain projected content inside `kui-field` (see Known Gaps).
 | ------------- | -------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `variant`     | `'dropzone' \| 'compact'`        | `'dropzone'` | `dropzone`: full drag-and-drop zone. `compact`: trigger button only.                                                                                                                 |
 | `mode`        | `'single' \| 'multiple'`         | `'multiple'` | `single`: re-selecting replaces the current file.                                                                                                                                    |
-| `accept`      | `readonly string[]`              | `undefined`  | Allowed MIME types. Omit to accept any file type.                                                                                                                                    |
+| `accept`      | `readonly string[]`              | `undefined`  | Allowed files: MIME types (`image/png`), wildcards (`image/*`) and extensions (`.pdf`). Omit to accept any file type.                                                                |
 | `acceptLabel` | `string`                         | `undefined`  | Format/limit hint text rendered under the dropzone or compact trigger.                                                                                                               |
 | `maxSize`     | `number` (bytes)                 | `undefined`  | Maximum file size. Static numeric values are coerced; invalid/non-positive values omit the limit.                                                                                    |
 | `maxCount`    | `number`                         | `undefined`  | Maximum file count (`multiple` mode only). Static numeric values are coerced; invalid/non-positive values omit the limit.                                                            |
@@ -99,9 +99,15 @@ contract; it is plain projected content inside `kui-field` (see Known Gaps).
 
 ## Outputs
 
-| Output  | Payload         | Notes                                                                                                                                                     |
-| ------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `retry` | `KuiUploadFile` | Fires when an errored item's Retry action is activated. Does not itself change `files` — the consumer restarts the upload and writes the new status back. |
+| Output     | Payload                       | Notes                                                                                                                                                     |
+| ---------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `retry`    | `KuiUploadFile`               | Fires when an errored item's Retry action is activated. Does not itself change `files` — the consumer restarts the upload and writes the new status back. |
+| `rejected` | `readonly KuiFileRejection[]` | The files of one pick or drop that broke `accept`, `maxSize` or `maxCount`.                                                                               |
+
+### `KuiFileRejection`
+
+`file` is the native file and `reason` the limit it broke. `type` and `size` files stay in the list as
+errors; `count` files are not added.
 
 ### `KuiUploadFile`
 
@@ -119,11 +125,11 @@ contract; it is plain projected content inside `kui-field` (see Known Gaps).
 
 ## Keyboard
 
-| Key                    | Action                                                                      |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `Enter` / `Space`      | On the dropzone or the "Attach file" button — opens the native file picker. |
-| `Tab`                  | Moves between the trigger, each file item, and its remove button.           |
-| `Delete` / `Backspace` | Removes the focused file item.                                              |
+| Key                    | Action                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `Enter` / `Space`      | On the dropzone or the "Attach file" button — opens the native file picker.                 |
+| `Tab`                  | Moves between the trigger, each file item, and its remove button.                           |
+| `Delete` / `Backspace` | Removes the focused file item and moves focus to the next one, the last one or the trigger. |
 
 ## Provider Defaults
 
@@ -133,18 +139,14 @@ Set `defaults.fileUpload` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    fileUpload: {
-      /* options below */
-    },
+    fileUpload: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    fileUpload: {
-      /* options below */
-    },
+    fileUpload: {/* options below */},
   }),
 ];
 ```
@@ -164,7 +166,8 @@ The visible dropzone/button controls a visually hidden native
 `<input type="file">` — drag-and-drop is never the only way to select a
 file. The native input is `aria-hidden` and out of the tab order; the dropzone
 (or the compact "Attach file" button) is the control. The dropzone is
-`role="button"` with an `aria-label` that includes `acceptLabel` when set. The
+`role="button"` with an `aria-label` made of the `dropzoneLabel` message, the visible prompt and
+`acceptLabel` when set, so voice control finds it by the text on screen. The
 small "Choose file" label inside it is presentational (`aria-hidden`), not a
 second button, so a click on it reaches the dropzone and no interactive control
 is nested inside another. Upload progress reuses `kui-progress`
@@ -173,6 +176,9 @@ is nested inside another. Upload progress reuses `kui-progress`
 `aria-live="polite"` so additions/removals are announced, and the
 `maxCount` form error is its own `aria-live="polite"` region. The remove
 button has `aria-label="Remove {name}"`.
+
+Inside `kui-field` the component is a `role="group"` named by the field label, and the dropzone or
+button is described by the hint and error.
 
 The errored-item Retry control is a native `button[kuiLink]` with caption
 typography and an always-visible underline. It remains an action: it has

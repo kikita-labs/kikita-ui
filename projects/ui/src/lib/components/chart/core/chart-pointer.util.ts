@@ -9,7 +9,7 @@ export interface KuiChartPlotPointer {
  * it is right whether the chart is drawn at scale 1 (after measuring) or scaled to fit (the server
  * markup before the first measurement), and falls back to the bounding box where there is no layout.
  */
-export function toPlotPointer(svg: SVGSVGElement, event: PointerEvent): KuiChartPlotPointer {
+export function toPlotPointer(svg: SVGSVGElement, event: MouseEvent): KuiChartPlotPointer {
   const ctm = typeof svg.getScreenCTM === 'function' ? svg.getScreenCTM() : null;
 
   if (ctm && typeof DOMPoint !== 'undefined') {

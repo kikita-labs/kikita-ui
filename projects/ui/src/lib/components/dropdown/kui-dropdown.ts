@@ -5,7 +5,6 @@ import { ViewportRuler } from '@angular/cdk/scrolling';
 import { DOCUMENT } from '@angular/common';
 import type { OnDestroy, TemplateRef } from '@angular/core';
 import {
-  booleanAttribute,
   Component,
   computed,
   DestroyRef,
@@ -20,6 +19,7 @@ import {
 } from '@angular/core';
 
 import { KuiDefaults } from '../../providers/kui-defaults';
+import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import {
   clampPanelToAvailableSpace,
   createFloatingPositionStrategy,
@@ -31,6 +31,7 @@ import {
   optionalBooleanAttribute,
   optionalOverlayOffsetAttribute,
 } from '../../utils/kui-input-transform.util';
+import { KuiTypeahead } from '../../utils/kui-typeahead.util';
 import { KUI_FIELD_DROPDOWN, registerKuiFieldPart } from '../field/kui-field-host.token';
 import { KUI_OPTION_CONTEXT } from '../field/kui-option-context.token';
 
@@ -156,16 +157,22 @@ export class KuiDropdown implements OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly viewportRuler = inject(ViewportRuler);
-  private readonly optionContext = inject(KUI_OPTION_CONTEXT, { optional: true });
+  protected readonly optionContext = inject(KUI_OPTION_CONTEXT, { optional: true });
 
   private _anchorEl: HTMLElement | null = null;
   private _outsideClickIgnoreEl: HTMLElement | null = null;
   private _focusReturnTarget: (() => HTMLElement | null) | null = null;
+  private readonly typeahead = new KuiTypeahead();
   private overlayRef: OverlayRef | null = null;
   private openSubs: { unsubscribe: () => void }[] = [];
 
   constructor() {
     registerKuiFieldPart(KUI_FIELD_DROPDOWN, this);
+    finishKuiExit({
+      isClosing: this.isClosing,
+      element: () => this.getPanel(),
+      finish: () => this._finishClose(),
+    });
 
     effect(() => {
       const requestedOpen = this.openState();
@@ -211,10 +218,12 @@ export class KuiDropdown implements OnDestroy {
     return this.panelId;
   }
 
+  /** Opens the panel, or closes an open one. */
   toggle(): void {
     this.isOpen() ? this.close() : this.open();
   }
 
+  /** Opens the panel at its anchor. */
   open(): void {
     const anchor = this._anchorEl;
     if (!anchor || this.isOpen()) return;
@@ -288,6 +297,7 @@ export class KuiDropdown implements OnDestroy {
     this.isClosing.set(false);
   }
 
+  /** Closes the panel. */
   close(): void {
     if (!this.isOpen() && !this.isClosing()) return;
     this.openState.set(false);
@@ -358,9 +368,26 @@ export class KuiDropdown implements OnDestroy {
   }
 
   protected handlePanelKeydown(e: KeyboardEvent): void {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.key === 'Tab' && this.panelRole() === 'listbox') {
+      // The panel renders at the end of the document. Starting from the control, the browser's own
+      // Tab lands on the element next to it instead of leaving the page.
+      (this._focusReturnTarget?.() ?? this._anchorEl)?.focus();
+      this.close();
+      return;
+    }
 
     const target = e.target as HTMLElement | null;
+    if (e.key !== 'Enter' && e.key !== ' ') {
+      // Letters typed in a search field inside the panel belong to that field.
+      if (target?.matches('.kui-listbox-option')) {
+        const options = (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
+          '.kui-listbox-option:not(.kui-listbox-option--disabled)',
+        );
+        this.typeahead.match(e, [...options])?.focus();
+      }
+      return;
+    }
+
     // The same rule as a click: a multiple Select keeps the panel open, whatever `closeOnSelect` says.
     if (
       (this.optionContext?.shouldCloseOnSelect?.() ?? this.effectiveCloseOnSelect()) &&
@@ -370,12 +397,10 @@ export class KuiDropdown implements OnDestroy {
     }
   }
 
-  protected onAnimationEnd(event: AnimationEvent): void {
-    if (this.isClosing() && event.animationName === 'kui-dropdown-out') {
-      this.isOpen.set(false);
-      this.isClosing.set(false);
-      this._detachOverlay();
-    }
+  private _finishClose(): void {
+    this.isOpen.set(false);
+    this.isClosing.set(false);
+    this._detachOverlay();
   }
 
   ngOnDestroy(): void {

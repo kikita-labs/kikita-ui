@@ -9,11 +9,13 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   PLATFORM_ID,
   Renderer2,
 } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
+import type { KuiNumberInputMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
@@ -28,6 +30,14 @@ export type KuiNumberInputVariant = 'stacked' | 'split';
 
 const PRESS_DELAY_MS = 400;
 const PRESS_INTERVAL_MS = 80;
+
+/** Number of decimals of a finite number, also in exponent form (`1e-7` has seven). */
+function countDecimals(value: number): number {
+  const [mantissa, exponent] = String(value).split('e');
+  const decimals = mantissa.split('.')[1]?.length ?? 0;
+
+  return Math.max(0, decimals - Number(exponent ?? 0));
+}
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -51,6 +61,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
   selector: 'input[type=number][kuiNumberInput]',
   host: {
     class: 'kui-number-input__input',
+    '(input)': 'emitValue(false)',
+    '(change)': 'emitValue(true)',
     '[attr.id]': 'inputId()',
     '[attr.aria-describedby]': 'describedBy()',
     '[attr.aria-required]': 'ariaRequired()',
@@ -73,13 +85,23 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
   /** Id override for the native input. Falls back to the parent `kui-field` control id. */
   readonly id = input<string | undefined>();
 
+  /**
+   * Emits the number in the field after every edit and step, `null` when it is empty. Together with
+   * the native `value` property it makes `[(value)]` work: `[(value)]="amount"`. Forms bindings
+   * (`[formField]`, `[(ngModel)]`) do not need it.
+   */
+  readonly valueChange = output<number | null>();
+
   private readonly el = inject(ElementRef<HTMLInputElement>);
   private readonly renderer = inject(Renderer2);
   private readonly doc = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly field = inject(KUI_FIELD, { optional: true, host: true });
   private readonly numberInputDefaults = inject(KuiDefaults).get('numberInput');
-  private readonly t = injectKuiMessages('numberInput');
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiNumberInputMessages> | undefined>();
+
+  private readonly t = injectKuiMessages('numberInput', () => this.messages());
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
 
   private readonly wiring = createKuiFieldWiring({
@@ -119,6 +141,9 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
   private _pressInterval: ReturnType<typeof setInterval> | null = null;
   private _unlisten: (() => void)[] = [];
   private _lastState = '';
+  /** An edit was not emitted yet because its text is not a number so far. */
+  private _hasPending = false;
+  private _typed: { readonly text: string; readonly value: number | null } | null = null;
   private readonly _isBrowser = isPlatformBrowser(this.platformId);
 
   constructor() {
@@ -152,7 +177,22 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
     this._syncState();
   }
 
+  /** @internal */
+  protected emitValue(final: boolean): void {
+    const native: HTMLInputElement = this.el.nativeElement;
+    const value = native.value === '' ? null : Number(native.value);
+
+    // `-` and `1e` are on the way to a number and read as empty, `-0` is the start of `-0.5`.
+    const isPartial = native.validity.badInput || Object.is(value, -0);
+    this._typed = final ? null : { text: native.value, value };
+    if (final && !this._hasPending) return;
+
+    this._hasPending = isPartial && !final;
+    if (!this._hasPending) this.valueChange.emit(value);
+  }
+
   ngDoCheck(): void {
+    this._keepTypedText();
     if (!this.containerEl) return;
     const native = this.el.nativeElement;
     const state = `${native.min}|${native.max}|${native.value}|${native.disabled}|${native.readOnly}`;
@@ -166,6 +206,19 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
     this._unlisten.forEach((fn) => fn());
     this._unlisten = [];
     this._teardownDOM();
+  }
+
+  /**
+   * `[(value)]` writes the emitted number back into the field and would turn a half-typed `1.0`
+   * (on the way to `1.04`) into `1`.
+   */
+  private _keepTypedText(): void {
+    const native: HTMLInputElement = this.el.nativeElement;
+    const typed = this._typed;
+    if (!typed || native.value === typed.text) return;
+
+    if (native.value !== '' && Number(native.value) === typed.value) native.value = typed.text;
+    else this._typed = null;
   }
 
   private _buildDOM(): void {
@@ -266,7 +319,8 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
   }
 
   private _wirePressEvents(btn: HTMLElement, fn: () => void): void {
-    const start = () => {
+    const start = (event: PointerEvent) => {
+      if (event.button !== 0) return;
       const native = this.el.nativeElement;
       if (native.disabled || native.readOnly) return;
       this._startPress(fn);
@@ -274,12 +328,18 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
     const end = () => this._clearPress();
 
     this._unlisten.push(
-      this.renderer.listen(btn, 'mousedown', start),
-      this.renderer.listen(btn, 'mouseup', end),
-      this.renderer.listen(btn, 'mouseleave', end),
-      this.renderer.listen(btn, 'touchstart', start),
-      this.renderer.listen(btn, 'touchend', end),
-      this.renderer.listen(btn, 'touchcancel', end),
+      this.renderer.listen(btn, 'pointerdown', start),
+      this.renderer.listen(btn, 'pointerup', end),
+      this.renderer.listen(btn, 'pointerleave', end),
+      this.renderer.listen(btn, 'pointercancel', end),
+      // Assistive technology clicks without a pointer sequence.
+      this.renderer.listen(btn, 'click', (event: MouseEvent) => {
+        if (event.detail === 0) fn();
+      }),
+      // Firefox clicks on the release of Space even when its keydown was handled.
+      this.renderer.listen(btn, 'keyup', (event: KeyboardEvent) => {
+        if (event.key === ' ') event.preventDefault();
+      }),
       this.renderer.listen(btn, 'keydown', (event: KeyboardEvent) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
@@ -349,6 +409,9 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
     if (direction === 1 && max !== undefined && current >= max) return;
 
     let next = current + direction * step;
+    // 0.1 + 0.2 is 0.30000000000000004: keep the decimals the value and the step really have.
+    const decimals = Math.max(countDecimals(current), countDecimals(step));
+    if (decimals <= 100) next = Number(next.toFixed(decimals));
     if (min !== undefined) next = Math.max(min, next);
     if (max !== undefined) next = Math.min(max, next);
 

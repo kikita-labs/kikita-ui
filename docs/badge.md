@@ -45,18 +45,14 @@ Set `defaults.badge` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    badge: {
-      /* options below */
-    },
+    badge: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    badge: {
-      /* options below */
-    },
+    badge: {/* options below */},
   }),
 ];
 ```

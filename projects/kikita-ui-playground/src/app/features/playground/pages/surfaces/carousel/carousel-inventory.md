@@ -1,7 +1,7 @@
 # Carousel Contract Inventory
 
 Status: implemented. The audit was reviewed and approved by the parent before implementation; findings 1 and 2 were
-reproduced with real input and are recorded as `test.fixme`. Findings 8 and 9 below were verified or revised during implementation.
+reproduced with real input and have since been fixed. Findings 8 and 9 below were verified or revised during implementation.
 
 Carousel is a native scroll-snap strip of consumer-owned slides with Previous/Next arrows, a dot
 picker, optional autoplay, and a two-way `index` model. The consumer owns slide content; the
@@ -57,19 +57,9 @@ with inline SVG chrome, so no icon CDN request occurs and no Lucide stub is need
 
 ## Discrepancies and candidate findings (to verify with real browser input during implementation)
 
-1. **Play/Pause label reflects hover/focus, not the user's choice (reproduced defect, `test.fixme`).** The label
-   is `effectivePlaying() ? 'Pause autoplay' : 'Resume autoplay'`, and `effectivePlaying` includes
-   `hoverPaused`. Reaching the button with a pointer or with the keyboard always sets `hoverPaused`
-   (`mouseenter`/`focusin`), so the button shows "Resume autoplay" and the play icon even when
-   autoplay has not been manually paused. Pressing it sets `manuallyPaused` but the label does not
-   change (still hover/focus paused), and pressing it again does not resume autoplay while focus is
-   inside. The unit test only passes because `click()` dispatches no hover/focus event. To be
-   reproduced with real hover and keyboard input; if confirmed it is recorded here and reported with a
-   `test.fixme`, not fixed.
-2. **Pause-on-hover/focus uses one shared flag (reproduced defect, `test.fixme`).** `mouseleave` clears it while
-   focus is still inside, and `focusout` clears it while the pointer is still inside, so autoplay
-   resumes although the docs say it pauses "while the pointer, focus, or a touch interaction is
-   inside". To be reproduced (hover, focus a control, leave with the pointer, advance the clock).
+1. **Play/Pause label followed hover and focus (fixed).** The label now shows the choice of the user only.
+2. **Pause on hover and focus used one shared flag (fixed).** Pointer and focus are tracked separately, so
+   autoplay stays paused until both have left.
 3. **Dot count wording.** `docs/carousel.md` says the picker renders "exactly that many dots" as
    `slideCount - itemsPerView`; the implementation renders `slideCount - itemsPerView + 1` (one per
    reachable index; the unit test with 3 slides and `itemsPerView=2` expects 2 dots). Docs text is
@@ -77,8 +67,7 @@ with inline SVG chrome, so no icon CDN request occurs and no Lucide stub is need
 4. **`index` is not clamped in the model.** Docs describe it as the index of the first visible slide;
    an out-of-range consumer value is displayed clamped but stays in the model. Not exposed by the page
    (only valid indices are used).
-5. **Autoplay without `loop` stalls.** At `maxIndex` the timer keeps firing a no-op `goNext`, and the
-   control still says Pause. Docs do not describe the end-of-range behavior.
+5. **Autoplay without `loop` (fixed).** The timer stops at `maxIndex`; the control still says Pause.
 6. **Docs coverage claims.** `docs/carousel.md` says a narrow mobile viewport was never verified; the
    page adds 320px checks. `docs/state-coverage.md` still lists the legacy `/carousel` route.
    `docs/browser-test-coverage.md` says swipe, loop wrap, and autoplay pause are not browser-tested;
@@ -161,8 +150,7 @@ assertion that the Play/Pause control stays visible.
   `Input.dispatchTouchEvent`, Chromium only). The track moves and `index` follows; the final resting position
   after the synthetic release was observed between slides and is therefore not asserted. Touch on a
   `draggable=false` track does not move it.
-- The Play/Pause label and pause-on-hover findings are asserted as `test.fixme` with the expected behavior; the
-  passing autoplay tests avoid depending on the defective label.
+- The Play/Pause label and pause on hover and focus are asserted with real hover and keyboard input.
 - Axe: see the final report for the route's rule ids.
 
 ## Self-review checklist (final)

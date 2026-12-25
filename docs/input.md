@@ -11,10 +11,11 @@ Import the directive where it is used:
 import { KuiInput } from '@kikita-labs/ui';
 ```
 
-Import the Kikita UI runtime styles once in the application entry point:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 Use the directive on a native input. Add a native label or `aria-label` when the input is not
@@ -84,18 +85,14 @@ Set `defaults.input` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    input: {
-      /* options below */
-    },
+    input: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    input: {
-      /* options below */
-    },
+    input: {/* options below */},
   }),
 ];
 ```

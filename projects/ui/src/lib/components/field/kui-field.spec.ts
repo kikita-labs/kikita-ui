@@ -7,7 +7,10 @@ import { describe, expect, it } from 'vitest';
 
 import { provideKikitaUi } from '../../root';
 import { kuiProvideFieldOptions } from '../../tokens';
+import { KuiFileUpload } from '../file-upload';
 import { KuiInput } from '../input';
+import { KuiRadio } from '../radio';
+import { KuiSegment, KuiSegmented } from '../segmented';
 import { KuiField } from './kui-field';
 import { KuiFieldAction, KuiFieldAffix } from './kui-field-affix';
 import { KuiError, KuiHint, KuiLabel } from './kui-field-markers';
@@ -403,5 +406,76 @@ describe('KuiField', () => {
     const control = fixture.nativeElement.querySelector('.kui-field__control') as HTMLElement;
 
     expect(control.classList.contains('kui-input-group')).toBe(false);
+  });
+
+  it('points the label at the real id of the first control and never repeats an id', () => {
+    @Component({
+      imports: [KuiField, KuiInput, KuiLabel, KuiRadio],
+      template: `
+        <kui-field label="Name"><input kuiInput id="name" /></kui-field>
+        <kui-field>
+          <label kuiLabel>City</label>
+          <input kuiInput id="city" />
+        </kui-field>
+        <kui-field label="Plan">
+          <input kuiRadio type="radio" name="plan" />
+          <input kuiRadio type="radio" name="plan" />
+        </kui-field>
+      `,
+    })
+    class IdsHost {}
+    const fixture = TestBed.createComponent(IdsHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const [name, city, plan] = element.querySelectorAll('label');
+    const [first, second] = element.querySelectorAll<HTMLInputElement>('[type="radio"]');
+
+    expect(name.htmlFor).toBe('name');
+    expect(city.htmlFor).toBe('city');
+    expect(plan.htmlFor).toBe(first.id);
+    expect(first.id).not.toBe('');
+    expect(second.id).toBe('');
+  });
+
+  it('names and describes groups that have no single input', () => {
+    @Component({
+      imports: [KuiField, KuiFileUpload, KuiLabel, KuiSegment, KuiSegmented],
+      template: `
+        <kui-field label="View" hint="Pick one" [error]="error()">
+          <kui-segmented><button kuiSegment value="a">A</button></kui-segmented>
+        </kui-field>
+        <kui-field>
+          <label kuiLabel>Files</label>
+          <kui-file-upload />
+        </kui-field>
+        <kui-field label="Own">
+          <kui-segmented aria-label="Mine"></kui-segmented>
+        </kui-field>
+      `,
+    })
+    class GroupsHost {
+      readonly error = signal<string | undefined>(undefined);
+    }
+    const fixture = TestBed.createComponent(GroupsHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const textOf = (ids: string | null) =>
+      (ids ?? '')
+        .split(' ')
+        .map((id) => element.querySelector(`[id="${id}"]`)?.textContent?.trim())
+        .join('|');
+    const [group, own] = element.querySelectorAll('kui-segmented');
+    const upload = element.querySelector('kui-file-upload')!;
+
+    expect(element.querySelector('label')?.htmlFor).toBe(group.id);
+    expect(textOf(group.getAttribute('aria-labelledby'))).toBe('View');
+    expect(textOf(group.getAttribute('aria-describedby'))).toBe('Pick one');
+    expect(upload.getAttribute('role')).toBe('group');
+    expect(textOf(upload.getAttribute('aria-labelledby'))).toBe('Files');
+    expect(own.hasAttribute('aria-labelledby')).toBe(false);
+
+    fixture.componentInstance.error.set('Required');
+    fixture.detectChanges();
+    expect(textOf(group.getAttribute('aria-describedby'))).toBe('Pick one|Required');
   });
 });

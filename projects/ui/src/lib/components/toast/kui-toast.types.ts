@@ -9,12 +9,7 @@ export type KuiToastAppearance = 'neutral' | 'success' | 'warning' | 'danger' | 
 
 /** Position of the toast region within the viewport. */
 export type KuiToastPosition =
-  | 'top-start'
-  | 'top-center'
-  | 'top-end'
-  | 'bottom-start'
-  | 'bottom-center'
-  | 'bottom-end';
+  'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
 /** Configuration for a single toast notification. */
 export interface KuiToastConfig {
@@ -66,6 +61,9 @@ export interface KuiToastRef {
   update(config: Partial<KuiToastConfig>): void;
   /** Emits once after the close animation finishes, then completes. */
   readonly closed$: Observable<void>;
-  /** Emits once when the action button is clicked, then completes. */
+  /**
+   * Emits when the action button is clicked, then completes, and the toast closes. A handler that
+   * calls `update()` right away keeps the toast open and `action$` active.
+   */
   readonly action$: Observable<void>;
 }

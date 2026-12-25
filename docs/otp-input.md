@@ -12,10 +12,11 @@ control.
 import { KuiOtpInput } from '@kikita-labs/ui';
 ```
 
-Import runtime styles once:
+Add the runtime styles once: list `node_modules/@kikita-labs/ui/styles/kikita-ui.css` in the `styles`
+of `angular.json`, or import it in the global stylesheet ([Installation](install.md)):
 
-```ts
-import '@kikita-labs/ui/styles';
+```css
+@import '@kikita-labs/ui/styles';
 ```
 
 ## Usage
@@ -42,7 +43,7 @@ the code stays complete, and fires again only after the code becomes incomplete 
 <kui-otp-input size="lg" [(value)]="code" />
 ```
 
-`size` uses the same `xs | sm | md | lg` scale as `Input` (default `'md'`).
+`size` uses the same `xs | sm | md | lg` scale as `Input`. Without it the cells take the size of the parent `kui-field`, then `'md'`.
 
 ## Mask and backup codes
 
@@ -104,22 +105,24 @@ styling stay hidden until the field is touched.
 
 ## API
 
-| Input         | Type                         | Default                  | Description                                                                                                                                                                                 |
-| ------------- | ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `length`      | positive integer             | `6`                      | Number of cells. Static numeric values are coerced; invalid or non-positive values use `1`.                                                                                                 |
-| `size`        | `KuiSize`                    | `'md'`                   | Cell size. Same scale as `Input`.                                                                                                                                                           |
-| `mask`        | `boolean`                    | `false`                  | Renders every cell as `type="password"`, hiding entered characters.                                                                                                                         |
-| `integerOnly` | `boolean`                    | `true`                   | Restricts input to digits with a numeric mobile keyboard. `false` accepts letters too (uppercased).                                                                                         |
-| `autoFocus`   | `boolean`                    | `false`                  | Focuses the first cell that can take focus after the first render, and again on every `false` to `true` change. See [Auto Focus](auto-focus.md).                                            |
-| `ariaLabel`   | `string`                     | `otpInput.label` message | Accessible name for the cell group (`role="group"`).                                                                                                                                        |
-| `value`       | `string`                     | `''`                     | Two-way model: joined characters of every cell, in order. Set by `[formField]` or `[(value)]`.                                                                                              |
-| `disabled`    | `boolean`                    | `false`                  | Disables every cell. Set by `[formField]` or directly.                                                                                                                                      |
-| `readonly`    | `boolean`                    | `false`                  | Makes every cell read-only. Set by `[formField]` or directly.                                                                                                                               |
-| `required`    | `boolean`                    | `false`                  | Marks the code required: the first cell, which the field label points at, gets the native `required` state. Also follows a required ancestor `kui-field`. Set by `[formField]` or directly. |
-| `loading`     | `boolean`                    | `false`                  | Disables every cell (like `disabled`), blurs it in place, and shows a centered `Loader`.                                                                                                    |
-| `invalid`     | `boolean`                    | `false`                  | Marks every cell invalid. Set by `[formField]` or directly.                                                                                                                                 |
-| `errors`      | `readonly ValidationError[]` | `[]`                     | Current validation errors. Set by `[formField]`.                                                                                                                                            |
-| `touched`     | `boolean`                    | `false`                  | Whether the control has been touched. Set by `[formField]`.                                                                                                                                 |
+| Input               | Type                           | Default                  | Description                                                                                                                                                                                 |
+| ------------------- | ------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `length`            | positive integer               | `6`                      | Number of cells. Static numeric values are coerced; invalid or non-positive values use `1`.                                                                                                 |
+| `size`              | `KuiSize`                      | `'md'`                   | Cell size. Same scale as `Input`.                                                                                                                                                           |
+| `mask`              | `boolean`                      | `false`                  | Renders every cell as `type="password"`, hiding entered characters.                                                                                                                         |
+| `integerOnly`       | `boolean`                      | `true`                   | Restricts input to digits with a numeric mobile keyboard. `false` accepts letters too (uppercased).                                                                                         |
+| `allowedCharacters` | `RegExp`                       | -                        | Narrows what `integerOnly` lets in: each character, upper-cased when letters are allowed, must match.                                                                                       |
+| `autoFocus`         | `boolean`                      | `false`                  | Focuses the first cell that can take focus after the first render, and again on every `false` to `true` change. See [Auto Focus](auto-focus.md).                                            |
+| `ariaLabel`         | `string`                       | `otpInput.label` message | Accessible name for the cell group (`role="group"`).                                                                                                                                        |
+| `value`             | `string`                       | `''`                     | Two-way model: joined characters of every cell, in order. Set by `[formField]` or `[(value)]`.                                                                                              |
+| `disabled`          | `boolean`                      | `false`                  | Disables every cell. Set by `[formField]` or directly.                                                                                                                                      |
+| `messages`          | `Partial<KuiOtpInputMessages>` | -                        | Text overrides for this instance (`label`, `digit`, `verifying`). See [Internationalization](i18n.md).                                                                                      |
+| `readonly`          | `boolean`                      | `false`                  | Makes every cell read-only. Set by `[formField]` or directly.                                                                                                                               |
+| `required`          | `boolean`                      | `false`                  | Marks the code required: the first cell, which the field label points at, gets the native `required` state. Also follows a required ancestor `kui-field`. Set by `[formField]` or directly. |
+| `loading`           | `boolean`                      | `false`                  | Disables every cell (like `disabled`), blurs it in place, and shows a centered `Loader`.                                                                                                    |
+| `invalid`           | `boolean`                      | `false`                  | Marks every cell invalid. Set by `[formField]` or directly.                                                                                                                                 |
+| `errors`            | `readonly ValidationError[]`   | `[]`                     | Current validation errors. Set by `[formField]`.                                                                                                                                            |
+| `touched`           | `boolean`                      | `false`                  | Whether the control has been touched. Set by `[formField]`.                                                                                                                                 |
 
 | Output     | Payload  | Description                                                                   |
 | ---------- | -------- | ----------------------------------------------------------------------------- |
@@ -134,18 +137,14 @@ Set `defaults.otpInput` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    otpInput: {
-      /* options below */
-    },
+    otpInput: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    otpInput: {
-      /* options below */
-    },
+    otpInput: {/* options below */},
   }),
 ];
 ```

@@ -106,6 +106,19 @@ scrollbars follow `seeds.neutral`. Contrast is part of the contract: for any see
 the library draws reaches 4.5:1 (text) or 3:1 (non-text); the generator picks white or near-black text for
 each solid fill and corrects a seed that neither reaches 4.5:1 on.
 
+## Content Security Policy
+
+With a policy such as `style-src 'self' 'nonce-…'`, give Angular the nonce of the response as usual:
+`ngCspNonce` on the root element or the `CSP_NONCE` token. The generated `<style>` element carries the
+same nonce.
+
+```html
+<app-root ngCspNonce="{{ nonce of the response }}"></app-root>
+```
+
+Server-rendered pages also contain `style="…"` attributes for measured positions and sizes. A nonce does
+not cover attributes, so allow them with `style-src-attr 'unsafe-inline'`.
+
 ## Contrast Profiles
 
 WCAG 1.4.11 asks for 3:1 on the boundary of a control only where that boundary is what identifies it

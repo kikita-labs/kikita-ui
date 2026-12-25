@@ -16,6 +16,7 @@ import { KuiDonutChart } from '../components/chart/donut/kui-donut-chart';
 import { KuiLineChart } from '../components/chart/line/kui-line-chart';
 import { KuiScatterChart } from '../components/chart/scatter/kui-scatter-chart';
 import { KuiChip } from '../components/chip/kui-chip';
+import { KuiCombobox } from '../components/combobox/kui-combobox';
 import { KuiDatePicker } from '../components/date-picker/kui-date-picker';
 import { KuiDropdown } from '../components/dropdown/kui-dropdown';
 import { KuiField } from '../components/field/kui-field';
@@ -27,6 +28,9 @@ import { KuiLoader } from '../components/loader/kui-loader';
 import { KuiNumberInput } from '../components/number-input/kui-number-input';
 import { KuiOtpInput } from '../components/otp-input/kui-otp-input';
 import { KuiPagination } from '../components/pagination/kui-pagination';
+import { KuiSelect } from '../components/select/kui-select';
+import { KuiSplitter } from '../components/splitter/kui-splitter';
+import { KuiSplitterPane } from '../components/splitter/kui-splitter-pane';
 import { KuiStep } from '../components/stepper/kui-step';
 import { KuiStepper } from '../components/stepper/kui-stepper';
 import { KuiCell } from '../components/table/kui-cell';
@@ -321,5 +325,89 @@ describe('KuiMessages integration', () => {
 
     expect(root.querySelector('[aria-label="Instance"]')).not.toBeNull();
     expect(root.querySelector('[aria-label="Root"]')).toBeNull();
+  });
+
+  it('offers the messages input on every component with text of its own', async () => {
+    @Component({
+      imports: [
+        KuiAvatar,
+        KuiAvatarGroup,
+        KuiCombobox,
+        KuiDropdown,
+        KuiField,
+        KuiLink,
+        KuiNumberInput,
+        KuiOtpInput,
+        KuiSelect,
+        KuiSelectCell,
+        KuiSelectTh,
+        KuiSplitter,
+        KuiSplitterPane,
+        KuiStep,
+        KuiStepper,
+        KuiRow,
+        KuiTab,
+        KuiTable,
+        KuiTabs,
+        KuiTh,
+      ],
+      template: `
+        <kui-avatar name="Ada" status="online" [messages]="{ statusOnline: '1' }" />
+        <kui-avatar-group [avatars]="[]" [messages]="{ label: '2' }" />
+        <a kuiLink href="/" target="_blank" [messages]="{ opensInNewTab: '3' }">Docs</a>
+        <kui-field><input kuiNumberInput type="number" [messages]="{ increase: '4' }" /></kui-field>
+        <kui-otp-input [messages]="{ label: '5' }" />
+        <kui-field>
+          <input kuiSelect [messages]="{ openOptions: '6' }" /><kui-dropdown />
+        </kui-field>
+        <kui-field>
+          <input kuiCombobox [messages]="{ openOptions: '7' }" /><kui-dropdown />
+        </kui-field>
+        <kui-splitter [messages]="{ collapsePane: '8' }">
+          <kui-splitter-pane collapsible /><kui-splitter-pane />
+        </kui-splitter>
+        <kui-stepper [linear]="false" [messages]="{ goToStep: text('9') }">
+          <kui-step label="A" /><kui-step label="B" />
+        </kui-stepper>
+        <table
+          kuiTable
+          [data]="rows"
+          [selected]="[]"
+          [messages]="{ selectRow: '10', selectAllRows: '11', sortAscending: text('12') }"
+        >
+          <tr>
+            <th kuiSelectTh></th>
+            <th kuiTh sortKey="name">Name</th>
+          </tr>
+          <tr kuiRow [value]="rows[0]">
+            <td kuiSelectCell></td>
+          </tr>
+        </table>
+        <kui-tabs [messages]="{ errorIndicator: '13' }">
+          <button kuiTab value="a" hasError>A</button>
+        </kui-tabs>
+      `,
+    })
+    class Everything {
+      readonly rows = [{ name: 'Ada' }];
+      readonly text = (value: string) => () => value;
+    }
+
+    TestBed.configureTestingModule({ imports: [Everything], providers: [provideKikitaUi()] });
+    const fixture = TestBed.createComponent(Everything);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const names = Array.from(root.querySelectorAll('[aria-label]'), (element) =>
+      element.getAttribute('aria-label'),
+    );
+
+    expect(names).toEqual(expect.arrayContaining(['Ada, 1']));
+    for (const name of ['2', '4', '5', '6', '7', '8', '9', '10', '11', '12']) {
+      expect(names).toContain(name);
+    }
+    expect(root.querySelector('a')?.textContent).toContain('3');
+    expect(root.querySelector('[kuiTab]')?.textContent).toContain('13');
   });
 });

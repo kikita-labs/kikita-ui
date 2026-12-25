@@ -8,6 +8,7 @@ export function createContentTokens(): KuiCssVariableMap {
     '--kui-skeleton-duration': '1600ms',
     '--kui-skeleton-line-height': '12px',
     '--kui-skeleton-heading-height': '22px',
+    /** @deprecated No component reads it. Set a `gap` on your own layout. Removed in 3.0. */
     '--kui-skeleton-gap': 'var(--kui-space-2)',
     '--kui-scrollbar-size': '10px',
     '--kui-scrollbar-track': 'transparent',
@@ -57,6 +58,7 @@ export function createContentTokens(): KuiCssVariableMap {
     '--kui-tabs-gap': '2px',
     '--kui-seg-padding': '2px',
     '--kui-seg-gap': '2px',
+    /** @deprecated No component reads it. It never had an effect. Removed in 3.0. */
     '--kui-seg-item-shadow-active': 'none',
   };
 }

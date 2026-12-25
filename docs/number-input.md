@@ -15,6 +15,9 @@ import { KuiNumberInput } from '@kikita-labs/ui';
 <!-- Standalone -->
 <input type="number" kuiNumberInput min="0" max="100" aria-label="Quantity" />
 
+<!-- With a signal: `null` is the empty field -->
+<input type="number" kuiNumberInput [(value)]="amount" aria-label="Amount" />
+
 <!-- With ngModel -->
 <input type="number" kuiNumberInput min="1" max="99" [(ngModel)]="qty" aria-label="Quantity" />
 
@@ -33,15 +36,20 @@ for most use cases. `stacked` uses stacked arrows on the right and is more compa
 
 ## Inputs
 
-| Input     | Type                   | Default   | Notes                                                                     |
-| --------- | ---------------------- | --------- | ------------------------------------------------------------------------- |
-| `size`    | `'sm' \| 'md' \| 'lg'` | `'md'`    | Control height from `--kui-control-height-*`. Buttons scale to match.     |
-| `variant` | `'stacked' \| 'split'` | `'split'` | `split` uses side controls; `stacked` uses stacked controls on the right. |
-| `invalid` | `boolean`              | `false`   | Applies error border. Also inherited from parent `kui-field` error.       |
-| `id`      | `string`               | none      | Id override. Falls back to `kui-field` control id when inside a field.    |
+| Input      | Type                              | Default   | Notes                                                                                           |
+| ---------- | --------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `size`     | `'xs' \| 'sm' \| 'md' \| 'lg'`    | `'md'`    | Control height from `--kui-control-height-*`, the same as `kuiInput`. Buttons scale to match.   |
+| `messages` | `Partial<KuiNumberInputMessages>` | -         | Text overrides for this instance (`increase`, `decrease`). See [Internationalization](i18n.md). |
+| `variant`  | `'stacked' \| 'split'`            | `'split'` | `split` uses side controls; `stacked` uses stacked controls on the right.                       |
+| `invalid`  | `boolean`                         | `false`   | Applies error border. Also inherited from parent `kui-field` error.                             |
+| `id`       | `string`                          | none      | Id override. Falls back to `kui-field` control id when inside a field.                          |
 
 Standard HTML attributes (`min`, `max`, `step`, `disabled`, `readonly`, `value`)
 are placed directly on the native input and work without extra directive inputs.
+
+The `valueChange` output (`number | null`) emits after every edit and step, which makes `[(value)]`
+work with a `signal<number | null>`. Text that is not a number yet, such as `-`, is not emitted while
+typing. With `[formField]` or `[(ngModel)]` the form owns the value and `[(value)]` is not needed.
 
 ## Behavior
 
@@ -79,18 +87,14 @@ Set `defaults.numberInput` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    numberInput: {
-      /* options below */
-    },
+    numberInput: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    numberInput: {
-      /* options below */
-    },
+    numberInput: {/* options below */},
   }),
 ];
 ```
@@ -126,15 +130,16 @@ The number-input wrapper uses the shared `--kui-input-*` tokens for its common c
 (height, border, radius, background, text, placeholder, focus, and invalid states). The
 number-specific tokens below are only for the increment/decrement control chrome.
 
-| Property                          | Default                        | Description                                       |
-| --------------------------------- | ------------------------------ | ------------------------------------------------- |
-| `--kui-input-bg`                  | `--kui-color-surface`          | Number-input background                           |
-| `--kui-input-bg-disabled`         | `--kui-color-surface-sunken`   | Number-input background when disabled or readonly |
-| `--kui-number-input-border`       | `--kui-input-border`           | Optional number-input border override             |
-| `--kui-number-input-divider`      | `--kui-color-border`           | Divider between buttons and input                 |
-| `--kui-number-input-btn-bg`       | `transparent`                  | Button background in default state                |
-| `--kui-number-input-btn-bg-hover` | `--kui-color-surface-elevated` | Button background on hover                        |
-| `--kui-number-input-btn-text`     | `--kui-color-text-secondary`   | Button icon color                                 |
+| Property                          | Default                        | Description                                                               |
+| --------------------------------- | ------------------------------ | ------------------------------------------------------------------------- |
+| `--kui-input-height`              | `--kui-control-height-md`      | Control height; `-xs`, `-sm` and `-lg` variants exist for the other sizes |
+| `--kui-input-bg`                  | `--kui-color-surface`          | Number-input background                                                   |
+| `--kui-input-bg-disabled`         | `--kui-color-surface-sunken`   | Number-input background when disabled or readonly                         |
+| `--kui-number-input-border`       | `--kui-input-border`           | Optional number-input border override                                     |
+| `--kui-number-input-divider`      | `--kui-color-border`           | Divider between buttons and input                                         |
+| `--kui-number-input-btn-bg`       | `transparent`                  | Button background in default state                                        |
+| `--kui-number-input-btn-bg-hover` | `--kui-color-surface-elevated` | Button background on hover                                                |
+| `--kui-number-input-btn-text`     | `--kui-color-text-secondary`   | Button icon color                                                         |
 
 <!-- color-tokens:begin -->
 

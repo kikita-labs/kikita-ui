@@ -15,7 +15,7 @@
     line-height: var(--kui-type-body-sm-line-height);
     pointer-events: none;
     white-space: normal;
-    word-break: break-word;
+    overflow-wrap: anywhere;
     animation: kui-tooltip-in var(--kui-duration-base) var(--kui-ease) both;
   }
 

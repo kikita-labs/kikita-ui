@@ -106,11 +106,8 @@ guidance and proposed replacement example use Angular Signal Forms.
   hidden and the number input uses tabular numerals.
 - `number-input.css` sets base height from `--kui-input-height` (theme default points to
   `--kui-control-height-md`), text from `--kui-text-md-size`, and 12px icons. `sm` sets the
-  control-height-sm/text-sm/10px icon; `lg` sets control-height-lg/text-md/14px icon. **There is no
-  `[data-kui-size='xs']` rule.** The type accepts `xs` and the directive emits that size on the
-  wrapper, but at current defaults it uses the base md height, font, and icon values, so `xs` is
-  visually indistinguishable from `md`. Do not invent an xs style in the playground; make this
-  discrepancy visible in the size comparison and browser evidence.
+  control-height-sm/text-sm/10px icon; `lg` sets control-height-lg/text-md/14px icon. `xs` reads
+  control-height-xs and text-xs.
 - Relevant tokens include `--kui-control-height-xs/sm/md/lg`, `--kui-input-height`,
   `--kui-input-border-width`, `--kui-number-input-border`, `--kui-input-radius`,
   `--kui-input-bg`, `--kui-input-color`, `--kui-input-bg-disabled`,
@@ -178,10 +175,6 @@ guidance and proposed replacement example use Angular Signal Forms.
 
 ## Current source discrepancies and design provenance
 
-- `docs/number-input.md` lists size as `sm | md | lg`, while the current input type is the full
-  `KuiSize` union (`xs | sm | md | lg`). The published docs MCP mirror for package 1.8.0 lists all
-  four sizes, but the current stylesheet has no xs rule. The page must show the accepted `xs`
-  attribute and describe its actual md-like output rather than implying four distinct dimensions.
 - The local source documentation and directive type use `split | stacked` with `split` default.
   The published 1.8.0 docs mirror instead says `a | b` with `b` default and examples using `a/b`;
   `docs/state-coverage.md` also still describes `a/b`, while the legacy consumer uses
@@ -189,16 +182,13 @@ guidance and proposed replacement example use Angular Signal Forms.
   aliases. There is no compatibility alias for `a` or `b` in the current type.
 - **Touch-target limitation:** Playground accessibility guidance requires interactive targets of
   at least 44×44px on touch viewports (`.agents/accessibility.md`). With the default theme tokens,
-  split stepper buttons are 40×40px for both `xs` and `md`, 32×32px for `sm`, and 44×44px for `lg`.
-  There is no `xs` number-input rule, so `xs` uses the base `md` height (40px) despite its `xs`
-  attribute. The stacked variant divides each control height between its two arrow buttons: their
-  heights are 20px for `xs` and `md`, 16px for `sm`, and 22px for `lg`. Only the `lg` split buttons
+  split stepper buttons are 28px, 32px, 40px and 44px high for `xs`, `sm`, `md` and `lg`. The stacked variant divides each control height between its two arrow buttons: their
+  heights are half of that. Only the `lg` split buttons
   meet the guidance; every stacked arrow remains below 44px. The page preserves shipped library
   visuals; resolving these targets needs a component/design decision and remains an open accessibility
   limitation.
 - The local docs cover the 4 main inputs and controls but do not document that `variant` is only
-  read while building DOM, the `step="any"` fallback, the hard-coded English button names, the
-  missing xs size rule, or the SSR DOM shape. The external mirror also describes a separate docs
+  read while building DOM, the `step="any"` fallback, the hard-coded English button names, or the SSR DOM shape. The external mirror also describes a separate docs
   playground path; it is not the replacement Playground app route.
 - The focused directive suite covers default md wrapper, split buttons, size updates for sm/md/lg,
   basic click/Enter stepping, min/max disabled states, disabled/readOnly/invalid attributes,
@@ -286,8 +276,6 @@ Playwright result. Parent-owned shared route/SSR registry and final integration 
 - Do not assert Home/End keyboard behavior in this browser spec. The native number input owns those
   platform interactions; the catalogue verifies common ArrowUp/ArrowDown stepping and the
   component's generated Enter/Space controls instead.
-- Do not override the library's visual CSS or token values to make xs appear distinct. The missing
-  xs selector is a source discrepancy to report and resolve at the library/design level.
 
 ## Self-review checklist
 

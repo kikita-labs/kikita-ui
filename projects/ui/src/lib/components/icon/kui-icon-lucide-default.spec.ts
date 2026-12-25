@@ -113,6 +113,22 @@ describe('resolveLucideIcon', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('asks again after a failed request, but not after a missing icon', async () => {
+    const resolver = createKuiLucideResolver();
+    fetchSpy.mockRejectedValueOnce(new TypeError('offline'));
+    fetchSpy.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    fetchSpy.mockResolvedValueOnce(new Response(LUCIDE_X, { status: 200 }));
+
+    expect(await resolver('x')).toBeUndefined();
+    expect(await resolver('x')).toBeUndefined();
+    expect(await resolver('x')).toBeDefined();
+
+    fetchSpy.mockResolvedValue(new Response(null, { status: 404 }));
+    await resolver('missing');
+    await resolver('missing');
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
+  });
+
   it('reads another version or origin when asked', async () => {
     fetchSpy.mockResolvedValue(new Response(LUCIDE_X, { status: 200 }));
 

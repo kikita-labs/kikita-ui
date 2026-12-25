@@ -39,7 +39,7 @@ test('server-renders and hydrates the local named catalogue icon', async ({ page
   await expect(
     page.getByRole('img', { name: 'Kikita UI brand mark', exact: true }).locator('svg'),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('main h1')).toHaveText(/[\u0400-\u04FF]/);
   expect(runtimeErrors).toEqual([]);

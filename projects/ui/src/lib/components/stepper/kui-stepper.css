@@ -263,4 +263,10 @@
   .kui-stepper[data-kui-compact] .kui-step[data-kui-state='disabled'] .kui-step-circle {
     background: var(--kui-stepper-circle-bg-compact, var(--kui-color-border));
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kui-step-circle {
+      transition: none;
+    }
+  }
 }

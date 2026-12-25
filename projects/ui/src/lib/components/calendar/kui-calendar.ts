@@ -13,7 +13,10 @@ import { isSameDay, startOfDay, startOfMonth } from '../../foundation/date/kui-c
 import type { KuiCalendarMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { KuiClock } from '../../utils/kui-clock';
-import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
+import {
+  optionalBooleanAttribute,
+  optionalNonNegativeIntegerAttribute,
+} from '../../utils/kui-input-transform.util';
 import { KUI_PICKED_EVENT } from '../../utils/kui-picked-event';
 import { KuiButton } from '../button/kui-button';
 import { KUI_FIELD_CALENDAR, registerKuiFieldPart } from '../field/kui-field-host.token';
@@ -87,13 +90,22 @@ export class KuiCalendar implements OnInit {
   /** Latest selectable date (inclusive). Dates after it are disabled. See {@link minDate}. */
   readonly maxDate = model<Date | undefined>(undefined);
   /** Individual dates to disable, or a predicate called with each rendered date. */
-  readonly disabledDates = input<Date[] | KuiCalendarDisabledPredicate | undefined>(undefined);
+  readonly disabledDates = input<readonly Date[] | KuiCalendarDisabledPredicate | undefined>(
+    undefined,
+  );
   /**
    * Adds classes to single day buttons, for example to mark holidays. Called with every rendered
    * date, including the muted days of the neighbouring months. The classes are added to the built-in
    * ones; style them from a global stylesheet.
    */
   readonly dayClass = input<KuiCalendarDayClass | undefined>(undefined);
+  /**
+   * First day of the week, from 0 (Sunday) to 6 (Saturday). Wins over `defaults.calendar.firstDayOfWeek`
+   * and the week start of the locale.
+   */
+  readonly firstDayOfWeek = input<number | undefined, unknown>(undefined, {
+    transform: optionalNonNegativeIntegerAttribute,
+  });
   /**
    * BCP 47 locale tag overriding the app-wide `KUI_LOCALE` default for this instance
    * (month/weekday names and first day of week).
@@ -144,6 +156,7 @@ export class KuiCalendar implements OnInit {
     maxDate: this.maxDate,
     disabledDates: this.disabledDates,
     dayClass: this.dayClass,
+    firstDayOfWeek: this.firstDayOfWeek,
     locale: this.locale,
     messages: this.messages,
     selection: {
@@ -169,6 +182,11 @@ export class KuiCalendar implements OnInit {
 
   constructor() {
     registerKuiFieldPart(KUI_FIELD_CALENDAR, this);
+  }
+
+  /** @internal Lets a paired `input[kuiDatePicker]` validate a typed date by the calendar's rules. */
+  isDateDisabled(date: Date): boolean {
+    return this.engine.isDisabled(startOfDay(date));
   }
 
   ngOnInit(): void {

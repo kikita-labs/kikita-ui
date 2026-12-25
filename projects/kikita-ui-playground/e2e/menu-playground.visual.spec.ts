@@ -124,9 +124,14 @@ test('dismisses the default menu after clicking outside it', async ({ page }) =>
   await expect(trigger).not.toHaveAttribute('aria-controls', /.+/);
 });
 
-test('closes on Tab without restoring trigger focus', async ({ page }) => {
+test('closes on Tab and moves on to the element after the trigger', async ({ page }) => {
   await waitForPlaygroundClientInteraction(page);
   const trigger = page.getByRole('button', { name: 'Row actions', exact: true });
+  await trigger.evaluate((element) => {
+    const next = document.createElement('button');
+    next.textContent = 'After the menu';
+    element.after(next);
+  });
   await trigger.press('ArrowDown');
 
   const menu = page.getByRole('menu', { name: 'Row actions', exact: true });
@@ -136,12 +141,7 @@ test('closes on Tab without restoring trigger focus', async ({ page }) => {
 
   await expect(menu).toBeHidden();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  await expect(trigger).not.toBeFocused();
-  expect(
-    await page.evaluate(
-      () => document.activeElement instanceof HTMLElement && document.activeElement.tabIndex >= 0,
-    ),
-  ).toBe(true);
+  await expect(page.getByRole('button', { name: 'After the menu', exact: true })).toBeFocused();
 });
 
 test('respects reduced motion while opening and closing the default menu', async ({ page }) => {

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { vi } from 'vitest';
 
+import type { KuiFileRejection } from './kui-file-rejection.interface';
 import type { KuiFileUploadMode, KuiFileUploadVariant } from './kui-file-upload';
 import { KuiFileUpload } from './kui-file-upload';
 import type { KuiUploadFile } from './kui-upload-file.interface';
@@ -31,6 +32,7 @@ function fileListOf(...files: File[]): FileList {
       [disabled]="disabled()"
       [(files)]="files"
       (retry)="onRetry($event)"
+      (rejected)="rejections.push($event)"
     />
   `,
 })
@@ -43,6 +45,7 @@ class FileUploadHost {
   readonly disabled = signal(false);
   readonly files = signal<readonly KuiUploadFile[]>([]);
   readonly retried: KuiUploadFile[] = [];
+  readonly rejections: (readonly KuiFileRejection[])[] = [];
 
   onRetry(entry: KuiUploadFile): void {
     this.retried.push(entry);
@@ -88,7 +91,9 @@ describe('KuiFileUpload', () => {
   it('renders a role=button dropzone with an accessible name by default', () => {
     const zone = dropzone();
     expect(zone.getAttribute('role')).toBe('button');
-    expect(zone.getAttribute('aria-label')).toContain('Upload file');
+    expect(zone.getAttribute('aria-label')).toBe(
+      'Upload file. Drag files here or choose a file Choose file',
+    );
   });
 
   it('keeps the dropzone the only interactive control and hides the native input from AT', () => {
@@ -129,6 +134,20 @@ describe('KuiFileUpload', () => {
     expect(host.files().length).toBe(1);
     expect(host.files()[0].status).toBe('error');
     expect(host.files()[0].errorMsg).toBe('Invalid file type');
+  });
+
+  it.each([
+    [['image/*'], 'a.png', 'image/png', true],
+    [['.PDF'], 'report.pdf', '', true],
+    [['image/png, .doc'], 'a.doc', 'application/msword', true],
+    [['image/*'], 'a.pdf', 'application/pdf', false],
+    [['.pdf'], 'pdf', 'image/png', false],
+  ])('matches accept %j against %s like the file dialog', (accept, name, type, accepted) => {
+    host.accept.set(accept);
+    fixture.detectChanges();
+    selectFiles(makeFile(name, type, 10));
+
+    expect(host.files()[0].status).toBe(accepted ? 'pending' : 'error');
   });
 
   it('rejects a file over maxSize and marks it as error', () => {
@@ -186,6 +205,50 @@ describe('KuiFileUpload', () => {
     expect(host.files().length).toBe(0);
   });
 
+  it('keeps the keyboard focus after removing a focused file', async () => {
+    document.body.append(fixture.nativeElement);
+    host.mode.set('multiple');
+    fixture.detectChanges();
+    selectFiles(makeFile('a.txt', 'text/plain', 10), makeFile('b.txt', 'text/plain', 10));
+    fixture.detectChanges();
+
+    items()[0].focus();
+    items()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete' }));
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(items()[0]);
+    expect(document.activeElement?.textContent).toContain('b.txt');
+
+    items()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete' }));
+    await fixture.whenStable();
+    expect(document.activeElement?.getAttribute('role')).toBe('button');
+    fixture.nativeElement.remove();
+  });
+
+  it('reports the files of a pick that break a limit', () => {
+    host.accept.set(['.txt']);
+    host.maxSize.set(100);
+    host.maxCount.set(3);
+    fixture.detectChanges();
+
+    selectFiles(makeFile('ok.txt', 'text/plain', 10));
+    expect(host.rejections).toEqual([]);
+
+    selectFiles(
+      makeFile('a.exe', 'application/x-msdownload', 10),
+      makeFile('big.txt', 'text/plain', 200),
+      makeFile('extra.txt', 'text/plain', 10),
+    );
+    expect(
+      host.rejections.map((list) => list.map(({ file, reason }) => [file.name, reason])),
+    ).toEqual([
+      [
+        ['a.exe', 'type'],
+        ['big.txt', 'size'],
+        ['extra.txt', 'count'],
+      ],
+    ]);
+  });
+
   it('retry uses a native Link-styled button and emits without mutating the model', () => {
     host.files.set([
       {
@@ -234,6 +297,18 @@ describe('KuiFileUpload', () => {
     expect(dropzone().tabIndex).toBe(-1);
     dropzone().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(clickSpy).not.toHaveBeenCalled();
+  });
+
+  it('cancels a drop while disabled without taking the files', () => {
+    host.disabled.set(true);
+    fixture.detectChanges();
+
+    for (const type of ['dragover', 'drop']) {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      dropzone().dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+    expect(host.files()).toHaveLength(0);
   });
 
   it('drag enter/leave toggles data-kui-drag on the dropzone', () => {

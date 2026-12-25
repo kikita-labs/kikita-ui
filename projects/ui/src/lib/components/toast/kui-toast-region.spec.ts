@@ -129,6 +129,55 @@ describe('KuiToastRegion', () => {
     ref.close();
   });
 
+  it('emits the action once, completes and closes the toast', () => {
+    const fixture = TestBed.createComponent(KuiToastRegion);
+    const ref = fixture.componentInstance.addToast({ title: 'Deleted', actionLabel: 'Undo' });
+    const observer = { next: vi.fn(), complete: vi.fn() };
+    ref.action$.subscribe(observer);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('.kui-button') as HTMLButtonElement;
+    button.click();
+    button.click();
+
+    expect(observer.next).toHaveBeenCalledOnce();
+    expect(observer.complete).toHaveBeenCalledOnce();
+    expect(fixture.componentInstance._toasts()[0].closing()).toBe(true);
+  });
+
+  it('keeps the toast open when the action handler updates it', () => {
+    const fixture = TestBed.createComponent(KuiToastRegion);
+    const ref = fixture.componentInstance.addToast({ title: 'Failed', actionLabel: 'Retry' });
+    ref.action$.subscribe(() => ref.update({ title: 'Retrying' }));
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.kui-button') as HTMLButtonElement).click();
+
+    expect(fixture.componentInstance._toasts()[0].closing()).toBe(false);
+  });
+
+  it('stays while one of its buttons is focused', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(KuiToastRegion);
+    document.body.append(fixture.nativeElement);
+    fixture.componentInstance.addToast({ title: 'Deleted', actionLabel: 'Undo', duration: 1000 });
+    fixture.detectChanges();
+    // jsdom keeps a popover hidden, and so not focusable, but has no `showPopover` to open it.
+    fixture.nativeElement.querySelector('.kui-toast-region').removeAttribute('popover');
+    const toast = fixture.nativeElement.querySelector('.kui-toast') as HTMLElement;
+    const button = toast.querySelector('.kui-button') as HTMLButtonElement;
+
+    button.focus();
+    toast.dispatchEvent(new MouseEvent('mouseleave'));
+    vi.advanceTimersByTime(5000);
+    expect(fixture.componentInstance._toasts()[0].closing()).toBe(false);
+
+    button.blur();
+    vi.advanceTimersByTime(1000);
+    expect(fixture.componentInstance._toasts()[0].closing()).toBe(true);
+    fixture.nativeElement.remove();
+  });
+
   it('dismisses all active toasts', () => {
     vi.useFakeTimers();
     const fixture = TestBed.createComponent(KuiToastRegion);

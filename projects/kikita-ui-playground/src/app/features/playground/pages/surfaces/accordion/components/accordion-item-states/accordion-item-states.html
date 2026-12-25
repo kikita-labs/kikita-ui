@@ -37,11 +37,11 @@
       >
         <h3 kuiText variant="heading-sm">{{ 'accordion.itemState.icon' | transloco }}</h3>
 
-        <kui-accordion appearance="bordered" size="sm">
-          <kui-accordion-item
-            id="accordion-item-icon"
-            [header]="'accordion.headers.workspace' | transloco"
-          >
+        <kui-accordion appearance="bordered" size="sm" headingLevel="4">
+          <kui-accordion-item id="accordion-item-icon">
+            <ng-template kuiAccordionHeader>
+              {{ 'accordion.headers.workspace' | transloco }}
+            </ng-template>
             <ng-template kuiAccordionIcon>
               <kui-icon name="kikita-brand" size="sm" />
             </ng-template>

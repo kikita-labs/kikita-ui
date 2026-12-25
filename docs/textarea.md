@@ -33,8 +33,9 @@ marker and first error message from Angular Signal Forms metadata.
 
 ## Inputs
 
-- `size`: `xs | sm | md | lg`; defaults to the parent `kui-field` size, then
-  `provideKikitaUi({ defaults.size })`, then `md`
+- `size`: `xs | sm | md | lg`. Without it: the `size` set on the parent `kui-field`, then
+  `defaults.textarea.size`, then the size the field resolved from its own defaults, then the global
+  `defaults.size`, then `md`
 - `invalid`: marks the textarea invalid outside a field error state
 - `id`: explicit id override
 
@@ -48,18 +49,14 @@ Set `defaults.textarea` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    textarea: {
-      /* options below */
-    },
+    textarea: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    textarea: {
-      /* options below */
-    },
+    textarea: {/* options below */},
   }),
 ];
 ```

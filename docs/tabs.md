@@ -69,6 +69,7 @@ Use `controlsPanels="false"` when `kui-tabs` is used as navigation and the route
 - `variant`: `line | pill` (default: `line`)
 - `size`: `xs | sm | md | lg` (default: `md`)
 - `orientation`: `horizontal | vertical` (default: `horizontal`)
+- `messages`: `Partial<KuiTabsMessages> | undefined`. Text overrides for this instance (`scrollLeft`, `scrollRight`, `errorIndicator`). See [Internationalization](i18n.md).
 - `inverted`: `boolean` (default: `false`). Flips the tab edge: horizontal panels render above the list; vertical panels render before the list.
 - `value`: two-way model, value of the active tab. Bound by `[(value)]`.
 - `selected`: **deprecated**, use `value` instead. Kept in sync with `value` for markup written
@@ -78,6 +79,10 @@ Use `controlsPanels="false"` when `kui-tabs` is used as navigation and the route
 ## Inputs - `[kuiTab]`
 
 - `value`: `string`, identifier for this tab trigger
+- `disabled`: `boolean` (default: `false`). The tab takes no click and no focus, and the arrow keys
+  skip it. A selected tab that becomes disabled keeps its panel.
+- `hasError`: `boolean` (default: `false`). Shows a small danger dot next to the label.
+- `errorLabel`: `string | undefined`. Screen-reader text of the dot. Defaults to the `tabs.errorIndicator` message.
 
 ## Inputs - `[kuiTabPanel]`
 
@@ -85,11 +90,12 @@ Use `controlsPanels="false"` when `kui-tabs` is used as navigation and the route
 
 ## Keyboard
 
-| Key                        | Action                  |
-| -------------------------- | ----------------------- |
-| `ArrowLeft` / `ArrowRight` | Move focus between tabs |
-| `Home`                     | Focus first tab         |
-| `End`                      | Focus last tab          |
+| Key                        | Action                                                        |
+| -------------------------- | ------------------------------------------------------------- |
+| `ArrowLeft` / `ArrowRight` | Move to the previous or next enabled tab of a horizontal list |
+| `ArrowUp` / `ArrowDown`    | Move to the previous or next enabled tab of a vertical list   |
+| `Home`                     | Focus first tab                                               |
+| `End`                      | Focus last tab                                                |
 
 ## Provider Defaults
 
@@ -99,18 +105,14 @@ Set `defaults.tabs` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    tabs: {
-      /* options below */
-    },
+    tabs: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    tabs: {
-      /* options below */
-    },
+    tabs: {/* options below */},
   }),
 ];
 ```
@@ -155,7 +157,7 @@ At narrow widths, the tablist scrolls horizontally and exposes accessible scroll
 - `--kui-tab-font-size`
 - `--kui-tab-font-weight`
 - `--kui-tab-font-weight-active`
-- `--kui-tab-pill-gap`
+- `--kui-tabs-pill-gap`
 - `--kui-tab-pill-radius`
 - `--kui-tab-pill-bg-hover`
 - `--kui-tab-pill-bg-active`

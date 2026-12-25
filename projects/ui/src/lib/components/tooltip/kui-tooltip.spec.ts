@@ -40,8 +40,31 @@ class TouchTooltipHost {}
 })
 class ProviderTooltipHost {}
 
+@Component({
+  imports: [KuiTooltip],
+  template: `<button type="button" kuiTooltip="Later" showDelay="300">Trigger</button>`,
+})
+class DelayedTooltipHost {}
+
 describe('KuiTooltip', () => {
   afterEach(() => vi.useRealTimers());
+
+  it('shows after the pointer rested on the trigger for `showDelay`', () => {
+    vi.useFakeTimers();
+    const btn = createFixture(DelayedTooltipHost).nativeElement.querySelector('button')!;
+    const described = (): boolean => btn.hasAttribute('aria-describedby');
+
+    dispatchPointerEvent(btn, 'pointerenter');
+    vi.advanceTimersByTime(299);
+    expect(described()).toBe(false);
+    dispatchPointerEvent(btn, 'pointerleave');
+    vi.advanceTimersByTime(300);
+    expect(described()).toBe(false);
+
+    dispatchPointerEvent(btn, 'pointerenter');
+    vi.advanceTimersByTime(300);
+    expect(described()).toBe(true);
+  });
 
   it('sets aria-describedby only while the tooltip element exists', () => {
     vi.useFakeTimers();

@@ -217,4 +217,32 @@ describe('KuiPagination', () => {
     expect(pagination.siblingCount()).toBe(0);
     expect(pagination.boundaryCount()).toBe(0);
   });
+
+  it('moves the focus to the current page when the pressed arrow is disabled', () => {
+    const fixture = createFixture(CompactHost);
+    document.body.append(fixture.nativeElement);
+    fixture.componentInstance.page.set(11);
+    fixture.detectChanges();
+
+    const next = fixture.nativeElement.querySelector('[aria-label="Next page"]');
+    next.focus();
+    next.click();
+    fixture.detectChanges();
+
+    expect(document.activeElement?.getAttribute('aria-current')).toBe('page');
+    fixture.nativeElement.remove();
+  });
+
+  it('moves the focus to the other arrow in the simple variant', () => {
+    const fixture = createFixture(SimpleHost);
+    document.body.append(fixture.nativeElement);
+    const previous = fixture.nativeElement.querySelector('[aria-label="Previous page"]');
+
+    previous.focus();
+    previous.click();
+    fixture.detectChanges();
+
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Next page');
+    fixture.nativeElement.remove();
+  });
 });

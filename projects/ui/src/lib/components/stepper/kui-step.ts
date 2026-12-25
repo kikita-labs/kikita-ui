@@ -57,7 +57,7 @@ export class KuiStep {
   readonly disabled = input(false, { transform: booleanAttribute });
 
   private readonly ctx = inject(KUI_STEPPER_CONTEXT);
-  private readonly t = injectKuiMessages('stepper');
+  private readonly t = injectKuiMessages('stepper', () => this.ctx.messages());
 
   protected readonly index = computed(() => this.ctx.steps().indexOf(this));
 

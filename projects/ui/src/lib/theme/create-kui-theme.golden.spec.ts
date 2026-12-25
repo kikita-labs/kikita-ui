@@ -74,13 +74,13 @@ function hash(text: string): string {
 }
 
 const EXPECTED: Record<string, { readonly theme: string; readonly styleSheet: string }> = {
-  default: { theme: 'ea807252', styleSheet: 'cee469c6' },
-  roundedCompact: { theme: 'c8d9c9ff', styleSheet: '9e6acd72' },
-  squareComfortable: { theme: '49f6ae00', styleSheet: '72b651a6' },
-  warmBrand: { theme: '6b170280', styleSheet: '0bfb7a7a' },
-  coolBrand: { theme: '8651a796', styleSheet: 'ca67c0a9' },
-  achromaticNeutral: { theme: '69c32d46', styleSheet: 'ccffa5fd' },
-  midLightnessSeeds: { theme: '8912ec73', styleSheet: 'edb1f62a' },
+  default: { theme: '5ac36942', styleSheet: 'a127f21a' },
+  roundedCompact: { theme: '0ac322e1', styleSheet: 'ce9978a6' },
+  squareComfortable: { theme: 'e2a9b298', styleSheet: 'c3c0cc12' },
+  warmBrand: { theme: '55593418', styleSheet: 'c57a1696' },
+  coolBrand: { theme: '37255326', styleSheet: '9173f8a9' },
+  achromaticNeutral: { theme: '0e91fc16', styleSheet: '196533af' },
+  midLightnessSeeds: { theme: '1b171305', styleSheet: 'bd436aa2' },
 };
 
 describe('createKuiTheme golden output', () => {

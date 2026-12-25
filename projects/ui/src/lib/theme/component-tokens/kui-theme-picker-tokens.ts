@@ -15,8 +15,11 @@ export function createPickerTokens(): KuiCssVariableMap {
     '--kui-color-input-preview-swatch-size': '48px',
     '--kui-color-input-thumb-size': '16px',
     '--kui-color-input-hue-track-height': '12px',
+    /** @deprecated No component reads it. Use `--kui-dropdown-bg`. Removed in 3.0. */
     '--kui-select-dropdown-bg': 'var(--kui-color-surface-elevated)',
+    /** @deprecated No component reads it. Use `--kui-listbox-option-bg-selected`. Removed in 3.0. */
     '--kui-select-option-selected-bg': 'var(--kui-color-primary-soft-bg)',
+    /** @deprecated No component reads it. Use `--kui-listbox-option-color-selected`. Removed in 3.0. */
     '--kui-select-option-selected-fg': 'var(--kui-color-primary-soft-text)',
     '--kui-select-affordance-size': '20px',
     '--kui-field-clear-icon-size': '12px',

@@ -47,3 +47,20 @@ export function getKuiCalendarLocaleText(locale: string): KuiCalendarLocaleText 
 
   return { monthsLong, monthsShort, weekdaysShort, weekdaysLong, firstDayOfWeek, weekend };
 }
+
+/** Returns `text` with the week starting on `firstDayOfWeek` (0 = Sunday) instead of its own day. */
+export function startKuiCalendarWeekOn(
+  text: KuiCalendarLocaleText,
+  firstDayOfWeek: number,
+): KuiCalendarLocaleText {
+  const first = firstDayOfWeek % 7;
+  const shift = (first - text.firstDayOfWeek + 7) % 7;
+  const rotate = (names: readonly string[]) => [...names.slice(shift), ...names.slice(0, shift)];
+
+  return {
+    ...text,
+    firstDayOfWeek: first,
+    weekdaysShort: rotate(text.weekdaysShort),
+    weekdaysLong: rotate(text.weekdaysLong),
+  };
+}

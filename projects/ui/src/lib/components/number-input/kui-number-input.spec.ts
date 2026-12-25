@@ -1,6 +1,7 @@
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { form, FormField } from '@angular/forms/signals';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -67,8 +68,8 @@ describe('KuiNumberInput', () => {
   }
 
   function fireMousedown(el: HTMLElement): void {
-    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    el.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
     fixture.detectChanges();
   }
 
@@ -256,19 +257,109 @@ describe('KuiNumberInput', () => {
     expect(incBtn().getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('steps immediately on mousedown before interval starts', () => {
+  it('steps immediately on pointerdown before interval starts', () => {
     host.value.set(0);
     host.max.set(100);
     fixture.detectChanges();
-    // mousedown fires the first step immediately (synchronously before the timer).
-    incBtn().dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    // pointerdown fires the first step immediately (synchronously before the timer).
+    incBtn().dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     expect(parseFloat(nativeInput().value)).toBe(1);
-    incBtn().dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    incBtn().dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+  });
+
+  it.each([
+    [0.1, 0.1, 2, '0.3'],
+    [1, 1e-7, 1, '1.0000001'],
+    [2.55, 1, 1, '3.55'],
+  ])('steps %s by %s without floating point noise', (value, step, times, expected) => {
+    host.value.set(value);
+    host.step.set(step);
+    fixture.detectChanges();
+    for (let i = 0; i < times; i++) fireMousedown(incBtn());
+
+    expect(nativeInput().value).toBe(expected);
+  });
+
+  it('steps once per tap and ignores the emulated mouse events and other buttons', () => {
+    host.value.set(0);
+    host.max.set(100);
+    fixture.detectChanges();
+    const button = incBtn();
+
+    for (const type of ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'mousedown']) {
+      button.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    }
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(nativeInput().value).toBe('1');
+
+    button.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 2 }));
+    expect(nativeInput().value).toBe('1');
   });
 
   it('removes generated wrapper when directive is destroyed', () => {
     fixture.destroy();
     expect(fixture.nativeElement.querySelector('.kui-number-input')).toBeNull();
+  });
+});
+
+describe('KuiNumberInput [(value)]', () => {
+  @Component({
+    template: `<input type="number" kuiNumberInput [(value)]="amount" />`,
+    imports: [KuiNumberInput],
+  })
+  class ValueHost {
+    readonly amount = signal<number | null>(1.05);
+  }
+
+  it('reads and writes the bound number and keeps the text while typing', () => {
+    const fixture = TestBed.createComponent(ValueHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const input = element.querySelector('input')!;
+    const amount = fixture.componentInstance.amount;
+    const type = (text: string) => {
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    };
+    expect(input.value).toBe('1.05');
+
+    type('1.0');
+    expect(amount()).toBe(1);
+    expect(input.value).toBe('1.0');
+
+    type('');
+    expect(amount()).toBeNull();
+    expect(input.value).toBe('');
+
+    amount.set(4);
+    fixture.detectChanges();
+    expect(input.value).toBe('4');
+
+    element
+      .querySelector('.kui-number-input__btn--inc')
+      ?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    fixture.detectChanges();
+    expect(amount()).toBe(5);
+    fixture.destroy();
+  });
+
+  it('works next to a Signal Forms field', () => {
+    @Component({
+      template: `<input type="number" kuiNumberInput [formField]="form.count" />`,
+      imports: [FormField, KuiNumberInput],
+    })
+    class FormHost {
+      readonly form = form(signal({ count: 2 }));
+    }
+    const fixture = TestBed.createComponent(FormHost);
+    fixture.detectChanges();
+    const input = (fixture.nativeElement as HTMLElement).querySelector('input')!;
+    expect(input.value).toBe('2');
+
+    input.value = '7';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(fixture.componentInstance.form.count().value()).toBe(7);
   });
 });
 

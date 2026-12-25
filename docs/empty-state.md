@@ -24,7 +24,7 @@ import { KuiButton, KuiEmptyStateActions, KuiEmptyState, KuiEmptyStateIcon } fro
 
   <div kuiEmptyStateActions>
     <button kuiButton type="button">Create project</button>
-    <button kuiButton appearance="ghost" type="button">Import</button>
+    <button kuiButton shape="ghost" type="button">Import</button>
   </div>
 </kui-empty-state>
 ```
@@ -49,18 +49,14 @@ Set `defaults.emptyState` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    emptyState: {
-      /* options below */
-    },
+    emptyState: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    emptyState: {
-      /* options below */
-    },
+    emptyState: {/* options below */},
   }),
 ];
 ```

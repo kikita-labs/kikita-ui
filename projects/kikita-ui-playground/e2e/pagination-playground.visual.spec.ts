@@ -29,8 +29,9 @@ test('server-renders the heading and default navigation, then hydrates and stays
 
   held.release();
 
+  // Page 2 itself, not "Next page": a click that hydration replays late would skip past page 2.
   await expect(async () => {
-    await nav.getByRole('button', { name: 'Next page', exact: true }).click({ timeout: 1_000 });
+    await nav.getByRole('button', { name: /^Page 2/ }).click({ timeout: 1_000 });
     await expect(nav.getByRole('button', { name: 'Page 2, current', exact: true })).toBeVisible({
       timeout: 1_000,
     });
@@ -356,12 +357,9 @@ test('shows a real keyboard focus ring on a page button @visual', async ({ page 
   await expect(example).toHaveScreenshot('pagination-default-focus-desktop.png');
 });
 
-test.fixme('keeps keyboard focus in the navigation after Next reaches the last page', async ({
+test('keeps keyboard focus in the navigation after Next reaches the last page', async ({
   page,
 }) => {
-  // Reproduced: at page 9 of 10, focus Next and press Enter. The page changes to 10, Next becomes
-  // disabled in the same update, and focus falls to document.body, so a keyboard user loses their
-  // place. Library defect owned by kui-pagination; this page must not work around it.
   const example = getGroup(page, 'Default pagination example');
   const nav = example.getByRole('navigation', { name: 'Pagination', exact: true });
 
@@ -369,8 +367,7 @@ test.fixme('keeps keyboard focus in the navigation after Next reaches the last p
   await nav.getByRole('button', { name: 'Previous page', exact: true }).click();
   await nav.getByRole('button', { name: 'Next page', exact: true }).focus();
   await page.keyboard.press('Enter');
-  await expect(nav.getByRole('button', { name: 'Page 10, current', exact: true })).toBeVisible();
-  await expect(nav.locator(':focus')).toHaveCount(1);
+  await expect(nav.getByRole('button', { name: 'Page 10, current', exact: true })).toBeFocused();
 });
 
 test('translates page-owned and library text and formats numbers per language', async ({
@@ -388,7 +385,7 @@ test('translates page-owned and library text and formats numbers per language', 
   };
   const nbsp = ' ';
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: russian.title })).toBeVisible();
 
   const compact = getGroup(page, russian.labels.compact);

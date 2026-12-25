@@ -4,10 +4,10 @@
   [attr.aria-roledescription]="t().roleDescription"
   [attr.aria-label]="ariaLabel() ?? t().label"
   (keydown)="onRegionKeydown($event)"
-  (mouseenter)="hoverPaused.set(true)"
-  (mouseleave)="hoverPaused.set(false)"
-  (focusin)="hoverPaused.set(true)"
-  (focusout)="hoverPaused.set(false)"
+  (mouseenter)="pointerInside.set(true)"
+  (mouseleave)="pointerInside.set(false)"
+  (focusin)="focusInside.set(true)"
+  (focusout)="focusInside.set(false)"
 >
   <div
     #track
@@ -18,11 +18,13 @@
     [style.cursor]="trackCursor()"
     [style.user-select]="dragging() ? 'none' : null"
     [attr.aria-live]="effectivePlaying() ? 'off' : 'polite'"
-    (touchstart)="hoverPaused.set(true)"
-    (touchend)="hoverPaused.set(false)"
+    (touchstart)="pointerInside.set(true); onScrollGesture()"
+    (wheel)="onScrollGesture()"
+    (touchend)="pointerInside.set(false)"
     (scroll)="onTrackScroll()"
     (pointerdown)="onTrackPointerDown($event)"
     (pointermove)="onTrackPointerMove($event)"
+    (dragstart)="onTrackDragStart($event)"
     (pointerup)="onTrackPointerUp()"
     (pointercancel)="onTrackPointerUp()"
     (pointerleave)="onTrackPointerUp()"
@@ -33,6 +35,7 @@
   @if (effectiveShowArrows()) {
     <span class="kui-carousel__control-slot kui-carousel__control-slot--prev">
       <button
+        type="button"
         kuiIconButton
         shape="ghost"
         [attr.aria-label]="t().previous"
@@ -44,6 +47,7 @@
     </span>
     <span class="kui-carousel__control-slot kui-carousel__control-slot--next">
       <button
+        type="button"
         kuiIconButton
         shape="ghost"
         [attr.aria-label]="t().next"
@@ -58,12 +62,13 @@
   @if (effectiveAutoplay()) {
     <span class="kui-carousel__control-slot kui-carousel__control-slot--play">
       <button
+        type="button"
         kuiIconButton
         shape="ghost"
-        [attr.aria-label]="effectivePlaying() ? t().pause : t().resume"
+        [attr.aria-label]="autoplayOn() ? t().pause : t().resume"
         (click)="togglePlay()"
       >
-        @if (effectivePlaying()) {
+        @if (autoplayOn()) {
           <svg width="16" height="16" [kuiGlyph]="pauseGlyph" [kuiGlyphStroke]="1.5"></svg>
         } @else {
           <svg width="16" height="16" [kuiGlyph]="playGlyph" [kuiGlyphStroke]="1.5"></svg>
@@ -79,8 +84,8 @@
     role="tablist"
     [attr.aria-label]="t().dots"
     (keydown)="onDotsKeydown($event)"
-    (focusin)="hoverPaused.set(true)"
-    (focusout)="hoverPaused.set(false)"
+    (focusin)="focusInside.set(true)"
+    (focusout)="focusInside.set(false)"
   >
     @for (dot of dots(); track dot.index) {
       <button

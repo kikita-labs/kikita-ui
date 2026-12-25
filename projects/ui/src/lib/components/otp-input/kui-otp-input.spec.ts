@@ -113,11 +113,59 @@ class OtpInputValidatorHost {
 
 @Component({
   imports: [KuiOtpInput],
+  template: `
+    <kui-otp-input
+      [(value)]="code"
+      [length]="4"
+      [integerOnly]="false"
+      [allowedCharacters]="hexadecimal"
+    />
+  `,
+})
+class HexadecimalHost {
+  readonly code = signal('');
+  readonly hexadecimal = /[0-9A-F]/g;
+}
+
+@Component({
+  imports: [KuiField, KuiOtpInput],
+  template: `
+    <kui-field label="Code" size="lg">
+      <kui-otp-input length="4" />
+      <kui-otp-input length="4" size="sm" />
+    </kui-field>
+  `,
+})
+class SizedFieldHost {}
+
+@Component({
+  imports: [KuiOtpInput],
   template: `<kui-otp-input length="4" />`,
 })
 class StaticOtpInputHost {}
 
 describe('KuiOtpInput', () => {
+  it('keeps only the characters `allowedCharacters` matches', () => {
+    const fixture = TestBed.createComponent(HexadecimalHost);
+    fixture.detectChanges();
+    const cell = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+
+    cell.value = 'axfg1';
+    cell.dispatchEvent(new Event('input'));
+
+    expect(fixture.componentInstance.code()).toBe('AF1');
+  });
+
+  it('takes the size of its field unless it has its own', () => {
+    const fixture = TestBed.createComponent(SizedFieldHost);
+    fixture.detectChanges();
+
+    const sizes = [...fixture.nativeElement.querySelectorAll('kui-otp-input')].map((element) =>
+      (element as HTMLElement).getAttribute('data-kui-size'),
+    );
+    expect(sizes).toEqual(['lg', 'sm']);
+  });
+
   function createFixture(): ComponentFixture<OtpInputHost> {
     TestBed.configureTestingModule({ imports: [OtpInputHost] });
     const fixture = TestBed.createComponent(OtpInputHost);
@@ -133,6 +181,43 @@ describe('KuiOtpInput', () => {
     input.value = char;
     input.dispatchEvent(new Event('input'));
   }
+
+  it('spreads an autofilled code over the cells', () => {
+    const fixture = createFixture();
+    const [first] = cells(fixture);
+    first.focus();
+    typeInto(first, '1234');
+    fixture.detectChanges();
+
+    expect(cells(fixture).map((cell) => cell.value)).toEqual(['1', '2', '3', '4']);
+    expect(fixture.componentInstance.code()).toBe('1234');
+    expect(document.activeElement).toBe(cells(fixture)[3]);
+  });
+
+  it('is one tab stop: the focused cell, or the first from outside', () => {
+    const fixture = createFixture();
+    const tabbable = () => cells(fixture).findIndex((cell) => cell.tabIndex === 0);
+    expect(tabbable()).toBe(0);
+
+    cells(fixture)[2].focus();
+    fixture.detectChanges();
+    expect(tabbable()).toBe(2);
+    expect(cells(fixture).filter((cell) => cell.tabIndex === 0)).toHaveLength(1);
+
+    cells(fixture)[2].blur();
+    fixture.detectChanges();
+    expect(tabbable()).toBe(0);
+  });
+
+  it('replaces the character when the caret stands next to it', () => {
+    const fixture = createFixture();
+    typeInto(cells(fixture)[0], '1');
+    fixture.detectChanges();
+    typeInto(cells(fixture)[0], '19');
+    fixture.detectChanges();
+
+    expect(cells(fixture).map((cell) => cell.value)).toEqual(['9', '', '', '']);
+  });
 
   it('renders one input cell per length with a group role and aria-label', () => {
     const fixture = createFixture();

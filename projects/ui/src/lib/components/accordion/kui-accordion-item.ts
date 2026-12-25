@@ -16,6 +16,7 @@ import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_CHEVRON_RIGHT } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
 import { KUI_ACCORDION_CONTEXT } from './kui-accordion-context.token';
+import { KuiAccordionHeader } from './kui-accordion-header';
 import { KuiAccordionIcon } from './kui-accordion-icon';
 
 /**
@@ -46,7 +47,7 @@ export class KuiAccordionItem {
     fallback: KUI_GLYPH_CHEVRON_RIGHT,
   });
 
-  /** Label text rendered inside the trigger button. */
+  /** Label text rendered inside the trigger button. An `ng-template[kuiAccordionHeader]` replaces it. */
   readonly header = input<string>('');
 
   /**
@@ -59,6 +60,11 @@ export class KuiAccordionItem {
   readonly disabled = input(false, { transform: booleanAttribute });
 
   private readonly ctx = inject(KUI_ACCORDION_CONTEXT);
+
+  protected readonly headingLevel = this.ctx.headingLevel;
+
+  /** TemplateRef from a nested `ng-template[kuiAccordionHeader]`. */
+  protected readonly headerTplRef = contentChild(KuiAccordionHeader, { read: TemplateRef });
 
   /** TemplateRef from a nested `ng-template[kuiAccordionIcon]`. */
   protected readonly iconTplRef = contentChild(KuiAccordionIcon, { read: TemplateRef });

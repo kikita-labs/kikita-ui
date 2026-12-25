@@ -12,11 +12,11 @@
   [attr.data-kui-size]="_size"
   role="dialog"
   aria-modal="true"
-  [attr.aria-label]="hasTitle() ? null : t().label"
+  [attr.aria-label]="titleId() ? null : t().label"
+  [attr.aria-labelledby]="titleId()"
   cdkTrapFocus
   [cdkTrapFocusAutoCapture]="true"
   (click)="$event.stopPropagation()"
-  (animationend)="onAnimationEnd($event)"
 >
   <ng-template cdkPortalOutlet />
   @if (_closable()) {

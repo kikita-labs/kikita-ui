@@ -2,7 +2,7 @@
   "playground": {
     "title": "Kikita UI",
     "product": "Плейграунд",
-    "language": "Переключить язык на английский",
+    "language": "EN: переключить язык на английский",
     "theme": {
       "useLight": "Переключить на светлую тему",
       "useDark": "Переключить на тёмную тему"
@@ -220,7 +220,7 @@
       "label": "Боковая панель"
     },
     "fileUpload": {
-      "dropzoneLabel": "Загрузка файла. Перетащите файл или нажмите, чтобы выбрать.",
+      "dropzoneLabel": "Загрузка файла.",
       "promptBefore": "Перетащите файлы сюда или ",
       "promptAction": "выберите файл",
       "promptAfter": "",
@@ -254,7 +254,8 @@
       "goTo": "Перейти к фото {index} из {total}",
       "position": "{label}, фото {index} из {total}",
       "loadErrorTitle": "Не удалось загрузить фото",
-      "loadErrorDescription": "Проверьте подключение и повторите попытку"
+      "loadErrorDescription": "Проверьте подключение и повторите попытку",
+      "empty": "Нет фотографий"
     },
     "menu": {
       "label": "Действия"

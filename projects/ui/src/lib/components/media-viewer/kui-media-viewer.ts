@@ -1,8 +1,7 @@
 import { inject } from '@angular/core';
 
-import type { Observable } from 'rxjs';
-
 import { KuiDialog } from '../dialog/kui-dialog';
+import type { KuiDialogRef } from '../dialog/kui-dialog-ref';
 import type { KuiMediaViewerData } from './kui-media-viewer.types';
 import { KuiMediaViewerDialog } from './kui-media-viewer-dialog';
 
@@ -23,7 +22,7 @@ import { KuiMediaViewerDialog } from './kui-media-viewer-dialog';
  * }
  * ```
  */
-export function kuiMediaViewer(): (data: KuiMediaViewerData) => Observable<void | undefined> {
+export function kuiMediaViewer(): (data: KuiMediaViewerData) => KuiDialogRef<void> {
   const service = inject(KuiDialog);
 
   return (data: KuiMediaViewerData) =>

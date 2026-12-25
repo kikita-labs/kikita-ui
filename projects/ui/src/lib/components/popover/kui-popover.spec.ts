@@ -1,5 +1,5 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component, viewChild } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -203,6 +203,59 @@ describe('KuiPopover - click trigger', () => {
 
     expect(fixture.componentInstance.pop().open()).toBe(true);
     expect(getPanel()?.classList.contains('kui-popover--out')).toBe(false);
+  });
+
+  it.each([
+    ['returns focus to the trigger when it is still in the panel', false],
+    ['leaves focus where the user moved it', true],
+  ])('%s', (_, movesFocus) => {
+    const fixture = createFixture(ClickHost);
+    const trigger = getTrigger(fixture);
+    const elsewhere = document.createElement('input');
+    document.body.append(elsewhere, fixture.nativeElement);
+
+    trigger.click();
+    fixture.detectChanges();
+    if (movesFocus) elsewhere.focus();
+    fixture.componentInstance.pop().close();
+    fixture.detectChanges();
+    getPanel()?.dispatchEvent(new Event('animationend'));
+
+    expect(document.activeElement).toBe(movesFocus ? elsewhere : trigger);
+    elsewhere.remove();
+    fixture.nativeElement.remove();
+  });
+
+  it('follows [(open)] from outside, also from the start', () => {
+    @Component({
+      imports: [KuiPopover, KuiPopoverFor],
+      template: `
+        <button [kuiPopoverFor]="pop" id="trigger">Open</button>
+        <kui-popover #pop [(open)]="open"><p>Content</p></kui-popover>
+      `,
+    })
+    class ControlledHost {
+      readonly open = signal(true);
+    }
+    const fixture = createFixture(ControlledHost);
+    const { open } = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(getPanel()).not.toBeNull();
+    expect(getTrigger(fixture).getAttribute('aria-expanded')).toBe('true');
+
+    open.set(false);
+    fixture.detectChanges();
+    expect(getPanel()?.classList.contains('kui-popover--out')).toBe(true);
+
+    open.set(true);
+    fixture.detectChanges();
+    expect(getPanel()?.classList.contains('kui-popover--out')).toBe(false);
+
+    open.set(false);
+    fixture.detectChanges();
+    getPanel()?.dispatchEvent(new Event('animationend'));
+    expect(getPanel()).toBeNull();
+    expect(open()).toBe(false);
   });
 
   it('sets data-side from placement input', () => {

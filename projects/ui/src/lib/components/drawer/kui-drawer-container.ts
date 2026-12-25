@@ -2,20 +2,13 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import type { ComponentPortal } from '@angular/cdk/portal';
 import { CdkPortalOutlet } from '@angular/cdk/portal';
 import type { ComponentRef, ElementRef } from '@angular/core';
-import {
-  afterNextRender,
-  Component,
-  EventEmitter,
-  inject,
-  Injector,
-  signal,
-  viewChild,
-  ViewEncapsulation,
-} from '@angular/core';
+import { Component, inject, signal, viewChild, ViewEncapsulation } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { kuiIdFactory } from '../../utils/kui-id.util';
+import { attachKuiModalContent, createKuiModal } from '../../utils/kui-modal.util';
+import { injectKuiSurfaceTitle } from '../../utils/kui-surface-title.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_X } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
@@ -39,8 +32,13 @@ export class KuiDrawerContainer {
   private readonly drawerDefaults = inject(KuiDefaults).get('drawer');
   protected readonly t = injectKuiMessages('drawer');
 
-  /** Whether a projected title names the panel; the default `label` message applies otherwise. */
-  protected readonly hasTitle = signal(false);
+  /** Id of the projected title; without one the default `label` message names the panel. */
+  protected readonly titleId = signal<string | null>(null);
+  private readonly followTitle = injectKuiSurfaceTitle({
+    className: 'kui-drawer-title',
+    nextId: this.nextId,
+    changed: (id) => this.titleId.set(id),
+  });
   protected readonly common = injectKuiMessages('common');
 
   protected readonly closeGlyph = injectKuiGlyph({
@@ -49,11 +47,8 @@ export class KuiDrawerContainer {
     fallback: KUI_GLYPH_X,
   });
 
-  private readonly injector = inject(Injector);
   private readonly portalOutlet = viewChild.required(CdkPortalOutlet);
   private readonly drawerPanel = viewChild.required<ElementRef<HTMLElement>>('drawerPanel');
-
-  protected readonly isClosing = signal(false);
 
   /** @internal Set by the service after the component is created. */
   _side: KuiDrawerSide = 'right';
@@ -64,16 +59,24 @@ export class KuiDrawerContainer {
   /** @internal Set via `_closable.set()` by the service after the component is created. */
   readonly _closable = signal(true);
 
-  private _closeResult: unknown;
-  private _backdropPointerDownOnBackdrop = false;
+  private readonly modal = createKuiModal({
+    element: () => this.drawerPanel().nativeElement,
+    closeOnBackdrop: () => this._closeOnBackdropClick,
+  });
+
+  protected readonly isClosing = this.modal.isClosing;
+  protected readonly onBackdropPointerDown = this.modal.onBackdropPointerDown;
+  protected readonly onBackdropClick = this.modal.onBackdropClick;
 
   /** Emits the close result after the exit animation finishes. */
-  readonly closed = new EventEmitter<unknown>();
+  readonly closed = this.modal.closed;
+
+  /** Begin the close animation; `closed` emits after it. */
+  readonly close = this.modal.close;
 
   /** Attach the user-provided drawer component inside the panel. */
   attachContent<T>(portal: ComponentPortal<T>): ComponentRef<T> {
-    const ref = this.portalOutlet().attachComponentPortal(portal);
-    (ref.location.nativeElement as HTMLElement).style.display = 'contents';
+    const ref = attachKuiModalContent(this.portalOutlet(), portal);
     // If the projected content already brings its own `.kui-drawer-close`
     // (older manual markup), skip the auto-rendered one instead of showing
     // two close buttons. Scoped to the attached content's own root so it
@@ -83,45 +86,7 @@ export class KuiDrawerContainer {
     if (contentRoot.querySelector('.kui-drawer-close')) {
       this._closable.set(false);
     }
-    afterNextRender(() => this.bindAccessibleName(), { injector: this.injector });
+    this.followTitle(this.drawerPanel().nativeElement);
     return ref;
-  }
-
-  /** Begin the close animation; resolves after `animationend`. */
-  close(result?: unknown): void {
-    if (this.isClosing()) return;
-    this._closeResult = result;
-    this.isClosing.set(true);
-  }
-
-  protected onBackdropPointerDown(event: PointerEvent): void {
-    this._backdropPointerDownOnBackdrop = event.target === event.currentTarget;
-  }
-
-  protected onBackdropClick(): void {
-    const startedOnBackdrop = this._backdropPointerDownOnBackdrop;
-    this._backdropPointerDownOnBackdrop = false;
-
-    if (startedOnBackdrop && this._closeOnBackdropClick) this.close();
-  }
-
-  protected onAnimationEnd(event: AnimationEvent): void {
-    if (this.isClosing() && event.animationName.startsWith('kui-drawer-out')) {
-      this.closed.emit(this._closeResult);
-    }
-  }
-
-  private bindAccessibleName(): void {
-    const panel = this.drawerPanel().nativeElement;
-    const title = panel.querySelector<HTMLElement>('.kui-drawer-title');
-
-    if (!title) return;
-
-    if (!title.id) {
-      title.id = this.nextId('kui-drawer-title');
-    }
-
-    this.hasTitle.set(true);
-    panel.setAttribute('aria-labelledby', title.id);
   }
 }

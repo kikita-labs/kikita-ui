@@ -40,8 +40,9 @@ CVA-first design.
 
 ## Inputs
 
-- `size`: `xs | sm | md | lg`; defaults to the parent `kui-field` size, then
-  `provideKikitaUi({ defaults.size })`, then `md`
+- `size`: `xs | sm | md | lg`. Without it: the `size` set on the parent `kui-field`, then
+  `defaults.checkbox.size`, then the size the field resolved from its own defaults, then the global
+  `defaults.size`, then `md`
 - `invalid`: marks the checkbox invalid outside a field error state
 - `id`: explicit id override
 
@@ -60,18 +61,14 @@ Set `defaults.checkbox` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    checkbox: {
-      /* options below */
-    },
+    checkbox: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    checkbox: {
-      /* options below */
-    },
+    checkbox: {/* options below */},
   }),
 ];
 ```

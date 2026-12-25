@@ -327,11 +327,7 @@ export class KuiColorInput implements AfterViewInit, DoCheck, OnDestroy {
     this.chevronBtn.setAttribute('aria-expanded', this.open() ? 'true' : 'false');
     this.chevronBtn.setAttribute('aria-hidden', native.readOnly ? 'true' : 'false');
 
-    this.renderer.setStyle(
-      this.swatchFill,
-      'background',
-      valid && value ? this.lastValid.hex : this.lastValid.hex,
-    );
+    this.renderer.setStyle(this.swatchFill, 'background', this.lastValid.hex);
 
     this.picker?.sync();
   }

@@ -19,4 +19,9 @@ describe('getTooltipPositions', () => {
   it('allows a zero gap', () => {
     expect(getTooltipPositions('bottom', 0)[0]?.offsetY).toBe(0);
   });
+
+  it('offers the opposite side for when the preferred one has no room', () => {
+    expect(getTooltipPositions('top')[1]).toEqual(getTooltipPositions('bottom')[0]);
+    expect(getTooltipPositions('left')[1]).toEqual(getTooltipPositions('right')[0]);
+  });
 });

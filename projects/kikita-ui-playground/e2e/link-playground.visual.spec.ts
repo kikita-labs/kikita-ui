@@ -277,10 +277,7 @@ test('blocks disabled links and buttons from activation, focus order, and handle
   ).toBeFocused();
 });
 
-// Library defect: the directive blocks the click with stopImmediatePropagation, but a consumer
-// (click) listener declared on the same host is registered earlier and still runs. Enable this
-// test when KuiLink stops consumer handlers on a disabled anchor.
-test.fixme('does not run a consumer click handler on a disabled anchor', async ({ page }) => {
+test('does not run a consumer click handler on a disabled anchor', async ({ page }) => {
   const disabled = group(page, 'Disabled link examples');
   const anchor = disabled.getByRole('link', { name: 'Disabled anchor', exact: true });
 
@@ -326,7 +323,7 @@ test('switches the Link scope to Russian at runtime', async ({ page }) => {
     labels: { default: string; anchorHost: string };
   };
 
-  await page.getByRole('button', { name: 'Switch language to Russian', exact: true }).click();
+  await page.getByRole('button', { name: 'RU: switch language to Russian', exact: true }).click();
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(

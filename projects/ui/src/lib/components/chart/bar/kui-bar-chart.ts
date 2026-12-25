@@ -9,8 +9,11 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+
 import type { KuiChartMessages } from '../../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../../providers/kui-defaults';
+import { optionalBooleanAttribute } from '../../../utils/kui-input-transform.util';
 import { KuiButton } from '../../button';
 import { KuiSkeleton } from '../../skeleton';
 import { KuiCell, KuiRow, KuiTable, KuiTh, KuiThGroup } from '../../table';
@@ -19,6 +22,7 @@ import type {
   KuiChartCartesianSeries,
   KuiChartLegendEntry,
   KuiChartLegendSource,
+  KuiChartPoint,
   KuiChartTooltipFormatter,
   KuiChartValueFormat,
 } from '../chart.types';
@@ -155,7 +159,18 @@ export class KuiBarChart implements KuiChartLegendSource {
   readonly loading = input(false, { transform: booleanAttribute });
 
   /** Shows the legend. Defaults to `defaults.barChart.legend`, then `true` when there is more than one series. */
-  readonly legend = input<boolean | undefined>(undefined);
+  readonly legend = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
+
+  /**
+   * Shows the button that switches to the data table. Defaults to `defaults.barChart.tableToggle`, then
+   * `true`. The table is the text alternative of the chart: hide the button only when the page offers the
+   * same data as text elsewhere.
+   */
+  readonly tableToggle = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
 
   /** Axis visibility, titles and grid line configuration. */
   readonly axes = input<KuiChartAxesOptions>({});
@@ -181,8 +196,19 @@ export class KuiBarChart implements KuiChartLegendSource {
     valueFormat: this.valueFormat,
     tooltip: this.tooltip,
     marks: () => this.navMarks(),
+    clickOf: (key) => {
+      const bar = this.bars().find((candidate) => candidate.key === key);
+
+      return bar && { ...this.pointOf(bar), seriesId: bar.seriesId, index: bar.categoryIndex };
+    },
     navigation: () => this.navigation(),
   });
+
+  /**
+   * Emits the bar the user clicked, or chose with Enter or Space. While it is listened to, each
+   * bar is a button for assistive technology.
+   */
+  readonly pointClick = outputFromObservable(this.session.pointClicks);
 
   private readonly barChartDefaults = inject(KuiDefaults).get('barChart');
 
@@ -202,10 +228,14 @@ export class KuiBarChart implements KuiChartLegendSource {
   protected readonly hoveredSeriesId = this.session.hoveredSeriesId;
   protected readonly hoveredBarKey = this.session.hoveredMarkKey;
   protected readonly rovingKey = this.session.rovingKey;
-  protected readonly showTable = this.session.showTable;
+  protected readonly showTable = computed(
+    () => this.session.showTable() && this.tableToggleEnabled(),
+  );
+  protected readonly toggleTable = this.session.toggleTable;
   protected readonly formatValue = this.session.formatValue;
   protected readonly onBarsPointerLeave = this.session.onPointerLeave;
   protected readonly onBarsFocusOut = this.session.onFocusOut;
+  protected readonly onBarsClickable = (): boolean => this.session.clickable;
   protected readonly onBarsKeydown = this.session.onKeydown;
   protected readonly toggleSeries = this.session.toggle;
   protected readonly isSeriesHidden = this.session.isHidden;
@@ -228,6 +258,10 @@ export class KuiBarChart implements KuiChartLegendSource {
 
   protected readonly legendEnabled = computed(
     () => this.legend() ?? this.barChartDefaults()?.legend ?? this.series().length > 1,
+  );
+
+  protected readonly tableToggleEnabled = computed(
+    () => this.tableToggle() ?? this.barChartDefaults()?.tableToggle ?? true,
   );
 
   /** Stacking only applies with more than one series -- a single series stacked on itself is a
@@ -595,11 +629,15 @@ export class KuiBarChart implements KuiChartLegendSource {
   }
 
   protected markLabel(bar: KuiBarChartBar): string {
-    return this.session.pointText({
+    return this.session.pointText(this.pointOf(bar));
+  }
+
+  private pointOf(bar: KuiBarChartBar): KuiChartPoint {
+    return {
       seriesName: bar.seriesName,
       categoryLabel: bar.categoryLabel,
       value: bar.value,
-    });
+    };
   }
 
   /**
@@ -637,7 +675,7 @@ export class KuiBarChart implements KuiChartLegendSource {
     return bestDistance <= 0 ? best : null;
   }
 
-  private hit(event: PointerEvent, svg: Element) {
+  private hit(event: MouseEvent, svg: Element) {
     const point = toPlotPointer(svg as SVGSVGElement, event);
     const bar = this.barAt(point.x, point.y);
 
@@ -662,6 +700,10 @@ export class KuiBarChart implements KuiChartLegendSource {
     this.session.moveRoving(hit.key);
     this.session.focusMark(hit.key);
     keepFocusOnPress(event);
+  }
+
+  protected onBarsClick(event: MouseEvent, svg: Element): void {
+    this.session.click(event, () => this.hit(event, svg)?.key);
   }
 
   protected onBarFocus(bar: KuiBarChartBar, target: Element): void {

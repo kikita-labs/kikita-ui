@@ -1,9 +1,13 @@
-pnpm.cmd format:check
-pnpm.cmd lint
-pnpm.cmd typecheck:e2e
-pnpm.cmd audit:static
-pnpm.cmd audit:architecture
-pnpm.cmd skills:check
-pnpm.cmd test:scripts
-pnpm.cmd test
-pnpm.cmd test:kikita-ui-playground
+# Git for Windows cannot run the `pnpm` shell shim in every setup, so prefer `pnpm.cmd` there.
+if command -v pnpm.cmd >/dev/null 2>&1; then pnpm() { pnpm.cmd "$@"; }; fi
+
+pnpm format:check
+pnpm lint
+pnpm lint:css
+pnpm typecheck:e2e
+pnpm audit:static
+pnpm audit:architecture
+pnpm skills:check
+pnpm test:scripts
+pnpm test
+pnpm test:kikita-ui-playground

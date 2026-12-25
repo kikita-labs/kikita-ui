@@ -81,18 +81,14 @@ Set `defaults.segmented` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    segmented: {
-      /* options below */
-    },
+    segmented: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    segmented: {
-      /* options below */
-    },
+    segmented: {/* options below */},
   }),
 ];
 ```
@@ -106,6 +102,8 @@ Each option resolves as `local input > defaults.segmented.<option> > built-in de
 ## Accessibility
 
 - `role="radiogroup"` on `kui-segmented`
+- Inside `kui-field` the group takes the label as its name and the hint and error as its description;
+  an `aria-label` or `aria-labelledby` of its own wins. Outside a field, set `aria-label`
 - `role="radio"` and `aria-checked` on each segment
 - Roving `tabindex`
 

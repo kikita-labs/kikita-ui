@@ -20,7 +20,8 @@ import { KuiButton } from '../button/kui-button';
 import { KuiDropdown } from '../dropdown/kui-dropdown';
 import { KUI_FIELD_TIME_PICKER_PANEL, registerKuiFieldPart } from '../field/kui-field-host.token';
 import { KuiSegment, KuiSegmented } from '../segmented';
-import { formatTwoDigits, nearestStep } from './kui-time-format.util';
+import { KuiTimeAvailability, type KuiTimeOfDay } from './kui-time-availability.util';
+import { formatTwoDigits } from './kui-time-format.util';
 import type { KuiTimePickerFormat, KuiTimePickerPeriod } from './kui-time-picker.types';
 
 /** @internal One selectable cell inside a `kui-time-picker-panel` column. */
@@ -58,6 +59,13 @@ function range(count: number, step: number): number[] {
 function defaultBaseDate(): Date {
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+}
+
+function withTime(date: Date, time: KuiTimeOfDay): Date {
+  const next = new Date(date);
+  next.setHours(time.hour, time.minute, time.second, 0);
+
+  return next;
 }
 
 /** Seconds since midnight, ignoring the date part -- used to compare against `minTime`/`maxTime`. */
@@ -132,9 +140,9 @@ export class KuiTimePickerPanel {
   readonly showSeconds = model(false);
   /**
    * Earliest selectable time-of-day (inclusive; only the hours/minutes/seconds fields are read,
-   * the date part is ignored). Auto-wired (push-only). Disables every wheel cell whose resulting
-   * time -- combined with the currently selected value in the *other* columns -- would fall
-   * before it, same comparison basis `minDate`/`maxDate` use for `kuiDatePicker`.
+   * the date part is ignored). Auto-wired (push-only). A cell is disabled when no available time
+   * contains it: an hour stays available while at least one of its minutes is, and picking it moves
+   * the minutes to the nearest available one.
    */
   readonly minTime = model<Date | undefined>(undefined);
   /** Latest selectable time-of-day (inclusive). See {@link minTime}. */
@@ -215,60 +223,56 @@ export class KuiTimePickerPanel {
   }
 
   protected readonly period = computed<KuiTimePickerPeriod>(() =>
-    (this.value()?.getHours() ?? 0) >= 12 ? 'PM' : 'AM',
+    this.base().getHours() >= 12 ? 'PM' : 'AM',
+  );
+
+  /** Hour numbers as the column shows them: 0-23, or 1-12 in the 12-hour format. */
+  private readonly hourValues = computed(() => {
+    const step = Math.max(1, this.hourStep());
+
+    return this.effectiveFormat() === '12h'
+      ? range(12, step).map((hour) => hour + 1)
+      : range(24, step);
+  });
+
+  private readonly availability = computed(() => {
+    const minTime = this.minTime();
+    const maxTime = this.maxTime();
+    const hours =
+      this.effectiveFormat() === '12h'
+        ? [0, 12].flatMap((half) => this.hourValues().map((hour) => (hour % 12) + half))
+        : this.hourValues();
+
+    return new KuiTimeAvailability({
+      hours: [...hours].sort((a, b) => a - b),
+      minutes: range(60, Math.max(1, this.minuteStep())),
+      seconds: this.showSeconds() ? range(60, Math.max(1, this.secondStep())) : [0],
+      min: minTime && timeOfDaySeconds(minTime),
+      max: maxTime && timeOfDaySeconds(maxTime),
+      disabledHours: this.disabledHours() ?? (() => []),
+      disabledMinutes: this.disabledMinutes() ?? (() => []),
+      disabledSeconds: (this.showSeconds() && this.disabledSeconds()) || (() => []),
+    });
+  });
+
+  /**
+   * The time the columns are measured against: the value, or the earliest available time while
+   * nothing is selected, so the minutes of an empty picker belong to an hour that can be picked.
+   */
+  private readonly base = computed(
+    () => this.value() ?? withTime(defaultBaseDate(), this.availability().first()),
   );
 
   protected readonly columns = computed<KuiTimePickerColumn[]>(() => {
     const current = this.value();
     const format = this.effectiveFormat();
-    const base = current ?? defaultBaseDate();
-    const minSeconds = this.minTime() ? timeOfDaySeconds(this.minTime()!) : undefined;
-    const maxSeconds = this.maxTime() ? timeOfDaySeconds(this.maxTime()!) : undefined;
-    const disabledHoursFn = this.disabledHours();
-    const disabledMinutesFn = this.disabledMinutes();
-    const disabledSecondsFn = this.disabledSeconds();
-    // A candidate cell is disabled when the time it would produce -- combining that cell's own
-    // field with whatever is currently selected in the *other* two columns (or the base, if none
-    // is selected yet) -- falls outside [minTime, maxTime] (same "compare against the other
-    // already-chosen fields" basis kuiDatePicker uses for minDate/maxDate). `minTime`/`maxTime`
-    // is the only check that combines all three fields like that -- `disabledHours`/
-    // `disabledMinutes`/`disabledSeconds` are per-column lookups: `disabledMinutes(hour)` takes
-    // the *currently selected* hour, not each minute cell's own nonexistent "hour", so checking
-    // `disabledMinutesFn(candidateHour)` against every HOUR
-    // candidate combined with the base's minute would mark an hour disabled just because *one*
-    // particular minute within it happens to be blocked, even though picking that hour with a
-    // different minute would be perfectly valid.
-    const isOutOfMinMax = (candidate: Date): boolean => {
-      const seconds = timeOfDaySeconds(candidate);
-      if (minSeconds !== undefined && seconds < minSeconds) return true;
-      if (maxSeconds !== undefined && seconds > maxSeconds) return true;
-      return false;
-    };
-    const isHourDisabled = (h24: number): boolean => {
-      const candidate = new Date(base);
-      candidate.setHours(h24);
-      return isOutOfMinMax(candidate) || (disabledHoursFn?.().includes(h24) ?? false);
-    };
-    const isMinuteDisabled = (m: number): boolean => {
-      const candidate = new Date(base);
-      candidate.setMinutes(m);
-      return (
-        isOutOfMinMax(candidate) || (disabledMinutesFn?.(base.getHours()).includes(m) ?? false)
-      );
-    };
-    const isSecondDisabled = (s: number): boolean => {
-      const candidate = new Date(base);
-      candidate.setSeconds(s);
-      return (
-        isOutOfMinMax(candidate) ||
-        (disabledSecondsFn?.(base.getHours(), base.getMinutes()).includes(s) ?? false)
-      );
-    };
+    const availability = this.availability();
+    const base = this.base();
+    const baseHour = base.getHours();
+    const baseMinute = base.getMinutes();
 
     const cols: KuiTimePickerColumn[] = [];
 
-    const hourStep = Math.max(1, this.hourStep());
-    const hours = format === '12h' ? range(12, hourStep).map((h) => h + 1) : range(24, hourStep);
     const selectedHour = current
       ? format === '12h'
         ? current.getHours() % 12 === 0
@@ -279,14 +283,14 @@ export class KuiTimePickerPanel {
     cols.push({
       key: 'hours',
       ariaLabel: this.t().hours,
-      cells: hours.map((h) => {
+      cells: this.hourValues().map((h) => {
         const h24 = format === '12h' ? (h % 12) + (this.period() === 'PM' ? 12 : 0) : h;
         return {
           value: h,
           label: formatTwoDigits(h),
           id: `${this.instanceId}-hour-${h}`,
           selected: h === selectedHour,
-          disabled: isHourDisabled(h24),
+          disabled: !availability.isHourAvailable(h24),
         };
       }),
       apply: (h) => this.applyHour(h),
@@ -302,7 +306,7 @@ export class KuiTimePickerPanel {
         label: formatTwoDigits(m),
         id: `${this.instanceId}-minute-${m}`,
         selected: m === selectedMinute,
-        disabled: isMinuteDisabled(m),
+        disabled: !availability.isMinuteAvailable(baseHour, m),
       })),
       apply: (m) => this.applyField('minutes', m),
     });
@@ -318,7 +322,7 @@ export class KuiTimePickerPanel {
           label: formatTwoDigits(s),
           id: `${this.instanceId}-second-${s}`,
           selected: s === selectedSecond,
-          disabled: isSecondDisabled(s),
+          disabled: !availability.isSecondAvailable(baseHour, baseMinute, s),
         })),
         apply: (s) => this.applyField('seconds', s),
       });
@@ -435,46 +439,46 @@ export class KuiTimePickerPanel {
   }
 
   protected applyPeriod(period: string): void {
-    const current = this.value() ?? defaultBaseDate();
-    const hours = current.getHours();
-    const isPm = hours >= 12;
+    const hours = this.base().getHours();
     const wantsPm = period === 'PM';
-    if (isPm === wantsPm) return;
-    this.applyField('hours', wantsPm ? hours + 12 : hours - 12);
+    if (hours >= 12 === wantsPm) return;
+
+    const target = wantsPm ? hours + 12 : hours - 12;
+    const availability = this.availability();
+    const candidates = this.hourValues()
+      .map((hour) => (hour % 12) + (wantsPm ? 12 : 0))
+      .filter((hour) => availability.isHourAvailable(hour))
+      .sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+
+    if (candidates.length > 0) this.applyField('hours', candidates[0]);
   }
 
   /**
-   * Applies one field. Centering happens separately, in the constructor's `value` effect -- it
-   * covers every way `value` can change (this method included), not just this one.
+   * Applies one field and moves the smaller ones to an available time when the pick would leave
+   * them on an excluded one. Centering happens separately, in the constructor's `value` effect --
+   * it covers every way `value` can change (this method included), not just this one.
    */
   private applyField(field: 'hours' | 'minutes' | 'seconds', value: number): void {
-    const next = new Date(this.value() ?? defaultBaseDate());
-    if (field === 'hours') next.setHours(value);
-    if (field === 'minutes') next.setMinutes(value);
-    if (field === 'seconds') next.setSeconds(value);
-    this.value.set(next);
+    const base = this.base();
+    const settled = this.availability().settle({
+      hour: field === 'hours' ? value : base.getHours(),
+      minute: field === 'minutes' ? value : base.getMinutes(),
+      second: field === 'seconds' ? value : this.showSeconds() ? base.getSeconds() : 0,
+    });
+
+    if (settled) this.value.set(withTime(base, settled));
   }
 
+  /** Picks the available time closest to the current one and writes it once. */
   protected applyNow(): void {
-    // Clamp into [minTime, maxTime] first (at minute granularity) so "Now" never lands on a
-    // time whose own wheel cells would render as disabled -- e.g. minTime="09:00" at 3am picks
-    // 09:00, not the real (out-of-range) current time.
-    let now = new Date();
-    const min = this.minTime();
-    const max = this.maxTime();
-    if (min && timeOfDaySeconds(now) < timeOfDaySeconds(min)) {
-      now = new Date(now);
-      now.setHours(min.getHours(), min.getMinutes(), min.getSeconds(), 0);
-    } else if (max && timeOfDaySeconds(now) > timeOfDaySeconds(max)) {
-      now = new Date(now);
-      now.setHours(max.getHours(), max.getMinutes(), max.getSeconds(), 0);
-    }
+    const now = new Date();
+    const closest = this.availability().closest({
+      hour: now.getHours(),
+      minute: now.getMinutes(),
+      second: this.showSeconds() ? now.getSeconds() : 0,
+    });
 
-    this.applyField('hours', now.getHours());
-    this.applyField('minutes', nearestStep(now.getMinutes(), Math.max(1, this.minuteStep())));
-    if (this.showSeconds()) {
-      this.applyField('seconds', nearestStep(now.getSeconds(), Math.max(1, this.secondStep())));
-    }
+    if (closest) this.value.set(withTime(this.base(), closest));
   }
 
   protected done(): void {

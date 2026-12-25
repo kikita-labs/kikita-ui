@@ -26,6 +26,7 @@ import { KuiMenuItem } from './kui-menu-item';
     <kui-menu #wideMenu ariaLabel="Wide actions" minWidth="220px">
       <button type="button" kuiMenuItem>Open</button>
     </kui-menu>
+    <button type="button" [kuiMenuFor]="undefined" id="no-menu">No menu</button>
     <button type="button" id="after">After</button>
   `,
 })
@@ -45,6 +46,13 @@ describe('KuiMenu', () => {
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(trigger.getAttribute('aria-controls')).toBeNull();
+  });
+
+  it('announces no popup on a trigger without a menu', () => {
+    const trigger = createFixture().nativeElement.querySelector('#no-menu') as HTMLElement;
+
+    expect(trigger.hasAttribute('aria-haspopup')).toBe(false);
+    expect(trigger.hasAttribute('aria-expanded')).toBe(false);
   });
 
   it('opens an accessible menu panel and sets aria-controls only while open', () => {
@@ -99,6 +107,18 @@ describe('KuiMenu', () => {
     expect(document.activeElement).toBe(firstItem);
   });
 
+  it('focuses the next enabled item that starts with a typed letter', () => {
+    const fixture = createFixture();
+    getTrigger(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    fixture.detectChanges();
+
+    const press = (key: string): void => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    };
+    press('d');
+    expect(document.activeElement?.textContent?.trim()).toBe('Delete');
+  });
+
   it('ArrowDown focuses the first enabled item after pointer opening', () => {
     const fixture = createFixture();
     const trigger = getTrigger(fixture);
@@ -115,7 +135,7 @@ describe('KuiMenu', () => {
     expect(document.activeElement).toBe(firstItem);
   });
 
-  it('does not restore focus to the trigger when Tab closes the menu', () => {
+  it('lets Tab continue from the trigger and does not pull the focus back when the menu is gone', () => {
     const fixture = createFixture();
     const trigger = getTrigger(fixture);
     const after = fixture.nativeElement.querySelector('#after') as HTMLButtonElement;
@@ -125,7 +145,10 @@ describe('KuiMenu', () => {
 
     const panel = getPanel()!;
     panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    expect(document.activeElement).toBe(trigger);
+    // What the browser's own Tab does next.
     after.focus();
+    fixture.detectChanges();
     panel.dispatchEvent(animationEndEvent());
     fixture.detectChanges();
 
@@ -141,6 +164,7 @@ describe('KuiMenu', () => {
 
     const panel = getPanel()!;
     panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
     panel.dispatchEvent(animationEndEvent());
     fixture.detectChanges();
 

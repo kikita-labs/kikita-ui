@@ -18,6 +18,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import type { KuiSplitterMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import type { KuiSplitterCollapseTarget, KuiSplitterContext } from './kui-splitter-context.token';
 import { KUI_SPLITTER_CONTEXT } from './kui-splitter-context.token';
@@ -25,9 +26,10 @@ import { KuiSplitterGutter } from './kui-splitter-gutter';
 import type { KuiSplitterOrientation } from './kui-splitter-orientation.type';
 import { KuiSplitterPane } from './kui-splitter-pane';
 
-const DEFAULT_GUTTER_PX = 8;
 const ARROW_STEP = 2;
 const ARROW_STEP_LARGE = 10;
+/** Sizes this close, in percent, are the same size after floating point arithmetic. */
+const SIZE_TOLERANCE = 0.01;
 
 /**
  * Resizable layout with two or more projected panes and generated adjacent gutters.
@@ -77,10 +79,13 @@ export class KuiSplitter implements KuiSplitterContext {
     () => this.orientation() ?? this.splitterDefaults()?.orientation ?? 'horizontal',
   );
 
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiSplitterMessages> | undefined>();
+
   /** Disables every gutter: removed from tab order and ignores drag. Defaults to `false`. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  /** Emits the full sizes array (percentages) on every drag or keyboard resize. */
+  /** Emits the full sizes array (percentages) on every resize, also when Escape restores the sizes from before a drag. */
   readonly sizesChange = output<readonly number[]>();
 
   readonly panes = contentChildren(KuiSplitterPane);
@@ -105,8 +110,8 @@ export class KuiSplitter implements KuiSplitterContext {
   private lastSizesPaneCount = -1;
   private lastGutterPaneCount = -1;
   private canManageGutters = false;
-  private readonly collapsedSet = signal<ReadonlySet<number>>(new Set());
-  private readonly prevSizeBeforeCollapse = new Map<number, number>();
+  /** The size of each edge pane before it was collapsed. */
+  private readonly openSizes = new Map<number, number>();
   private dragStartSizes: readonly number[] = [];
   private dragStartClientPos = 0;
   private dragAvailablePx = 0;
@@ -118,6 +123,7 @@ export class KuiSplitter implements KuiSplitterContext {
       const panes = this.panes();
       if (panes.length === this.lastSizesPaneCount) return;
       this.lastSizesPaneCount = panes.length;
+      this.openSizes.clear();
       this.sizes.set(this.computeInitialSizes(panes));
     });
 
@@ -139,7 +145,7 @@ export class KuiSplitter implements KuiSplitterContext {
 
       panes.forEach((pane, i) => {
         const size = sizes[i] ?? 0;
-        const basis = `calc((100% - ${gutterCount} * var(--kui-splitter-gutter-size)) * ${size / 100})`;
+        const basis = `calc((100% - ${gutterCount} * var(--_kui-splitter-gutter-size)) * ${size / 100})`;
         const el = pane.elementRef.nativeElement;
         this.renderer.setStyle(el, 'flex-basis', basis);
         this.renderer.setStyle(el, 'flex-grow', '0');
@@ -171,50 +177,55 @@ export class KuiSplitter implements KuiSplitterContext {
     return null;
   }
 
+  /** A collapsible edge pane counts as collapsed whenever it is at its minimum, however it got there. */
   isPaneCollapsed(paneIndex: number): boolean {
-    return this.collapsedSet().has(paneIndex);
+    return (
+      this.canCollapse(paneIndex) &&
+      this.sizeOf(paneIndex) <= this.minSizeOf(paneIndex) + SIZE_TOLERANCE
+    );
   }
 
   toggleCollapse(paneIndex: number): void {
-    const panes = this.panes();
-    const pane = panes[paneIndex];
-    const isFirst = paneIndex === 0;
-    const isLast = paneIndex === panes.length - 1;
-    if (!pane?.collapsible() || panes.length < 2 || (!isFirst && !isLast)) return;
+    if (!this.canCollapse(paneIndex)) return;
 
-    const gutterIndex = isFirst ? 0 : panes.length - 2;
-    const collapsing = !this.collapsedSet().has(paneIndex);
-
-    if (collapsing) {
-      this.prevSizeBeforeCollapse.set(paneIndex, this.sizeOf(paneIndex));
-      if (isFirst) {
-        this.resizeAdjacentPair(gutterIndex, this.minSizeOf(0) - this.sizeOf(0));
-      } else {
-        const rightIndex = gutterIndex + 1;
-        this.resizeAdjacentPair(gutterIndex, this.sizeOf(rightIndex) - this.minSizeOf(rightIndex));
-      }
-    } else {
-      const prev = this.prevSizeBeforeCollapse.get(paneIndex) ?? this.minSizeOf(paneIndex);
-      this.prevSizeBeforeCollapse.delete(paneIndex);
-      if (isFirst) {
-        this.resizeAdjacentPair(gutterIndex, prev - this.sizeOf(0));
-      } else {
-        const rightIndex = gutterIndex + 1;
-        this.resizeAdjacentPair(gutterIndex, this.sizeOf(rightIndex) - prev);
-      }
+    if (!this.isPaneCollapsed(paneIndex)) {
+      this.rememberOpenSizes();
+      this.resizePaneTo(paneIndex, this.minSizeOf(paneIndex));
+      return;
     }
 
-    this.collapsedSet.update((set) => {
-      const next = new Set(set);
-      if (collapsing) next.add(paneIndex);
-      else next.delete(paneIndex);
-      return next;
-    });
+    const panes = this.panes();
+    const initial = this.computeInitialSizes(panes)[paneIndex] ?? 0;
+    const fallback = initial > this.minSizeOf(paneIndex) ? initial : 100 / panes.length;
+    this.resizePaneTo(paneIndex, this.openSizes.get(paneIndex) ?? fallback);
+  }
+
+  private canCollapse(paneIndex: number): boolean {
+    const panes = this.panes();
+
+    return (
+      panes.length > 1 &&
+      (paneIndex === 0 || paneIndex === panes.length - 1) &&
+      Boolean(panes[paneIndex]?.collapsible())
+    );
+  }
+
+  private resizePaneTo(paneIndex: number, size: number): void {
+    if (paneIndex === 0) this.resizeAdjacentPair(0, size - this.sizeOf(0));
+    else this.resizeAdjacentPair(paneIndex - 1, this.sizeOf(paneIndex) - size);
+  }
+
+  /** Keeps the sizes to expand to, before an action that can collapse a pane in one go. */
+  private rememberOpenSizes(): void {
+    for (const index of [0, this.panes().length - 1]) {
+      if (!this.isPaneCollapsed(index)) this.openSizes.set(index, this.sizeOf(index));
+    }
   }
 
   onGutterPointerDown(gutterIndex: number, event: PointerEvent): void {
     if (this.disabled()) return;
 
+    this.rememberOpenSizes();
     this.dragStartSizes = [...this.sizes()];
     this.dragStartClientPos =
       this.effectiveOrientation() === 'horizontal' ? event.clientX : event.clientY;
@@ -256,6 +267,7 @@ export class KuiSplitter implements KuiSplitterContext {
         break;
       case 'Home':
         event.preventDefault();
+        this.rememberOpenSizes();
         this.resizeAdjacentPair(
           gutterIndex,
           this.minSizeOf(gutterIndex) - this.sizeOf(gutterIndex),
@@ -263,6 +275,7 @@ export class KuiSplitter implements KuiSplitterContext {
         break;
       case 'End':
         event.preventDefault();
+        this.rememberOpenSizes();
         this.resizeAdjacentPair(gutterIndex, this.sizeOf(rightIndex) - this.minSizeOf(rightIndex));
         break;
       case 'Enter': {
@@ -275,7 +288,7 @@ export class KuiSplitter implements KuiSplitterContext {
       case 'Escape':
         if (this.draggingIndex() === gutterIndex) {
           event.preventDefault();
-          this.sizes.set([...this.dragStartSizes]);
+          this.setSizes([...this.dragStartSizes]);
           this.draggingIndex.set(null);
         }
         break;
@@ -295,8 +308,7 @@ export class KuiSplitter implements KuiSplitterContext {
     const sizes = [...this.sizes()];
     sizes[left] = start[left] + delta;
     sizes[right] = start[right] - delta;
-    this.sizes.set(sizes);
-    this.sizesChange.emit(sizes);
+    this.setSizes(sizes);
   }
 
   private resizeAdjacentPair(gutterIndex: number, requestedDelta: number): void {
@@ -316,6 +328,10 @@ export class KuiSplitter implements KuiSplitterContext {
     const sizes = [...current];
     sizes[left] += delta;
     sizes[right] -= delta;
+    this.setSizes(sizes);
+  }
+
+  private setSizes(sizes: readonly number[]): void {
     this.sizes.set(sizes);
     this.sizesChange.emit(sizes);
   }
@@ -324,24 +340,28 @@ export class KuiSplitter implements KuiSplitterContext {
     const explicit = panes.map((p) => p.size());
     const explicitSum = explicit.reduce((sum: number, v) => sum + (v ?? 0), 0);
     const autoCount = explicit.filter((v) => v === undefined).length;
-    const remaining = Math.max(0, 100 - explicitSum);
-    const autoShare = autoCount > 0 ? remaining / autoCount : 0;
+    // Nothing is left to share, or nobody to take the rest: keep the proportions and fill the splitter.
+    if (explicitSum > 100 || (autoCount === 0 && explicitSum > 0)) {
+      return explicit.map((v) => ((v ?? 0) * 100) / explicitSum);
+    }
+    if (autoCount === 0) return explicit.map(() => 100 / explicit.length);
+
+    const remaining = 100 - explicitSum;
+    const autoShare = remaining / autoCount;
     return explicit.map((v) => v ?? autoShare);
   }
 
   private measureAvailablePx(): number {
     const hostEl = this.hostRef.nativeElement;
-    const total =
-      this.effectiveOrientation() === 'horizontal' ? hostEl.clientWidth : hostEl.clientHeight;
-    const gutterCount = Math.max(0, this.panes().length - 1);
-    const gutterPx = this.resolveGutterSizePx(hostEl);
-    return total - gutterCount * gutterPx;
-  }
+    const horizontal = this.effectiveOrientation() === 'horizontal';
+    const total = horizontal ? hostEl.clientWidth : hostEl.clientHeight;
+    const gutterPx = this.gutterRefs.reduce((sum, ref) => {
+      const gutter = ref.location.nativeElement as HTMLElement;
 
-  private resolveGutterSizePx(hostEl: HTMLElement): number {
-    const raw = getComputedStyle(hostEl).getPropertyValue('--kui-splitter-gutter-size');
-    const parsed = parseFloat(raw);
-    return Number.isFinite(parsed) ? parsed : DEFAULT_GUTTER_PX;
+      return sum + (horizontal ? gutter.offsetWidth : gutter.offsetHeight);
+    }, 0);
+
+    return total - gutterPx;
   }
 
   private rebuildGutters(panes: readonly KuiSplitterPane[]): void {

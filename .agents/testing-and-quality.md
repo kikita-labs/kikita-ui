@@ -11,6 +11,7 @@ Fast local gate:
 
 ```bash
 pnpm.cmd lint
+pnpm.cmd lint:css
 pnpm.cmd typecheck:e2e
 pnpm.cmd audit:static
 pnpm.cmd audit:architecture
@@ -23,6 +24,7 @@ Full gate:
 ```bash
 pnpm.cmd format:check
 pnpm.cmd lint
+pnpm.cmd lint:css
 pnpm.cmd typecheck:e2e
 pnpm.cmd audit:static
 pnpm.cmd audit:architecture
@@ -43,7 +45,8 @@ title does not carry `@visual`, including the SSR, hydration, accessibility and 
 `test:ssr` runs only the SSR hydration spec against a fresh build. The `visual` project runs through
 Docker (`test:visual`, see `docs/visual-regression.md`) because its baselines are Linux captures.
 `test:cross` runs the same non-visual tests in Firefox and WebKit. It is slow and memory-heavy, so run
-it before a release, not on every change; see `docs/browser-test-coverage.md`.
+it before a release, not on every change; see `docs/browser-test-coverage.md`. `.github/workflows/scheduled.yml`
+runs it and `pnpm audit` every week.
 
 ## Architecture And Bundle Audits
 

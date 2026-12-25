@@ -1,9 +1,19 @@
 import type { Signal } from '@angular/core';
-import { computed, Directive, inject, InjectionToken, input, signal } from '@angular/core';
+import {
+  computed,
+  Directive,
+  inject,
+  InjectionToken,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 
 import { outputFromObservable } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 
+import { KuiI18n } from '../../i18n/kui-i18n';
+import type { KuiTableMessages } from '../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
@@ -11,14 +21,6 @@ import type { KuiActiveSortState, KuiSortState } from './types';
 
 /** Injection token used by table child directives to access their parent table state. */
 export const KUI_TABLE_CTX = new InjectionToken<KuiTable>('KuiTableContext');
-
-function defaultCompare(a: unknown, b: unknown): number {
-  if (a == null && b == null) return 0;
-  if (a == null) return -1;
-  if (b == null) return 1;
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b));
-}
 
 @Directive({
   selector: 'table[kuiTable]',
@@ -30,7 +32,26 @@ function defaultCompare(a: unknown, b: unknown): number {
   providers: [{ provide: KUI_TABLE_CTX, useExisting: KuiTable }],
 })
 export class KuiTable<T = unknown> {
-  readonly data = input<T[]>([]);
+  /** Source rows. `sortedData()` gives them in the order of the active sort. */
+  readonly data = input<readonly T[]>([]);
+  /**
+   * Returns the identity of a row, for example `(row) => row.id`. With it a selected row stays
+   * selected when `data` is replaced by fresh copies. Rows are compared by reference without it.
+   */
+  readonly rowKey = input<((row: T) => unknown) | undefined>();
+  /**
+   * Selected rows. Bind `[(selected)]` to control the selection from outside, or `[selected]` to set
+   * the initial one. A bound value also shows the selection column.
+   */
+  readonly selected = input<readonly T[] | undefined>();
+  /**
+   * Active sort. `[sort]` sets the initial sort and every later change of it; combined with
+   * `(sortChange)`, as in `[(sort)]`, the parent orders the rows.
+   */
+  readonly sort = input<KuiSortState | undefined>();
+  /** Per-instance text overrides; they win over the scoped and root messages. */
+  readonly messages = input<Partial<KuiTableMessages> | undefined>();
+
   /** Table size. Defaults to `defaults.table.size`, then the global `defaults.size`, then md. */
   readonly size = input<KuiSize | undefined>();
 
@@ -40,28 +61,38 @@ export class KuiTable<T = unknown> {
   private readonly _selectionChange$ = new Subject<T[]>();
   private readonly _sortChange$ = new Subject<KuiSortState>();
 
+  /** Emits the selected rows after the user changes the selection. */
   readonly selectionChange = outputFromObservable(this._selectionChange$);
+  /** Emits together with `selectionChange`; the output half of `[(selected)]`. */
+  readonly selectedChange = outputFromObservable(this._selectionChange$);
+  /** Emits the active sort, or `null` once it is cleared. While it is observed, the parent orders the rows. */
   readonly sortChange = outputFromObservable(this._sortChange$);
 
-  private readonly comparatorMap = new Map<string, (a: T, b: T) => number>();
-  private readonly _sortState = signal<KuiSortState>(null);
-  private readonly _selectedItems = signal<Set<T>>(new Set());
+  private readonly i18n = inject(KuiI18n);
+  private readonly comparators = signal<ReadonlyMap<string, (a: T, b: T) => number>>(new Map());
+  private readonly _sortState = linkedSignal<KuiSortState>(() => this.sort() ?? null);
+  private readonly _selectedItems = linkedSignal<readonly T[]>(() => this.selected() ?? []);
+  private readonly selectedKeys = computed(
+    () => new Set(this._selectedItems().map((row) => this.keyOf(row))),
+  );
 
+  /** Active sort, or `null` for none. */
   readonly sortState: Signal<KuiSortState> = this._sortState.asReadonly();
 
   protected readonly effectiveSize = computed(
     () => this.size() ?? this.tableDefaults()?.size ?? this.rootDefaultSize() ?? 'md',
   );
 
+  /** Rows of `data` in the order to render: sorted here, or as given while `(sortChange)` is observed. */
   readonly sortedData = computed<T[]>(() => {
     const state = this._sortState();
     const rows = this.data();
-    if (!state || this._sortChange$.observed) return rows;
-    const comp = this.comparatorMap.get(state.key);
+    if (!state || this._sortChange$.observed) return [...rows];
+    const comp = this.comparators().get(state.key);
     return [...rows].sort((a, b) => {
       const result = comp
         ? comp(a, b)
-        : defaultCompare(
+        : this.compareValues(
             (a as Record<string, unknown>)[state.key],
             (b as Record<string, unknown>)[state.key],
           );
@@ -69,50 +100,51 @@ export class KuiTable<T = unknown> {
     });
   });
 
+  /** Whether every row of `data` is selected. */
   readonly allSelected = computed(() => {
     const rows = this.data();
-    const sel = this._selectedItems();
-    return rows.length > 0 && rows.every((r) => sel.has(r));
+    return rows.length > 0 && rows.every((row) => this.isSelected(row));
   });
 
-  readonly someSelected = computed(() => {
-    const rows = this.data();
-    const sel = this._selectedItems();
-    return rows.some((r) => sel.has(r)) && !this.allSelected();
-  });
+  /** Whether some rows of `data`, but not all, are selected. */
+  readonly someSelected = computed(
+    () => this.data().some((row) => this.isSelected(row)) && !this.allSelected(),
+  );
 
   get selectionObserved(): boolean {
-    return this._selectionChange$.observed;
+    return this.selected() !== undefined || this._selectionChange$.observed;
   }
 
+  /** Whether the row is selected. */
   isSelected(item: T): boolean {
-    return this._selectedItems().has(item);
+    return this.selectedKeys().has(this.keyOf(item));
   }
 
+  /** Selects `item`, or clears its selection. */
   toggle(item: T): void {
-    const set = new Set(this._selectedItems());
-    if (set.has(item)) {
-      set.delete(item);
-    } else {
-      set.add(item);
-    }
-    this._selectedItems.set(set);
-    this._selectionChange$.next([...set]);
+    const key = this.keyOf(item);
+    const rows = this.isSelected(item)
+      ? this._selectedItems().filter((row) => this.keyOf(row) !== key)
+      : [...this._selectedItems(), item];
+
+    this.select(rows);
   }
 
+  /** Selects every row of `data`, or clears them when all are selected. Other rows keep their state. */
   toggleAll(): void {
-    if (this.allSelected()) {
-      this._selectedItems.set(new Set());
-    } else {
-      this._selectedItems.set(new Set(this.data()));
-    }
-    this._selectionChange$.next([...this._selectedItems()]);
+    const rows = this.data();
+    const keys = new Set(rows.map((row) => this.keyOf(row)));
+    const others = this._selectedItems().filter((row) => !keys.has(this.keyOf(row)));
+
+    this.select(this.allSelected() ? others : [...others, ...rows]);
   }
 
   registerComparator(key: string, comp: (a: T, b: T) => number): void {
-    this.comparatorMap.set(key, comp);
+    if (this.comparators().get(key) === comp) return;
+    this.comparators.update((current) => new Map(current).set(key, comp));
   }
 
+  /** Moves the sort of a column on: ascending, descending, none. */
   updateSort(key: string): void {
     const current = this._sortState();
     const next: KuiSortState =
@@ -127,5 +159,33 @@ export class KuiTable<T = unknown> {
     if (this._sortChange$.observed) {
       this._sortChange$.next(next);
     }
+  }
+
+  private keyOf(row: T): unknown {
+    const rowKey = this.rowKey();
+    return rowKey ? rowKey(row) : row;
+  }
+
+  /** Stores the selection with the current copy of every row that is still in `data`. */
+  private select(rows: readonly T[]): void {
+    const current = new Map(this.data().map((row) => [this.keyOf(row), row]));
+    const next = rows.map((row) => current.get(this.keyOf(row)) ?? row);
+
+    this._selectedItems.set(next);
+    this._selectionChange$.next([...next]);
+  }
+
+  /** Orders numbers and dates by value, everything else as text of the current locale. */
+  private compareValues(a: unknown, b: unknown): number {
+    if (a == null && b == null) return 0;
+    if (a == null) return -1;
+    if (b == null) return 1;
+    if (typeof a === 'number' && typeof b === 'number') return a - b;
+    if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
+
+    const locale = this.i18n.locale();
+    const collator = this.i18n.cached(`table:${locale}`, () => new Intl.Collator(locale));
+
+    return collator.compare(String(a), String(b));
   }
 }

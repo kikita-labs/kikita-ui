@@ -7,6 +7,7 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
@@ -17,7 +18,7 @@ import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
 import type { KuiTreeCheckedState, KuiTreeContext } from './kui-tree-context.token';
 import { KUI_TREE_CONTEXT } from './kui-tree-context.token';
-import type { KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
+import type { KuiTreeLoadError, KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
 import { KuiTreeRow } from './kui-tree-row';
 
 interface KuiTreeFlatEntry {
@@ -90,7 +91,7 @@ export class KuiTree implements KuiTreeContext {
    * Controlled id of the selected node (`display` mode).
    *
    * @deprecated Use `value` instead. Kept in sync with `value` for markup written before this was
-   * renamed; planned for removal in the next major version.
+   * renamed; planned for removal in 3.0.
    */
   readonly selected = model<string | null>(null);
 
@@ -104,6 +105,11 @@ export class KuiTree implements KuiTreeContext {
   readonly loadChildren = input<
     ((node: KuiTreeNode) => Promise<readonly KuiTreeNode[]>) | undefined
   >();
+
+  /**
+   * Emitted when `loadChildren` fails. The node stays collapsed, so expanding it again retries.
+   */
+  readonly loadError = output<KuiTreeLoadError>();
 
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
@@ -175,6 +181,19 @@ export class KuiTree implements KuiTreeContext {
 
       if (this.value() !== s) this.value.set(s);
     });
+  }
+
+  /**
+   * Forgets the children `loadChildren` returned for a node and collapses it, so that the next expand
+   * loads them again. Without an id every loaded node is reset.
+   */
+  resetChildren(id?: string): void {
+    const loaded = new Map(this.loadedChildren());
+    const reset = id === undefined ? [...loaded.keys()] : [id];
+
+    for (const key of reset) loaded.delete(key);
+    this.loadedChildren.set(loaded);
+    this.expandedIds.set(this.expandedIds().filter((key) => !reset.includes(key)));
   }
 
   hasChildren(node: KuiTreeNode): boolean {
@@ -262,13 +281,13 @@ export class KuiTree implements KuiTreeContext {
       case 'ArrowRight':
         event.preventDefault();
         if (hasKids) {
-          if (!expanded) this.expandOrLoad(node);
-          else this.focusAt(idx + 1);
+          if (expanded) this.focusAt(idx + 1);
+          else this.expandOrLoad(node);
         }
         break;
       case 'ArrowLeft': {
         event.preventDefault();
-        if (hasKids && expanded) {
+        if (hasKids && expanded && !node.disabled) {
           this.collapse(node.id);
         } else {
           const parentId = parents.get(node.id) ?? null;
@@ -294,6 +313,7 @@ export class KuiTree implements KuiTreeContext {
   }
 
   private expandOrLoad(node: KuiTreeNode): void {
+    if (node.disabled) return;
     if (node.lazy && !this.isLoaded(node.id)) {
       void this.loadNode(node);
       return;
@@ -324,7 +344,12 @@ export class KuiTree implements KuiTreeContext {
       const nextLoaded = new Map(this.loadedChildren());
       nextLoaded.set(node.id, children);
       this.loadedChildren.set(nextLoaded);
+      // Checking a node checks everything under it, also what arrives later.
+      if (this.checkedIds().includes(node.id)) this.setChecked(node, true);
       this.expand(node.id);
+    } catch (error: unknown) {
+      this.collapse(node.id);
+      this.loadError.emit({ node, error });
     } finally {
       const nextLoading = new Set(this.loadingIds());
       nextLoading.delete(node.id);
@@ -334,7 +359,11 @@ export class KuiTree implements KuiTreeContext {
 
   private toggleCheck(node: KuiTreeNode): void {
     if (node.disabled) return;
-    const nextChecked = this.checkedState(node) !== 'true';
+    this.setChecked(node, !this.isEveryEnabledChecked(node));
+  }
+
+  /** Checks or unchecks a node with every enabled descendant. */
+  private setChecked(node: KuiTreeNode, nextChecked: boolean): void {
     const ids = new Set(this.checkedIds());
 
     const cascade = (n: KuiTreeNode): void => {
@@ -346,6 +375,24 @@ export class KuiTree implements KuiTreeContext {
     cascade(node);
 
     this.checkedIds.set([...ids]);
+  }
+
+  /**
+   * Whether every leaf that can change is checked. A disabled leaf keeps its own state, so it must
+   * not stop its parent from being unchecked. Without such a leaf the shown state decides.
+   */
+  private isEveryEnabledChecked(node: KuiTreeNode): boolean {
+    const leaves: KuiTreeNode[] = [];
+    const collect = (current: KuiTreeNode): void => {
+      const children = this.childrenFor(current);
+      if (children.length > 0) children.forEach(collect);
+      else if (!current.disabled) leaves.push(current);
+    };
+    collect(node);
+
+    return leaves.length > 0
+      ? leaves.every((leaf) => this.checkedIds().includes(leaf.id))
+      : this.checkedState(node) === 'true';
   }
 
   private focusAt(position: number): void {

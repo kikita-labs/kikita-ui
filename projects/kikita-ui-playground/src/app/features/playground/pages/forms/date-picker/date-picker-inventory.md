@@ -50,8 +50,8 @@ parseable date outside `minDate` or `maxDate` updates `value` and `viewDate`, re
 and is disabled in the linked Calendar. Parsing trims surrounding whitespace before validating
 the exact date-token format; a successful parse is formatted back into the input. Four-digit
 years from `0000` through `9999` are preserved, and the year is rendered with four digits.
-Typing an empty string does not itself clear a previously parsed model; the explicit clear action
-sets `value` to `null` and restores focus to the input.
+Clearing the text sets the model to `null`, as the explicit clear action does; the clear action also
+restores focus to the input.
 
 The retrospective audit cross-checks `docs/date-picker.md`, `docs/calendar.md`, `docs/field.md`,
 `docs/dropdown.md`,

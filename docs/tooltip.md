@@ -61,7 +61,8 @@ the parent per property, so it can change `triggerType` without resetting other 
 ### Inputs
 
 - `kuiTooltip`: `string`, tooltip text
-- `placement`: `top | bottom | left | right`, preferred placement (default: `top`)
+- `placement`: `top | bottom | left | right`, preferred placement (default: `top`). The tooltip moves to the opposite side when the preferred one has no room
+- `showDelay`: `number`, time in ms the pointer rests on the trigger before the tooltip shows (default: `0`). Keyboard focus and a tap show it at once
 - `triggerType`: `auto | hover | click | none`, local trigger override
 
 ### Behavior
@@ -96,18 +97,14 @@ Set `defaults.tooltip` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    tooltip: {
-      /* options below */
-    },
+    tooltip: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    tooltip: {
-      /* options below */
-    },
+    tooltip: {/* options below */},
   }),
 ];
 ```
@@ -117,6 +114,7 @@ providers: [
 | `triggerType` | `KuiTooltipTrigger`                      | Default interaction mode for tooltip triggers. Defaults to adaptive `auto` behavior. |
 | `placement`   | `'top' \| 'bottom' \| 'left' \| 'right'` | Preferred side of the trigger.                                                       |
 | `offset`      | `number`                                 | Gap in px between the trigger and the tooltip.                                       |
+| `showDelay`   | `number`                                 | Time in ms the pointer rests on the trigger before the tooltip shows.                |
 
 Each option resolves as `local input > defaults.tooltip.<option> > built-in default`. See [DI defaults](di-defaults.md).
 

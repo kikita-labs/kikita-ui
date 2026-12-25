@@ -9,8 +9,11 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+
 import type { KuiChartMessages } from '../../../i18n/kui-messages.interface';
 import { KuiDefaults } from '../../../providers/kui-defaults';
+import { optionalBooleanAttribute } from '../../../utils/kui-input-transform.util';
 import { KuiButton } from '../../button';
 import { KuiCell, KuiRow, KuiTable, KuiTh, KuiThGroup } from '../../table';
 import type {
@@ -19,6 +22,7 @@ import type {
   KuiChartLegendEntry,
   KuiChartLegendSource,
   KuiChartMarkerShape,
+  KuiChartPoint,
   KuiChartTooltipFormatter,
   KuiChartValueFormat,
 } from '../chart.types';
@@ -163,7 +167,18 @@ export class KuiLineChart implements KuiChartLegendSource {
   readonly loading = input(false, { transform: booleanAttribute });
 
   /** Shows the legend. Defaults to `defaults.lineChart.legend`, then `true` when there is more than one series. */
-  readonly legend = input<boolean | undefined>(undefined);
+  readonly legend = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
+
+  /**
+   * Shows the button that switches to the data table. Defaults to `defaults.lineChart.tableToggle`, then
+   * `true`. The table is the text alternative of the chart: hide the button only when the page offers the
+   * same data as text elsewhere.
+   */
+  readonly tableToggle = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
 
   /** Axis visibility, titles and grid line configuration. */
   readonly axes = input<KuiChartAxesOptions>({});
@@ -189,8 +204,19 @@ export class KuiLineChart implements KuiChartLegendSource {
     valueFormat: this.valueFormat,
     tooltip: this.tooltip,
     marks: () => this.navMarks(),
+    clickOf: (key) => {
+      const mark = this.marks().find((candidate) => candidate.key === key);
+
+      return mark && { ...this.pointOf(mark), seriesId: mark.seriesId, index: mark.categoryIndex };
+    },
     navigation: () => 'columns',
   });
+
+  /**
+   * Emits the point the user clicked, or chose with Enter or Space. While it is listened to, each
+   * point is a button for assistive technology.
+   */
+  readonly pointClick = outputFromObservable(this.session.pointClicks);
 
   private readonly lineChartDefaults = inject(KuiDefaults).get('lineChart');
 
@@ -210,10 +236,14 @@ export class KuiLineChart implements KuiChartLegendSource {
   protected readonly hoveredSeriesId = this.session.hoveredSeriesId;
   protected readonly hoveredMarkKey = this.session.hoveredMarkKey;
   protected readonly rovingKey = this.session.rovingKey;
-  protected readonly showTable = this.session.showTable;
+  protected readonly showTable = computed(
+    () => this.session.showTable() && this.tableToggleEnabled(),
+  );
+  protected readonly toggleTable = this.session.toggleTable;
   protected readonly formatValue = this.session.formatValue;
   protected readonly onMarksPointerLeave = this.session.onPointerLeave;
   protected readonly onMarksFocusOut = this.session.onFocusOut;
+  protected readonly onMarksClickable = (): boolean => this.session.clickable;
   protected readonly onMarksKeydown = this.session.onKeydown;
   protected readonly toggleSeries = this.session.toggle;
   protected readonly isSeriesHidden = this.session.isHidden;
@@ -253,6 +283,10 @@ export class KuiLineChart implements KuiChartLegendSource {
 
   protected readonly legendEnabled = computed(
     () => this.legend() ?? this.lineChartDefaults()?.legend ?? this.series().length > 1,
+  );
+
+  protected readonly tableToggleEnabled = computed(
+    () => this.tableToggle() ?? this.lineChartDefaults()?.tableToggle ?? true,
   );
 
   /** Axis domain includes hidden series so legend toggles do not move the scale. */
@@ -537,11 +571,15 @@ export class KuiLineChart implements KuiChartLegendSource {
   }
 
   protected markLabel(mark: KuiLineChartMark): string {
-    return this.session.pointText({
+    return this.session.pointText(this.pointOf(mark));
+  }
+
+  private pointOf(mark: KuiLineChartMark): KuiChartPoint {
+    return {
       seriesName: mark.seriesName,
       categoryLabel: mark.categoryLabel,
       value: mark.value,
-    });
+    };
   }
 
   /** The mark under a point of the plot: the point is hovered when the pointer is on its marker. */
@@ -552,7 +590,7 @@ export class KuiLineChart implements KuiChartLegendSource {
     return index < 0 ? null : marks[index];
   }
 
-  private hit(event: PointerEvent, svg: Element) {
+  private hit(event: MouseEvent, svg: Element) {
     const point = toPlotPointer(svg as SVGSVGElement, event);
     const mark = this.markAt(point.x, point.y);
 
@@ -577,6 +615,10 @@ export class KuiLineChart implements KuiChartLegendSource {
     this.session.moveRoving(hit.key);
     this.session.focusMark(hit.key);
     keepFocusOnPress(event);
+  }
+
+  protected onMarksClick(event: MouseEvent, svg: Element): void {
+    this.session.click(event, () => this.hit(event, svg)?.key);
   }
 
   protected onMarkFocus(mark: KuiLineChartMark, target: Element): void {

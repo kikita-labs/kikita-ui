@@ -132,4 +132,28 @@ describe('KuiOption', () => {
       expect(ctx.selections.length).toBe(0);
     });
   });
+
+  it('types the emitted value like the bound one', () => {
+    @Component({
+      imports: [KuiOption],
+      template: `<div role="listbox">
+        <div kuiOption [value]="plan" (kuiOptionSelect)="pick($event)">Pro</div>
+      </div>`,
+    })
+    class TypedHost {
+      readonly plan = { id: 7 };
+      picked = 0;
+
+      // Compiles only while the option passes the type of `value` on.
+      pick(plan: { id: number }): void {
+        this.picked = plan.id;
+      }
+    }
+
+    const fixture = TestBed.createComponent(TypedHost);
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[kuiOption]')?.click();
+
+    expect(fixture.componentInstance.picked).toBe(7);
+  });
 });

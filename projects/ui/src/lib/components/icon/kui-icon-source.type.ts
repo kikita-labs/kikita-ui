@@ -1,7 +1,28 @@
 import type { KuiIconGlyph } from './kui-icon-glyph.type';
 
-/** Icon name used to resolve an SVG from the Kikita UI icon registry. */
-export type KuiIconName = string;
+/**
+ * The icon names of the application. Empty by default; declare the names you use to have every icon name
+ * input checked and completed by the editor:
+ *
+ * ```ts
+ * declare module '@kikita-labs/ui' {
+ *   interface KuiIconNames {
+ *     bell: true;
+ *     'chevron-down': true;
+ *   }
+ * }
+ * ```
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- applications add the members
+export interface KuiIconNames {}
+
+/**
+ * Icon name used to resolve an SVG from the Kikita UI icon registry: one of the names declared in
+ * {@link KuiIconNames}, or any string while none is declared.
+ */
+export type KuiIconName = [keyof KuiIconNames] extends [never]
+  ? string
+  : Extract<keyof KuiIconNames, string>;
 
 /** Trusted static inline SVG markup used as an icon source. */
 export type KuiIconSource = string;

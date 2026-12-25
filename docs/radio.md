@@ -26,7 +26,8 @@ import { KuiRadio } from '@kikita-labs/ui';
 ```
 
 Use a shared native `name` for mutually exclusive radio choices. Use `kui-field` for the
-field-level label, hint, error, and description wiring; keep native labels for each option.
+field-level label, hint, error, and description wiring; keep native labels for each option. Only the
+first radio takes the id the field label points at.
 
 ## Signal Forms
 
@@ -35,7 +36,7 @@ Use Angular Signal Forms `[formField]` on each native radio input:
 ```html
 <kui-field label="Plan" hint="Choose a billing plan">
   <label>
-    <input kuiRadio type="radio" name="plan" value="pro" [formField]="billingForm.plan" />
+    <input kuiRadio type="radio" value="pro" [formField]="billingForm.plan" />
     Pro
   </label>
 </kui-field>
@@ -56,18 +57,14 @@ Set `defaults.radio` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    radio: {
-      /* options below */
-    },
+    radio: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    radio: {
-      /* options below */
-    },
+    radio: {/* options below */},
   }),
 ];
 ```

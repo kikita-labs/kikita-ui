@@ -457,5 +457,15 @@
         <app-chart-stress-examples [data]="catalogue" />
       </app-playground-example-card>
     </section>
+
+    <section
+      class="chart-playground__wide-example"
+      role="group"
+      [attr.aria-label]="'chart.examples.click' | transloco"
+    >
+      <app-playground-example-card [heading]="'chart.examples.click' | transloco">
+        <app-chart-click-examples [data]="catalogue" />
+      </app-playground-example-card>
+    </section>
   </div>
 </main>

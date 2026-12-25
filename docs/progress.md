@@ -52,18 +52,14 @@ Set `defaults.progress` once for the application or for a subtree:
 // app.config.ts
 provideKikitaUi({
   defaults: {
-    progress: {
-      /* options below */
-    },
+    progress: {/* options below */},
   },
 });
 
 // a component, route or environment injector
 providers: [
   provideKuiDefaults({
-    progress: {
-      /* options below */
-    },
+    progress: {/* options below */},
   }),
 ];
 ```
@@ -80,7 +76,8 @@ Each option resolves as `local input > defaults.progress.<option> > built-in def
 The host uses `role="progressbar"`, `aria-valuemin="0"`, and
 `aria-valuemax="100"`. Determinate progress also sets `aria-valuenow`.
 
-Always provide an accessible name with `aria-label` or `aria-labelledby`.
+Always provide an accessible name with `aria-label` or `aria-labelledby`. When a percentage says too
+little, add your own text with `aria-valuetext`, for example `[attr.aria-valuetext]="'File 3 of 8'"`.
 
 ## Styles
 

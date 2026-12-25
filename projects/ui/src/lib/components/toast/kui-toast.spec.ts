@@ -80,6 +80,16 @@ describe('KuiToast', () => {
       expect(document.body.querySelectorAll('.kui-toast')).toHaveLength(1);
     });
 
+    it('still shows a toast when maxVisible is 0', () => {
+      vi.useFakeTimers();
+      service = TestBed.inject(KuiToast);
+      TestBed.inject(KuiDefaults).set('toast', { maxVisible: 0 });
+
+      expect(() => service?.open({ title: 'One', persistent: true })).not.toThrow();
+      TestBed.inject(ApplicationRef).tick();
+      expect(document.body.querySelectorAll('.kui-toast')).toHaveLength(1);
+    });
+
     it('keeps a setPosition call until the position default changes again', () => {
       vi.useFakeTimers();
       service = TestBed.inject(KuiToast);

@@ -4,10 +4,9 @@ import { DOCUMENT } from '@angular/common';
 import type { Type } from '@angular/core';
 import { inject, Injector, Service } from '@angular/core';
 
-import type { Observable } from 'rxjs';
-
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { getFocusableElement } from '../../utils/kui-focusable-element.util';
+import { connectKuiModal } from '../../utils/kui-modal.util';
 import type { KuiDialogConfig } from './kui-dialog.types';
 import { KuiDialogContainer } from './kui-dialog-container';
 import type { KuiDialogContext, KuiDialogHost } from './kui-dialog-context.token';
@@ -27,13 +26,14 @@ export class KuiDialog {
 
   /**
    * Open `component` in a modal dialog overlay.
-   * Returns an observable that emits the result once the dialog closes.
+   * Returns a reference that emits the result once the dialog closes and can close it.
    */
   open<TResult = void, TData = unknown>(
     component: Type<KuiDialogHost<TResult, TData>>,
     config: KuiDialogConfig<TData> & { injector?: Injector },
-  ): Observable<TResult | undefined> {
+  ): KuiDialogRef<TResult> {
     const ref = new KuiDialogRef<TResult>();
+    ref._requestClose = (result) => container?.close(result);
     const defaults = (config.injector ?? this.injector).get(KuiDefaults).effective().dialog;
     const size = config.size ?? defaults?.size ?? 'md';
     const appearance = config.appearance ?? defaults?.appearance ?? 'default';
@@ -45,6 +45,7 @@ export class KuiDialog {
       positionStrategy: this.overlay.position().global().centerHorizontally().centerVertically(),
       scrollStrategy: this.overlay.scrollStrategies.block(),
       hasBackdrop: false,
+      panelClass: config.panelClass,
     });
 
     let container: KuiDialogContainer | null = null;
@@ -70,27 +71,19 @@ export class KuiDialog {
     container._dismissable = dismissable;
     container._closable.set(closable);
 
-    container.closed.subscribe((result) => {
-      overlayRef.detach();
-      overlayRef.dispose();
-      if (previouslyFocused?.isConnected) {
-        previouslyFocused.focus();
-      }
-      ref._complete(result as TResult | undefined);
-    });
-
-    overlayRef.keydownEvents().subscribe((e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dismissable) {
-        e.stopPropagation();
-        container?.close();
-      }
+    connectKuiModal({
+      overlayRef,
+      container,
+      closeOnEscape: dismissable,
+      returnFocusTo: previouslyFocused,
+      finish: (result) => ref._complete(result as TResult | undefined),
     });
 
     container.attachContent(
       new ComponentPortal(component as Type<KuiDialogHost<unknown, unknown>>, null, childInjector),
     );
 
-    return ref.afterClosed();
+    return ref;
   }
 }
 
@@ -116,11 +109,12 @@ export type InferDialogData<TComponent> =
  * }
  *
  * class MyPage {
- *   private openEditUser = injectEditUserDialog();
+ *   private readonly openEditUser = injectEditUserDialog();
+ *   private readonly destroyRef = inject(DestroyRef);
  *
  *   edit(user: User) {
  *     this.openEditUser({ userId: user.id })
- *       .pipe(takeUntilDestroyed())
+ *       .pipe(takeUntilDestroyed(this.destroyRef))
  *       .subscribe(result => { if (result === 'saved') this.reload(); });
  *   }
  * }
@@ -129,7 +123,7 @@ export type InferDialogData<TComponent> =
 export function kuiDialog<TComponent extends KuiDialogHost<unknown, unknown>>(
   component: Type<TComponent>,
   config?: Omit<KuiDialogConfig, 'data'>,
-): (data: InferDialogData<TComponent>) => Observable<InferDialogResult<TComponent> | undefined> {
+): (data: InferDialogData<TComponent>) => KuiDialogRef<InferDialogResult<TComponent>> {
   const service = inject(KuiDialog);
   const injector = inject(Injector);
   return (data: InferDialogData<TComponent>) =>

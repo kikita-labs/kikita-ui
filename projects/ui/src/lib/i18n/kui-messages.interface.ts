@@ -331,7 +331,7 @@ export interface KuiDrawerMessages {
 
 /** Messages of `kui-file-upload`. */
 export interface KuiFileUploadMessages {
-  /** Accessible name of the dropzone. Default `Upload file. Drag and drop or click to browse.` */
+  /** Start of the accessible name of the dropzone, before its visible text. Default `Upload file.` */
   readonly dropzoneLabel: string;
 
   /** Text before the emphasised action in the dropzone. Default `Drag files here or `. */
@@ -411,6 +411,9 @@ export interface KuiMediaViewerMessages {
 
   /** Description of the load error state. Default `Check your connection and try again`. */
   readonly loadErrorDescription: string;
+
+  /** Heading shown instead of a photo when the viewer has no items. Default `No photos`. */
+  readonly empty: string;
 }
 
 /** Messages of `kui-menu`. */
@@ -697,9 +700,7 @@ export type KuiMessagesLayer = {
  * injection context and returns either. A `Signal` makes the language switchable at runtime.
  */
 export type KuiMessagesSource =
-  | KuiMessagesLayer
-  | Signal<KuiMessagesLayer>
-  | (() => KuiMessagesLayer | Signal<KuiMessagesLayer>);
+  KuiMessagesLayer | Signal<KuiMessagesLayer> | (() => KuiMessagesLayer | Signal<KuiMessagesLayer>);
 
 /**
  * Value accepted for the locale: a BCP 47 tag, a `Signal` of one, or a function that runs in an
