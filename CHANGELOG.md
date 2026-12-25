@@ -32,6 +32,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A sorted `sticky` table header stays sticky.
 - Table rows show their separator line; `--kui-table-row-border` had no visible effect before.
 - Number Input steps once per touch and only with the primary button; screen reader clicks on its buttons work.
+- Number Input keeps the decimals of the value and the step, so 0.1 + 0.2 gives 0.3.
 
 ## [2.1.0] - 2026-12-25
 

@@ -29,6 +29,14 @@ export type KuiNumberInputVariant = 'stacked' | 'split';
 const PRESS_DELAY_MS = 400;
 const PRESS_INTERVAL_MS = 80;
 
+/** Number of decimals of a finite number, also in exponent form (`1e-7` has seven). */
+function countDecimals(value: number): number {
+  const [mantissa, exponent] = String(value).split('e');
+  const decimals = mantissa.split('.')[1]?.length ?? 0;
+
+  return Math.max(0, decimals - Number(exponent ?? 0));
+}
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
@@ -356,6 +364,9 @@ export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
     if (direction === 1 && max !== undefined && current >= max) return;
 
     let next = current + direction * step;
+    // 0.1 + 0.2 is 0.30000000000000004: keep the decimals the value and the step really have.
+    const decimals = Math.max(countDecimals(current), countDecimals(step));
+    if (decimals <= 100) next = Number(next.toFixed(decimals));
     if (min !== undefined) next = Math.max(min, next);
     if (max !== undefined) next = Math.min(max, next);
 

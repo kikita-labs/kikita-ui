@@ -266,6 +266,19 @@ describe('KuiNumberInput', () => {
     incBtn().dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
   });
 
+  it.each([
+    [0.1, 0.1, 2, '0.3'],
+    [1, 1e-7, 1, '1.0000001'],
+    [2.55, 1, 1, '3.55'],
+  ])('steps %s by %s without floating point noise', (value, step, times, expected) => {
+    host.value.set(value);
+    host.step.set(step);
+    fixture.detectChanges();
+    for (let i = 0; i < times; i++) fireMousedown(incBtn());
+
+    expect(nativeInput().value).toBe(expected);
+  });
+
   it('steps once per tap and ignores the emulated mouse events and other buttons', () => {
     host.value.set(0);
     host.max.set(100);
