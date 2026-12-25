@@ -26,6 +26,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Alert has a `live` input (`assertive`, `polite` or `off`) that overrides the announcement chosen by its appearance.
 - Tooltip has a `showDelay` input and default for the pointer; keyboard focus and a tap still show it at once.
 - Dialog and Drawer configs accept `panelClass` for the overlay element, for example to set tokens for one dialog.
+- File Upload emits `rejected` with the files that broke `accept`, `maxSize` or `maxCount` and the reason.
 
 ### Changed
 

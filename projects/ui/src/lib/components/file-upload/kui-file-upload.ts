@@ -42,6 +42,7 @@ import { KuiGlyph } from '../icon/kui-glyph';
 import { KuiLink } from '../link';
 import { KuiProgress } from '../progress';
 import { isFileAccepted, mayAcceptType } from './kui-file-accept.util';
+import type { KuiFileRejection } from './kui-file-rejection.interface';
 import type { KuiUploadFile, KuiUploadFileStatus } from './kui-upload-file.interface';
 
 /** Visual layout of `kui-file-upload`. */
@@ -171,6 +172,9 @@ export class KuiFileUpload {
 
   /** Emits the file entry when its retry action is activated. Does not change `files` itself. */
   readonly retry = output<KuiUploadFile>();
+
+  /** Emits the files of one pick or drop that broke `accept`, `maxSize` or `maxCount`. */
+  readonly rejected = output<readonly KuiFileRejection[]>();
 
   /** Per-instance text overrides; they win over the scoped and root messages. */
   readonly messages = input<Partial<KuiFileUploadMessages> | undefined>();
@@ -438,12 +442,15 @@ export class KuiFileUpload {
 
     if (this.effectiveMode() === 'single') {
       this.formErrorMax.set(null);
-      this.files.set([this.buildEntry(picked[0])]);
+      const entry = this.buildEntry(picked[0]);
+      this.files.set([entry]);
+      this.emitRejected([entry], picked.slice(1));
       return;
     }
 
     const maxCountVal = this.maxCount();
     const next = [...this.files()];
+    const added: KuiUploadFile[] = [];
     let error: number | null = null;
 
     for (const file of picked) {
@@ -451,10 +458,22 @@ export class KuiFileUpload {
         error = maxCountVal;
         break;
       }
-      next.push(this.buildEntry(file));
+      const entry = this.buildEntry(file);
+      added.push(entry);
+      next.push(entry);
     }
 
     this.formErrorMax.set(error);
     this.files.set(next);
+    this.emitRejected(added, picked.slice(added.length));
+  }
+
+  private emitRejected(added: readonly KuiUploadFile[], left: readonly File[]): void {
+    const rejections: KuiFileRejection[] = [
+      ...added.flatMap(({ file, errorKind }) => (errorKind ? [{ file, reason: errorKind }] : [])),
+      ...left.map((file) => ({ file, reason: 'count' as const })),
+    ];
+
+    if (rejections.length) this.rejected.emit(rejections);
   }
 }

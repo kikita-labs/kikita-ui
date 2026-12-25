@@ -99,9 +99,15 @@ contract; it is plain projected content inside `kui-field` (see Known Gaps).
 
 ## Outputs
 
-| Output  | Payload         | Notes                                                                                                                                                     |
-| ------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `retry` | `KuiUploadFile` | Fires when an errored item's Retry action is activated. Does not itself change `files` — the consumer restarts the upload and writes the new status back. |
+| Output     | Payload                       | Notes                                                                                                                                                     |
+| ---------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `retry`    | `KuiUploadFile`               | Fires when an errored item's Retry action is activated. Does not itself change `files` — the consumer restarts the upload and writes the new status back. |
+| `rejected` | `readonly KuiFileRejection[]` | The files of one pick or drop that broke `accept`, `maxSize` or `maxCount`.                                                                               |
+
+### `KuiFileRejection`
+
+`file` is the native file and `reason` the limit it broke. `type` and `size` files stay in the list as
+errors; `count` files are not added.
 
 ### `KuiUploadFile`
 

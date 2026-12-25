@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { vi } from 'vitest';
 
+import type { KuiFileRejection } from './kui-file-rejection.interface';
 import type { KuiFileUploadMode, KuiFileUploadVariant } from './kui-file-upload';
 import { KuiFileUpload } from './kui-file-upload';
 import type { KuiUploadFile } from './kui-upload-file.interface';
@@ -31,6 +32,7 @@ function fileListOf(...files: File[]): FileList {
       [disabled]="disabled()"
       [(files)]="files"
       (retry)="onRetry($event)"
+      (rejected)="rejections.push($event)"
     />
   `,
 })
@@ -43,6 +45,7 @@ class FileUploadHost {
   readonly disabled = signal(false);
   readonly files = signal<readonly KuiUploadFile[]>([]);
   readonly retried: KuiUploadFile[] = [];
+  readonly rejections: (readonly KuiFileRejection[])[] = [];
 
   onRetry(entry: KuiUploadFile): void {
     this.retried.push(entry);
@@ -217,6 +220,31 @@ describe('KuiFileUpload', () => {
     await fixture.whenStable();
     expect(document.activeElement?.getAttribute('role')).toBe('button');
     fixture.nativeElement.remove();
+  });
+
+  it('reports the files of a pick that break a limit', () => {
+    host.accept.set(['.txt']);
+    host.maxSize.set(100);
+    host.maxCount.set(3);
+    fixture.detectChanges();
+
+    selectFiles(makeFile('ok.txt', 'text/plain', 10));
+    expect(host.rejections).toEqual([]);
+
+    selectFiles(
+      makeFile('a.exe', 'application/x-msdownload', 10),
+      makeFile('big.txt', 'text/plain', 200),
+      makeFile('extra.txt', 'text/plain', 10),
+    );
+    expect(
+      host.rejections.map((list) => list.map(({ file, reason }) => [file.name, reason])),
+    ).toEqual([
+      [
+        ['a.exe', 'type'],
+        ['big.txt', 'size'],
+        ['extra.txt', 'count'],
+      ],
+    ]);
   });
 
   it('retry uses a native Link-styled button and emits without mutating the model', () => {
