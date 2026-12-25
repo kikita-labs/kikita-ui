@@ -75,6 +75,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Splitter keeps the proportions of explicit pane sizes that do not add up to 100 and fills the container.
 - Splitter emits `sizesChange` with the restored sizes when Escape cancels a drag.
 - A collapsible Splitter pane is reported as collapsed while it is at its minimum, however it got there, so Enter and the button always do what their label says.
+- Toast emits `action$` once, completes it and closes, as documented. A handler that calls `update()` keeps the toast open.
 
 ## [2.1.0] - 2026-12-25
 

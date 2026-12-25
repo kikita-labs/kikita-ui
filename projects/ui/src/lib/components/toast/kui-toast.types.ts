@@ -66,6 +66,9 @@ export interface KuiToastRef {
   update(config: Partial<KuiToastConfig>): void;
   /** Emits once after the close animation finishes, then completes. */
   readonly closed$: Observable<void>;
-  /** Emits once when the action button is clicked, then completes. */
+  /**
+   * Emits when the action button is clicked, then completes, and the toast closes. A handler that
+   * calls `update()` right away keeps the toast open and `action$` active.
+   */
   readonly action$: Observable<void>;
 }

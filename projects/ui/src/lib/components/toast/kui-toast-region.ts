@@ -236,7 +236,15 @@ export class KuiToastRegion implements OnDestroy {
   }
 
   protected onAction(toast: InternalToastItem): void {
+    if (toast.closing()) return;
+
+    const config = toast.config;
     toast.actionSubject.next();
+    // A handler that updated the toast, for example to show a retry in progress, still needs it.
+    if (toast.config !== config) return;
+
+    toast.actionSubject.complete();
+    this.dismiss(toast.id);
   }
 
   protected statusGlyph(appearance: KuiToastAppearance | undefined): KuiIconGlyph {
