@@ -178,6 +178,7 @@ test('stepper separates done, current and upcoming steps', async ({ page }) => {
 
 test('lists show the selected and the active entry', async ({ page }) => {
   await open(page, '/components/tree');
+  await page.locator('.kui-tree-row[aria-selected="false"]').first().click();
   await expectDifferent(
     page.locator('.kui-tree-row[aria-selected="true"]'),
     page.locator('.kui-tree-row[aria-selected="false"]'),

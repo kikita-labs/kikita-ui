@@ -342,12 +342,7 @@ test.describe('touch pinch', () => {
   });
 });
 
-// Library defect: when the focused Zoom in button becomes natively disabled, focus falls back to
-// <body>. The lightbox handles Arrow/Home/End on its host element, so those keys stop working until
-// focus is moved back into the dialog. See media-viewer-inventory.md, discrepancy 3.
-test.fixme('keeps arrow keys working after Zoom in becomes disabled while focused', async ({
-  page,
-}) => {
+test('keeps arrow keys working after Zoom in becomes disabled while focused', async ({ page }) => {
   const dialog = await openGridPhoto(page, 2);
   const zoomIn = dialog.getByRole('button', { name: 'Zoom in', exact: true });
 
@@ -697,9 +692,7 @@ test('captures the open gallery and zoomed photo @visual', async ({ page }) => {
   await expect(dialog).toHaveScreenshot('media-viewer-open-zoomed.png', { animations: 'disabled' });
 });
 
-// Library defect: the lightbox host is `display: contents`, so its dark scrim background never
-// paints and the white chrome sits on the theme's light panel surface. See the inventory.
-test.fixme('keeps the viewer chrome readable in the light theme', async ({ page }) => {
+test('keeps the viewer chrome readable in the light theme', async ({ page }) => {
   await selectTheme(page, 'light');
   const dialog = await openGridPhoto(page, 1);
   const close = dialog.getByRole('button', { name: 'Close photo viewer', exact: true });

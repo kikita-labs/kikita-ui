@@ -2,6 +2,7 @@ import { Component, computed, inject, signal, ViewEncapsulation } from '@angular
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiI18n } from '../../i18n/kui-i18n';
+import { injectKuiKeepFocus } from '../../utils/kui-keep-focus.util';
 import type { KuiDialogContext, KuiDialogHost } from '../dialog/kui-dialog-context.token';
 import { KUI_DIALOG_CONTEXT } from '../dialog/kui-dialog-context.token';
 import { KuiEmptyState } from '../empty-state/kui-empty-state';
@@ -130,6 +131,16 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
     () => `translate(${this.panX()}px, ${this.panY()}px) scale(${this.zoom()})`,
   );
 
+  /**
+   * Zoom and Previous/Next are disabled at their limits. The focus then moves to the other button of
+   * the pair, because the arrow keys of the viewer only work with the focus inside.
+   */
+  private readonly keepFocus = injectKuiKeepFocus((button) =>
+    button
+      .closest('.kui-media-viewer__toolbar-actions, .kui-media-viewer__stage')
+      ?.querySelector<HTMLElement>('button:not(:disabled)'),
+  );
+
   private dragStart: { pointerX: number; pointerY: number; panX: number; panY: number } | null =
     null;
   private readonly activePointers = new Map<number, { x: number; y: number }>();
@@ -152,6 +163,7 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
     this.panX.set(0);
     this.panY.set(0);
     this.ctx.data.onIndexChange?.(index);
+    this.keepFocus();
   }
 
   protected goPrev(): void {
@@ -177,6 +189,7 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
       this.panX.set(0);
       this.panY.set(0);
     }
+    this.keepFocus();
   }
 
   /** `item.id` when given; `item.src` otherwise -- see the `id` field's own JSDoc. */

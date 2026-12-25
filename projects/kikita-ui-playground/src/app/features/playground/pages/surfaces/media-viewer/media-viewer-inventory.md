@@ -94,14 +94,9 @@ under `public/media-viewer/`. No remote URLs.
    `getFocusableElement(document.activeElement)` captured at open, so a trigger that is not the
    active element at open (programmatic open) is not restored. Tile clicks and Enter/Space keep the
    tile active, so the page's real interactions are covered.
-3. Docs list Prev/Next/Zoom "native `disabled` at their bounds". A focused button that becomes
-   disabled (for example keyboard Enter on Zoom in until max) may drop focus; the host `keydown`
-   handler only sees events from inside the host, so Arrow/Home/End could stop working until focus
-   is moved back into the dialog. Reproduced in Chromium: after Enter on the focused Zoom in button
-   reaches the maximum, `document.activeElement` is `<body>` and ArrowRight does not navigate. It is
-   recorded as a library defect with `test.fixme('keeps arrow keys working after Zoom in becomes
-disabled while focused')`. Escape still closes the viewer because the CDK dispatcher listens on
-   the document.
+3. Fixed in the library since: a focused button that became disabled at its limit (Zoom in, Previous,
+   Next) dropped the focus to `<body>`, and Arrow/Home/End stopped working. The focus now moves to the
+   other button of the pair.
 4. All viewer chrome strings (Zoom in/out, Previous/Next photo, Close photo viewer, Go to photo N of
    M, Photo viewer default name, error placeholder text) are hard-coded English with no input for
    localization; only `ariaLabel` is configurable. The RU page cannot translate them.
@@ -114,12 +109,9 @@ disabled while focused')`. Escape still closes the viewer because the CDK dispat
    Documented behavior, not a defect.
 8. Pan clamp is a fixed `120px * (zoom - 1)` budget, not the photo's rendered size (documented in
    "Explicitly Not Included").
-9. Light theme: `KuiMediaViewerDialog`'s host is `display: contents` (set by the dialog
-   container), so `.kui-media-viewer`'s dark scrim background never paints. In the light theme the
-   white chrome (counter, zoom, close, Prev/Next) sits on the light dialog panel with a measured
-   contrast ratio of about 1.03. Recorded as a library defect with
-   `test.fixme('keeps the viewer chrome readable in the light theme')`; the page therefore has no
-   light-theme viewer baseline (it would enshrine the defect).
+9. Fixed in the library since: the host is `display: contents` (set by the dialog container), so the
+   dark scrim never painted and the white chrome sat on the light dialog panel. The panel paints the
+   scrim now, and the viewer looks the same in both themes.
 10. The error placeholder (`kui-empty-state`) is not centered inside the photo frame: at 1440px it
     sits at the left of the frame. Visual observation only, no test; it is visible in the error
     baselines.

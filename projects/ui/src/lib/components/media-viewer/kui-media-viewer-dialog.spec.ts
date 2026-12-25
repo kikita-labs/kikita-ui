@@ -337,4 +337,26 @@ describe('KuiMediaViewerDialog', () => {
     const img: HTMLImageElement = fixture.nativeElement.querySelector('.kui-media-viewer__image');
     expect(img.style.transform).toContain('scale(2)');
   });
+
+  it('keeps the focus inside when the pressed button reaches its limit', () => {
+    const fixture = create({ index: 1, maxZoom: 1.5, zoomStep: 0.5 });
+    const host: HTMLElement = fixture.nativeElement;
+    document.body.append(host);
+    const [zoomOut, zoomIn] = host.querySelectorAll<HTMLButtonElement>(
+      '.kui-media-viewer__toolbar-actions button',
+    );
+    const previous = host.querySelector<HTMLButtonElement>('.kui-media-viewer__nav--prev');
+    const next = host.querySelector<HTMLButtonElement>('.kui-media-viewer__nav--next');
+
+    zoomIn.focus();
+    zoomIn.click();
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(zoomOut);
+
+    next?.focus();
+    next?.click();
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(previous);
+    host.remove();
+  });
 });
