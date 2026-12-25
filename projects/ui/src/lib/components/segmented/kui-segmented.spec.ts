@@ -135,6 +135,37 @@ describe('KuiSegmented', () => {
     expect(buttons.map((button) => button.tabIndex)).toEqual([-1, 0, -1]);
   });
 
+  it.each([
+    ['a', 'ArrowRight', 'c'],
+    ['c', 'ArrowRight', 'a'],
+    ['c', 'ArrowLeft', 'a'],
+    ['a', 'End', 'c'],
+    ['c', 'Home', 'a'],
+  ])('moves from %s with %s to %s past the disabled segments', (from, key, to) => {
+    @Component({
+      imports: [KuiSegment, KuiSegmented],
+      template: `<kui-segmented aria-label="View" [(value)]="value">
+        <button kuiSegment value="x" disabled>X</button>
+        <button kuiSegment value="a">A</button>
+        <button kuiSegment value="b" disabled>B</button>
+        <button kuiSegment value="c">C</button>
+      </kui-segmented>`,
+    })
+    class DisabledHost {
+      readonly value = signal(from);
+    }
+    const fixture = TestBed.createComponent(DisabledHost);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    element
+      .querySelector('[aria-checked="true"]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()).toBe(to);
+  });
+
   it('does not select disabled segments', () => {
     const fixture = createFixture();
     const items = fixture.nativeElement.querySelectorAll(

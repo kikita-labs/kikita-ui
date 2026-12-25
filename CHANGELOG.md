@@ -48,6 +48,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Segmented and File Upload inside `kui-field` are named by its label and described by its hint and error.
 - Tabs whose values have no Latin letters no longer share one id, so `aria-controls` points at the right panel.
 - Tabs and Segmented can be reached with Tab while nothing is selected.
+- Segmented arrow keys, Home and End skip disabled segments.
 
 ## [2.1.0] - 2026-12-25
 

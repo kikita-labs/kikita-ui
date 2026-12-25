@@ -22,7 +22,7 @@ import type {
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
-import { rovingTabStop } from '../../utils/kui-roving-items.util';
+import { nextRovingItem, rovingTabStop } from '../../utils/kui-roving-items.util';
 import { wireKuiFieldGroup } from '../field/kui-field-group-wiring.util';
 import { KuiSegment } from './kui-segment';
 import type { KuiSegmentedContext } from './kui-segmented-context.token';
@@ -192,31 +192,30 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
     const items = this.segmentItems();
     if (!items.length) return;
 
-    const idx = items.findIndex((s) => s.value() === this.value());
+    const index = items.findIndex((item) => item.elementRef.nativeElement === event.target);
+    let target: KuiSegment | undefined;
 
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':
-        event.preventDefault();
-        items[(idx + 1) % items.length].focusSegment();
-        items[(idx + 1) % items.length].select();
+        target = nextRovingItem(items, index, 1);
         break;
       case 'ArrowLeft':
       case 'ArrowUp':
-        event.preventDefault();
-        items[(idx - 1 + items.length) % items.length].focusSegment();
-        items[(idx - 1 + items.length) % items.length].select();
+        target = nextRovingItem(items, index, -1);
         break;
       case 'Home':
-        event.preventDefault();
-        items[0].focusSegment();
-        items[0].select();
+        target = nextRovingItem(items, -1, 1);
         break;
       case 'End':
-        event.preventDefault();
-        items[items.length - 1].focusSegment();
-        items[items.length - 1].select();
+        target = nextRovingItem(items, items.length, -1);
         break;
+      default:
+        return;
     }
+
+    event.preventDefault();
+    target?.focusSegment();
+    target?.select();
   }
 }
