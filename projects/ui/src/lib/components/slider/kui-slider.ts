@@ -272,7 +272,7 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
     if (this.tooltipVisible) {
       const hadTooltip = this.tooltipPresenter.isOpen;
       this.ensureTooltip();
-      this.tooltipPresenter.updateText(String(Math.round(val)));
+      this.tooltipPresenter.updateText(this.valueText());
       if (hadTooltip) {
         this.tooltipPresenter.updatePosition();
       }
@@ -284,8 +284,12 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
       this.tooltipPresenter.updatePosition();
       return;
     }
-    const val = Math.round(Number(this.el.nativeElement.value) || 0);
-    this.tooltipPresenter.show(this.thumbEl, String(val));
+    this.tooltipPresenter.show(this.thumbEl, this.valueText());
+  }
+
+  /** The browser already keeps the value on a step, so its decimals are those of the step. */
+  private valueText(): string {
+    return String(Number(this.el.nativeElement.value) || 0);
   }
 
   private destroyTooltip(): void {

@@ -231,6 +231,19 @@ describe('KuiSlider', () => {
     expect(element.querySelectorAll('.kui-slider')).toHaveLength(1);
   });
 
+  it('shows fractional values in the tooltip', () => {
+    native().setAttribute('step', '0.1');
+    host.max.set(1);
+    host.value.set(0.6);
+    fixture.detectChanges();
+
+    native().dispatchEvent(new MouseEvent('mouseenter'));
+    expect(document.querySelector('.kui-tooltip-panel, [role="tooltip"]')?.textContent).toContain(
+      '0.6',
+    );
+    fixture.destroy();
+  });
+
   it('no labels div when labels empty', () => {
     expect(fixture.nativeElement.querySelector('.kui-slider-labels')).toBeNull();
   });
