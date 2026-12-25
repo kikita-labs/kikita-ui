@@ -216,9 +216,13 @@ export function parseDisplayTime(
   let seconds = showSeconds ? Number(groups[2]) : 0;
 
   if (format === '12h') {
-    if (hours < 1 || hours > 12) return null;
+    if (hours > 12) return null;
 
-    let isPm = base.getHours() >= 12;
+    // `00:30` is how the hour after midnight is typed out of 24-hour habit: 12 AM.
+    const isZeroHour = hours === 0;
+    if (isZeroHour) hours = 12;
+
+    let isPm = !isZeroHour && base.getHours() >= 12;
     if (split.period) {
       const normalized = normalizeKuiDayPeriod(split.period);
       const match = periodCandidates(pattern).find(

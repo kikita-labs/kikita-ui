@@ -252,6 +252,20 @@ describe('KuiTimePicker', () => {
     expect(input.value).toBe('12:32 PM');
   });
 
+  it('reads 00:30 in the 12-hour format as 12:30 AM', () => {
+    fixture.componentInstance.format.set('12h');
+    fixture.componentInstance.value.set(new Date(2026, 0, 1, 14, 15, 0));
+    fixture.detectChanges();
+
+    const input = getInput();
+    input.value = '0030';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.value()?.getHours()).toBe(0);
+    expect(fixture.componentInstance.value()?.getMinutes()).toBe(30);
+  });
+
   it('marks a typed time landing on a disabledMinutes slot as aria-invalid, same as out-of-range min/max', () => {
     fixture.componentInstance.disabledMinutes.set(() => [0, 15, 30, 45]);
     fixture.detectChanges();
