@@ -6,7 +6,7 @@
     [type]="effectiveMask() ? 'password' : 'text'"
     [attr.inputmode]="effectiveIntegerOnly() ? 'numeric' : 'text'"
     [attr.autocomplete]="$index === 0 ? 'one-time-code' : 'off'"
-    [attr.maxlength]="1"
+    [attr.maxlength]="$index === 0 ? length() : 1"
     [attr.aria-label]="cellLabel($index)"
     [required]="$index === 0 && isRequired()"
     class="kui-otp-input__cell"

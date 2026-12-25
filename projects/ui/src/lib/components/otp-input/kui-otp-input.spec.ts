@@ -134,6 +134,28 @@ describe('KuiOtpInput', () => {
     input.dispatchEvent(new Event('input'));
   }
 
+  it('spreads an autofilled code over the cells', () => {
+    const fixture = createFixture();
+    const [first] = cells(fixture);
+    first.focus();
+    typeInto(first, '1234');
+    fixture.detectChanges();
+
+    expect(cells(fixture).map((cell) => cell.value)).toEqual(['1', '2', '3', '4']);
+    expect(fixture.componentInstance.code()).toBe('1234');
+    expect(document.activeElement).toBe(cells(fixture)[3]);
+  });
+
+  it('replaces the character when the caret stands next to it', () => {
+    const fixture = createFixture();
+    typeInto(cells(fixture)[0], '1');
+    fixture.detectChanges();
+    typeInto(cells(fixture)[0], '19');
+    fixture.detectChanges();
+
+    expect(cells(fixture).map((cell) => cell.value)).toEqual(['9', '', '', '']);
+  });
+
   it('renders one input cell per length with a group role and aria-label', () => {
     const fixture = createFixture();
     const host = fixture.nativeElement.querySelector('kui-otp-input') as HTMLElement;

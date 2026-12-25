@@ -35,9 +35,6 @@ import { KUI_FIELD } from '../field/kui-field-host.token';
 import { KuiInput } from '../input';
 import { KuiLoader } from '../loader';
 
-const INTEGER_CHAR = /^[0-9]$/;
-const ALPHANUMERIC_CHAR = /^[a-zA-Z0-9]$/;
-
 /**
  * Row of single-character cells for entering a one-time verification code (SMS/email/
  * authenticator) or a PIN.
@@ -278,22 +275,38 @@ export class KuiOtpInput implements FormValueControl<string> {
 
   protected onCellInput(i: number, event: Event): void {
     const target = event.target as HTMLInputElement;
-    let char = target.value.slice(-1);
+    const current = this.chars()[i] ?? '';
+    const typed = this.sanitize(target.value);
 
-    if (char) {
-      const allowed = this.effectiveIntegerOnly() ? INTEGER_CHAR : ALPHANUMERIC_CHAR;
-      if (!allowed.test(char)) {
-        target.value = this.chars()[i] ?? '';
-        return;
-      }
-      if (!this.effectiveIntegerOnly()) char = char.toUpperCase();
+    // Typing next to an existing character replaces it. Anything longer is a code the browser filled
+    // in (`one-time-code`), which goes into the cells from here on.
+    const text =
+      typed.length === 2 && current && typed.includes(current) ? typed.replace(current, '') : typed;
+
+    if (!text && target.value) {
+      target.value = current;
+      return;
     }
 
     const next = this.chars().slice();
-    next[i] = char;
+    if (text) {
+      for (let k = 0; k < text.length && i + k < next.length; k++) next[i + k] = text[k];
+    } else {
+      next[i] = '';
+    }
+    // The binding does not run when the cell keeps its character, so the text is trimmed here.
+    target.value = next[i];
     this.commit(next);
 
-    if (char && i < this.length() - 1) this.focusCell(i + 1);
+    const last = this.length() - 1;
+    if (text && i < last) this.focusCell(Math.min(i + text.length, last));
+  }
+
+  /** Keeps the characters the code can have, upper-cased for letter-and-digit codes. */
+  private sanitize(text: string): string {
+    return this.effectiveIntegerOnly()
+      ? text.replace(/[^0-9]/g, '')
+      : text.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
   }
 
   protected onCellKeydown(i: number, event: KeyboardEvent): void {
@@ -338,11 +351,7 @@ export class KuiOtpInput implements FormValueControl<string> {
     if (this.readonly()) return;
 
     const raw = event.clipboardData?.getData('text') ?? '';
-    const allowedOut = this.effectiveIntegerOnly() ? /[^0-9]/g : /[^a-zA-Z0-9]/g;
-    let cleaned = raw.replace(/\s+/g, '').replace(allowedOut, '');
-    if (!this.effectiveIntegerOnly()) cleaned = cleaned.toUpperCase();
-
-    const text = cleaned.slice(0, this.length());
+    const text = this.sanitize(raw).slice(0, this.length());
     if (!text) return;
 
     const next = Array.from({ length: this.length() }, (_, i) => text[i] ?? '');
