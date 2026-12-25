@@ -122,7 +122,7 @@ Each option resolves as `local input > defaults.menu.<option> > built-in default
 - `ArrowDown` / `ArrowUp` opens from the trigger and focuses first/last item.
 - Inside the menu, `ArrowDown`, `ArrowUp`, `Home`, and `End` move focus.
 - `Escape` closes the menu and returns focus to the trigger.
-- `Tab` closes the menu and lets focus continue normally.
+- `Tab` closes the menu and moves on to the element next to the trigger.
 - When `prefers-reduced-motion: reduce` is active, closing completes without waiting for an exit
   animation.
 

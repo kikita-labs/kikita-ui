@@ -173,7 +173,7 @@ Each option resolves as `local input > defaults.dropdown.<option> > built-in def
   `aria-controls`, and `aria-describedby` through their own directive.
 - Options use `role="option"` inside the dropdown `role="listbox"` panel.
 - Escape closes the panel. Enter/Space selects an option and, by default, closes
-  it. Tab closes without stealing focus back from the next tabbable element.
+  it. Tab closes a listbox panel and moves on to the element next to the trigger.
 
 ## CSS Tokens
 

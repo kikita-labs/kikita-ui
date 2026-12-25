@@ -115,7 +115,7 @@ describe('KuiMenu', () => {
     expect(document.activeElement).toBe(firstItem);
   });
 
-  it('does not restore focus to the trigger when Tab closes the menu', () => {
+  it('lets Tab continue from the trigger and does not pull the focus back when the menu is gone', () => {
     const fixture = createFixture();
     const trigger = getTrigger(fixture);
     const after = fixture.nativeElement.querySelector('#after') as HTMLButtonElement;
@@ -125,6 +125,8 @@ describe('KuiMenu', () => {
 
     const panel = getPanel()!;
     panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    expect(document.activeElement).toBe(trigger);
+    // What the browser's own Tab does next.
     after.focus();
     fixture.detectChanges();
     panel.dispatchEvent(animationEndEvent());

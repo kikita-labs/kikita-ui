@@ -208,6 +208,9 @@ export class KuiMenu implements OnDestroy {
         this.close();
         break;
       case 'Tab':
+        // The menu renders at the end of the document. Starting from the trigger, the browser's own
+        // Tab lands on the element next to it instead of leaving the page.
+        this.triggerEl?.focus();
         this.close(false);
         break;
     }

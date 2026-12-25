@@ -366,6 +366,14 @@ export class KuiDropdown implements OnDestroy {
   }
 
   protected handlePanelKeydown(e: KeyboardEvent): void {
+    if (e.key === 'Tab' && this.panelRole() === 'listbox') {
+      // The panel renders at the end of the document. Starting from the control, the browser's own
+      // Tab lands on the element next to it instead of leaving the page.
+      (this._focusReturnTarget?.() ?? this._anchorEl)?.focus();
+      this.close();
+      return;
+    }
+
     if (e.key !== 'Enter' && e.key !== ' ') return;
 
     const target = e.target as HTMLElement | null;
