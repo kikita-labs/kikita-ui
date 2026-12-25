@@ -316,6 +316,22 @@ describe('KuiCarousel', () => {
     expect(host.index()).toBe(0);
   });
 
+  it('leaves the arrow keys to a text field inside a slide', () => {
+    const fixture = createFixture(BasicHost);
+    const input = document.createElement('input');
+    (fixture.nativeElement as HTMLElement).querySelector('.kui-carousel__slide')?.append(input);
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    input.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.index()).toBe(0);
+  });
+
   it('renders a visible Play/Pause control when autoplay is true', () => {
     const fixture = createFixture(AutoplayHost);
     expect(getButtons(fixture, /autoplay/i).length).toBe(1);

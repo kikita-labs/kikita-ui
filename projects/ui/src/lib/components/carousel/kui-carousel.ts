@@ -294,6 +294,9 @@ export class KuiCarousel {
   }
 
   protected onRegionKeydown(event: KeyboardEvent): void {
+    // A text field or another widget in the slide needs these keys itself.
+    if (event.defaultPrevented || isKuiEditableTarget(event)) return;
+
     switch (event.key) {
       case 'ArrowLeft':
         event.preventDefault();
