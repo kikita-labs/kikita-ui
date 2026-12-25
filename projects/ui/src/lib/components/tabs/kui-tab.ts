@@ -32,12 +32,18 @@ import { KUI_TABS_CONTEXT } from './kui-tabs-context.token';
     '[attr.aria-selected]': 'isSelected()',
     '[attr.tabindex]': 'isTabStop() ? 0 : -1',
     '[attr.data-kui-selected]': 'isSelected() ? "" : null',
+    '[attr.disabled]': 'disabled() ? "" : null',
     '(click)': 'select()',
   },
 })
 export class KuiTab {
   /** Value that identifies this tab. Must match the corresponding kuiTabPanel value. */
   readonly value = input<string>('');
+  /**
+   * Makes the tab unavailable: it takes no click and no focus, and the arrow keys skip it. A selected
+   * tab that becomes disabled keeps its panel.
+   */
+  readonly disabled = input(false, { transform: booleanAttribute });
   /** Shows a small danger dot next to the label without affecting selected state. */
   readonly hasError = input(false, { transform: booleanAttribute });
   /** Screen-reader text announced alongside the error dot. Defaults to the `tabs.errorIndicator` message. */
@@ -73,11 +79,12 @@ export class KuiTab {
 
   /** @internal */
   isDisabled(): boolean {
-    return false;
+    return this.disabled();
   }
 
   /** @internal */
   select(): void {
+    if (this.disabled()) return;
     this.context.select(this.value());
   }
 

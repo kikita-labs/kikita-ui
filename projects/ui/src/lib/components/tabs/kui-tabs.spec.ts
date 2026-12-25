@@ -237,6 +237,30 @@ describe('KuiTabs', () => {
     expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, 0]);
   });
 
+  it('skips a disabled tab with pointer and keyboard', () => {
+    @Component({
+      imports: [KuiTabs, KuiTab],
+      template: `<kui-tabs [(value)]="tab" [controlsPanels]="false">
+        <button kuiTab value="a">A</button>
+        <button kuiTab value="b" disabled>B</button>
+        <button kuiTab value="c">C</button>
+      </kui-tabs>`,
+    })
+    class DisabledTabHost {
+      readonly tab = signal('a');
+    }
+    const fixture = TestBed.createComponent(DisabledTabHost);
+    fixture.detectChanges();
+    const tabs = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button[kuiTab]')];
+
+    tabs[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(fixture.componentInstance.tab()).toBe('a');
+    expect((tabs[1] as HTMLButtonElement).disabled).toBe(true);
+
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(fixture.componentInstance.tab()).toBe('c');
+  });
+
   it('gives every tab its own id whatever the script of its value', () => {
     @Component({
       imports: [KuiTabs, KuiTab, KuiTabPanel],

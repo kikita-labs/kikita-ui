@@ -78,6 +78,8 @@ Use `controlsPanels="false"` when `kui-tabs` is used as navigation and the route
 ## Inputs - `[kuiTab]`
 
 - `value`: `string`, identifier for this tab trigger
+- `disabled`: `boolean` (default: `false`). The tab takes no click and no focus, and the arrow keys
+  skip it. A selected tab that becomes disabled keeps its panel.
 
 ## Inputs - `[kuiTabPanel]`
 
@@ -85,11 +87,11 @@ Use `controlsPanels="false"` when `kui-tabs` is used as navigation and the route
 
 ## Keyboard
 
-| Key                        | Action                  |
-| -------------------------- | ----------------------- |
-| `ArrowLeft` / `ArrowRight` | Move focus between tabs |
-| `Home`                     | Focus first tab         |
-| `End`                      | Focus last tab          |
+| Key                        | Action                       |
+| -------------------------- | ---------------------------- |
+| `ArrowLeft` / `ArrowRight` | Move to the next enabled tab |
+| `Home`                     | Focus first tab              |
+| `End`                      | Focus last tab               |
 
 ## Provider Defaults
 

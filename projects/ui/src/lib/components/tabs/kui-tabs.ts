@@ -21,7 +21,7 @@ import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
 import { kuiNextId } from '../../utils/kui-id.util';
-import { rovingTabStop } from '../../utils/kui-roving-items.util';
+import { nextRovingItem, rovingTabStop } from '../../utils/kui-roving-items.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_CHEVRON_LEFT, KUI_GLYPH_CHEVRON_RIGHT } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
@@ -266,31 +266,30 @@ export class KuiTabs implements KuiTabsContext {
     const tabs = this.tabItems();
     if (!tabs.length) return;
 
-    const idx = tabs.findIndex((tab) => tab.elementRef.nativeElement === event.target);
+    const index = tabs.findIndex((tab) => tab.elementRef.nativeElement === event.target);
     const nextKey = this.effectiveOrientation() === 'vertical' ? 'ArrowDown' : 'ArrowRight';
     const prevKey = this.effectiveOrientation() === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
+    let target: KuiTab | undefined;
 
     switch (event.key) {
       case nextKey:
-        event.preventDefault();
-        tabs[(idx + 1) % tabs.length].focusTab();
-        tabs[(idx + 1) % tabs.length].select();
+        target = nextRovingItem(tabs, index, 1);
         break;
       case prevKey:
-        event.preventDefault();
-        tabs[(idx - 1 + tabs.length) % tabs.length].focusTab();
-        tabs[(idx - 1 + tabs.length) % tabs.length].select();
+        target = nextRovingItem(tabs, index, -1);
         break;
       case 'Home':
-        event.preventDefault();
-        tabs[0].focusTab();
-        tabs[0].select();
+        target = nextRovingItem(tabs, -1, 1);
         break;
       case 'End':
-        event.preventDefault();
-        tabs[tabs.length - 1].focusTab();
-        tabs[tabs.length - 1].select();
+        target = nextRovingItem(tabs, tabs.length, -1);
         break;
+      default:
+        return;
     }
+
+    event.preventDefault();
+    target?.focusTab();
+    target?.select();
   }
 }
