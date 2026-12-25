@@ -114,8 +114,8 @@ something other than its value.
 - `value`: two-way model, `Date | null` (default: `null`). Its `valueChange` model output is
   available for one-way output binding. Auto-wired into a sibling `kui-calendar` inside the same
   `kui-field` (see Usage above); manual binding on the calendar is optional.
-- `viewDate`: two-way model, first-of-month `Date` (defaults to the first day of the current
-  month). Its `viewDateChange` model output is available for one-way output binding. Auto-wired into a sibling
+- `viewDate`: two-way model, first-of-month `Date` (follows the month of `value` until
+  another month is chosen, and defaults to the current month). Its `viewDateChange` model output is available for one-way output binding. Auto-wired into a sibling
   `kui-calendar`, keeping the popover's displayed month in sync as a valid date is typed or the
   calendar is navigated.
 - `minDate` / `maxDate`: `Date | undefined` (default: `undefined`). These are inclusive local

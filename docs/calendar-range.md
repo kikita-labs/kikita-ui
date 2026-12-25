@@ -81,7 +81,7 @@ Strips the calendar's own background/border/padding. Use this when nesting it in
 <kui-calendar-range [(value)]="selectedRange" [(viewDate)]="viewDate" />
 ```
 
-`viewDate` (a first-of-month `Date`, two-way) drives which month the grid shows. Left unbound, it defaults to today's month, or the bound `value.start`'s month at construction time.
+`viewDate` (a first-of-month `Date`, two-way) drives which month the grid shows. Left unbound, it follows the month of `value.start` until the user navigates, and defaults to today's month.
 
 `showPrevNav`/`showNextNav` (`boolean`, default `true`) hide the previous/next nav button — for pairing two linked calendars a month apart (one showing month N with only "previous", the other month N+1 with only "next"); not yet wired up as a built-in range popover, but available for custom layouts.
 

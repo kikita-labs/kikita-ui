@@ -278,4 +278,27 @@ describe('KuiCalendar', () => {
     );
     expect(title().textContent).toContain(`${years[0]}–${years.at(-1)}`);
   });
+
+  it('shows the month of its value until another month is chosen', () => {
+    const fixture = TestBed.createComponent(CalendarHost);
+    fixture.componentInstance.value.set(new Date(2020, 4, 15));
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const title = () => element.querySelector('.kui-calendar-title')?.textContent;
+
+    expect(title()).toContain('May 2020');
+    expect(element.querySelector('.kui-calendar-day[tabindex="0"]')?.textContent?.trim()).toBe(
+      '15',
+    );
+
+    fixture.componentInstance.value.set(new Date(2021, 0, 2));
+    fixture.detectChanges();
+    expect(title()).toContain('January 2021');
+
+    (element.querySelectorAll('.kui-calendar-header button')[2] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    fixture.componentInstance.value.set(new Date(2020, 4, 15));
+    fixture.detectChanges();
+    expect(title()).toContain('February 2021');
+  });
 });

@@ -230,8 +230,16 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
   );
 
   constructor() {
+    // The month this picker chose itself. While `viewDate` is still this very object, neither the
+    // consumer nor the user has picked a month, so it may follow the value.
+    let ownMonth = this.viewDate();
+
     // The server's month is shown first during hydration; follow the browser's once it is settled.
-    afterNextRender(() => this.clock.followBrowserDate(this.viewDate, startOfMonth));
+    afterNextRender(() => {
+      const followsValue = this.viewDate() === ownMonth;
+      this.clock.followBrowserDate(this.viewDate, startOfMonth);
+      if (followsValue) ownMonth = this.viewDate();
+    });
 
     this.affixRef = this.vcr.createComponent(KuiDatePickerInputAffix);
 
@@ -247,6 +255,17 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
     effect(() => {
       const value = this.value();
       this.writeNativeValue(value ? formatKuiDate(value, this.layout()) : '');
+    });
+
+    effect(() => {
+      const value = this.value();
+      if (!value || untracked(this.viewDate) !== ownMonth) return;
+
+      const month = startOfMonth(value);
+      if (month.getTime() === ownMonth.getTime()) return;
+
+      ownMonth = month;
+      this.viewDate.set(month);
     });
 
     effect(() => {

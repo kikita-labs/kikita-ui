@@ -1,5 +1,5 @@
 import type { ElementRef, Injector, ModelSignal, Signal } from '@angular/core';
-import { afterNextRender, computed, inject, signal } from '@angular/core';
+import { afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
 
 import {
   addDays,
@@ -302,15 +302,28 @@ export class KuiCalendarEngine {
 
   readonly valueLabel = computed(() => this.options.selection.valueLabel((d) => this.formatIso(d)));
 
+  /**
+   * The month this calendar chose itself. While `viewDate` is still this very object, neither the
+   * consumer nor the user has picked a month, so it may follow the value.
+   */
+  private initialViewDate: Date;
+
   constructor(private readonly options: KuiCalendarEngineOptions) {
-    const initial = options.selection.anchor();
-    if (initial) options.viewDate.set(startOfMonth(initial));
+    this.initialViewDate = options.viewDate();
+
+    // A value that arrives later (loaded data, a form) also brings its month into view.
+    effect(() => {
+      options.selection.anchor();
+      untracked(() => this.showValueMonth());
+    });
 
     // A server-rendered page first shows the server's month and day; move to the browser's once
     // hydrated, unless the value or the visible month was already set.
     afterNextRender(
       () => {
+        const followsValue = options.viewDate() === this.initialViewDate;
         this.clock.followBrowserDate(options.viewDate, startOfMonth);
+        if (followsValue) this.initialViewDate = options.viewDate();
         this.clock.followBrowserDate(this.focusedDate, startOfDay);
       },
       { injector: options.injector },
@@ -322,6 +335,7 @@ export class KuiCalendarEngine {
    * the shown month itself. Called once, when the component initialises.
    */
   seedFocus(): void {
+    this.showValueMonth();
     const viewDate = this.options.viewDate();
     const initial = this.options.selection.anchor();
     const isInView = (date: Date): boolean =>
@@ -437,6 +451,17 @@ export class KuiCalendarEngine {
     cells[current].tabIndex = -1;
     cells[next].tabIndex = 0;
     cells[next].focus();
+  }
+
+  private showValueMonth(): void {
+    const value = this.options.selection.anchor();
+    if (!value || this.options.viewDate() !== this.initialViewDate) return;
+
+    const month = startOfMonth(value);
+    if (month.getTime() === this.initialViewDate.getTime()) return;
+
+    this.initialViewDate = month;
+    this.options.viewDate.set(month);
   }
 
   private navigate(direction: 1 | -1): void {

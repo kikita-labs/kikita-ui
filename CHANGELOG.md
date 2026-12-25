@@ -14,6 +14,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Calendar and Calendar Range: the year view header names the decade it shows (`2021–2030`) instead of a twelve-year span that did not match the grid.
 - Date Picker no longer resets `minDate` and `maxDate` set on the paired `kui-calendar` while it has no bound of its own.
 - Date Picker marks a typed date invalid when the `disabledDates` of the paired `kui-calendar` matches it.
+- Calendar, Calendar Range and Date Picker open on the month of their value, also when the value arrives later. A bound `viewDate` and a month chosen by the user still win.
 
 ## [2.1.0] - 2026-12-25
 

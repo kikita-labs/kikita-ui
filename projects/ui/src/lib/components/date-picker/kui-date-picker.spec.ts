@@ -219,6 +219,17 @@ describe('KuiDatePicker', () => {
     expect(field.date().value()?.getDate()).toBe(18);
   });
 
+  it('opens the calendar on the month of a value set from outside', () => {
+    fixture.componentInstance.value.set(new Date(2020, 4, 15));
+    fixture.detectChanges();
+    clickInput(getInput());
+    fixture.detectChanges();
+
+    expect(document.querySelector('.kui-dropdown .kui-calendar-title')?.textContent).toContain(
+      '2020',
+    );
+  });
+
   it('marks a date before minDate as invalid', () => {
     fixture.componentInstance.minDate.set(new Date(2026, 6, 20));
     fixture.detectChanges();

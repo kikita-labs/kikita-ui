@@ -153,7 +153,8 @@ Or override it for a single instance with the `locale` input, which takes preced
 ## Inputs
 
 - `value`: two-way model, `Date | null` (default: `null`)
-- `viewDate`: two-way model, first-of-month `Date` driving which month is displayed
+- `viewDate`: two-way model, first-of-month `Date` driving which month is displayed. Left unbound, it
+  follows the month of `value` until the user navigates, and defaults to the current month
 - `size`: `md | sm` (default: `md`)
 - `flat`: `boolean` (default: `false`). Strips the calendar's own background/border/padding.
 - `showWeekend`: `boolean` (default: `true`). Renders the weekend days of the locale (Saturday and Sunday in `en-US`) in a muted color.
