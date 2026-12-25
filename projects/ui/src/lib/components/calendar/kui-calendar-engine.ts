@@ -104,8 +104,8 @@ export interface KuiCalendarEngineOptions {
   readonly maxDate: Signal<Date | undefined>;
   readonly disabledDates: Signal<Date[] | KuiCalendarDisabledPredicate | undefined>;
 
-  /** Extra classes of a day button; only `kui-calendar` provides it. */
-  readonly dayClass?: Signal<KuiCalendarDayClass | undefined>;
+  /** Extra classes of a day button. */
+  readonly dayClass: Signal<KuiCalendarDayClass | undefined>;
   readonly locale: Signal<string | undefined>;
   readonly messages: Signal<Partial<KuiCalendarMessages> | undefined>;
 
@@ -217,7 +217,7 @@ export class KuiCalendarEngine {
     const month = this.viewMonth();
     const firstDayOfWeek = this.localeText().firstDayOfWeek;
     const focused = this.tabStop();
-    const dayClass = this.options.dayClass?.();
+    const dayClass = this.options.dayClass();
 
     const firstOfMonth = new Date(year, month, 1);
     const leading = weekdayIndex(firstOfMonth, firstDayOfWeek);

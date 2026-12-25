@@ -17,6 +17,7 @@ import { KuiClock } from '../../utils/kui-clock';
 import { optionalBooleanAttribute } from '../../utils/kui-input-transform.util';
 import { KuiButton } from '../button/kui-button';
 import type {
+  KuiCalendarDayClass,
   KuiCalendarDisabledPredicate,
   KuiCalendarSize,
   KuiDateRange,
@@ -84,6 +85,12 @@ export class KuiCalendarRange {
   readonly maxDate = input<Date | undefined>(undefined);
   /** Individual dates to disable, or a predicate called with each rendered date. */
   readonly disabledDates = input<Date[] | KuiCalendarDisabledPredicate | undefined>(undefined);
+  /**
+   * Adds classes to single day buttons, for example to mark holidays. Called with every rendered
+   * date, including the muted days of the neighbouring months. The classes are added to the built-in
+   * ones; style them from a global stylesheet.
+   */
+  readonly dayClass = input<KuiCalendarDayClass | undefined>(undefined);
   /**
    * BCP 47 locale tag overriding the app-wide `KUI_LOCALE` default for this instance
    * (month/weekday names and first day of week).
@@ -153,6 +160,7 @@ export class KuiCalendarRange {
     minDate: this.minDate,
     maxDate: this.maxDate,
     disabledDates: this.disabledDates,
+    dayClass: this.dayClass,
     locale: this.locale,
     messages: this.messages,
     selection: {

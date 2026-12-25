@@ -100,6 +100,7 @@ Same `Intl`-driven locale resolution as `kui-calendar` — see [Calendar > Local
 - `showPrevNav` / `showNextNav`: `boolean` (default: `true`). Hide a header nav button.
 - `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled.
 - `disabledDates`: `Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
+- `dayClass`: `(date: Date) => string | undefined` (`KuiCalendarDayClass`). Extra classes of single day buttons, same as [Calendar > Per-Date Classes](./calendar.md#per-date-classes).
 - `locale`: `string | undefined`. BCP 47 locale tag overriding the locale of the nearest `KuiI18n` level for this instance.
 - `messages`: `Partial<KuiCalendarMessages> | undefined`. Text overrides for this instance, the same group as Calendar.
 

@@ -163,7 +163,7 @@ Or override it for a single instance with the `locale` input, which takes preced
 - `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled.
 - `disabledDates`: `Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
 - `dayClass`: `(date: Date) => string | undefined` (`KuiCalendarDayClass`). Extra classes of single
-  day buttons. See [Per-Date Classes](#per-date-classes). Not available on `kui-calendar-range`.
+  day buttons. See [Per-Date Classes](#per-date-classes). Also on `kui-calendar-range`.
 - `locale`: `string | undefined`. BCP 47 locale tag overriding the locale of the nearest `KuiI18n` level for this instance.
 - `messages`: `Partial<KuiCalendarMessages> | undefined`. Text overrides for this instance (`label`, `today`, `previousMonth`, ...). They win over the scoped and root messages.
 
