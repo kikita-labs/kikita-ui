@@ -104,13 +104,13 @@ locale-less mask.
 
 ## Invalid Input
 
-Since every group clamps into range as it's typed, a _fully_ typed value is never out of range on
-its own. What still sets `aria-invalid`/`data-kui-invalid` (red border), without discarding the
+Since every group clamps as it's typed, a _fully_ typed value is always a valid time of day. It may
+still be outside of what the field allows. What sets `aria-invalid`/`data-kui-invalid` (red border), without discarding the
 last valid value:
 
 - An incomplete group -- e.g. typing only `12:3` and stopping (`3` isn't yet a full 2-digit
   minute).
-- A value inside `[minTime, maxTime]`'s excluded range, or matching `disabledHours`/
+- A value outside `[minTime, maxTime]`, or matching `disabledHours`/
   `disabledMinutes`/`disabledSeconds` -- typing is not rejected there, only flagged (same
   convention `kuiDatePicker`'s `minDate`/`maxDate` use).
 

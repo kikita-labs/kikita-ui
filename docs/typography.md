@@ -86,6 +86,9 @@ an icon, or a visible label when the state matters.
 | `variant` | `KuiTextVariant` | `'body'`    | Semantic typography role. |
 | `tone`    | `KuiTextTone`    | `'default'` | Semantic text color tone. |
 
+`kuiText` reflects both values on its host as `data-kui-text-variant` and `data-kui-text-tone`, for
+styles and tests that need the resolved role.
+
 ## Tokens
 
 Each role has a size, line-height, and weight token:

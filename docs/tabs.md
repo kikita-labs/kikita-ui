@@ -89,11 +89,12 @@ Use `controlsPanels="false"` when `kui-tabs` is used as navigation and the route
 
 ## Keyboard
 
-| Key                        | Action                       |
-| -------------------------- | ---------------------------- |
-| `ArrowLeft` / `ArrowRight` | Move to the next enabled tab |
-| `Home`                     | Focus first tab              |
-| `End`                      | Focus last tab               |
+| Key                        | Action                                                        |
+| -------------------------- | ------------------------------------------------------------- |
+| `ArrowLeft` / `ArrowRight` | Move to the previous or next enabled tab of a horizontal list |
+| `ArrowUp` / `ArrowDown`    | Move to the previous or next enabled tab of a vertical list   |
+| `Home`                     | Focus first tab                                               |
+| `End`                      | Focus last tab                                                |
 
 ## Provider Defaults
 

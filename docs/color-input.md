@@ -29,7 +29,7 @@ OKLCH values are accepted as text seed values:
 </kui-field>
 ```
 
-Hex values also enable the browser-native color picker from the swatch button:
+The value may be a hex color as well:
 
 ```html
 <kui-field label="Danger seed">
