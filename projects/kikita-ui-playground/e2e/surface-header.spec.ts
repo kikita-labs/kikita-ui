@@ -12,8 +12,13 @@ for (const { name, route, title, close } of surfaces) {
     const heading = page.locator(title);
     await heading.evaluate((element) => (element.textContent = 'A very long title '.repeat(12)));
 
-    const text = await heading.boundingBox();
-    const button = await page.locator(close).boundingBox();
-    expect(text && button && text.x + text.width <= button.x).toBe(true);
+    // Both boxes are read in one step, because the surface may still be sliding in.
+    const gap = await heading.evaluate((element, selector) => {
+      const button = document.querySelector(selector);
+      if (!button) throw new Error(`No element matches ${selector}`);
+
+      return button.getBoundingClientRect().left - element.getBoundingClientRect().right;
+    }, close);
+    expect(gap).toBeGreaterThanOrEqual(0);
   });
 }
