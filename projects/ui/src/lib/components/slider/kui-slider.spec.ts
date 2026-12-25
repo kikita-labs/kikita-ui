@@ -244,6 +244,35 @@ describe('KuiSlider', () => {
     fixture.destroy();
   });
 
+  it('uses formatValue for the tooltip and aria-valuetext', () => {
+    @Component({
+      template: `<input
+        type="range"
+        kuiSlider
+        [value]="value()"
+        [formatValue]="format() ? percent : undefined"
+      />`,
+      imports: [KuiSlider],
+    })
+    class FormatHost {
+      readonly value = signal(20);
+      readonly format = signal(true);
+      readonly percent = (value: number) => `${value} percent`;
+    }
+    const formatted = TestBed.createComponent(FormatHost);
+    formatted.detectChanges();
+    const input = (formatted.nativeElement as HTMLElement).querySelector('input')!;
+    expect(input.getAttribute('aria-valuetext')).toBe('20 percent');
+
+    formatted.componentInstance.value.set(30);
+    formatted.detectChanges();
+    expect(input.getAttribute('aria-valuetext')).toBe('30 percent');
+
+    formatted.componentInstance.format.set(false);
+    formatted.detectChanges();
+    expect(input.hasAttribute('aria-valuetext')).toBe(false);
+  });
+
   it('no labels div when labels empty', () => {
     expect(fixture.nativeElement.querySelector('.kui-slider-labels')).toBeNull();
   });

@@ -13,6 +13,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Calendar and Calendar Range: `firstDayOfWeek` input and `defaults.calendar.firstDayOfWeek` / `defaults.calendarRange.firstDayOfWeek` choose the first column independently of the locale.
 - Table: `selected` (two-way) and `sort` inputs set the selection and the sort from outside.
 - Number Input and Slider: `valueChange` output, so `[(value)]` works with a signal and without a form.
+- Slider: `formatValue` input for the tooltip and `aria-valuetext`.
 
 ### Fixed
 

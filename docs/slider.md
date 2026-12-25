@@ -62,6 +62,7 @@ properties from the schema metadata.
 
 - `color`: `primary | success | danger | neutral`
 - `size`: `sm | md | lg`
+- `formatValue`: `(value: number) => string`. Text of the value for the tooltip and `aria-valuetext`.
 - `minLabel`: optional label rendered below the start of the track.
 - `maxLabel`: optional label rendered below the end of the track.
 - `disabled`: mirrors disabled styling on the generated slider wrapper.
@@ -71,6 +72,13 @@ properties from the schema metadata.
 ## Tooltip
 
 By default, `kuiSlider` shows the current numeric value in a tooltip over the thumb on hover.
+
+Add units or a currency with `formatValue`; screen readers then announce the same text through
+`aria-valuetext`:
+
+```html
+<input type="range" kuiSlider [formatValue]="asPercent" aria-label="Volume" />
+```
 
 If the host also has a non-empty `kuiTooltip`, the static tooltip text wins and the value tooltip is disabled:
 

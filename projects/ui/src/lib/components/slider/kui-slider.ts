@@ -74,6 +74,12 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
   /** Optional label rendered below the maximum side of the slider. */
   readonly maxLabel = input<string>('');
 
+  /**
+   * Text of a value for the tooltip and `aria-valuetext`, for example `(value) => value + ' %'`.
+   * The tooltip shows the plain number without it.
+   */
+  readonly formatValue = input<((value: number) => string) | undefined>();
+
   /** Applies native disabled semantics and mirrors the state onto the generated slider container. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
@@ -121,6 +127,7 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
     document: this.doc,
     placement: () => 'top',
   });
+  private ownsValueText = false;
   private tooltipVisible = false;
   private hovered = false;
   private keyboardFocused = false;
@@ -138,6 +145,11 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
       if (!this.containerEl) return;
       this.syncContainerState(color, size, invalid);
       this.syncDisabled(disabled);
+    });
+
+    effect(() => {
+      this.formatValue();
+      this.syncValueText();
     });
 
     effect(() => {
@@ -260,6 +272,7 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
   }
 
   protected updateFill(): void {
+    this.syncValueText();
     if (!this.fillEl) return;
     const native = this.el.nativeElement;
     const min = readRangeBound(native.min, 0);
@@ -289,7 +302,21 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
 
   /** The browser already keeps the value on a step, so its decimals are those of the step. */
   private valueText(): string {
-    return String(Number(this.el.nativeElement.value) || 0);
+    const value = Number(this.el.nativeElement.value) || 0;
+    return this.formatValue()?.(value) ?? String(value);
+  }
+
+  /** An `aria-valuetext` written in the template stays as it is while there is no `formatValue`. */
+  private syncValueText(): void {
+    const native = this.el.nativeElement;
+
+    if (this.isBrowser && this.formatValue()) {
+      this.renderer.setAttribute(native, 'aria-valuetext', this.valueText());
+      this.ownsValueText = true;
+    } else if (this.ownsValueText) {
+      this.renderer.removeAttribute(native, 'aria-valuetext');
+      this.ownsValueText = false;
+    }
   }
 
   private destroyTooltip(): void {
