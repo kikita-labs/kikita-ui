@@ -410,6 +410,7 @@ describe('KuiSelect', () => {
       ) as HTMLButtonElement;
 
       expect(chevron.tagName.toLowerCase()).toBe('button');
+      expect(chevron.tabIndex).toBe(-1);
 
       chevron.click();
       fixture.detectChanges();
