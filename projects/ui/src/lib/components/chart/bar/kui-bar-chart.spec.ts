@@ -233,6 +233,18 @@ describe('KuiBarChart', () => {
     ).toHaveLength(2);
   });
 
+  it('draws a stacked chart whose series is shorter than the categories', () => {
+    const fixture = createFixture();
+    fixture.componentInstance.series.set([
+      { id: 'a', name: 'A', data: [1, 2, 3] },
+      { id: 'b', name: 'B', data: [3, 2] },
+    ]);
+    fixture.componentInstance.stacked.set(true);
+    fixture.detectChanges();
+
+    expect(bars(fixture)).toHaveLength(5);
+  });
+
   it('keeps the hatch of a series when another series is hidden', () => {
     const fixture = createFixture();
     fixture.componentInstance.series.set([

@@ -120,6 +120,18 @@ describe('computeStackedDomain', () => {
     expect(computeStackedDomain(series, 1)).toEqual({ min: -40, max: 40 });
   });
 
+  it('treats the missing values of a short series as gaps', () => {
+    const series = normalizeCartesianSeries(
+      [
+        { id: 'a', name: 'A', data: [60, 10, 5] },
+        { id: 'b', name: 'B', data: [70] },
+      ],
+      ['q1', 'q2', 'q3'],
+      'bar',
+    );
+    expect(computeStackedDomain(series, 3)).toEqual({ min: 0, max: 130 });
+  });
+
   it('excludes a hidden series from the stacked sum (collapses the stack)', () => {
     const series = normalizeCartesianSeries(
       [

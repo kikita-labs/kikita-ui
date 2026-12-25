@@ -80,6 +80,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A rejected icon resolver no longer breaks `kui-icon`: the next icon set or `src` is used. Failed Lucide requests are repeated instead of being cached.
 - Media Viewer opened with an empty `items` array shows "No photos" (`mediaViewer.empty` message) instead of throwing.
 - Avatar falls back to initials when the server-rendered image failed before hydration.
+- Stacked Bar Chart treats the missing values of a short series as gaps instead of throwing.
 
 ## [2.1.0] - 2026-12-25
 

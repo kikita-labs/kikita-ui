@@ -109,8 +109,9 @@ export function computeStackedDomain(
     let negativeSum = 0;
     for (const s of series) {
       if (hiddenSeriesIds.has(s.seriesId)) continue;
-      const slot = s.slots[categoryIndex];
-      if (slot === null) continue;
+      const slot = s.slots.at(categoryIndex);
+      // A series can be shorter than the list of categories.
+      if (!slot) continue;
       if (slot.y >= 0) positiveSum += slot.y;
       else negativeSum += slot.y;
     }
