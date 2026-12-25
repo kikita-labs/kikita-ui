@@ -112,6 +112,22 @@ class OtpInputValidatorHost {
 }
 
 @Component({
+  imports: [KuiOtpInput],
+  template: `
+    <kui-otp-input
+      [(value)]="code"
+      [length]="4"
+      [integerOnly]="false"
+      [allowedCharacters]="hexadecimal"
+    />
+  `,
+})
+class HexadecimalHost {
+  readonly code = signal('');
+  readonly hexadecimal = /[0-9A-F]/g;
+}
+
+@Component({
   imports: [KuiField, KuiOtpInput],
   template: `
     <kui-field label="Code" size="lg">
@@ -129,6 +145,17 @@ class SizedFieldHost {}
 class StaticOtpInputHost {}
 
 describe('KuiOtpInput', () => {
+  it('keeps only the characters `allowedCharacters` matches', () => {
+    const fixture = TestBed.createComponent(HexadecimalHost);
+    fixture.detectChanges();
+    const cell = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+
+    cell.value = 'axfg1';
+    cell.dispatchEvent(new Event('input'));
+
+    expect(fixture.componentInstance.code()).toBe('AF1');
+  });
+
   it('takes the size of its field unless it has its own', () => {
     const fixture = TestBed.createComponent(SizedFieldHost);
     fixture.detectChanges();

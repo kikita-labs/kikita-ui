@@ -117,6 +117,13 @@ export class KuiOtpInput implements FormValueControl<string> {
     transform: optionalBooleanAttribute,
   });
 
+  /**
+   * Narrows the characters `integerOnly` lets in: each one, upper-cased when letters are allowed, must
+   * match this expression. For example `/[0-9A-F]/` with `[integerOnly]="false"` for a hexadecimal
+   * code. Typing and pasting drop every other character.
+   */
+  readonly allowedCharacters = input<RegExp | undefined>();
+
   /** Accessible label for the cell group. Defaults to the `otpInput.label` message. */
   readonly ariaLabel = input<string | undefined>();
 
@@ -321,9 +328,15 @@ export class KuiOtpInput implements FormValueControl<string> {
 
   /** Keeps the characters the code can have, upper-cased for letter-and-digit codes. */
   private sanitize(text: string): string {
-    return this.effectiveIntegerOnly()
+    const characters = this.effectiveIntegerOnly()
       ? text.replace(/[^0-9]/g, '')
       : text.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    const allowed = this.allowedCharacters();
+
+    // `search` ignores the state a global expression keeps between calls.
+    return allowed
+      ? [...characters].filter((character) => character.search(allowed) >= 0).join('')
+      : characters;
   }
 
   protected onCellKeydown(i: number, event: KeyboardEvent): void {

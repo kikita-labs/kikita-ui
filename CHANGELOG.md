@@ -27,6 +27,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Tooltip has a `showDelay` input and default for the pointer; keyboard focus and a tap still show it at once.
 - Dialog and Drawer configs accept `panelClass` for the overlay element, for example to set tokens for one dialog.
 - File Upload emits `rejected` with the files that broke `accept`, `maxSize` or `maxCount` and the reason.
+- OTP Input has an `allowedCharacters` expression that narrows what can be typed or pasted.
 
 ### Changed
 
