@@ -118,6 +118,23 @@ describe('KuiSegmented', () => {
     expect(items[2].getAttribute('tabindex')).toBe('-1');
   });
 
+  it('keeps the first enabled segment in the tab order while nothing is selected', () => {
+    @Component({
+      imports: [KuiSegment, KuiSegmented],
+      template: `<kui-segmented aria-label="View">
+        <button kuiSegment value="a" disabled>A</button>
+        <button kuiSegment value="b">B</button>
+        <button kuiSegment value="c">C</button>
+      </kui-segmented>`,
+    })
+    class UnselectedHost {}
+    const fixture = TestBed.createComponent(UnselectedHost);
+    fixture.detectChanges();
+    const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
+
+    expect(buttons.map((button) => button.tabIndex)).toEqual([-1, 0, -1]);
+  });
+
   it('does not select disabled segments', () => {
     const fixture = createFixture();
     const items = fixture.nativeElement.querySelectorAll(

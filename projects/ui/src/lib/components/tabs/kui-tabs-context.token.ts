@@ -5,6 +5,8 @@ import { InjectionToken } from '@angular/core';
 export interface KuiTabsContext {
   readonly value: Signal<string>;
   readonly controlsPanels: Signal<boolean>;
+  /** Element of the one tab in the tab order. */
+  readonly tabStop: Signal<HTMLElement | undefined>;
   select(value: string): void;
   tabId(value: string): string;
   panelId(value: string): string;

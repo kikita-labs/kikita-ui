@@ -30,7 +30,7 @@ import { KUI_TABS_CONTEXT } from './kui-tabs-context.token';
     '[attr.id]': 'tabId()',
     '[attr.aria-controls]': 'panelId()',
     '[attr.aria-selected]': 'isSelected()',
-    '[attr.tabindex]': 'isSelected() ? 0 : -1',
+    '[attr.tabindex]': 'isTabStop() ? 0 : -1',
     '[attr.data-kui-selected]': 'isSelected() ? "" : null',
     '(click)': 'select()',
   },
@@ -52,6 +52,10 @@ export class KuiTab {
   private errorSrEl: HTMLElement | null = null;
 
   protected readonly isSelected = computed(() => this.context.value() === this.value());
+  /** The selected tab, or the first one while nothing is selected. */
+  protected readonly isTabStop = computed(
+    () => this.context.tabStop() === this.elementRef.nativeElement,
+  );
   protected readonly tabId = computed(() => this.context.tabId(this.value()));
   protected readonly panelId = computed(() =>
     this.context.controlsPanels() ? this.context.panelId(this.value()) : null,
@@ -65,6 +69,11 @@ export class KuiTab {
         this.hideErrorDot();
       }
     });
+  }
+
+  /** @internal */
+  isDisabled(): boolean {
+    return false;
   }
 
   /** @internal */

@@ -223,6 +223,20 @@ describe('KuiTabs', () => {
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
   });
 
+  it('keeps the first tab in the tab order while nothing is selected', () => {
+    const fixture = createFixture();
+    fixture.componentInstance.tab.set('');
+    fixture.detectChanges();
+    const tabs = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]'),
+    ];
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1]);
+
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, 0]);
+  });
+
   it('gives every tab its own id whatever the script of its value', () => {
     @Component({
       imports: [KuiTabs, KuiTab, KuiTabPanel],

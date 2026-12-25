@@ -22,6 +22,7 @@ import type {
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { rovingTabStop } from '../../utils/kui-roving-items.util';
 import { wireKuiFieldGroup } from '../field/kui-field-group-wiring.util';
 import { KuiSegment } from './kui-segment';
 import type { KuiSegmentedContext } from './kui-segmented-context.token';
@@ -87,6 +88,12 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
   private readonly thumbRef!: ElementRef<HTMLSpanElement>;
 
   private readonly segmentItems = contentChildren(KuiSegment);
+  /** @internal */
+  readonly tabStop = computed(
+    () =>
+      rovingTabStop(this.segmentItems(), (item) => item.value() === this.selected())?.elementRef
+        .nativeElement,
+  );
   private readonly segmentedDefaults = inject(KuiDefaults).get('segmented');
   private readonly rootDefaultSize = injectKuiRootSizeDefault();
   private firstRender = true;
@@ -141,10 +148,7 @@ export class KuiSegmented implements KuiSegmentedContext, FormValueControl<strin
    * calls this for `focusBoundControl()`. Does nothing while every segment is disabled.
    */
   focus(options?: FocusOptions): void {
-    const enabled = this.segmentItems().filter((item) => !item.isDisabled());
-    const target = enabled.find((item) => item.value() === this.selected()) ?? enabled[0];
-
-    target?.elementRef.nativeElement.focus(options);
+    this.tabStop()?.focus(options);
   }
 
   select(value: string): void {

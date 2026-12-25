@@ -5,6 +5,8 @@ import { InjectionToken } from '@angular/core';
 export interface KuiSegmentedContext {
   readonly selected: Signal<string>;
   readonly groupDisabled: Signal<boolean>;
+  /** Element of the one segment in the tab order. */
+  readonly tabStop: Signal<HTMLElement | undefined>;
   select(value: string): void;
 }
 

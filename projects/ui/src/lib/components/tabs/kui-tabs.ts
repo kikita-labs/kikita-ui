@@ -21,6 +21,7 @@ import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
 import { kuiNextId } from '../../utils/kui-id.util';
+import { rovingTabStop } from '../../utils/kui-roving-items.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_CHEVRON_LEFT, KUI_GLYPH_CHEVRON_RIGHT } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
@@ -110,6 +111,12 @@ export class KuiTabs implements KuiTabsContext {
   readonly selected = model<string>('');
 
   private readonly tabItems = contentChildren(KuiTab);
+  /** @internal */
+  readonly tabStop = computed(
+    () =>
+      rovingTabStop(this.tabItems(), (tab) => tab.value() === this.value())?.elementRef
+        .nativeElement,
+  );
   private readonly scrollElRef = viewChild<ElementRef<HTMLElement>>('scrollEl');
   private readonly indicatorRef = viewChild<ElementRef<HTMLSpanElement>>('indicator');
   private readonly destroyRef = inject(DestroyRef);
@@ -259,7 +266,7 @@ export class KuiTabs implements KuiTabsContext {
     const tabs = this.tabItems();
     if (!tabs.length) return;
 
-    const idx = tabs.findIndex((t) => t.value() === this.value());
+    const idx = tabs.findIndex((tab) => tab.elementRef.nativeElement === event.target);
     const nextKey = this.effectiveOrientation() === 'vertical' ? 'ArrowDown' : 'ArrowRight';
     const prevKey = this.effectiveOrientation() === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
 
