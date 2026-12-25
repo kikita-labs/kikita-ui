@@ -90,6 +90,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `ng add` reads `angular.json` with comments and keeps them, does not add the stylesheet twice, ignores commented code, extends an existing import and only warns when it finds no `providers` array.
 - Pagination and Carousel move the focus to the current page button or to the other arrow when the pressed arrow becomes disabled. The focus was lost to the page.
 - Media Viewer keeps the focus inside when a zoom or arrow button reaches its limit, and paints its dark scrim in the light theme as well.
+- A long title of Dialog and Drawer no longer runs under the close button.
 
 ## [2.1.0] - 2026-12-25
 

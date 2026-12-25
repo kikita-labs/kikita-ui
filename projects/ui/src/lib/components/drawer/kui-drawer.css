@@ -222,6 +222,14 @@
       var(--kui-drawer-border, var(--kui-color-border));
   }
 
+  /* Reserve room in the header so a long title doesn't run under the close button. */
+  .kui-drawer:has(.kui-drawer-close) .kui-drawer-header {
+    padding-inline-end: calc(
+      var(--kui-drawer-header-padding-x, var(--kui-space-6)) + var(--kui-drawer-close-size) +
+        var(--kui-space-2)
+    );
+  }
+
   .kui-drawer-header-text {
     flex: 1 1 auto;
     min-inline-size: 0;
