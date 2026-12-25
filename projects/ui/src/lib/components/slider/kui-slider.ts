@@ -193,6 +193,7 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
   ngOnDestroy(): void {
     this.stopScrollTracking();
     this.destroyTooltip();
+    this.teardownDOM();
   }
 
   protected onMouseEnter(): void {
@@ -339,6 +340,18 @@ export class KuiSlider implements AfterViewInit, DoCheck, OnDestroy {
     this.syncContainerState(color, size, this.effectiveInvalid());
     this.syncDisabled(this.disabled());
     this.lastNativeState = `${native.min}|${native.max}|${native.value}|${native.disabled}`;
+  }
+
+  /** Takes the generated container out of the page; Angular removes only the native input. */
+  private teardownDOM(): void {
+    const parent = this.containerEl?.parentNode;
+    if (!parent) return;
+
+    const native = this.el.nativeElement;
+    if (native.parentNode === this.containerEl) {
+      this.renderer.insertBefore(parent, native, this.containerEl);
+    }
+    this.renderer.removeChild(parent, this.containerEl);
   }
 
   private syncDisabled(disabled: boolean): void {

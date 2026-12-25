@@ -35,6 +35,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Number Input steps once per touch and only with the primary button; screen reader clicks on its buttons work.
 - Number Input keeps the decimals of the value and the step, so 0.1 + 0.2 gives 0.3.
 - Number Input supports `size="xs"`, reads the `--kui-input-height*` tokens and has the same outer height as `kuiInput` (it was 2px taller).
+- Slider no longer leaves its container in the page when the host is destroyed.
 
 ## [2.1.0] - 2026-12-25
 

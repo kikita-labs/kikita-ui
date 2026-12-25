@@ -205,6 +205,32 @@ describe('KuiSlider', () => {
     expect(valueFixture.componentInstance.volume()).toBe(35);
   });
 
+  it('removes the generated container with the host', () => {
+    @Component({
+      template: `
+        @if (shown()) {
+          <input type="range" kuiSlider />
+        }
+      `,
+      imports: [KuiSlider],
+    })
+    class ToggledHost {
+      readonly shown = signal(true);
+    }
+    const toggled = TestBed.createComponent(ToggledHost);
+    const element = toggled.nativeElement as HTMLElement;
+    toggled.detectChanges();
+    expect(element.querySelectorAll('.kui-slider')).toHaveLength(1);
+
+    toggled.componentInstance.shown.set(false);
+    toggled.detectChanges();
+    expect(element.querySelector('.kui-slider, input')).toBeNull();
+
+    toggled.componentInstance.shown.set(true);
+    toggled.detectChanges();
+    expect(element.querySelectorAll('.kui-slider')).toHaveLength(1);
+  });
+
   it('no labels div when labels empty', () => {
     expect(fixture.nativeElement.querySelector('.kui-slider-labels')).toBeNull();
   });
