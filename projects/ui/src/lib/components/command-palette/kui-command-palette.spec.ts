@@ -114,6 +114,28 @@ describe('KuiCommandPalette', () => {
     expect(highlight.textContent).toBe('proj');
   });
 
+  it('draws the glyph of an item, also when it has a text icon', () => {
+    const glyph = { node: [['path', { d: 'M5 12h14' }]] } as const;
+    fixture.componentInstance.groups.set([
+      {
+        items: [
+          { id: 'glyph', label: 'Glyph', glyph, icon: '+' },
+          { id: 'text', label: 'Text', icon: '+' },
+          { id: 'plain', label: 'Plain' },
+        ],
+      },
+    ]);
+    openPalette();
+
+    const [first, second, third] = overlayHost.querySelectorAll('[role="option"]');
+    const icon = first.querySelector('.kui-command__item-icon');
+    expect(icon?.querySelector('svg path')?.getAttribute('d')).toBe('M5 12h14');
+    expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    expect(icon?.textContent?.trim()).toBe('');
+    expect(second.querySelector('.kui-command__item-icon')?.textContent).toBe('+');
+    expect(third.querySelector('.kui-command__item-icon')).toBeNull();
+  });
+
   it('selects an enabled command and closes the overlay', () => {
     openPalette();
 

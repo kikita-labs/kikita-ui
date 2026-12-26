@@ -53,8 +53,26 @@ readonly groups: readonly KuiCommandGroup[] = [
 
 ## Item Data
 
-`KuiCommandItem` supports `id`, `label`, `description`, `meta`, `badge`, `shortcut`, `icon`,
+`KuiCommandItem` supports `id`, `label`, `description`, `meta`, `badge`, `shortcut`, `icon`, `glyph`,
 `danger`, `disabled`, and `keywords`.
+
+`icon` is text or a symbol such as an emoji. `glyph` is an SVG icon as [glyph data](structural-icons.md#glyph-data);
+it wins over `icon`. Both are decorative, so the label has to name the command.
+
+```ts
+const add: KuiCommandItem = {
+  id: 'project.create',
+  label: 'Create project',
+  glyph: {
+    node: [
+      ['path', { d: 'M5 12h14' }],
+      ['path', { d: 'M12 5v14' }],
+    ],
+  },
+};
+```
+
+Icon data of `@lucide/icons` has this format and can be used as is.
 
 Search checks `label`, `description`, `meta`, and `keywords`. Matching text inside item labels is
 highlighted.

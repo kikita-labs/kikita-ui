@@ -80,7 +80,11 @@
                 (mousedown)="$event.preventDefault()"
                 (click)="selectItem(item)"
               >
-                @if (item.icon) {
+                @if (item.glyph) {
+                  <span class="kui-command__item-icon" aria-hidden="true">
+                    <svg [kuiGlyph]="item.glyph" [kuiGlyphStroke]="2"></svg>
+                  </span>
+                } @else if (item.icon) {
                   <span class="kui-command__item-icon" aria-hidden="true">{{ item.icon }}</span>
                 }
                 <span class="kui-command__item-body">
