@@ -5,11 +5,14 @@ import { form, FormField, required } from '@angular/forms/signals';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { provideKuiDefaults } from '../../providers/provide-kui-defaults';
 import { kuiProvideComboboxOptions, kuiProvideFieldOptions } from '../../tokens';
 import { KuiDropdown, KuiOption } from '../dropdown';
 import { KuiField } from '../field/kui-field';
 import { KuiCombobox } from './kui-combobox';
 import { KuiComboboxHighlightPipe } from './kui-combobox-highlight-pipe';
+import type { KuiComboboxMode } from './kui-combobox-mode.type';
+import type { KuiComboboxOptions } from './kui-combobox-options.interface';
 
 @Component({
   template: `
@@ -371,5 +374,210 @@ describe('KuiCombobox', () => {
       'false',
       'true',
     ]);
+  });
+
+  describe('restoreOnBlur', () => {
+    @Component({
+      imports: [KuiField, KuiDropdown, KuiOption, KuiCombobox],
+      template: `
+        <kui-field label="User">
+          <input
+            kuiCombobox
+            [mode]="mode()"
+            [restoreOnBlur]="restore()"
+            [(value)]="value"
+            [(query)]="query"
+            [kuiLabelFn]="label"
+            (touch)="valueOnTouch = value()"
+          />
+          <kui-dropdown>
+            <button kuiOption value="ann">Ann</button>
+            <button kuiOption value="bob">Bob</button>
+            <p id="note">Two people</p>
+          </kui-dropdown>
+        </kui-field>
+        <button id="next" type="button">Next</button>
+      `,
+    })
+    class RestoreHost {
+      readonly mode = signal<KuiComboboxMode>('filter');
+      readonly restore = signal<boolean | undefined>(true);
+      readonly value = signal<string | null>('ann');
+      readonly query = signal('');
+      readonly label = (id: string): string => `Name of ${id}`;
+      valueOnTouch: string | null | undefined;
+    }
+
+    let restoreFixture: ComponentFixture<RestoreHost>;
+    let input: HTMLInputElement;
+
+    function create(options?: KuiComboboxOptions): RestoreHost {
+      if (options) {
+        TestBed.resetTestingModule().configureTestingModule({
+          providers: [provideKuiDefaults({ combobox: options })],
+        });
+      }
+      restoreFixture = TestBed.createComponent(RestoreHost);
+      document.body.append(restoreFixture.nativeElement);
+      restoreFixture.detectChanges();
+      input = (restoreFixture.nativeElement as HTMLElement).querySelector('input')!;
+      input.focus();
+      return restoreFixture.componentInstance;
+    }
+
+    function type(text: string): void {
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      restoreFixture.detectChanges();
+    }
+
+    function leave(): void {
+      (restoreFixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#next')!.focus();
+    }
+
+    function finishClose(): void {
+      const event = new Event('animationend');
+      Object.defineProperty(event, 'animationName', { value: 'kui-dropdown-out' });
+      document.querySelector('.kui-dropdown')?.dispatchEvent(event);
+      restoreFixture.detectChanges();
+    }
+
+    afterEach(() => restoreFixture.nativeElement.remove());
+
+    it('puts the value and its label back as soon as focus leaves', () => {
+      const state = create();
+      type('bo');
+      type('bobby');
+      expect(state.value()).toBeNull();
+
+      leave();
+
+      expect(state.value()).toBe('ann');
+      expect(state.query()).toBe('');
+      expect(input.value).toBe('Name of ann');
+
+      restoreFixture.detectChanges();
+      finishClose();
+      expect(input.value).toBe('Name of ann');
+      expect(state.valueOnTouch).toBe('ann');
+    });
+
+    it('restores before touch when the list is already closed', () => {
+      const state = create();
+      type('bo');
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      restoreFixture.detectChanges();
+      finishClose();
+      expect(input.value).toBe('bo');
+      expect(state.value()).toBeNull();
+      state.valueOnTouch = undefined;
+
+      leave();
+
+      expect(state.valueOnTouch).toBe('ann');
+    });
+
+    it('clears the text when there was no value', () => {
+      const state = create();
+      state.value.set(null);
+      restoreFixture.detectChanges();
+      type('zzz');
+
+      leave();
+
+      expect(state.value()).toBeNull();
+      expect(state.query()).toBe('');
+      expect(input.value).toBe('');
+    });
+
+    it('keeps an emptied field empty', () => {
+      const state = create();
+      type('');
+
+      leave();
+
+      expect(state.value()).toBeNull();
+      expect(input.value).toBe('');
+    });
+
+    it('waits while focus is in the panel, and keeps the chosen option', () => {
+      const state = create();
+      type('bo');
+      const option = document.querySelectorAll<HTMLElement>('.kui-listbox-option')[1];
+
+      option.focus();
+      expect(input.value).toBe('bo');
+
+      option.click();
+      restoreFixture.detectChanges();
+      finishClose();
+      leave();
+      expect(state.value()).toBe('bob');
+      expect(input.value).toBe('Name of bob');
+    });
+
+    it('waits for the panel to close when focus was lost to a press inside it', () => {
+      const state = create();
+      type('bo');
+
+      input.blur();
+      restoreFixture.detectChanges();
+      expect(input.value).toBe('bo');
+
+      document.body.click();
+      restoreFixture.detectChanges();
+      finishClose();
+      expect(state.value()).toBe('ann');
+      expect(input.value).toBe('Name of ann');
+    });
+
+    it('keeps the text while the window is in the background', () => {
+      create();
+      type('bo');
+
+      input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+
+      expect(input.value).toBe('bo');
+    });
+
+    it('keeps a value set by the application during the edit', () => {
+      const state = create();
+      type('bo');
+      state.value.set('bob');
+      restoreFixture.detectChanges();
+
+      leave();
+
+      expect(state.value()).toBe('bob');
+    });
+
+    it('ignores free text', () => {
+      const state = create();
+      state.mode.set('free');
+      restoreFixture.detectChanges();
+      type('Custom');
+
+      leave();
+
+      expect(state.value()).toBe('Custom');
+    });
+
+    it('is off by default and follows the defaults', () => {
+      const plain = create();
+      plain.restore.set(undefined);
+      restoreFixture.detectChanges();
+      type('bo');
+      leave();
+      expect(plain.value()).toBeNull();
+      expect(input.value).toBe('bo');
+      restoreFixture.nativeElement.remove();
+
+      const configured = create({ restoreOnBlur: true });
+      configured.restore.set(undefined);
+      restoreFixture.detectChanges();
+      type('bo');
+      leave();
+      expect(configured.value()).toBe('ann');
+    });
   });
 });

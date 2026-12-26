@@ -15,6 +15,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Menu has a two-way `open`, like Popover: `[(open)]` opens it at its trigger, closes it, and
   reports every change.
 - Command Palette items accept `glyph`, an SVG icon as glyph data, next to the text `icon`.
+- Combobox: `restoreOnBlur` (also `defaults.combobox.restoreOnBlur`) puts the previous value and its
+  label back when focus leaves after an edit that chose no option.
 
 ### Fixed
 

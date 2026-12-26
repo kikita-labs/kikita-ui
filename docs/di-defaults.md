@@ -138,6 +138,9 @@ Select defaults to `false`; Combobox, Date Picker and Time Picker default to `tr
 `defaults.select.multipleDisplay` (`chips` or `text`) sets how a multiple select shows its selection and
 `defaults.select.maxVisibleChips` how many chips it shows before the `+N` chip.
 
+`defaults.combobox.restoreOnBlur` (built-in default `false`) puts the previous value of a combobox back
+when focus leaves it without a choice.
+
 ## Tooltip
 
 ```text
