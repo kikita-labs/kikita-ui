@@ -319,6 +319,30 @@ test('keeps the named Tree catalogue within tablet and 320px layouts @visual', a
   }
 });
 
+test('keeps a button in own row content apart from the row @visual', async ({ page }) => {
+  const example = getGroup(page, 'Tree with own row content');
+  const tree = getTree(example, 'Workspace with own rows');
+  const status = example.locator('output');
+  const documents = tree.getByRole('treeitem', { name: /Documents/ }).last();
+
+  await expect(example).toHaveScreenshot('tree-content-desktop.png', { animations: 'disabled' });
+
+  await tree.getByRole('button', { name: 'Pin Documents', exact: true }).click();
+  await expect(status).toHaveText('Pinned: Documents');
+  await expect(documents).not.toHaveAttribute('aria-selected', 'true');
+
+  await tree.getByRole('button', { name: 'Pin Readme', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(status).toHaveText('Pinned: Readme');
+  await page.keyboard.press('Space');
+  await expect(tree.getByRole('button', { name: 'Pin Readme', exact: true })).toBeFocused();
+
+  await tree.getByText('Documents', { exact: true }).click();
+  await expect(documents).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowDown');
+  await expect(tree.getByRole('treeitem', { name: /Changelog/ }).last()).toBeFocused();
+});
+
 function getGroup(container: Page | Locator, accessibleName: string): Locator {
   return container.getByRole('group', { name: accessibleName, exact: true });
 }
