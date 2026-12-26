@@ -164,3 +164,7 @@ integration remains parent-owned.
       desktop/mobile/tablet visuals with the parent, and removed the unreferenced
       stale baseline. The shared route-level SSR/responsive integration check is
       parent-owned and remains separate from this page gate.
+
+## Latest API case
+
+The last card shows the two-way `open` model: a button opens the menu at its trigger. Behavior tests check the position, `aria-expanded`, the return of focus and a press on the trigger during the exit animation.

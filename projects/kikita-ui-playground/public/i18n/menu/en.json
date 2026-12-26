@@ -4,7 +4,8 @@
     "default": "Default",
     "placement": "Placement",
     "spacing": "Alignment and spacing",
-    "content": "Content and states"
+    "content": "Content and states",
+    "controlled": "Open from code"
   },
   "placements": {
     "bottomStart": "Bottom start",
@@ -27,7 +28,9 @@
   },
   "triggers": {
     "actions": "Actions",
-    "rowActions": "Row actions"
+    "rowActions": "Row actions",
+    "openFromCode": "Open from code",
+    "projectActions": "Project actions"
   },
   "actions": {
     "edit": "Edit",
@@ -45,7 +48,9 @@
   },
   "messages": {
     "editActivated": "Edit action activated",
-    "copyActivated": "Copy action activated"
+    "copyActivated": "Copy action activated",
+    "open": "The menu is open",
+    "closed": "The menu is closed"
   },
   "accessibility": {
     "defaultGroup": "Default action menu example",
@@ -53,6 +58,7 @@
     "placementMenu": "Placement actions",
     "positionedMenu": "Positioned actions",
     "spacing": "Menu alignment and spacing examples",
-    "content": "Menu content and states example"
+    "content": "Menu content and states example",
+    "controlled": "Menu opened from code example"
   }
 }
