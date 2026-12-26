@@ -464,6 +464,35 @@ test('loads the Table locale scope and translates consumer labels and sort actio
   await expectNoHorizontalOverflow(page);
 });
 
+test('leaves rows that cannot be selected out of select-all @visual', async ({ page }) => {
+  const example = getGroup(page, 'Table with rows that cannot be selected');
+  const all = example.getByRole('checkbox', { name: 'Select all team members', exact: true });
+  const row = (name: string) =>
+    example.getByRole('checkbox', { name: `Select ${name}`, exact: true });
+  const status = example.locator('output');
+
+  await expect(example).toHaveScreenshot('table-selectable-desktop.png', {
+    animations: 'disabled',
+  });
+  for (const name of ['Priya', 'Tomas', 'Liam']) await expect(row(name)).toBeDisabled();
+  await expect(row('Tomas')).toBeChecked();
+  await expect(all).not.toBeChecked();
+
+  await row('Priya').click({ force: true });
+  await expect(status).toHaveText('Selected 1 of 5 team members.');
+
+  await all.click();
+  await expect(all).toBeChecked();
+  await expect(status).toHaveText('Selected 3 of 5 team members.');
+
+  await row('Ava').click();
+  await expect(all).toBeChecked({ indeterminate: true });
+  await all.click();
+  await all.click();
+  await expect(status).toHaveText('Selected 1 of 5 team members.');
+  await expect(row('Tomas')).toBeChecked();
+});
+
 function getGroup(page: Page, accessibleName: string): Locator {
   return page.getByRole('group', { name: accessibleName, exact: true });
 }
