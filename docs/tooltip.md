@@ -26,6 +26,22 @@ import {
 
 The tooltip text is passed as the directive binding value. Empty or whitespace-only strings are ignored, and no tooltip is rendered. `auto` is the default trigger: it uses hover/focus for mouse input and tap for touch input while keeping the tooltip surface and `role="tooltip"`.
 
+Pass a template instead of a string for line breaks, bold text or `<kbd>`:
+
+```html
+<button kuiButton [kuiTooltip]="shortcut">Search</button>
+
+<ng-template #shortcut>
+  <strong>Search everywhere</strong><br />
+  Press <kbd>Ctrl K</kbd>
+</ng-template>
+```
+
+The template keeps everything else: `role="tooltip"`, `aria-describedby`, the delay, the placement and
+the trigger modes. A screen reader reads it as one flat text, so it must make sense without its
+markup and must not contain links, buttons or fields. It is shown even when it renders nothing; bind
+an empty string to turn the tooltip off.
+
 For short, non-interactive information triggers, keep the tooltip surface and opt into adaptive tap behavior:
 
 ```html
@@ -60,7 +76,7 @@ the parent per property, so it can change `triggerType` without resetting other 
 
 ### Inputs
 
-- `kuiTooltip`: `string`, tooltip text
+- `kuiTooltip`: `string | TemplateRef<void>`, tooltip text or a template with non-interactive content
 - `placement`: `top | bottom | left | right`, preferred placement (default: `top`). The tooltip moves to the opposite side when the preferred one has no room
 - `showDelay`: `number`, time in ms the pointer rests on the trigger before the tooltip shows (default: `0`). Keyboard focus and a tap show it at once
 - `triggerType`: `auto | hover | click | none`, local trigger override
@@ -121,7 +137,7 @@ Each option resolves as `local input > defaults.tooltip.<option> > built-in defa
 ## Accessibility
 
 - Use a native interactive element, normally a `<button>`, for an information trigger.
-- Keep tooltip content short, supplemental, and non-interactive.
+- Keep tooltip content short, supplemental, and non-interactive, also in a template: focus cannot reach it, and the description of the trigger holds only its text.
 - The trigger receives `aria-describedby` only while the tooltip is rendered.
 - Tap-open tooltips remain available until the user taps again, moves focus outside, taps outside, or presses Escape.
 

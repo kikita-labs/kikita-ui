@@ -33,6 +33,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   context holds the toast reference.
 - Toast: `icon` in the config replaces the icon of the appearance for one toast and gives a neutral
   toast one.
+- Tooltip: `kuiTooltip` accepts a template, for line breaks, bold text or `<kbd>`. The content has
+  to stay non-interactive.
 
 ### Fixed
 

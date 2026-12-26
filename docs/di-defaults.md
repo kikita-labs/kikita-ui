@@ -150,7 +150,7 @@ local triggerType > defaults.tooltip.triggerType > auto
 `auto` shows tooltips on mouse hover and keyboard focus and toggles them on touch tap. `hover`
 disables touch taps. `click` uses click or keyboard activation on every input device. `none`
 disables the directive. Tooltip content stays supplemental and non-interactive; use `kuiPopover`
-for links, buttons or richer content.
+for links, buttons or other interactive content.
 
 ## Overlays
 
