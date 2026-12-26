@@ -13,6 +13,9 @@ export type KuiChartTickAnchor = 'start' | 'middle' | 'end';
 /** Smallest empty space between two tick labels, in pixels. */
 const KUI_CHART_TICK_GAP = 8;
 
+/** Rounding error of computed positions, in pixels: equal distances must give the same answer. */
+const KUI_CHART_TICK_TOLERANCE = 0.01;
+
 function extent(box: KuiChartTickBox, anchor: KuiChartTickAnchor): readonly [number, number] {
   if (anchor === 'start') return [box.position, box.position + box.width];
   if (anchor === 'end') return [box.position - box.width, box.position];
@@ -32,7 +35,7 @@ function fits(
     const [, previousEnd] = extent(boxes[indices[step - 1]], previousAnchor);
     const [currentStart] = extent(boxes[indices[step]], currentAnchor);
 
-    if (currentStart - previousEnd < gap) return false;
+    if (currentStart - previousEnd < gap - KUI_CHART_TICK_TOLERANCE) return false;
   }
 
   return true;
