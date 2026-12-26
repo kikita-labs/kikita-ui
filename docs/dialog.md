@@ -253,15 +253,51 @@ class MyPage {
 must choose. It returns a `KuiDialogRef<boolean>` observable where `true` means confirmed and
 `false` means cancelled.
 
+### Asynchronous Confirm
+
+Give `onConfirm` when the confirmed action takes time. The dialog stays open until the action is over:
+
+```ts
+delete(id: string) {
+  this.confirm({
+    title: 'Delete record?',
+    appearance: 'danger',
+    confirmLabel: 'Delete',
+    onConfirm: () =>
+      this.api.delete(id).pipe(
+        catchError(() => {
+          this.toast.open({ title: 'The record was not deleted', appearance: 'danger' });
+          return of(false);
+        }),
+      ),
+  })
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe((ok) => {
+      if (ok) this.reload();
+    });
+}
+```
+
+- It may return nothing, a boolean, a promise or an observable. The dialog waits for the promise, or for the
+  observable to complete.
+- While it runs, the confirm button is busy, the cancel button is disabled, and the focus stays in the dialog.
+- Success closes the dialog with `true`. `false` (the last value of an observable) keeps it open and makes it
+  usable again, with the focus on the confirm button.
+- An error also keeps it open and goes to Angular's `ErrorHandler`. The dialog shows no error text, so tell
+  the user, for example with a toast.
+- Closing the dialog through its `KuiDialogRef` unsubscribes from the observable. A promise cannot be
+  cancelled; its outcome is ignored.
+
 ### KuiConfirmConfig
 
-| Option         | Type                  | Default     | Description                 |
-| -------------- | --------------------- | ----------- | --------------------------- |
-| `title`        | `string`              | required    | Header text.                |
-| `message`      | `string`              | `undefined` | Body text.                  |
-| `appearance`   | `KuiDialogAppearance` | `'default'` | Icon color and button tone. |
-| `confirmLabel` | `string`              | `'OK'`      | Confirm button label.       |
-| `cancelLabel`  | `string`              | `'Cancel'`  | Cancel button label.        |
+| Option         | Type                                                               | Default     | Description                              |
+| -------------- | ------------------------------------------------------------------ | ----------- | ---------------------------------------- |
+| `title`        | `string`                                                           | required    | Header text.                             |
+| `message`      | `string`                                                           | `undefined` | Body text.                               |
+| `appearance`   | `KuiDialogAppearance`                                              | `'default'` | Icon color and button tone.              |
+| `confirmLabel` | `string`                                                           | `'OK'`      | Confirm button label.                    |
+| `cancelLabel`  | `string`                                                           | `'Cancel'`  | Cancel button label.                     |
+| `onConfirm`    | `() => void \| boolean \| Promise<unknown> \| Observable<unknown>` | `undefined` | Work to finish before the dialog closes. |
 
 ## Public API
 

@@ -1,0 +1,33 @@
+<app-playground-example-card [heading]="'menu.examples.controlled' | transloco">
+  <div
+    class="menu-controlled__example"
+    role="group"
+    [attr.aria-label]="'menu.accessibility.controlled' | transloco"
+  >
+    <div class="menu-controlled__actions">
+      <button kuiButton type="button" shape="outline" [kuiMenuFor]="controlledMenu">
+        {{ 'menu.triggers.projectActions' | transloco }}
+      </button>
+      <button kuiButton type="button" (click)="open.set(true)">
+        {{ 'menu.triggers.openFromCode' | transloco }}
+      </button>
+    </div>
+
+    <kui-menu
+      #controlledMenu
+      [ariaLabel]="'menu.triggers.projectActions' | transloco"
+      [(open)]="open"
+    >
+      <button type="button" kuiMenuItem>
+        <span class="kui-menu-item__label">{{ 'menu.actions.rename' | transloco }}</span>
+      </button>
+      <button type="button" kuiMenuItem>
+        <span class="kui-menu-item__label">{{ 'menu.actions.archive' | transloco }}</span>
+      </button>
+    </kui-menu>
+
+    <p kuiText variant="body-sm">
+      {{ (open() ? 'menu.messages.open' : 'menu.messages.closed') | transloco }}
+    </p>
+  </div>
+</app-playground-example-card>

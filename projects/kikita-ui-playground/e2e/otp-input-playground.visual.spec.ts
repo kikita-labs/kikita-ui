@@ -325,6 +325,23 @@ test('replaces a filled cell on typing and collapses later cells when one is cle
   await expect(readoutOf(scope)).toContainText('19456');
 });
 
+test('a press next to the character of the focused cell keeps it selected', async ({ page }) => {
+  const group = otp(card(page, 'entry'), 'Entry code');
+  await cell(group, 1).click();
+  await page.keyboard.type('123456');
+
+  // The left edge of the cell: Firefox puts the caret before the character there.
+  await cell(group, 3).focus();
+  await cell(group, 3).click({ position: { x: 6, y: 12 } });
+  await page.keyboard.type('9');
+  await expect.poll(() => cellValues(group)).toEqual(['1', '2', '9', '4', '5', '6']);
+
+  await cell(group, 2).focus();
+  await cell(group, 2).click({ position: { x: 6, y: 12 } });
+  await page.keyboard.press('Backspace');
+  await expect.poll(() => cellValues(group)).toEqual(['1', '', '9', '4', '5', '6']);
+});
+
 test('distributes a pasted code from the first cell regardless of the focused cell', async ({
   page,
 }) => {

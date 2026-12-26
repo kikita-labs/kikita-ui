@@ -59,12 +59,15 @@
 .cdk-overlay-pane:has(.kui-menu) {
   flex-shrink: 0;
   max-height: none;
-  /* CDK resets bounding-box to full viewport during repositioning; default
-     align-items:stretch would make pane 100vh, CDK would measure the wrong height,
-     and position scoring would drift. flex-start sizes pane by content. Scoped to
-     dropdown/menu only -- panes CDK aligns with center/flex-end (tooltip, popover)
-     need to keep the box's own align-items to stay centered on their anchor. */
-  align-self: flex-start;
+}
+
+/* CDK resets the bounding box to the full viewport during repositioning; the default
+   align-items: stretch would make the pane 100vh, CDK would measure the wrong height,
+   and position scoring would drift. flex-start sizes the pane by its content. It is set on the
+   box, not on the pane, so that the inline align-items of a placed pane still wins: flex-end
+   keeps an end-aligned panel at the end of its anchor. */
+.cdk-overlay-connected-position-bounding-box:has(.kui-dropdown, .kui-menu) {
+  align-items: flex-start;
 }
 
 .cdk-overlay-backdrop {

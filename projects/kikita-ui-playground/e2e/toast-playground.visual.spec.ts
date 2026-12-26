@@ -653,3 +653,33 @@ test('server renders and hydrates the Toast route without creating a toast early
   await expect(getToast(page, 'status', copy.labels['defaultTitle'])).toBeVisible();
   expect(browserErrors.get(page)).toEqual([]);
 });
+
+test('shows a template and closes the toast from it @visual', async ({ page }) => {
+  await page.getByRole('button', { name: 'Show a toast with a template', exact: true }).click();
+  const toast = getToast(page, 'status', 'Export finished');
+
+  await expect(toast.locator('b')).toHaveText('report.pdf');
+  await expect(toast).toHaveScreenshot('toast-template-desktop.png', { animations: 'disabled' });
+
+  const link = toast.getByRole('link', { name: 'Open files', exact: true });
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(toast).toHaveCount(0);
+  await expect(page).toHaveURL(/\/components\/toast$/);
+});
+
+test('shows an own icon in neutral and status toasts @visual', async ({ page }) => {
+  await page.getByRole('button', { name: 'Show toasts with own icons', exact: true }).click();
+  const neutral = getToast(page, 'status', 'Conversation archived');
+  const danger = getToast(page, 'alert', 'The archive is full');
+
+  for (const toast of [neutral, danger]) {
+    await expect(toast.locator('.kui-toast-icon rect')).toHaveCount(1);
+  }
+  await expect(neutral).toHaveScreenshot('toast-icon-neutral-desktop.png', {
+    animations: 'disabled',
+  });
+  await expect(danger).toHaveScreenshot('toast-icon-danger-desktop.png', {
+    animations: 'disabled',
+  });
+});

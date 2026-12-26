@@ -4,13 +4,15 @@
     "sizes": "Sizes",
     "appearances": "Appearances and icons",
     "content": "Content and dismissal",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "asyncConfirm": "Confirm with a request"
   },
   "accessibility": {
     "sizes": "Dialog size examples",
     "appearances": "Dialog appearance examples",
     "content": "Dialog content and dismissal examples",
-    "confirm": "Confirmation dialog examples"
+    "confirm": "Confirmation dialog examples",
+    "asyncConfirm": "Confirmation with a request examples"
   },
   "actions": {
     "openDefault": "Open default",
@@ -34,7 +36,9 @@
     "cancel": "Cancel",
     "continue": "Continue",
     "delete": "Delete",
-    "reset": "Reset"
+    "reset": "Reset",
+    "openAsyncConfirm": "Delete with a request",
+    "openFailingConfirm": "Delete with a failed first request"
   },
   "labels": {
     "defaultTitle": "Profile details",
@@ -75,6 +79,8 @@
     "confirm": {
       "yes": "Confirmation result: confirmed",
       "no": "Confirmation result: cancelled"
-    }
+    },
+    "deleted": "The record is deleted",
+    "requestFailed": "The record was not deleted"
   }
 }

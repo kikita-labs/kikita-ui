@@ -769,3 +769,50 @@ test('switches the Select examples and generated labels to Russian', async ({ pa
   await page.keyboard.press('Escape');
   await expect(validation.getByText(russian.errors.required, { exact: true })).toBeVisible();
 });
+
+test('puts the template of a single value where the text of the input stands', async ({ page }) => {
+  const group = page.getByRole('group', { name: 'Select single value template', exact: true });
+
+  for (const name of ['Extra small', 'Small', 'Medium', 'Large', 'Long value', 'Disabled']) {
+    const input = group.getByRole('combobox', { name, exact: true });
+    const layout = await input.evaluate((element: HTMLInputElement) => {
+      const field = element.closest('.kui-field');
+      const layer = field?.querySelector('.kui-select-value-layer');
+      const clear = field?.querySelector('.kui-select-input-suffix');
+      if (!layer || !clear) throw new Error('The template layer should be rendered.');
+      const inputBox = element.getBoundingClientRect();
+      const layerBox = layer.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        center: layerBox.y + layerBox.height / 2 - inputBox.y - inputBox.height / 2,
+        start:
+          layerBox.x -
+          inputBox.x -
+          parseFloat(style.paddingLeft) -
+          parseFloat(style.borderLeftWidth),
+        fontSizes: [style.fontSize, getComputedStyle(layer).fontSize],
+        beforeSuffix: layerBox.right <= clear.getBoundingClientRect().left,
+      };
+    });
+
+    expect(Math.abs(layout.center), `${name}: vertical center`).toBeLessThanOrEqual(1);
+    expect(Math.abs(layout.start), `${name}: text start`).toBeLessThanOrEqual(1);
+    expect(layout.fontSizes[1], `${name}: font size`).toBe(layout.fontSizes[0]);
+    expect(layout.beforeSuffix, `${name}: room for the actions`).toBe(true);
+  }
+});
+
+test('opens a single select with a press on its template', async ({ page }) => {
+  const group = page.getByRole('group', { name: 'Select single value template', exact: true });
+  const press = async (name: string): Promise<void> => {
+    const bounds = await group.getByRole('combobox', { name, exact: true }).boundingBox();
+    if (!bounds) throw new Error('The select should be visible.');
+    await page.mouse.click(bounds.x + 24, bounds.y + bounds.height / 2);
+  };
+  await group.scrollIntoViewIfNeeded();
+
+  await press('Disabled');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await press('Medium');
+  await expect(page.getByRole('listbox')).toBeVisible();
+});

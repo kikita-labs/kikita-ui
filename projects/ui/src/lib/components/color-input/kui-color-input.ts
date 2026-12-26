@@ -36,8 +36,14 @@ import { KUI_GLYPH_CHEVRON_DOWN } from '../icon/kui-chrome-glyphs';
 import { createKuiGlyphElement } from '../icon/kui-glyph-dom.util';
 import type { KuiIconGlyph } from '../icon/kui-icon-glyph.type';
 import { KuiTooltipPresenter } from '../tooltip/kui-tooltip-presenter';
-import { type KuiParsedColor, parseColor } from './kui-color-input-color.util';
+import {
+  type KuiParsedColor,
+  parseColor,
+  resolveColorPresets,
+  sameColorPresets,
+} from './kui-color-input-color.util';
 import { KuiColorPickerPanel } from './kui-color-picker-panel';
+import type { KuiColorPreset } from './kui-color-preset.interface';
 
 /**
  * Applies Kikita UI color-input styling to a native text input.
@@ -71,7 +77,7 @@ import { KuiColorPickerPanel } from './kui-color-picker-panel';
 export class KuiColorInput implements AfterViewInit, DoCheck, OnDestroy {
   private readonly nextId = kuiIdFactory();
 
-  /** Control height matched to Kikita UI size tokens. Defaults to `defaults.colorInput.size`, then the parent field, then the global `defaults.size`, then `'md'`. */
+  /** Control height matched to Kikita UI size tokens. Defaults to the size set on the parent field, then `defaults.colorInput.size`, then the field's own default, then the global `defaults.size`, then `'md'`. */
   readonly size = input<KuiSize | undefined>();
 
   /** Applies error border. Also inherited from a parent `kui-field` with an error. */
@@ -85,6 +91,13 @@ export class KuiColorInput implements AfterViewInit, DoCheck, OnDestroy {
 
   /** Per-instance text overrides; they win over the scoped and root messages. */
   readonly messages = input<Partial<KuiColorInputMessages> | undefined>();
+
+  /**
+   * Swatches at the end of the picker, as hex or `oklch()` text or as {@link KuiColorPreset} with a
+   * name. Choosing one writes its hex value. An empty list hides the row; a value the input does not
+   * accept is skipped. Defaults to `defaults.colorInput.presets`, then the seeds of the default theme.
+   */
+  readonly presets = input<readonly (string | KuiColorPreset)[] | undefined>();
 
   private readonly t = injectKuiMessages('colorInput', () => this.messages());
 
@@ -121,6 +134,15 @@ export class KuiColorInput implements AfterViewInit, DoCheck, OnDestroy {
     keyDefault: computed(() => this.colorInputDefaults()?.size),
     root: this.rootDefaultSize,
   });
+
+  private readonly effectivePresets = computed(
+    () => {
+      const presets = this.presets() ?? this.colorInputDefaults()?.presets;
+
+      return presets && resolveColorPresets(presets);
+    },
+    { equal: sameColorPresets },
+  );
 
   private containerEl!: HTMLElement;
   private swatchBtn!: HTMLButtonElement;
@@ -168,6 +190,11 @@ export class KuiColorInput implements AfterViewInit, DoCheck, OnDestroy {
     effect(() => {
       this.effectiveSize();
       if (this.containerEl) untracked(() => this.syncState());
+    });
+
+    effect(() => {
+      this.effectivePresets();
+      untracked(() => this.picker?.sync());
     });
   }
 
@@ -348,6 +375,7 @@ export class KuiColorInput implements AfterViewInit, DoCheck, OnDestroy {
       panel: this.panelEl,
       messages: () => this.t(),
       color: () => this.lastValid,
+      presets: () => this.effectivePresets(),
       commit: (color) => this.commitColor(color),
       showTooltip: (anchor, text) => this.showTooltip(anchor, text),
       showTooltipOnFocus: (anchor, text) => this.showTooltipOnFocus(anchor, text),
@@ -373,7 +401,7 @@ export class KuiColorInput implements AfterViewInit, DoCheck, OnDestroy {
     // Mirror that back into our own `open` signal/state when it does.
     effect(
       () => {
-        if (!dropdownRef.instance.isOpen() && this.open()) {
+        if (!dropdownRef.instance.closesOnToggle() && this.open()) {
           this.open.set(false);
           this.syncState();
         }

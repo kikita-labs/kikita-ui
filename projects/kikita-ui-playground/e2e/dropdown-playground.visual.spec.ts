@@ -1,4 +1,7 @@
+import type { Locator } from '@playwright/test';
+
 import { expect, test } from './support/fixtures';
+import { settleAnimations } from './support/page-ready';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1200 });
@@ -525,4 +528,54 @@ test('uses the Russian Dropdown scope for the trigger and option labels', async 
   await expect(example.getByRole('status')).toHaveText(
     russian.status.selected.replace('{{value}}', 'duplicate'),
   );
+});
+
+test('aligns the panel with either edge of its trigger and turns it at the screen edge', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const group = page.getByRole('group', {
+    name: 'Dropdown alignment and option group examples',
+    exact: true,
+  });
+  const panel = page.getByRole('listbox');
+  const readEdges = async (trigger: Locator): Promise<{ left: number; right: number }> => {
+    await trigger.click();
+    await settleAnimations(page);
+    const anchor = await trigger.boundingBox();
+    const bounds = await panel.boundingBox();
+    if (!anchor || !bounds) throw new Error('The trigger and the panel should be visible.');
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    return {
+      left: Math.round(bounds.x - anchor.x),
+      right: Math.round(bounds.x + bounds.width - anchor.x - anchor.width),
+    };
+  };
+  const start = group.getByRole('button', { name: 'Align start', exact: true });
+  const end = group.getByRole('button', { name: 'Align end', exact: true });
+
+  expect((await readEdges(start)).left).toBe(0);
+  expect((await readEdges(end)).right).toBe(0);
+
+  await end.evaluate((element) => {
+    element.style.cssText = 'position: fixed; inset: 300px auto auto 8px';
+  });
+  expect((await readEdges(end)).left).toBe(0);
+  await start.evaluate((element) => {
+    element.style.cssText = 'position: fixed; inset: 300px 8px auto auto';
+  });
+  expect((await readEdges(start)).right).toBe(0);
+});
+
+test('names the option groups and moves through them with the arrow keys', async ({ page }) => {
+  await page.getByRole('button', { name: 'Align start', exact: true }).click();
+  const panel = page.getByRole('listbox');
+  const edit = panel.getByRole('group', { name: 'Edit', exact: true });
+  const remove = panel.getByRole('group', { name: 'Remove', exact: true });
+
+  await expect(edit.getByRole('option')).toHaveCount(2);
+  await edit.getByRole('option', { name: 'Duplicate', exact: true }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(remove.getByRole('option', { name: 'Delete', exact: true })).toBeFocused();
 });

@@ -1,0 +1,40 @@
+<section role="group" [attr.aria-label]="'fileUpload.accessibility.ownRows' | transloco">
+  <app-playground-example-card [heading]="'fileUpload.groups.ownRows' | transloco">
+    <kui-file-upload variant="compact" [(files)]="files" (retry)="onRetry($event)">
+      <ng-template kuiFileUploadItem let-file let-remove="remove" let-retry="retry">
+        <div class="file-upload-own-rows__row">
+          <a
+            kuiLink
+            class="file-upload-own-rows__name"
+            target="_blank"
+            href="/assets/avatar-example.svg"
+          >
+            {{ file.name }}
+          </a>
+          <input
+            kuiInput
+            size="sm"
+            class="file-upload-own-rows__caption"
+            [attr.aria-label]="'fileUpload.labels.caption' | transloco: { name: file.name }"
+            [placeholder]="'fileUpload.hints.caption' | transloco"
+          />
+          @if (file.status === 'error') {
+            <button kuiButton type="button" size="sm" shape="outline" (click)="retry()">
+              {{ 'fileUpload.actions.retry' | transloco }}
+            </button>
+          }
+          <button
+            kuiButton
+            type="button"
+            size="sm"
+            shape="ghost"
+            [attr.aria-label]="'fileUpload.actions.removeFile' | transloco: { name: file.name }"
+            (click)="remove()"
+          >
+            {{ 'fileUpload.actions.remove' | transloco }}
+          </button>
+        </div>
+      </ng-template>
+    </kui-file-upload>
+  </app-playground-example-card>
+</section>

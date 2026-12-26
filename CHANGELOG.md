@@ -7,6 +7,84 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-26
+
+### Added
+
+- `kuiConfirm()` accepts `onConfirm` for work that takes time: the dialog stays open with a busy
+  confirm button until the promise or observable is over, and becomes usable again when it returns
+  `false` or fails.
+- Menu has a two-way `open`, like Popover: `[(open)]` opens it at its trigger, closes it, and
+  reports every change.
+- Command Palette items accept `glyph`, an SVG icon as glyph data, next to the text `icon`.
+- Combobox: `restoreOnBlur` (also `defaults.combobox.restoreOnBlur`) puts the previous value and its
+  label back when focus leaves after an edit that chose no option.
+- Dropdown: `panelAlign` (also `defaults.dropdown.panelAlign`) lines the panel up with the `start`
+  or `end` of its anchor. A panel that does not fit on the screen at one edge now uses the opposite
+  edge.
+- Dropdown: `[kuiOptionGroup]` groups options under a visible label in Select, Combobox and
+  standalone lists.
+- Select: `ng-template[kuiSelectValue]` also draws the value of a select without `multiple`. A
+  template that was declared there and ignored before now shows.
+- Calendar and Calendar Range: `ng-template[kuiCalendarDay]` draws the content of the day cells, for
+  example a price; the button, keyboard and accessible name stay.
+- Charts: `height` input sets the height in pixels and wins over `size`.
+- Charts: `axes.yMin`, `yMax` and `yStep` fix the value axis, and `xMin`, `xMax` and `xStep` the
+  horizontal axis of a scatter chart. A bar chart ignores a bound that would cut a bar.
+- Toast: a config accepts a `template` in place of `message`, for a link, a list or bold text. Its
+  context holds the toast reference.
+- Toast: `icon` in the config replaces the icon of the appearance for one toast and gives a neutral
+  toast one.
+- Tooltip: `kuiTooltip` accepts a template, for line breaks, bold text or `<kbd>`. The content has
+  to stay non-interactive.
+- Media Viewer: an `actions` template puts own buttons, such as Download or Share, into the toolbar.
+  It receives the photo on screen and its index.
+- Media Viewer: a one-finger swipe goes to the next or previous photo while the photo is not zoomed
+  in.
+- Media Viewer: a double click or double tap zooms the photo to 2 (or `maxZoom` when that is lower)
+  and back.
+- `defaults.field.errorMessage` gives a Signal Forms error without a `message` its text, for the
+  whole app or a subtree. A projected `kuiError` turns it off.
+- `ng-template[kuiFileUploadItem]` draws the content of the file rows of `kui-file-upload`, with
+  `remove`, `retry` and `previewUrl` in its context. The row keeps its border, focus and keys.
+- `presets` on `kuiColorInput` (and `defaults.colorInput.presets`) replaces the theme seeds in the
+  picker with your own named colors; an empty list hides the row.
+- `imageLoading` on `kui-avatar` and `kui-avatar-group` sets the native `loading` attribute of the
+  images.
+- An `<svg>` or `kui-icon` marked with `kuiAvatarIcon` replaces the initials and the person icon of
+  `kui-avatar`, for teams, bots and projects.
+- `ng-template[kuiAvatarOverflow]` draws the content of the `+N` circle of `kui-avatar-group`, so a
+  button can show the hidden people.
+- Table: `isRowSelectable` says which rows can be selected. The checkbox of any other row is
+  disabled, and select-all leaves it as it is.
+- Tree: `ng-template[kuiTreeNodeContent]` draws the content of a row in place of the icon and label;
+  the toggle, checkbox, keyboard and ARIA state stay.
+- Stepper: `ng-template[kuiStepIcon]` inside `kui-step` replaces the number in the circle; done and
+  error steps keep the check and the cross.
+- Pagination: `pageHref` returns the URL of a page and turns the page controls into links that can
+  be crawled, copied and opened in a new tab. A plain click still only sets `currentPage`.
+- Radio: `[kuiRadioGroup]` names a set of radios by the label of `kui-field` and carries its hint,
+  error, required and invalid state.
+
+### Fixed
+
+- Popover no longer runs past the edge of the screen: a panel too high for the free space scrolls
+  its content, which is then a tab stop. `--kui-popover-max-height` sets a lower limit.
+- Calendar and Calendar Range: months and years with no day between `minDate` and `maxDate` are
+  disabled in the month and year views.
+- Bar Chart: a vertical chart shows all its value labels and grid lines, not only the first and the
+  last.
+- Time Picker: a `minTime` later than `maxTime` is now a range over midnight, for example 22:00 to
+  06:00. Before, it disabled every time.
+- Forced colors: the text and marks of selected, active and checked parts are readable in Calendar,
+  Calendar Range, Time Picker, Tabs, Segmented, Chip, Select, Combobox, Command Palette, Tree,
+  Pagination, Checkbox, Radio and Switch; the dots of a compact Stepper, the Avatar status, the
+  Splitter line and the colors of Color Input are visible.
+- OTP Input: in Firefox, a click next to the character of the focused cell selects it again, so
+  Backspace and typing work.
+- Menu and Popover no longer open partly outside the left or right edge of a narrow screen: a panel that does not fit takes another alignment or side, or moves sideways.
+- Select, Combobox, Date Picker, Time Picker, Color Input, `[kuiDropdownFor]` and Menu open again when their trigger is pressed, by pointer or keyboard, while the panel plays its exit animation.
+
 ## [2.2.0] - 2026-12-25
 
 ### Added
@@ -1465,7 +1543,8 @@ booleanAttribute })`.
 
 Not tracked in this file. See `git log` for history up to `efd5a45`.
 
-[Unreleased]: https://github.com/kikita-labs/kikita-ui/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/kikita-labs/kikita-ui/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/kikita-labs/kikita-ui/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/kikita-labs/kikita-ui/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/kikita-labs/kikita-ui/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/kikita-labs/kikita-ui/compare/v1.8.0...v2.0.0

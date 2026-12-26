@@ -24,8 +24,17 @@ Import the public stylesheet once:
 <kui-avatar />
 ```
 
-Image avatars render a native `<img>`. If the image fails to load, the component falls back to
-initials generated from `name`, then to the icon fallback when no initials are available.
+Image avatars render a native `<img>`. If the image fails to load, the component falls back to an
+[own icon](#own-icon) when there is one, then to initials generated from `name`, then to the icon
+fallback when no initials are available.
+
+In a long list, `imageLoading="lazy"` leaves the images outside the viewport for later. It is the native
+`loading` attribute; `loading` on the avatar itself is the skeleton state. `kui-avatar-group` takes the same
+input for all its images.
+
+```html
+<kui-avatar src="/users/nikita.png" name="Nikita Repin" imageLoading="lazy" />
+```
 
 ## Sizes And Shapes
 
@@ -42,6 +51,19 @@ initials generated from `name`, then to the icon fallback when no initials are a
 
 `circle` is the default shape for people. `square` is intended for entities such as bots,
 teams, channels, and projects.
+
+## Own Icon
+
+Put an `<svg>` or a `kui-icon` marked with `kuiAvatarIcon` (import `KuiAvatarIcon`) inside the avatar of an
+entity without a photo. The order is the image, this icon, the initials, the person icon.
+
+```html
+<kui-avatar name="Design team" shape="square">
+  <kui-icon kuiAvatarIcon name="users" />
+</kui-avatar>
+```
+
+The icon gets the size and color of the built-in one and is hidden from assistive technology, so keep `name`.
 
 ## Status
 
@@ -75,6 +97,35 @@ When the number of items exceeds `max`, the group renders a `+N` overflow avatar
 accessible label such as `2 more`. Static numeric values are coerced; `max` below `1` and invalid
 values use the default of `4`.
 
+### Overflow Action
+
+`ng-template[kuiAvatarOverflow]` (import `KuiAvatarOverflow`) draws the content of the `+N` circle, for
+example a button that shows who the others are:
+
+```html
+<kui-avatar-group [avatars]="members" label="Project participants">
+  <ng-template kuiAvatarOverflow let-count>
+    <button type="button" [kuiPopoverFor]="rest" [attr.aria-label]="'+' + count + ' more people'">
+      +{{ count }}
+    </button>
+  </ng-template>
+</kui-avatar-group>
+
+<kui-popover #rest ariaLabel="Other participants">
+  @for (member of members.slice(4); track member.name) {
+  <div>{{ member.name }}</div>
+  }
+</kui-popover>
+```
+
+| Context     | Type                       | Description                 |
+| ----------- | -------------------------- | --------------------------- |
+| `$implicit` | `number`                   | How many avatars are hidden |
+| `avatars`   | `readonly KuiAvatarItem[]` | The hidden avatars          |
+
+A `button` or link at the root of the template fills the circle and has hover, pressed and focus styles.
+The template is drawn only when avatars are hidden.
+
 ## Button-Backed Avatar
 
 Use a native button when the avatar is interactive.
@@ -103,18 +154,20 @@ preserves native keyboard and accessibility behavior.
 | `shape`        | `'circle' \| 'square'`                          | `'circle'`  | Avatar shape.                                                                                                   |
 | `status`       | `'online' \| 'away' \| 'busy' \| 'offline'`     | `undefined` | Optional presence indicator.                                                                                    |
 | `paletteIndex` | `number \| undefined`                           | auto        | Static numeric values are coerced; finite values clamp to palette slots 1–7.                                    |
+| `imageLoading` | `'eager' \| 'lazy' \| undefined`                | `undefined` | Native `loading` attribute of the image.                                                                        |
 | `loading`      | `boolean`                                       | `false`     | Uses `[kuiSkeleton]` internally and hides avatar content.                                                       |
 
 ### `kui-avatar-group`
 
-| Input      | Type                              | Default          | Description                                                                                  |
-| ---------- | --------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
-| `avatars`  | `readonly KuiAvatarItem[]`        | `[]`             | Items rendered by the group.                                                                 |
-| `max`      | `number`                          | `4`              | Maximum visible avatars before overflow; invalid or less-than-one values use `4`.            |
-| `size`     | `KuiAvatarSize`                   | `'md'`           | Size applied to every avatar in the group.                                                   |
-| `shape`    | `KuiAvatarShape`                  | `'circle'`       | Shape applied to every avatar in the group.                                                  |
-| `label`    | `string`                          | `'Avatar group'` | Accessible group label.                                                                      |
-| `messages` | `Partial<KuiAvatarGroupMessages>` | -                | Text overrides for this instance (`label`, `overflow`). See [Internationalization](i18n.md). |
+| Input          | Type                              | Default          | Description                                                                                  |
+| -------------- | --------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
+| `avatars`      | `readonly KuiAvatarItem[]`        | `[]`             | Items rendered by the group.                                                                 |
+| `max`          | `number`                          | `4`              | Maximum visible avatars before overflow; invalid or less-than-one values use `4`.            |
+| `size`         | `KuiAvatarSize`                   | `'md'`           | Size applied to every avatar in the group.                                                   |
+| `shape`        | `KuiAvatarShape`                  | `'circle'`       | Shape applied to every avatar in the group.                                                  |
+| `imageLoading` | `'eager' \| 'lazy' \| undefined`  | `undefined`      | Native `loading` attribute of every image in the group.                                      |
+| `label`        | `string`                          | `'Avatar group'` | Accessible group label.                                                                      |
+| `messages`     | `Partial<KuiAvatarGroupMessages>` | -                | Text overrides for this instance (`label`, `overflow`). See [Internationalization](i18n.md). |
 
 ## Provider Defaults
 
@@ -172,9 +225,11 @@ Each option resolves as `local input > defaults.avatarGroup.<option> > built-in 
 ## Accessibility
 
 - Image avatars render a native `<img>` with `alt` derived from `alt`, then `name`.
-- Initials and icon fallback avatars expose `role="img"` and `aria-label`.
+- Initials, a projected icon and the icon fallback expose `role="img"` and `aria-label`.
 - Status is appended to the accessible label, for example `Nikita Repin, online`.
 - The status dot is decorative.
+- With `kuiAvatarOverflow` the circle has no role and no name of its own. Give the button a name that
+  starts with the text it shows, and keep `size` at `md` or larger so that the target is at least 24px.
 - Interactive avatars must use a native `<button>` wrapper with `aria-label`.
 
 ## Tokens

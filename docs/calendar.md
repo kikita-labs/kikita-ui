@@ -60,6 +60,55 @@ calendar's own `kui.components` layer, so exclude the states you want to keep, a
 `:not(.kui-calendar-day--selected)` does above. A class is not announced by assistive technology:
 do not let colour be the only way to learn what a date means.
 
+### Day Template
+
+`ng-template[kuiCalendarDay]` draws the content of every day cell, for example a price or the number of
+free places. It works in `kui-calendar` and `kui-calendar-range`.
+
+```ts
+import { KuiCalendar, KuiCalendarDay } from '@kikita-labs/ui';
+```
+
+```html
+<kui-calendar [(value)]="selectedDate">
+  <ng-template kuiCalendarDay let-date let-day="day" let-outside="outside">
+    <span class="app-day">
+      <span aria-hidden="true">{{ day }}</span>
+      @if (!outside) {
+      <small>{{ priceOf(date) }}</small>
+      }
+    </span>
+  </ng-template>
+</kui-calendar>
+```
+
+```css
+.app-day {
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+}
+```
+
+| Variable    | Type      | Description                                                               |
+| ----------- | --------- | ------------------------------------------------------------------------- |
+| `$implicit` | `Date`    | The date of the cell                                                      |
+| `day`       | `string`  | The day of the month, as drawn without a template                         |
+| `selected`  | `boolean` | The selected day; in `kui-calendar-range`, the start and end of the range |
+| `disabled`  | `boolean` | The day cannot be picked (`minDate`, `maxDate`, `disabledDates`)          |
+| `today`     | `boolean` | The current day                                                           |
+| `outside`   | `boolean` | The day belongs to the previous or the next month                         |
+
+The template replaces the number only: the button around it keeps its states, colours, keyboard and
+accessible name. Wrap the content in one element, because the cell lays its children out in a row. The
+cell keeps its size, about 37px in a calendar of the default width, so widen the calendar with
+`--kui-calendar-width` when the content needs more room. Do not put links, buttons or other interactive
+elements inside, since the cell is already a button.
+
+A screen reader reads the full date as the name of the button and then the content of the template as its
+description. Hide the number with `aria-hidden="true"`, as above, so that it is not read twice, and write
+marks as text: a coloured dot alone says nothing.
+
 ### Footer
 
 ```html
@@ -160,7 +209,8 @@ Or override it for a single instance with the `locale` input, which takes preced
 - `showWeekend`: `boolean` (default: `true`). Renders the weekend days of the locale (Saturday and Sunday in `en-US`) in a muted color.
 - `showFooter`: `boolean` (default: `false`). Renders the built-in value + "Today" footer.
 - `showPrevNav` / `showNextNav`: `boolean` (default: `true`). Hide a header nav button.
-- `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled.
+- `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled, and so are the cells of
+  the month and year views that have no day inside it.
 - `disabledDates`: `readonly Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
 - `dayClass`: `(date: Date) => string | null | undefined` (`KuiCalendarDayClass`). Extra classes of single
   day buttons. See [Per-Date Classes](#per-date-classes). Also on `kui-calendar-range`.
@@ -206,7 +256,9 @@ Each option resolves as `local input > defaults.calendar.<option> > built-in def
 
 - The day grid is a complete ARIA grid: `role="grid"` containing the weekday header `role="row"` (with `role="columnheader"` cells that carry the full weekday name as `abbr`) and a `role="rowgroup"` of six `role="row"` week rows, each holding seven `role="gridcell"` elements. Each gridcell wraps one day `<button>`.
 - `aria-selected` on the selected gridcell (not on the button), `aria-current="date"` on today, `aria-disabled` on disabled dates.
+- In the month and year views, a month or year with no day between `minDate` and `maxDate` has `aria-disabled` and does nothing when activated. It stays focusable, like a disabled day. `disabledDates` does not affect these views.
 - Roving tabindex: one day cell is in the tab order at a time (the focused date). On initial render, the selected date receives focus when it is in the displayed month; otherwise today is used when visible, then the first day of the displayed month. Arrow keys, `Home`/`End`, and `PageUp`/`PageDown` move DOM focus to the new roving cell without leaving the grid.
+- With `ng-template[kuiCalendarDay]`, `aria-describedby` of each day button points to the drawn content; the full date stays its name.
 - Month/year changes are announced through an `aria-live="polite"` region.
 
 ### Keyboard

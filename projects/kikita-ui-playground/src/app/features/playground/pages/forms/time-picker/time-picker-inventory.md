@@ -84,3 +84,7 @@ Files: `pages/forms/time-picker/{time-picker.ts,.html,.scss,index.ts,time-picker
 - [x] Examples implemented and re-checked against this map.
 - [x] EN/RU key parity checked; all desktop and 320px screenshots (31 captures) opened and reviewed.
 - Screenshot notes: the error paragraph of the Signal Forms example renders as plain body text, identical to the accepted Date Picker page (`kuiError` markup owned by the library); the xs Field label is visibly smaller, which is the Field's xs size.
+
+## Latest API case
+
+The last card shows `minTime` later than `maxTime`, which allows a range over midnight, in both formats. A behavior test checks the available hours and typed values inside and outside the range.

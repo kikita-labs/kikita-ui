@@ -1,11 +1,23 @@
 import { Component, signal } from '@angular/core';
 
-import { KuiButton, KuiDropdown, KuiDropdownFor, KuiOption, KuiText } from '@kikita-labs/ui';
+import {
+  KuiButton,
+  KuiDropdown,
+  KuiDropdownFor,
+  KuiOption,
+  KuiOptionGroup,
+  KuiText,
+} from '@kikita-labs/ui';
 
 import { PlaygroundExampleCard } from '@features/playground/components';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { DROPDOWN_OPTIONS, EXTENDED_DROPDOWN_OPTIONS } from './constants';
+import {
+  DROPDOWN_ALIGNMENTS,
+  DROPDOWN_OPTION_GROUPS,
+  DROPDOWN_OPTIONS,
+  EXTENDED_DROPDOWN_OPTIONS,
+} from './constants';
 
 /** Presents Dropdown options, panel sizing, positioning, and dismissal behavior. */
 @Component({
@@ -15,6 +27,7 @@ import { DROPDOWN_OPTIONS, EXTENDED_DROPDOWN_OPTIONS } from './constants';
     KuiDropdown,
     KuiDropdownFor,
     KuiOption,
+    KuiOptionGroup,
     KuiText,
     PlaygroundExampleCard,
     TranslocoPipe,
@@ -25,6 +38,8 @@ import { DROPDOWN_OPTIONS, EXTENDED_DROPDOWN_OPTIONS } from './constants';
 export class Dropdown {
   protected readonly defaultOptions = DROPDOWN_OPTIONS;
   protected readonly extendedOptions = EXTENDED_DROPDOWN_OPTIONS;
+  protected readonly alignments = DROPDOWN_ALIGNMENTS;
+  protected readonly optionGroups = DROPDOWN_OPTION_GROUPS;
 
   protected readonly defaultSelection = signal<string | null>(null);
   protected readonly keepOpenSelection = signal<string | null>(null);

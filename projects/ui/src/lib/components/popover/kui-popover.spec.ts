@@ -6,6 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, vi } from 'vitest';
 
 import { KuiPopover } from './kui-popover';
+import type { KuiPopoverAlign, KuiPopoverPlacement } from './kui-popover.types';
 import { KuiPopoverFor } from './kui-popover-for';
 
 // Host fixtures
@@ -97,6 +98,20 @@ function cleanOverlay(): void {
 }
 
 // Tests
+
+@Component({
+  imports: [KuiPopover, KuiPopoverFor],
+  template: `
+    <button type="button" [kuiPopoverFor]="pop">Open</button>
+    <kui-popover #pop [arrow]="true" [placement]="placement()" [align]="align()"
+      >Content</kui-popover
+    >
+  `,
+})
+class PlacedPopoverHost {
+  readonly placement = signal<KuiPopoverPlacement>('bottom');
+  readonly align = signal<KuiPopoverAlign>('center');
+}
 
 describe('KuiPopoverFor - aria attributes', () => {
   afterEach(() => {
@@ -256,6 +271,16 @@ describe('KuiPopover - click trigger', () => {
     getPanel()?.dispatchEvent(new Event('animationend'));
     expect(getPanel()).toBeNull();
     expect(open()).toBe(false);
+  });
+
+  it('stays closed when it closes before the opening was rendered', () => {
+    const fixture = createFixture(ClickHost);
+    const { pop } = fixture.componentInstance;
+    pop().openFor(getTrigger(fixture));
+    pop().close();
+    fixture.detectChanges();
+
+    expect(getPanel()?.classList.contains('kui-popover--out')).toBe(true);
   });
 
   it('sets data-side from placement input', () => {
@@ -419,3 +444,151 @@ describe('KuiPopover - arrow', () => {
     expect(document.querySelector('.kui-popover-arrow')).toBeNull();
   });
 });
+
+describe('KuiPopover - height', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    cleanOverlay();
+  });
+
+  /** jsdom has no layout: places a 20px trigger, gives the panel its height and the content its heights. */
+  function layout(
+    triggerTop: number,
+    panelHeight: number,
+    scrollHeight: number,
+    clientHeight: number,
+  ): void {
+    const getRect = Element.prototype.getBoundingClientRect;
+    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(800);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.id === 'trigger') return new DOMRect(0, triggerTop, 100, 20);
+      if (!this.classList.contains('kui-popover')) return getRect.call(this);
+      const limit = parseFloat((this as HTMLElement).style.maxHeight);
+      return new DOMRect(0, 0, 200, Math.min(panelHeight, limit || Infinity));
+    });
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(scrollHeight);
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(clientHeight);
+  }
+
+  function getContent(): HTMLElement {
+    return document.querySelector<HTMLElement>('.kui-popover-scroll')!;
+  }
+
+  it('leaves a panel that fits alone', () => {
+    layout(72, 200, 200, 200);
+    const fixture = createFixture(ClickHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('');
+    expect(getContent().hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('limits a panel that is too high to the free space and makes its content scrollable', () => {
+    layout(72, 800, 800, 492);
+    const fixture = createFixture(ClickHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('min(var(--kui-popover-max-height, 492px), 492px)');
+    expect(getContent().getAttribute('tabindex')).toBe('0');
+  });
+
+  it('makes the content scrollable when only the token limits the panel', () => {
+    layout(72, 200, 800, 200);
+    const fixture = createFixture(ClickHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('');
+    expect(getContent().getAttribute('tabindex')).toBe('0');
+  });
+
+  it('measures again when the page scrolls', () => {
+    layout(72, 800, 800, 492);
+    const fixture = createFixture(ClickHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+
+    vi.restoreAllMocks();
+    layout(0, 200, 200, 200);
+    document.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('');
+    expect(getContent().hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('shrinks a panel centered beside its trigger at both ends', () => {
+    @Component({
+      imports: [KuiPopover, KuiPopoverFor],
+      template: `
+        <button [kuiPopoverFor]="pop" id="trigger">Open</button>
+        <kui-popover #pop placement="right"><p>Content</p></kui-popover>
+      `,
+    })
+    class SideHost {}
+    layout(190, 800, 800, 384);
+    const fixture = createFixture(SideHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('min(var(--kui-popover-max-height, 384px), 384px)');
+  });
+
+  it('focuses the first control and not the scrollable content with trapFocus', async () => {
+    layout(72, 800, 800, 492);
+    const fixture = createFixture(TrapFocusHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(getContent().getAttribute('tabindex')).toBe('0');
+    expect(document.activeElement).toBe(document.querySelector('#inside'));
+  });
+});
+
+describe('KuiPopover on a narrow screen', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.inject(OverlayContainer).getContainerElement().innerHTML = '';
+  });
+
+  it.each([
+    ['bottom', 'center', 'bottom', 'center', 100, 120],
+    ['bottom', 'center', 'bottom', 'start', 40, 50],
+    ['bottom', 'center', 'bottom', 'end', 260, 50],
+    ['top', 'end', 'top', 'start', 40, 50],
+    ['left', 'center', 'right', 'center', 40, 50],
+    ['left', 'center', 'bottom', 'center', 100, 120],
+    ['right', 'end', 'bottom', 'end', 100, 120],
+  ] as const)('asks for %s %s and gets %s %s', (placement, align, side, used, left, width) => {
+    const fixture = TestBed.createComponent(PlacedPopoverHost);
+    fixture.componentInstance.placement.set(placement);
+    fixture.componentInstance.align.set(align);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    mockNarrowScreen(trigger, left, width);
+
+    trigger.click();
+    TestBed.tick();
+
+    const panel = document.querySelector<HTMLElement>('.kui-popover');
+    expect(panel?.dataset['side']).toBe(side);
+    expect(panel?.dataset['align']).toBe(used);
+  });
+});
+
+/** Lays out a trigger and a 160px wide panel on a screen of 320 by 600 pixels. */
+function mockNarrowScreen(trigger: HTMLElement, left: number, width: number): void {
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320);
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this === trigger ? new DOMRect(left, 100, width, 20) : new DOMRect(0, 0, 160, 40);
+  });
+}

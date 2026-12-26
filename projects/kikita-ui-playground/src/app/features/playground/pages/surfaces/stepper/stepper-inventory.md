@@ -132,6 +132,12 @@ claimed. Real assistive-technology review was not performed.
   examples for interaction, orientation, sizes, error toggle, compact, and non-linear mode.
 - `docs/state-coverage.md` — existing Stepper route/state coverage record.
 
+## Own icons
+
+Added after 2.2.0. The component `stepper-icon-examples` shows `kuiStepIcon`. Every size, vertical, an error step and a compact stepper that keeps its dots.
+
+Browser evidence covers icons centred in the circle, and the check and the cross that replace the icon of done and failed steps.
+
 ## Self-review checklist
 
 - [x] Every public input, model output, type domain, source default, and size resolution rule is mapped.

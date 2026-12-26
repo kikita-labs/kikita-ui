@@ -169,6 +169,12 @@ records commit `13ef266` as the original page commit. The parent integrated the
 Forms route, translation scope, and shared SSR route registration; the final
 shared SSR/browser integration gate remains with the parent integrator.
 
+## Rows drawn with a template
+
+Added after 2.2.0. The component `file-upload-own-rows` shows `kuiFileUploadItem` with `file`, `remove` and `retry`. A row with a link, a text field and buttons, one of them for a failed file with a long name.
+
+Browser evidence covers Backspace and Delete in the text field, retry, remove with the next row focused, Delete on the row, and every control inside its row at 320px.
+
 ## Self-review checklist
 
 - [x] The page has a minimal default and decomposed examples for variants, selection modes, validation, lifecycle states, sizes, disabled behavior, and Field composition.

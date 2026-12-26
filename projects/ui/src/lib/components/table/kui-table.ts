@@ -40,6 +40,12 @@ export class KuiTable<T = unknown> {
    */
   readonly rowKey = input<((row: T) => unknown) | undefined>();
   /**
+   * Tells whether a row can be selected. Every row can without it. The checkbox of a row that cannot
+   * be selected is disabled, and select-all leaves the row as it is, so a row that is already in
+   * `selected` stays there.
+   */
+  readonly isRowSelectable = input<((row: T) => boolean) | undefined>();
+  /**
    * Selected rows. Bind `[(selected)]` to control the selection from outside, or `[selected]` to set
    * the initial one. A bound value also shows the selection column.
    */
@@ -100,15 +106,25 @@ export class KuiTable<T = unknown> {
     });
   });
 
-  /** Whether every row of `data` is selected. */
+  private readonly selectableRows = computed(() => {
+    const isRowSelectable = this.isRowSelectable();
+    return isRowSelectable ? this.data().filter((row) => isRowSelectable(row)) : this.data();
+  });
+
+  /** @internal Whether `isRowSelectable` leaves no row for the select-all checkbox. */
+  readonly nothingSelectable = computed(
+    () => this.isRowSelectable() !== undefined && this.selectableRows().length === 0,
+  );
+
+  /** Whether every row of `data` that can be selected is selected. */
   readonly allSelected = computed(() => {
-    const rows = this.data();
+    const rows = this.selectableRows();
     return rows.length > 0 && rows.every((row) => this.isSelected(row));
   });
 
-  /** Whether some rows of `data`, but not all, are selected. */
+  /** Whether some rows of `data` that can be selected, but not all of them, are selected. */
   readonly someSelected = computed(
-    () => this.data().some((row) => this.isSelected(row)) && !this.allSelected(),
+    () => this.selectableRows().some((row) => this.isSelected(row)) && !this.allSelected(),
   );
 
   get selectionObserved(): boolean {
@@ -120,8 +136,15 @@ export class KuiTable<T = unknown> {
     return this.selectedKeys().has(this.keyOf(item));
   }
 
-  /** Selects `item`, or clears its selection. */
+  /** Whether `isRowSelectable` lets the row be selected. */
+  canSelect(item: T): boolean {
+    return this.isRowSelectable()?.(item) ?? true;
+  }
+
+  /** Selects `item`, or clears its selection. Does nothing for a row that cannot be selected. */
   toggle(item: T): void {
+    if (!this.canSelect(item)) return;
+
     const key = this.keyOf(item);
     const rows = this.isSelected(item)
       ? this._selectedItems().filter((row) => this.keyOf(row) !== key)
@@ -130,9 +153,12 @@ export class KuiTable<T = unknown> {
     this.select(rows);
   }
 
-  /** Selects every row of `data`, or clears them when all are selected. Other rows keep their state. */
+  /**
+   * Selects every row of `data` that can be selected, or clears them when all are selected. Other rows
+   * keep their state.
+   */
   toggleAll(): void {
-    const rows = this.data();
+    const rows = this.selectableRows();
     const keys = new Set(rows.map((row) => this.keyOf(row)));
     const others = this._selectedItems().filter((row) => !keys.has(this.keyOf(row)));
 

@@ -70,7 +70,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
   },
 })
 export class KuiNumberInput implements AfterViewInit, DoCheck, OnDestroy {
-  /** Control height matched to `--kui-control-height-*` tokens. Defaults to `defaults.numberInput.size`, then the parent field, then the global `defaults.size`, then `'md'`. */
+  /** Control height matched to `--kui-control-height-*` tokens. Defaults to the size set on the parent field, then `defaults.numberInput.size`, then the field's own default, then the global `defaults.size`, then `'md'`. */
   readonly size = input<KuiSize | undefined>();
 
   /**

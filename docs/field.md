@@ -46,6 +46,45 @@ with `message` values, the first message is rendered automatically unless `hideE
 `kuiError` content, but keeps invalid state. An explicit `required` input on `kui-field`
 overrides the inferred state.
 
+### Errors Without A Message
+
+A validator without a `message`, such as `required(path.email)`, leaves a red field with no text. Set
+`defaults.field.errorMessage` once to give every such error a text by its `kind`:
+
+```ts
+const texts: Partial<Record<string, string>> = {
+  required: 'Fill in this field',
+  email: 'Enter an email',
+};
+
+provideKikitaUi({
+  defaults: { field: { errorMessage: (error) => texts[error.kind] } },
+});
+```
+
+The function gets the first error of the touched field and runs only when no error has a `message`. It is
+tracked, so a signal of translations read inside it updates the text. Return `undefined` to show nothing.
+The order is the `error` input, the first `message`, then this function. A projected `kuiError` turns the
+function off, so the text does not appear twice. The library ships no texts of its own.
+
+### All Errors At Once
+
+The field shows one message at a time. To list them all, leave `message` out of the validators and loop
+over the errors in a projected `kuiError`:
+
+```html
+<kui-field label="Password">
+  <input kuiInput type="password" [formField]="loginForm.password" />
+  @if (loginForm.password().touched() && loginForm.password().invalid()) {
+  <div kuiError>
+    @for (error of loginForm.password().errors(); track error.kind) {
+    <div>{{ texts[error.kind] }}</div>
+    }
+  </div>
+  }
+</kui-field>
+```
+
 ## Required State For Assistive Technology
 
 The required marker is visual only (`aria-hidden`). The field also exposes the merged required state,
@@ -55,11 +94,11 @@ technology as `aria-required="true"` on the projected control. Signal Forms alre
 describe one state, so nothing is announced twice.
 
 Every control that has a role supporting `aria-required` receives it: Input, Textarea, Checkbox, Switch,
-Number Input, Color Input, Select, Combobox, Date Picker and Time Picker. Two controls are exceptions:
-a single Radio does not support it, because the requirement belongs to the radio group the application
-builds, and Slider does not, because its role does not support the state. `kui-otp-input` marks only its
-first cell, the one the label points at. `kui-segmented` always has one active segment and exposes no
-required state.
+Number Input, Color Input, Select, Combobox, Date Picker and Time Picker. Two controls are exceptions: a
+single Radio does not support it, because the requirement belongs to the radio group (put
+[`kuiRadioGroup`](radio.md#radio-group) around the radios to expose it), and Slider does not, because its
+role does not support the state. `kui-otp-input` marks only its first cell, the one the label points at.
+`kui-segmented` always has one active segment and exposes no required state.
 
 ```html
 <kui-field label="Project" hint="Minimum 3 characters" hideErrors>
@@ -210,11 +249,11 @@ Local inputs always win over provider defaults:
 
 ```text
 local input > defaults.field > defaults.size > component default
+```
 
 Controls inside the field (`kuiInput`, `kuiTextarea`, `kuiCheckbox`, `kuiRadio`, `kuiSwitch`,
-`kuiColorInput`, `kuiNumberInput`) take an explicit `size` of this field first, then their own
+`kuiColorInput`, `kuiNumberInput`, `kui-otp-input`) take an explicit `size` of this field first, then their own
 `defaults.<control>.size`, then `defaults.field.size`.
-```
 
 Every property of `defaults.field` accepts a plain value or a `Signal`, and `KuiDefaults.set('field', ...)`
 changes it at runtime. See [DI defaults](di-defaults.md#reactive-values).
@@ -225,11 +264,12 @@ See `docs/di-defaults.md` before adding or changing field-control provider defau
 
 `defaults.field`:
 
-| Option       | Values                         | Description                                                                      |
-| ------------ | ------------------------------ | -------------------------------------------------------------------------------- |
-| `clearable`  | `boolean`                      | When true, field controls with clear affordances show a clear button by default. |
-| `size`       | `'xs' \| 'sm' \| 'md' \| 'lg'` | Default `kui-field` size when no local `size` input is provided.                 |
-| `hideErrors` | `boolean`                      | Hides automatically rendered Angular Signal Forms error messages by default.     |
+| Option         | Values                                            | Description                                                                                                   |
+| -------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `clearable`    | `boolean`                                         | When true, field controls with clear affordances show a clear button by default.                              |
+| `size`         | `'xs' \| 'sm' \| 'md' \| 'lg'`                    | Default `kui-field` size when no local `size` input is provided.                                              |
+| `hideErrors`   | `boolean`                                         | Hides automatically rendered Angular Signal Forms error messages by default.                                  |
+| `errorMessage` | `(error: ValidationError) => string \| undefined` | Text for a Signal Forms error without a `message`. See [Errors Without A Message](#errors-without-a-message). |
 
 ## CSS Classes
 

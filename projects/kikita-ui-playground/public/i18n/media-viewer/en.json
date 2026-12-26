@@ -5,14 +5,16 @@
     "grid": "Photo grid",
     "options": "Options",
     "states": "Photo states",
-    "select": "Selection composition"
+    "select": "Selection composition",
+    "actions": "Own toolbar button"
   },
   "accessibility": {
     "default": "Default media viewer example",
     "grid": "Media viewer photo grid",
     "options": "Media viewer option examples",
     "states": "Media viewer photo state examples",
-    "select": "Media viewer selection composition"
+    "select": "Media viewer selection composition",
+    "actions": "Media Viewer with an own toolbar button"
   },
   "actions": {
     "openDefault": "Open viewer",
@@ -25,7 +27,9 @@
     "openBroken": "Open broken photo",
     "openBrokenGallery": "Open gallery with broken photo",
     "openWithoutIds": "Open without ids",
-    "selectPhoto": "Select photo {{number}}"
+    "selectPhoto": "Select photo {{number}}",
+    "openWithActions": "Open with an own button",
+    "markPhoto": "Mark photo {{number}}"
   },
   "labels": {
     "photoAlt": "Placeholder photo {{number}}",
@@ -35,6 +39,7 @@
   },
   "status": {
     "lastViewed": "Last viewed: photo {{number}}",
-    "selected": "Selected photos: {{count}}"
+    "selected": "Selected photos: {{count}}",
+    "marked": "Marked photos: {{count}}"
   }
 }

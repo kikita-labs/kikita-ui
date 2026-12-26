@@ -692,6 +692,61 @@ test('keeps the Chart catalogue within tablet and 320px layouts @visual', async 
   }
 });
 
+test('draws charts at their own height and keeps the lines inside fixed bounds @visual', async ({
+  page,
+}) => {
+  const example = getGroup(page, 'Own height and axis bounds');
+
+  for (const height of [80, 120, 160]) {
+    const chart = getChart(example, `Line chart, ${height} px high`);
+    await expect.poll(async () => (await chart.boundingBox())?.height).toBe(height);
+  }
+  for (const height of [80, 160]) {
+    const chart = getChart(example, `Donut chart, ${height} px high`);
+    expect((await chart.boundingBox())?.height).toBe(height);
+  }
+
+  const uptime = getChart(example, 'Uptime per weekday, percent, from 98 to 100');
+  expect(await readValueTicks(uptime)).toEqual(['98', '98.5', '99', '99.5', '100']);
+
+  const clipped = getChart(example, 'Sessions per weekday between 140 and 240');
+  await expect(clipped.locator(markSelector)).toHaveCount(4);
+
+  await expect(example).toHaveScreenshot('chart-heights-bounds-desktop.png', {
+    animations: 'disabled',
+  });
+});
+
+test('paints nothing of a clipped line or area outside the plot', async ({ page }) => {
+  const example = getGroup(page, 'Own height and axis bounds');
+
+  for (const name of [
+    'Sessions per weekday between 140 and 240',
+    'Sessions per weekday between 140 and 240, filled area',
+  ]) {
+    const chart = getChart(example, name);
+    await chart.scrollIntoViewIfNeeded();
+    const outside = await chart.evaluate((svg) => {
+      const lines = [...svg.querySelectorAll<SVGGraphicsElement>('path[clip-path], [clip-path]')];
+      const plot = svg.getBoundingClientRect();
+
+      // Hit testing follows the clip path, so a point above the plot must not hit a clipped shape.
+      return lines.filter((line) => {
+        const box = line.getBoundingClientRect();
+        for (let x = box.left; x <= box.right; x += 2) {
+          const hit = document.elementFromPoint(x, plot.top + 4);
+          if (hit && line.contains(hit)) return true;
+        }
+
+        return false;
+      }).length;
+    });
+
+    await expect(chart.locator('[clip-path]')).not.toHaveCount(0);
+    expect(outside, name).toBe(0);
+  }
+});
+
 async function readValueTicks(chart: Locator): Promise<string[]> {
   return (await chart.locator('.kui-chart__axis-text--y').allTextContents()).map((text) =>
     text.trim(),

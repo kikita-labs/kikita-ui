@@ -68,3 +68,9 @@ Hover and focus tooltips meet WCAG 1.4.13: Escape dismisses them and the pointer
 - [x] Page-owned Angular SSR build and Tooltip Playwright suite pass (10/10 clean run); snapshots were regenerated after waiting for the tooltip enter animation to finish.
 - [x] All 23 page-owned Tooltip PNG snapshots were visually reviewed for responsive fit, visible focus indication, tooltip placement, wrapping, and clipping.
 - [ ] Parent-owned integrated shared route, navigation, and responsive suite remains pending.
+
+## Template content
+
+Added after 2.2.0. The component `tooltip-template-example` shows `kuiTooltip` with a template. A tooltip with bold text, two keys and a line break.
+
+Browser evidence covers the accessible description, a pointer resting on the content, and Escape.

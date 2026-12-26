@@ -1,4 +1,4 @@
-import type { Signal } from '@angular/core';
+import type { Signal, TemplateRef } from '@angular/core';
 
 import type { Observable } from 'rxjs';
 
@@ -17,6 +17,11 @@ export interface KuiToastConfig {
   title: string;
   /** Optional supporting text below the title. */
   message?: string;
+  /**
+   * Content shown in place of `message`, for a link, a list or a value in bold. The title, the icon and
+   * the buttons stay. The toast may outlive the component that declares the template.
+   */
+  template?: TemplateRef<KuiToastTemplateContext>;
   /** Visual intent — controls accent bar and icon colour. Defaults to `'neutral'`. */
   appearance?: KuiToastAppearance;
   /** Label for the inline action button. When set, clicking it emits on `KuiToastRef.action$`. */
@@ -25,12 +30,23 @@ export interface KuiToastConfig {
   duration?: number;
   /** Keep the toast until the user closes it explicitly. Accepts a reactive signal. Defaults to `false`. */
   persistent?: boolean | Signal<boolean>;
+  /**
+   * Icon of this toast in place of the icon of its appearance. It also gives `neutral` an icon.
+   * It is decorative, so the text has to carry the meaning. Hidden by `showIcon: false`.
+   */
+  icon?: KuiIconGlyph;
   /** Show the × close button. Defaults to `true`. */
   closable?: boolean;
-  /** Show the appearance icon. Neutral appearance has no icon. Defaults to `true`. */
+  /** Show the icon. Neutral appearance has one only with `icon`. Defaults to `true`. */
   showIcon?: boolean;
   /** Show a progress bar that tracks time until auto-dismiss. Defaults to `false`. */
   showProgress?: boolean;
+}
+
+/** Context of the `template` of a {@link KuiToastConfig}. */
+export interface KuiToastTemplateContext {
+  /** Handle of the toast that shows the template, for example to close it from a link. */
+  readonly $implicit: KuiToastRef;
 }
 
 /** Global defaults applied by {@link KuiToast.open} before per-call config is merged. */

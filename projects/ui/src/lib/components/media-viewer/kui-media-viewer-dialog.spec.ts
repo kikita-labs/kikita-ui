@@ -1,10 +1,16 @@
+import type { TemplateRef } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { describe, expect, it, vi } from 'vitest';
 
 import { KUI_DIALOG_CONTEXT } from '../dialog/kui-dialog-context.token';
-import type { KuiMediaViewerData, KuiMediaViewerItem } from './kui-media-viewer.types';
+import type {
+  KuiMediaViewerActionsContext,
+  KuiMediaViewerData,
+  KuiMediaViewerItem,
+} from './kui-media-viewer.types';
 import { KuiMediaViewerDialog } from './kui-media-viewer-dialog';
 
 const ITEMS: readonly KuiMediaViewerItem[] = [
@@ -34,6 +40,26 @@ function create(
   const fixture = TestBed.createComponent(KuiMediaViewerDialog);
   fixture.detectChanges();
   return fixture;
+}
+
+@Component({
+  template: `
+    <ng-template #actions let-photo let-index="index">
+      <button type="button" class="own" (click)="clicked.set(photo.id)">
+        {{ index }}: {{ photo.alt }}
+      </button>
+    </ng-template>
+  `,
+})
+class ActionsHost {
+  readonly clicked = signal('');
+  readonly actions = viewChild.required<TemplateRef<KuiMediaViewerActionsContext>>('actions');
+}
+
+function createActionsHost(): ActionsHost {
+  const host = TestBed.createComponent(ActionsHost);
+  host.detectChanges();
+  return host.componentInstance;
 }
 
 describe('KuiMediaViewerDialog', () => {
@@ -358,5 +384,258 @@ describe('KuiMediaViewerDialog', () => {
     fixture.detectChanges();
     expect(document.activeElement).toBe(previous);
     host.remove();
+  });
+
+  describe('actions', () => {
+    function createWithActions(data: Partial<KuiMediaViewerData> = {}) {
+      const dialogContext = {
+        data: { items: ITEMS, ...data } as KuiMediaViewerData,
+        closable: false,
+        appearance: 'default',
+        close: vi.fn(),
+      };
+      TestBed.configureTestingModule({
+        providers: [{ provide: KUI_DIALOG_CONTEXT, useValue: dialogContext }],
+      });
+      const owner = createActionsHost();
+      dialogContext.data = { ...dialogContext.data, actions: owner.actions() };
+      const fixture = TestBed.createComponent(KuiMediaViewerDialog);
+      fixture.detectChanges();
+      return { owner, fixture, element: fixture.nativeElement as HTMLElement };
+    }
+
+    it('draws them before the zoom buttons with the photo on screen', () => {
+      const { owner, fixture, element } = createWithActions({ index: 1 });
+      const own = element.querySelector<HTMLButtonElement>('.own');
+
+      expect(element.querySelector('.kui-media-viewer__toolbar-actions button')).toBe(own);
+      expect(own?.textContent?.trim()).toBe('1: Photo B');
+
+      element.querySelector<HTMLButtonElement>('.kui-media-viewer__nav--next')?.click();
+      fixture.detectChanges();
+      expect(element.querySelector('.own')).toBe(own);
+      expect(own?.textContent?.trim()).toBe('2: Photo C');
+
+      own?.click();
+      expect(owner.clicked()).toBe('c');
+    });
+
+    it('draws nothing for an empty gallery', () => {
+      expect(createWithActions({ items: [] }).element.querySelector('.own')).toBeNull();
+    });
+
+    it('leaves the initial focus of the dialog on Zoom in', () => {
+      const { element } = createWithActions();
+
+      expect(element.querySelector('[cdkFocusInitial]')?.getAttribute('aria-label')).toBe(
+        'Zoom in',
+      );
+    });
+
+    it('still moves the focus to the other zoom button at a limit', () => {
+      const { fixture, element } = createWithActions({ maxZoom: 1.5 });
+      document.body.append(element);
+      const [zoomOut, zoomIn] =
+        element.querySelectorAll<HTMLButtonElement>('.kui-media-viewer__zoom');
+
+      zoomIn.focus();
+      zoomIn.click();
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(zoomOut);
+      element.remove();
+    });
+  });
+
+  describe('swipe', () => {
+    interface Point {
+      readonly x: number;
+      readonly y?: number;
+    }
+
+    function setup(data: Partial<KuiMediaViewerData> = {}) {
+      const fixture = create({ index: 1, ...data });
+      const frame: HTMLElement = fixture.nativeElement.querySelector('.kui-media-viewer__frame');
+      const send = (type: string, { x, y = 0 }: Point, init: PointerEventInit = {}): void => {
+        frame.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: 1,
+            pointerType: 'touch',
+            clientX: x,
+            clientY: y,
+            ...init,
+          }),
+        );
+        fixture.detectChanges();
+      };
+      const counter = (): string | undefined =>
+        fixture.nativeElement.querySelector('.kui-media-viewer__counter')?.textContent?.trim();
+      const swipe = (from: Point, to: Point, init?: PointerEventInit): void => {
+        send('pointerdown', from, init);
+        send('pointermove', to, init);
+        send('pointerup', to, init);
+      };
+      return { fixture, send, swipe, counter };
+    }
+
+    it('goes to the next photo to the left and to the previous one to the right', () => {
+      const { swipe, counter } = setup();
+
+      swipe({ x: 300 }, { x: 200, y: 20 });
+      expect(counter()).toBe('3 / 3');
+
+      swipe({ x: 100 }, { x: 200 });
+      swipe({ x: 100 }, { x: 200 });
+      expect(counter()).toBe('1 / 3');
+    });
+
+    it('changes the photo on release, not during the move', () => {
+      const { send, counter } = setup();
+
+      send('pointerdown', { x: 300 });
+      send('pointermove', { x: 100 });
+      expect(counter()).toBe('2 / 3');
+
+      send('pointerup', { x: 100 });
+      expect(counter()).toBe('3 / 3');
+    });
+
+    it('ignores a short, a vertical and a cancelled move', () => {
+      const { send, swipe, counter } = setup();
+
+      swipe({ x: 300 }, { x: 260 });
+      swipe({ x: 300 }, { x: 220, y: 80 });
+      send('pointerdown', { x: 300 });
+      send('pointercancel', { x: 100 });
+
+      expect(counter()).toBe('2 / 3');
+    });
+
+    it('ignores a mouse drag', () => {
+      const { swipe, counter } = setup();
+
+      swipe({ x: 300 }, { x: 100 }, { pointerType: 'mouse' });
+
+      expect(counter()).toBe('2 / 3');
+    });
+
+    it('is cancelled by a second finger, also after that finger lifts', () => {
+      const { send, counter } = setup();
+
+      send('pointerdown', { x: 300 });
+      send('pointerdown', { x: 310 }, { pointerId: 2 });
+      send('pointerup', { x: 310 }, { pointerId: 2 });
+      send('pointermove', { x: 100 });
+      send('pointerup', { x: 100 });
+
+      expect(counter()).toBe('2 / 3');
+    });
+
+    it('pans instead while the photo is zoomed in', () => {
+      const { fixture, swipe, counter } = setup();
+      fixture.nativeElement.querySelectorAll('.kui-media-viewer__zoom')[1].click();
+      fixture.detectChanges();
+
+      swipe({ x: 300 }, { x: 100 });
+
+      expect(counter()).toBe('2 / 3');
+      expect(
+        fixture.nativeElement.querySelector('.kui-media-viewer__image').style.transform,
+      ).toContain('translate(-60px');
+    });
+  });
+
+  describe('double click and double tap', () => {
+    function setup(data: Partial<KuiMediaViewerData> = {}) {
+      const fixture = create(data);
+      const frame: HTMLElement = fixture.nativeElement.querySelector('.kui-media-viewer__frame');
+      const send = (type: string, x: number, time: number, init: PointerEventInit = {}): void => {
+        const event = new PointerEvent(type, {
+          pointerId: 1,
+          pointerType: 'touch',
+          clientX: x,
+          clientY: 0,
+          ...init,
+        });
+        Object.defineProperty(event, 'timeStamp', { value: time });
+        frame.dispatchEvent(event);
+      };
+      const tap = (x: number, time: number): void => {
+        send('pointerdown', x, time);
+        send('pointerup', x, time + 50);
+      };
+      const doubleClick = (): void => {
+        frame.dispatchEvent(new MouseEvent('dblclick'));
+      };
+      const transform = (): string => {
+        fixture.detectChanges();
+        return fixture.nativeElement.querySelector('.kui-media-viewer__image').style.transform;
+      };
+      return { send, tap, doubleClick, transform };
+    }
+
+    it('zooms to 2 on a double click and back to 1 without a pan', () => {
+      const { send, doubleClick, transform } = setup();
+
+      doubleClick();
+      expect(transform()).toContain('scale(2)');
+
+      send('pointerdown', 0, 0, { pointerType: 'mouse' });
+      send('pointermove', 40, 10, { pointerType: 'mouse' });
+      send('pointerup', 40, 20, { pointerType: 'mouse' });
+      expect(transform()).toContain('translate(40px');
+
+      doubleClick();
+      expect(transform()).toBe('translate(0px, 0px) scale(1)');
+    });
+
+    it('does not zoom past maxZoom', () => {
+      const { doubleClick, transform } = setup({ maxZoom: 1.5 });
+
+      doubleClick();
+
+      expect(transform()).toContain('scale(1.5)');
+    });
+
+    it('toggles once on a double tap, also when the browser sends dblclick after it', () => {
+      const { tap, doubleClick, transform } = setup();
+
+      tap(100, 0);
+      expect(transform()).toContain('scale(1)');
+      tap(105, 200);
+      doubleClick();
+      expect(transform()).toContain('scale(2)');
+
+      tap(100, 1000);
+      tap(100, 1200);
+      expect(transform()).toContain('scale(1)');
+    });
+
+    it('ignores two slow taps, two distant taps and a tap after a second finger', () => {
+      const { send, tap, transform } = setup();
+
+      tap(100, 0);
+      tap(100, 500);
+      tap(200, 700);
+      send('pointerdown', 200, 800);
+      send('pointerdown', 210, 810, { pointerId: 2 });
+      send('pointerup', 210, 820, { pointerId: 2 });
+      send('pointerup', 200, 830);
+      tap(200, 900);
+
+      expect(transform()).toContain('scale(1)');
+    });
+
+    it('does nothing in an empty gallery', () => {
+      const fixture = create({ items: [] });
+
+      fixture.nativeElement
+        .querySelector('.kui-media-viewer__frame')
+        .dispatchEvent(new MouseEvent('dblclick'));
+      fixture.detectChanges();
+
+      const zoomOut = fixture.nativeElement.querySelector('.kui-media-viewer__zoom');
+      expect(zoomOut.disabled).toBe(true);
+    });
   });
 });

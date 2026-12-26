@@ -331,6 +331,76 @@ test.describe('touch input', () => {
   });
 });
 
+test('fits an own icon into every avatar size @visual', async ({ page }) => {
+  const example = page.getByRole('group', {
+    name: 'Avatar own icon, overflow button and lazy image examples',
+    exact: true,
+  });
+
+  for (const name of ['Website project', 'Design team, online']) {
+    const avatars = example.getByRole('img', { name, exact: true });
+    await expect(avatars).toHaveCount(6);
+
+    for (const avatar of await avatars.all()) {
+      const [host, icon] = await avatar.evaluate((element) => {
+        const drawn = element.querySelector('svg') as SVGElement;
+
+        return [element.getBoundingClientRect(), drawn.getBoundingClientRect()].map((rect) => ({
+          x: rect.x + rect.width / 2,
+          y: rect.y + rect.height / 2,
+          size: rect.width,
+        }));
+      });
+      expect(icon.size).toBeCloseTo(host.size / 2, 0);
+      expect(icon.x).toBeCloseTo(host.x, 0);
+      expect(icon.y).toBeCloseTo(host.y, 0);
+    }
+  }
+
+  await expect(example.getByRole('img', { name: 'Alex Rivera', exact: true })).toHaveAttribute(
+    'loading',
+    'lazy',
+  );
+  await expect(example).toHaveScreenshot('avatar-custom-desktop.png', { animations: 'disabled' });
+});
+
+test('opens the hidden people from the overflow button with the keyboard @visual', async ({
+  page,
+}) => {
+  const example = page.getByRole('group', {
+    name: 'Avatar own icon, overflow button and lazy image examples',
+    exact: true,
+  });
+  const group = example.getByRole('group', { name: 'Team, size lg', exact: true });
+  const button = group.getByRole('button', { name: '+2 more people', exact: true });
+
+  // The button fills the circle, so the whole circle is the target.
+  const [circle, target] = await button.evaluate((element) => [
+    (element.parentElement as HTMLElement).clientWidth,
+    element.getBoundingClientRect().width,
+  ]);
+  expect(target).toBeCloseTo(circle, 0);
+
+  await group.scrollIntoViewIfNeeded();
+  await example.getByRole('button', { name: '+2 more people' }).nth(2).focus();
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  await expect(group).toHaveScreenshot('avatar-overflow-focus-desktop.png', {
+    animations: 'disabled',
+  });
+
+  await page.keyboard.press('Enter');
+  const popover = page.getByRole('dialog', { name: 'Other team members', exact: true });
+  await expect(popover.getByRole('listitem')).toHaveText([/Morgan Lee/, /Jamie Chen/]);
+  await expect(popover).toHaveScreenshot('avatar-overflow-popover-desktop.png', {
+    animations: 'disabled',
+  });
+
+  await page.keyboard.press('Escape');
+  await expect(popover).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
 async function captureMobile(page: Page, example: Locator, screenshotName: string): Promise<void> {
   await page.setViewportSize(mobileCatalogueViewport);
   await collapseMobileSidebar(page);

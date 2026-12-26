@@ -536,3 +536,32 @@ test('keeps the range catalogue inside tablet and 320px layouts @visual', async 
     }
   }
 });
+
+test('names the days of a day template and closes months and years outside the bounds', async ({
+  page,
+}) => {
+  const example = page.getByRole('group', {
+    name: 'Calendar range day template example',
+    exact: true,
+  });
+  const day = example.getByRole('button', { name: /May 14, 2026/ });
+  await expect(day).toContainText('$90');
+  await expect(day).toHaveAccessibleDescription(/\$90/);
+
+  await example.getByRole('button', { name: 'May 2026', exact: true }).click();
+  const february = example.getByRole('button', { name: 'Feb', exact: true });
+  await expect(february).toHaveAttribute('aria-disabled', 'true');
+  // `force`: the cell is disabled only for assistive technology, a real pointer still reaches it.
+  await february.click({ force: true });
+  await expect(february).toBeVisible();
+
+  await example.getByRole('button', { name: '2026', exact: true }).click();
+  const nextYear = example.getByRole('button', { name: '2027', exact: true });
+  await expect(nextYear).toHaveAttribute('aria-disabled', 'true');
+  await nextYear.click({ force: true });
+  await expect(nextYear).toBeVisible();
+
+  await example.getByRole('button', { name: '2026', exact: true }).click();
+  await example.getByRole('button', { name: 'Mar', exact: true }).click();
+  await expect(example.getByRole('button', { name: 'March 2026', exact: true })).toBeVisible();
+});

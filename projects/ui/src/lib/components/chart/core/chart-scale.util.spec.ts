@@ -1,12 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { normalizeCartesianSeries, normalizeSlices } from './chart-normalize.util';
 import {
+  computeAxisScale,
   computeDonutShares,
   computeGroupedDomain,
   computeNiceScale,
   computeScatterDomain,
   computeStackedDomain,
+  isOnScale,
   thinTicks,
 } from './chart-scale.util';
 
@@ -62,6 +64,111 @@ describe('computeNiceScale', () => {
     );
     expect(computeNiceScale(10, 0).min).toBeLessThanOrEqual(0);
     expect(computeNiceScale(10, 0).max).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe('computeAxisScale', () => {
+  const line = { chart: 'kui-line-chart', axis: 'y' } as const;
+  const bar = { chart: 'kui-bar-chart', axis: 'y', keepDomain: true } as const;
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('equals the nice scale when nothing is fixed', () => {
+    const domain = { min: 0, max: 47 };
+    expect(computeAxisScale(domain, {}, line)).toEqual(computeNiceScale(0, 47));
+  });
+
+  it('uses both fixed ends exactly and puts ticks on round values inside them', () => {
+    expect(computeAxisScale({ min: 0, max: 62 }, { min: 0, max: 100 }, line)).toEqual({
+      min: 0,
+      max: 100,
+      ticks: [0, 20, 40, 60, 80, 100],
+    });
+    expect(computeAxisScale({ min: 0, max: 99.9 }, { min: 98, max: 100 }, line)).toEqual({
+      min: 98,
+      max: 100,
+      ticks: [98, 98.5, 99, 99.5, 100],
+    });
+    expect(computeAxisScale({ min: 0, max: 50 }, { min: 3, max: 97 }, line)).toEqual({
+      min: 3,
+      max: 97,
+      ticks: [20, 40, 60, 80],
+    });
+  });
+
+  it('keeps the other end automatic', () => {
+    expect(computeAxisScale({ min: 0, max: 62 }, { min: -10 }, line)).toEqual({
+      min: -10,
+      max: 70,
+      ticks: [-10, 0, 10, 20, 30, 40, 50, 60, 70],
+    });
+    expect(computeAxisScale({ min: -12, max: 0 }, { max: 25 }, line)).toMatchObject({
+      min: -20,
+      max: 25,
+    });
+  });
+
+  it('uses the step, from the fixed minimum or from zero', () => {
+    expect(computeAxisScale({ min: 0, max: 3 }, { step: 1 }, line).ticks).toEqual([0, 1, 2, 3]);
+    expect(computeAxisScale({ min: 0, max: 5 }, { min: 1, max: 5, step: 2 }, line).ticks).toEqual([
+      1, 3, 5,
+    ]);
+    expect(computeAxisScale({ min: 0, max: 1 }, { step: 0.25 }, line).ticks).toEqual([
+      0, 0.25, 0.5, 0.75, 1,
+    ]);
+    expect(
+      computeAxisScale({ min: 0, max: 0 }, { min: -0.3, max: 0.3, step: 0.1 }, line).ticks,
+    ).toEqual([-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3]);
+  });
+
+  it('still gives a usable axis when the data lie beyond the fixed end or are flat', () => {
+    const above = computeAxisScale({ min: 0, max: 100 }, { min: 200 }, line);
+    expect(above.min).toBe(200);
+    expect(above.max).toBeGreaterThan(200);
+
+    const below = computeAxisScale({ min: 0, max: 0 }, { max: -5 }, line);
+    expect(below.max).toBe(-5);
+    expect(below.min).toBeLessThan(-5);
+
+    expect(computeAxisScale({ min: 0, max: 0 }, { min: 0 }, line)).toMatchObject({
+      min: 0,
+      max: 1,
+    });
+  });
+
+  it('ignores bounds and steps that make no sense, with one warning each', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const domain = { min: 0, max: 47 };
+    const nice = computeNiceScale(0, 47);
+
+    for (let run = 0; run < 2; run++) {
+      expect(computeAxisScale(domain, { min: 9, max: 9 }, line)).toEqual(nice);
+      expect(computeAxisScale(domain, { step: 0 }, line)).toEqual(nice);
+      expect(computeAxisScale(domain, { step: -1 }, line)).toEqual(nice);
+      expect(computeAxisScale(domain, { step: 0.01 }, line)).toEqual(nice);
+    }
+    expect(warn).toHaveBeenCalledTimes(4);
+
+    expect(computeAxisScale(domain, { min: Number.NaN, max: Infinity }, line)).toEqual(nice);
+  });
+
+  it('lets a bar axis grow but never cut a bar or the zero line', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const domain = { min: 0, max: 47 };
+
+    expect(computeAxisScale(domain, { max: 100 }, bar).max).toBe(100);
+    expect(computeAxisScale(domain, { min: -20 }, bar).min).toBe(-20);
+    expect(computeAxisScale(domain, { min: 10 }, bar).min).toBe(0);
+    expect(computeAxisScale(domain, { max: 30 }, bar).max).toBeGreaterThanOrEqual(47);
+    // A stack of 100 percent whose sum carries floating point noise is not cut.
+    expect(computeAxisScale({ min: 0, max: 100 + 1e-13 }, { max: 100 }, bar).max).toBe(100);
+  });
+
+  it('keeps a value on the scale in spite of floating point noise', () => {
+    const scale = computeNiceScale(0, 0.1 + 0.2);
+
+    expect(isOnScale(scale, 0.1 + 0.2)).toBe(true);
+    expect(isOnScale(scale, 0.31)).toBe(false);
   });
 });
 

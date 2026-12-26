@@ -5,7 +5,8 @@
     "appearances": "Appearances",
     "contentAndOptions": "Content and options",
     "positions": "Position",
-    "lifecycle": "Lifecycle"
+    "lifecycle": "Lifecycle",
+    "custom": "Template and own icon"
   },
   "accessibility": {
     "default": "Default toast example",
@@ -19,7 +20,8 @@
     "positions": "Toast positions",
     "lifecycle": "Toast lifecycle examples",
     "signalCase": "Persistent signal and reference lifecycle",
-    "capacityCase": "Maximum visible toasts"
+    "capacityCase": "Maximum visible toasts",
+    "custom": "Toast template and own icon examples"
   },
   "actions": {
     "show": "Show",
@@ -38,7 +40,10 @@
     "closeTracked": "Close by reference",
     "dismissById": "Dismiss by id",
     "openFour": "Open four toasts",
-    "dismissAll": "Dismiss all toasts"
+    "dismissAll": "Dismiss all toasts",
+    "showTemplate": "Show a toast with a template",
+    "showIcon": "Show toasts with own icons",
+    "openFiles": "Open files"
   },
   "appearances": {
     "neutral": "neutral",
@@ -89,6 +94,10 @@
     "stackFirst": "Queue item one",
     "stackSecond": "Queue item two",
     "stackThird": "Queue item three",
-    "stackFourth": "Queue item four"
+    "stackFourth": "Queue item four",
+    "templateTitle": "Export finished",
+    "templateMessage": "The export is saved as",
+    "iconTitle": "Conversation archived",
+    "iconDangerTitle": "The archive is full"
   }
 }

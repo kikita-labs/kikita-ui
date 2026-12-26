@@ -1,15 +1,17 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component, viewChild } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 
 import { KuiSeparator } from '../separator';
 import { KuiMenu } from './kui-menu';
+import type { KuiMenuAlign } from './kui-menu-align.type';
 import { KuiMenuFor } from './kui-menu-for';
 import { KuiMenuHeader } from './kui-menu-header';
 import { KuiMenuItem } from './kui-menu-item';
+import type { KuiMenuPlacement } from './kui-menu-placement.type';
 
 @Component({
   imports: [KuiMenu, KuiMenuFor, KuiMenuHeader, KuiMenuItem, KuiSeparator],
@@ -32,6 +34,20 @@ import { KuiMenuItem } from './kui-menu-item';
 })
 class MenuHost {
   readonly menu = viewChild.required(KuiMenu);
+}
+
+@Component({
+  imports: [KuiMenu, KuiMenuFor, KuiMenuItem],
+  template: `
+    <button type="button" [kuiMenuFor]="menu">Actions</button>
+    <kui-menu #menu [placement]="placement()" [menuAlign]="align()">
+      <button type="button" kuiMenuItem>Rename</button>
+    </kui-menu>
+  `,
+})
+class PlacedMenuHost {
+  readonly placement = signal<KuiMenuPlacement>('bottom');
+  readonly align = signal<KuiMenuAlign>('start');
 }
 
 describe('KuiMenu', () => {
@@ -171,6 +187,164 @@ describe('KuiMenu', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  describe('[(open)]', () => {
+    @Component({
+      imports: [KuiMenu, KuiMenuFor, KuiMenuItem],
+      template: `
+        <button type="button" [kuiMenuFor]="menu" id="trigger">Actions</button>
+        <button type="button" [kuiMenuFor]="menu" id="second">More</button>
+        <kui-menu #menu [open]="open()" (openChange)="changes.push($event); open.set($event)">
+          <button type="button" kuiMenuItem>Rename</button>
+        </kui-menu>
+      `,
+    })
+    class ControlledHost {
+      readonly menu = viewChild.required(KuiMenu);
+      readonly open = signal(false);
+      readonly changes: boolean[] = [];
+    }
+
+    function create(open = false): ComponentFixture<ControlledHost> {
+      const fixture = TestBed.createComponent(ControlledHost);
+      fixture.componentInstance.open.set(open);
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    function endExit(fixture: ComponentFixture<unknown>): void {
+      fixture.detectChanges();
+      getPanel()?.dispatchEvent(animationEndEvent());
+      fixture.detectChanges();
+    }
+
+    it('follows a value written from outside, also from the start', () => {
+      const fixture = create(true);
+      const { open, changes } = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(getPanel()).not.toBeNull();
+
+      open.set(false);
+      fixture.detectChanges();
+      expect(getPanel()?.classList).toContain('kui-menu--closing');
+
+      open.set(true);
+      fixture.detectChanges();
+      expect(getPanel()?.classList).not.toContain('kui-menu--closing');
+
+      open.set(false);
+      endExit(fixture);
+      expect(getPanel()).toBeNull();
+      expect(changes).toEqual([]);
+    });
+
+    it('reports true on open, also for another trigger, and false after the exit animation', () => {
+      const fixture = create();
+      const { menu, changes } = fixture.componentInstance;
+      const second = fixture.nativeElement.querySelector('#second') as HTMLElement;
+
+      fixture.nativeElement.querySelector('#trigger').click();
+      fixture.detectChanges();
+      menu().openFor(second);
+      fixture.detectChanges();
+      expect(changes).toEqual([true]);
+
+      menu().close();
+      fixture.detectChanges();
+      expect(changes).toEqual([true]);
+      endExit(fixture);
+      expect(changes).toEqual([true, false]);
+    });
+
+    it('stays closed when it closes before the opening was rendered', () => {
+      const fixture = create();
+      fixture.nativeElement.querySelector('#trigger').click();
+      fixture.componentInstance.menu().close();
+      fixture.detectChanges();
+      expect(getPanel()?.classList).toContain('kui-menu--closing');
+      endExit(fixture);
+      expect(getPanel()).toBeNull();
+    });
+
+    it('opens again with a press on the trigger during the exit animation', () => {
+      const fixture = create();
+      const trigger = fixture.nativeElement.querySelector('#trigger') as HTMLElement;
+      trigger.click();
+      fixture.detectChanges();
+      trigger.click();
+      fixture.detectChanges();
+      expect(getPanel()?.classList).toContain('kui-menu--closing');
+
+      trigger.click();
+      fixture.detectChanges();
+      expect(getPanel()?.classList).not.toContain('kui-menu--closing');
+      expect(fixture.componentInstance.open()).toBe(true);
+    });
+
+    it('opens at the trigger used last and otherwise at the first one', () => {
+      const fixture = create();
+      const { menu, open } = fixture.componentInstance;
+      const openFor = vi.spyOn(menu(), 'openFor');
+      const second = fixture.nativeElement.querySelector('#second') as HTMLElement;
+
+      open.set(true);
+      fixture.detectChanges();
+      expect(openFor).toHaveBeenLastCalledWith(fixture.nativeElement.querySelector('#trigger'));
+
+      menu().openFor(second);
+      open.set(false);
+      endExit(fixture);
+      openFor.mockClear();
+      open.set(true);
+      fixture.detectChanges();
+      expect(openFor).toHaveBeenLastCalledWith(second);
+    });
+
+    it.each([
+      ['returns focus to the trigger when it is still in the menu', false],
+      ['leaves focus where the user moved it', true],
+    ])('%s', (_, movesFocus) => {
+      const fixture = create();
+      const trigger = fixture.nativeElement.querySelector('#trigger') as HTMLElement;
+      const second = fixture.nativeElement.querySelector('#second') as HTMLElement;
+
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      fixture.detectChanges();
+      if (movesFocus) second.focus();
+      fixture.componentInstance.open.set(false);
+      endExit(fixture);
+
+      expect(document.activeElement).toBe(movesFocus ? second : trigger);
+    });
+  });
+
+  describe('on a narrow screen', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each([
+      ['bottom', 'start', 'none', 40, 50],
+      ['bottom', 'end', 'none', 40, 50],
+      ['top', 'end', 'none', 40, 50],
+      ['bottom', 'end', 'translateX(-100%)', 200, 50],
+      ['bottom', 'start', 'translateX(-100%)', 260, 50],
+      ['left', 'start', 'none', 100, 120],
+    ] as const)(
+      'moves a %s %s panel by %s at a trigger from %i, %i wide',
+      (placement, align, transform, left, width) => {
+        const fixture = TestBed.createComponent(PlacedMenuHost);
+        fixture.componentInstance.placement.set(placement);
+        fixture.componentInstance.align.set(align);
+        fixture.detectChanges();
+        const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+        mockNarrowScreen(trigger, left, width);
+
+        trigger.click();
+        TestBed.tick();
+
+        expect(getPanel()?.parentElement?.style.transform || 'none').toBe(transform);
+      },
+    );
+  });
+
   it('closes immediately when reduced motion is preferred', () => {
     const view = document.defaultView;
     if (!view) throw new Error('The test document should have a default window.');
@@ -221,6 +395,17 @@ function getTrigger(fixture: ComponentFixture<MenuHost>): HTMLButtonElement {
 
 function getPanel(): HTMLElement | null {
   return document.querySelector('.kui-menu');
+}
+
+/** Lays out a trigger and a 160px wide panel on a screen of 320 by 600 pixels. */
+function mockNarrowScreen(trigger: HTMLElement, left: number, width: number): void {
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320);
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this === trigger ? new DOMRect(left, 100, width, 20) : new DOMRect(0, 0, 160, 40);
+  });
 }
 
 function animationEndEvent(): Event {

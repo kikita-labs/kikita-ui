@@ -12,7 +12,8 @@
     "constraints": "Date limits and disabled date",
     "predicate": "Disabled dates predicate",
     "navigation": "Linked pair with hidden navigation",
-    "locales": "Locales"
+    "locales": "Locales",
+    "dayTemplate": "Prices in the days"
   },
   "selection": {
     "empty": "No range selected",
@@ -35,6 +36,7 @@
     "constraints": "Calendar range date limits and disabled date example",
     "predicate": "Calendar range disabled dates predicate example",
     "navigation": "Calendar range linked pair example",
-    "locales": "Calendar range locale examples"
+    "locales": "Calendar range locale examples",
+    "dayTemplate": "Calendar range day template example"
   }
 }

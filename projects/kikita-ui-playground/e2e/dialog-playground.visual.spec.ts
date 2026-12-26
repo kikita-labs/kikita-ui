@@ -578,9 +578,12 @@ test('keeps the catalogue and modal within 768px and 320px layouts @visual', asy
         dimensions.scrollWidth,
         viewport.name + ': ' + JSON.stringify(dimensions),
       ).toBeLessThanOrEqual(dimensions.clientWidth);
+      // The shell scrolls the page, so only a tall viewport shows every card.
+      await page.setViewportSize({ width: viewport.width, height: 3200 });
       await expect(main).toHaveScreenshot('dialog-page-' + theme + '-' + viewport.name + '.png', {
         animations: 'disabled',
       });
+      await page.setViewportSize(viewport);
 
       const sizeGroup = page.getByRole('group', { name: 'Dialog size examples', exact: true });
       await sizeGroup.getByRole('button', { name: 'Open default', exact: true }).click();
@@ -627,4 +630,49 @@ test('keeps the catalogue and modal within 768px and 320px layouts @visual', asy
       await expect(fullscreen).toHaveCount(0);
     }
   }
+});
+
+test('keeps focus in a confirmation while its request runs and gives it back to the opener', async ({
+  page,
+}) => {
+  const opener = page.getByRole('button', { name: 'Delete with a request', exact: true });
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: 'Delete this record?', exact: true });
+  const confirm = dialog.getByRole('button', { name: 'Delete' });
+
+  await confirm.focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+  await page.keyboard.press('Tab');
+  expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText('The record is deleted', { exact: true })).toBeVisible();
+  await expect(opener).toBeFocused();
+});
+
+test('gives focus back to the confirm button after a failed request and lets it run again', async ({
+  page,
+}) => {
+  const opener = page.getByRole('button', {
+    name: 'Delete with a failed first request',
+    exact: true,
+  });
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: 'Delete this record?', exact: true });
+  const confirm = dialog.getByRole('button', { name: 'Delete' });
+
+  await confirm.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('The record was not deleted', { exact: true })).toBeVisible();
+  await expect(dialog).toBeVisible();
+  await expect(confirm).toBeFocused();
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+
+  await page.keyboard.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText('The record is deleted', { exact: true })).toBeVisible();
+  await expect(opener).toBeFocused();
 });

@@ -1,3 +1,5 @@
+import type { TemplateRef } from '@angular/core';
+
 import type { KuiMediaViewerMessages } from '../../i18n/kui-messages.interface';
 
 /** A single photo shown by {@link kuiMediaViewer}. */
@@ -22,6 +24,14 @@ export interface KuiMediaViewerItem {
   readonly alt: string;
 }
 
+/** Context of the `actions` template of {@link KuiMediaViewerData}. */
+export interface KuiMediaViewerActionsContext {
+  /** The photo on screen. */
+  readonly $implicit: KuiMediaViewerItem;
+  /** Index of the photo in `items`. */
+  readonly index: number;
+}
+
 /**
  * Input passed to {@link kuiMediaViewer}'s opener function.
  *
@@ -44,6 +54,12 @@ export interface KuiMediaViewerData {
   readonly ariaLabel?: string;
   /** Text overrides for this viewer; they win over the scoped and root messages. */
   readonly messages?: Partial<KuiMediaViewerMessages>;
+  /**
+   * Own buttons for the photo on screen, such as Download or Share, drawn in the toolbar before the zoom
+   * buttons. Use `button[kuiIconButton]` with `shape="ghost"` and an accessible name. Not drawn when
+   * `items` is empty.
+   */
+  readonly actions?: TemplateRef<KuiMediaViewerActionsContext>;
   /** Called every time the viewed index changes, including the initial open. */
   onIndexChange?(index: number): void;
 }

@@ -1,9 +1,10 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   booleanAttribute,
   Component,
   computed,
+  contentChild,
   DestroyRef,
   ElementRef,
   inject,
@@ -43,6 +44,7 @@ import { KuiLink } from '../link';
 import { KuiProgress } from '../progress';
 import { isFileAccepted, mayAcceptType } from './kui-file-accept.util';
 import type { KuiFileRejection } from './kui-file-rejection.interface';
+import { KuiFileUploadItem, type KuiFileUploadItemContext } from './kui-file-upload-item';
 import type { KuiUploadFile, KuiUploadFileStatus } from './kui-upload-file.interface';
 
 /** Visual layout of `kui-file-upload`. */
@@ -100,7 +102,7 @@ function detectKind(name: string): KuiFileKind | null {
 @Component({
   selector: 'kui-file-upload',
   templateUrl: './kui-file-upload.html',
-  imports: [KuiButton, KuiFieldAction, KuiLink, KuiProgress, KuiGlyph],
+  imports: [KuiButton, KuiFieldAction, KuiLink, KuiProgress, KuiGlyph, NgTemplateOutlet],
   host: {
     class: 'kui-file-upload',
     '[attr.role]': 'field ? "group" : null',
@@ -217,6 +219,13 @@ export class KuiFileUpload {
   });
 
   protected readonly acceptAttr = computed(() => this.accept()?.join(',') ?? null);
+
+  protected readonly itemTemplate = contentChild(KuiFileUploadItem);
+
+  /** Kept per file entry, so a context changes only when its entry does. */
+  protected readonly itemContexts = computed(
+    () => new Map(this.files().map((entry) => [entry, this.itemContext(entry)])),
+  );
 
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   private readonly trigger = viewChild<unknown, ElementRef<HTMLElement>>('trigger', {
@@ -361,12 +370,14 @@ export class KuiFileUpload {
 
   protected onItemKeydown(event: KeyboardEvent, entry: KuiUploadFile): void {
     if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+    // In a text field of the consumer's row these keys edit the text.
+    if (this.itemTemplate() && event.target !== event.currentTarget) return;
     event.preventDefault();
     this.removeFile(entry);
   }
 
   protected removeFile(entry: KuiUploadFile): void {
-    const index = this.files().indexOf(entry);
+    const index = this.files().findIndex((file) => file.id === entry.id);
     const hadFocus = this.fileItems()[index]?.nativeElement.contains(this.document.activeElement);
     const url = this.previewUrls.get(entry.id);
     if (url) {
@@ -381,6 +392,15 @@ export class KuiFileUpload {
   protected onRetryClick(entry: KuiUploadFile, event: Event): void {
     event.stopPropagation();
     this.retry.emit(entry);
+  }
+
+  private itemContext(entry: KuiUploadFile): KuiFileUploadItemContext {
+    return {
+      $implicit: entry,
+      previewUrl: this.previewUrl(entry),
+      remove: () => this.removeFile(entry),
+      retry: () => this.retry.emit(entry),
+    };
   }
 
   /** Removing the focused row would drop the keyboard focus to the page; keep it in the list. */

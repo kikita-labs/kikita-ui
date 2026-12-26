@@ -1,0 +1,40 @@
+<section role="group" [attr.aria-label]="'table.accessibility.selectable' | transloco">
+  <app-playground-example-card [heading]="'table.examples.selectable' | transloco">
+    <div
+      class="table-selectable-examples__region"
+      role="region"
+      tabindex="0"
+      [attr.aria-label]="'table.regions.selectable' | transloco"
+    >
+      <table kuiTable [data]="members" [isRowSelectable]="isActive" [(selected)]="selected">
+        <caption>{{ 'table.captions.selectable' | transloco }}</caption>
+        <thead>
+          <tr kuiThGroup>
+            <th kuiSelectTh [ariaLabel]="'table.selection.selectAll' | transloco"></th>
+            <th kuiTh>{{ 'table.columns.name' | transloco }}</th>
+            <th kuiTh>{{ 'table.columns.status' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of members; track member.id) {
+            @let memberName = member.nameKey | transloco;
+            <tr kuiRow [value]="member">
+              <td
+                kuiSelectCell
+                [ariaLabel]="'table.selection.selectMember' | transloco: { name: memberName }"
+              ></td>
+              <td kuiCell>{{ memberName }}</td>
+              <td kuiCell>{{ member.statusKey | transloco }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @let selectedCount = selected().length | number;
+    @let totalCount = members.length | number;
+    <output class="table-selectable-examples__status">
+      {{ 'table.selection.summary' | transloco: { selected: selectedCount, total: totalCount } }}
+    </output>
+  </app-playground-example-card>
+</section>

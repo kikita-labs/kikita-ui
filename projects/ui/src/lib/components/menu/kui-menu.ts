@@ -5,13 +5,16 @@ import { ViewportRuler } from '@angular/cdk/scrolling';
 import { DOCUMENT } from '@angular/common';
 import type { OnDestroy, TemplateRef } from '@angular/core';
 import {
+  afterRenderEffect,
   Component,
   computed,
   contentChildren,
   DestroyRef,
   inject,
   input,
+  model,
   signal,
+  untracked,
   viewChild,
   ViewContainerRef,
   ViewEncapsulation,
@@ -20,6 +23,7 @@ import {
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { finishKuiExit } from '../../utils/kui-exit-animation.util';
+import { placeFloatingPanel } from '../../utils/kui-floating-fallback.util';
 import {
   clampPanelToAvailableSpace,
   createFloatingPositionStrategy,
@@ -72,8 +76,14 @@ export class KuiMenu implements OnDestroy {
   /** Minimum panel width. Defaults to `defaults.menu.minWidth`, then none. */
   readonly minWidth = input<string | null | undefined>();
 
-  /** Whether the menu is currently open. */
-  readonly isOpen = signal(false);
+  /**
+   * Whether the menu is open. Writing `true` opens it at its `[kuiMenuFor]` trigger (the one used last,
+   * or the first one), writing `false` closes it. Without a trigger use `openFor(element)`.
+   */
+  readonly open = model(false);
+
+  /** Whether the menu is currently open. The same signal as `open`. */
+  readonly isOpen = this.open;
 
   private readonly menuDefaults = inject(KuiDefaults).get('menu');
 
@@ -96,10 +106,15 @@ export class KuiMenu implements OnDestroy {
   readonly panelId = kuiNextId('kui-menu');
 
   protected readonly isClosing = signal(false);
+  /** @internal Open and not on its way out: the next press on the trigger closes the menu. */
+  readonly closesOnToggle = computed(() => this.open() && !this.isClosing());
   /** @internal Actual rendered side, tracked separately from `placement` since it can flip. */
   protected readonly renderedSide = signal<KuiMenuPlacement>('bottom');
   /** @internal Actual rendered align, tracked separately from `menuAlign` for the same reason. */
   protected readonly renderedAlign = signal<KuiMenuAlign>('start');
+
+  /** @internal Horizontal move, in pixels, of a panel without a fitting alignment. */
+  protected readonly shift = signal(0);
 
   // Wrapper carries the alignment transform; kept separate from the animated `.kui-menu` div
   // so CDK-applied transforms on the overlay pane don't cancel the gap offset -- same reasoning
@@ -116,7 +131,8 @@ export class KuiMenu implements OnDestroy {
         ? 'translateX(-100%)'
         : '';
     const ty = !horizontal ? (align === 'end' ? 'translateY(-100%)' : '') : '';
-    return [tx, ty].filter(Boolean).join(' ') || null;
+    const shift = this.shift();
+    return [tx, ty, shift ? `translateX(${shift}px)` : ''].filter(Boolean).join(' ') || null;
   });
 
   private readonly tplRef = viewChild.required<TemplateRef<void>>('menuTpl');
@@ -132,6 +148,8 @@ export class KuiMenu implements OnDestroy {
   private triggerEl: HTMLElement | null = null;
   private openSubs: { unsubscribe: () => void }[] = [];
   private restoreFocusOnClose = true;
+  private wasOpen = false;
+  private readonly triggers = signal<readonly HTMLElement[]>([]);
 
   constructor() {
     finishKuiExit({
@@ -139,21 +157,33 @@ export class KuiMenu implements OnDestroy {
       element: () => this.overlayRef?.overlayElement.querySelector<HTMLElement>('.kui-menu'),
       finish: () => this.finishClose(),
     });
+    // After render, because the panel template has to exist before it can be opened.
+    afterRenderEffect(() => {
+      const open = this.open();
+      const triggers = this.triggers();
+      untracked(() => this.followOpen(open, triggers));
+    });
     this.destroyRef.onDestroy(() => this.cleanup());
+  }
+
+  /** @internal Makes an element an anchor for `open`. Returns the function that removes it. */
+  registerTrigger(trigger: HTMLElement): () => void {
+    this.triggers.update((triggers) => [...triggers, trigger]);
+
+    return () => this.triggers.update((triggers) => triggers.filter((item) => item !== trigger));
   }
 
   /** Opens the menu for a trigger element. */
   openFor(anchor: HTMLElement, focus: 'first' | 'last' | 'none' = 'none'): void {
-    if (this.isOpen() && this.triggerEl === anchor) {
+    if (this.overlayRef && !this.isClosing() && this.triggerEl === anchor) {
       if (focus === 'first') this.focusFirstItem();
       if (focus === 'last') this.focusLastItem();
       return;
     }
 
-    if (this.isOpen() || this.isClosing()) {
+    if (this.overlayRef) {
       this.cleanup();
       this.detachOverlay();
-      this.isOpen.set(false);
       this.isClosing.set(false);
     }
 
@@ -167,12 +197,12 @@ export class KuiMenu implements OnDestroy {
 
   /** Toggles the menu for a trigger element. */
   toggleFor(anchor: HTMLElement): void {
-    this.isOpen() ? this.close() : this.openFor(anchor);
+    this.closesOnToggle() ? this.close() : this.openFor(anchor);
   }
 
   /** Closes the menu. */
   close(restoreFocus = true): void {
-    if (!this.isOpen() && !this.isClosing()) return;
+    if (!this.overlayRef) return;
 
     this.cleanup();
     this.restoreFocusOnClose = restoreFocus;
@@ -222,12 +252,33 @@ export class KuiMenu implements OnDestroy {
     }
   }
 
+  /** Brings the panel in line with a value of `open` that was written from outside. */
+  private followOpen(open: boolean, triggers: readonly HTMLElement[]): void {
+    const reopens = open && this.isClosing() && !this.wasOpen;
+    this.wasOpen = open;
+
+    if (!open) {
+      if (this.isClosing()) return;
+      const active = this.document.activeElement;
+      // Focus the user already moved elsewhere, for example into a field, stays there.
+      this.close(
+        !active ||
+          active === this.document.body ||
+          Boolean(this.overlayRef?.overlayElement.contains(active)),
+      );
+    } else if (!this.overlayRef || reopens) {
+      const anchor = this.triggerEl?.isConnected ? this.triggerEl : triggers[0];
+      if (anchor) this.openFor(anchor);
+    }
+  }
+
   private doOpen(anchor: HTMLElement): void {
     const gap = this.effectiveOffset();
     const pref = this.effectivePlacement();
     const align = this.effectiveMenuAlign();
     this.renderedSide.set(pref);
     this.renderedAlign.set(align);
+    this.shift.set(0);
 
     const positionStrategy = createFloatingPositionStrategy(
       this.overlay,
@@ -253,6 +304,33 @@ export class KuiMenu implements OnDestroy {
     };
     clampPanel();
 
+    let place = `${pref} ${align}`;
+    /** Takes the preferred place, or the nearest one that is on the screen. */
+    const choosePlace = (): boolean => {
+      const wrapper = overlayEl.querySelector<HTMLElement>('.kui-menu')?.parentElement;
+      // The transform knows no right-to-left layout yet.
+      if (!wrapper || this.overlayRef?.getDirection() === 'rtl') return false;
+
+      const next = placeFloatingPanel(wrapper, anchor, this.document.documentElement.clientWidth, {
+        side: pref,
+        align,
+        aligns: ['start', 'end'],
+        gap,
+      });
+      this.shift.set(next.shift);
+      if (place === `${next.side} ${next.align}`) return false;
+
+      place = `${next.side} ${next.align}`;
+      positionStrategy.withPositions(this.buildPositions(next.side, next.align, gap));
+      return true;
+    };
+    choosePlace();
+
+    const reposition = (): void => {
+      if (choosePlace()) positionStrategy.apply();
+      clampPanel();
+    };
+
     const posSub = positionStrategy.positionChanges.subscribe((change) => {
       const side = this.sideFromPair(change.connectionPair);
       this.renderedSide.set(side);
@@ -262,7 +340,7 @@ export class KuiMenu implements OnDestroy {
 
     const resizeSub = observeViewportResize(this.viewportRuler, () => {
       positionStrategy.apply();
-      clampPanel();
+      reposition();
     });
 
     const dismissSub = wireFloatingPanelDismissal(
@@ -276,13 +354,15 @@ export class KuiMenu implements OnDestroy {
         onEscape: () => this.close(),
         onOutside: () => this.close(false),
         onAnchorOffscreen: () => this.close(false),
-        onReposition: clampPanel,
+        onReposition: reposition,
       },
     );
 
     this.openSubs = [posSub, resizeSub, dismissSub];
 
     this.isOpen.set(true);
+    // The panel can close before the effect sees this value; that is not a request to open it again.
+    this.wasOpen = true;
     this.isClosing.set(false);
   }
 

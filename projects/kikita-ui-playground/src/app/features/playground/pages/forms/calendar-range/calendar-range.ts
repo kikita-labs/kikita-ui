@@ -7,6 +7,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import {
   CalendarRangeAppearance,
   CalendarRangeConfigurations,
+  CalendarRangeDayTemplate,
   CalendarRangeDefault,
   CalendarRangeNavigation,
 } from './components';
@@ -21,6 +22,7 @@ import {
     CalendarRangeNavigation,
     KuiText,
     TranslocoPipe,
+    CalendarRangeDayTemplate,
   ],
   templateUrl: './calendar-range.html',
   styleUrl: './calendar-range.scss',

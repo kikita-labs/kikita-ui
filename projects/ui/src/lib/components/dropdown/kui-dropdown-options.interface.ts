@@ -1,3 +1,6 @@
+/** Edge of the anchor that the panel lines up with. Follows the text direction. */
+export type KuiDropdownAlign = 'start' | 'end';
+
 /** Defaults for `kui-dropdown`, set under the `dropdown` key of the component defaults. */
 export interface KuiDropdownOptions {
   /** Maximum panel height as a CSS length, or `null` for no limit. */
@@ -11,4 +14,7 @@ export interface KuiDropdownOptions {
 
   /** Panel width relative to the anchor. */
   readonly panelWidth?: 'anchor' | 'content' | 'auto';
+
+  /** Edge of the anchor that the panel lines up with. */
+  readonly panelAlign?: KuiDropdownAlign;
 }

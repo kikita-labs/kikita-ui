@@ -60,6 +60,18 @@ describe('finishKuiExit', () => {
     expect(fixture.componentInstance.finished).toBe(1);
   });
 
+  it('ignores the animation that ends because the surface was opened again', async () => {
+    let cancel!: () => void;
+    const finished = new Promise((_, reject) => (cancel = () => reject(new Error('cancelled'))));
+    const fixture = close([{ finished }]);
+
+    // Removing the element cancels its animation before the effect sees the new state.
+    fixture.componentInstance.isClosing.set(false);
+    cancel();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(fixture.componentInstance.finished).toBe(0);
+  });
+
   it('does not finish a surface that was opened again', () => {
     vi.useFakeTimers();
     const fixture = close();

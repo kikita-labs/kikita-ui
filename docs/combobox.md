@@ -119,6 +119,21 @@ loadReviewers(query: string): void {
 Use `mode="async"` as documentation of intent when filtering is remote. The mode keeps filtering
 outside the directive.
 
+## Option Groups
+
+Options can sit in `[kuiOptionGroup]`, as in [Select](select.md#option-groups). The application
+filters the options, so hide a group without matches with `@if`:
+
+```html
+@for (team of filteredTeams(); track team.name) { @if (team.people.length) {
+<div kuiOptionGroup [label]="team.name">
+  @for (person of team.people; track person.id) {
+  <button kuiOption [value]="person">{{ person.name }}</button>
+  }
+</div>
+} }
+```
+
 ## Free Input
 
 ```html
@@ -134,23 +149,47 @@ outside the directive.
 `mode="free"` stores typed text as the control value. In the default `filter` mode, editing text
 clears the selected value until the user selects a projected `kuiOption`.
 
+## Restore The Value On Blur
+
+With `restoreOnBlur`, an edit that chose no option is undone when focus leaves the control and its
+panel: the previous value and its label come back and `query` is cleared.
+
+```html
+<kui-field label="Assignee">
+  <input kuiCombobox restoreOnBlur [(value)]="assignee" [(query)]="query" />
+  <kui-dropdown>
+    @for (name of names(); track name) {
+    <button kuiOption [value]="name">{{ name }}</button>
+    }
+  </kui-dropdown>
+</kui-field>
+```
+
+- Text typed into a combobox without a value is cleared.
+- A field the user emptied stays empty.
+- The value is still `null` while the user types.
+- Moving to an option or switching to another window does not end the edit.
+- `search` does not emit when the value comes back; `query` changes to `''`.
+- `mode="free"` ignores the input, because the typed text is the value.
+
 ## Inputs And Outputs
 
-| API           | Type                                  | Default    | Notes                                                                                                  |
-| ------------- | ------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
-| `value`       | `T \| string \| null`                 | `null`     | Selected value. Bound by `[formField]` or `[(value)]`.                                                 |
-| `query`       | `string`                              | `''`       | Current search text.                                                                                   |
-| `search`      | `OutputEmitterRef<string>`            | -          | Emits on every native input edit. Use for local or remote search.                                      |
-| `kuiLabelFn`  | `(item: T) => string`                 | `String()` | Maps selected object values to input text.                                                             |
-| `compareWith` | `(option: T, selected: T) => boolean` | `===`      | Tells whether an option and the selected value are the same. Use it for objects loaded separately.     |
-| `placeholder` | `string`                              | `''`       | Native input placeholder.                                                                              |
-| `messages`    | `Partial<KuiComboboxMessages>`        | -          | Text overrides for this instance (`openOptions`, `closeOptions`). See [Internationalization](i18n.md). |
-| `mode`        | `'filter' \| 'free' \| 'async'`       | `'filter'` | `free` stores typed text; `async` documents external filtering.                                        |
-| `clearable`   | `boolean \| undefined`                | `true`     | Shows clear affordance. Falls back to combobox/field providers.                                        |
-| `loading`     | `boolean`                             | `false`    | Shows suffix loader; loading row content is projected.                                                 |
-| `disabled`    | `boolean`                             | `false`    | Disables the input.                                                                                    |
-| `readonly`    | `boolean`                             | `false`    | Keeps value readable but prevents editing.                                                             |
-| `invalid`     | `boolean`                             | `false`    | Applies ARIA invalid state; field also contributes invalid state.                                      |
+| API             | Type                                  | Default    | Notes                                                                                                  |
+| --------------- | ------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
+| `value`         | `T \| string \| null`                 | `null`     | Selected value. Bound by `[formField]` or `[(value)]`.                                                 |
+| `query`         | `string`                              | `''`       | Current search text.                                                                                   |
+| `search`        | `OutputEmitterRef<string>`            | -          | Emits on every native input edit. Use for local or remote search.                                      |
+| `kuiLabelFn`    | `(item: T) => string`                 | `String()` | Maps selected object values to input text.                                                             |
+| `compareWith`   | `(option: T, selected: T) => boolean` | `===`      | Tells whether an option and the selected value are the same. Use it for objects loaded separately.     |
+| `placeholder`   | `string`                              | `''`       | Native input placeholder.                                                                              |
+| `messages`      | `Partial<KuiComboboxMessages>`        | -          | Text overrides for this instance (`openOptions`, `closeOptions`). See [Internationalization](i18n.md). |
+| `mode`          | `'filter' \| 'free' \| 'async'`       | `'filter'` | `free` stores typed text; `async` documents external filtering.                                        |
+| `clearable`     | `boolean \| undefined`                | `true`     | Shows clear affordance. Falls back to combobox/field providers.                                        |
+| `restoreOnBlur` | `boolean \| undefined`                | `false`    | Puts the previous value back when focus leaves without a choice. Falls back to `defaults.combobox`.    |
+| `loading`       | `boolean`                             | `false`    | Shows suffix loader; loading row content is projected.                                                 |
+| `disabled`      | `boolean`                             | `false`    | Disables the input.                                                                                    |
+| `readonly`      | `boolean`                             | `false`    | Keeps value readable but prevents editing.                                                             |
+| `invalid`       | `boolean`                             | `false`    | Applies ARIA invalid state; field also contributes invalid state.                                      |
 
 ## Accessibility
 
@@ -177,6 +216,7 @@ providers: [
 
 ```text
 clearable: local input > defaults.combobox > defaults.field > true
+restoreOnBlur: local input > defaults.combobox > false
 ```
 
 Combobox inherits shared clearable semantics from `KuiFieldControlOptions`. See
@@ -186,11 +226,12 @@ Combobox inherits shared clearable semantics from `KuiFieldControlOptions`. See
 
 `defaults.combobox`:
 
-| Option        | Values         | Description                                                                                                                    |
-| ------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `clearable`   | `boolean`      | When true, field controls with clear affordances show a clear button by default.                                               |
-| `chevronIcon` | `KuiIconGlyph` | Icon of the options toggle. Takes precedence over `defaults.icons.pickerChevron`. See [Structural Icons](structural-icons.md). |
-| `clearIcon`   | `KuiIconGlyph` | Icon of the clear button. Takes precedence over `defaults.icons.clear`. See [Structural Icons](structural-icons.md).           |
+| Option          | Values         | Description                                                                                                                    |
+| --------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `clearable`     | `boolean`      | When true, field controls with clear affordances show a clear button by default.                                               |
+| `restoreOnBlur` | `boolean`      | Puts the previous value back when focus leaves after an edit that chose no option.                                             |
+| `chevronIcon`   | `KuiIconGlyph` | Icon of the options toggle. Takes precedence over `defaults.icons.pickerChevron`. See [Structural Icons](structural-icons.md). |
+| `clearIcon`     | `KuiIconGlyph` | Icon of the clear button. Takes precedence over `defaults.icons.clear`. See [Structural Icons](structural-icons.md).           |
 
 ## Tokens
 

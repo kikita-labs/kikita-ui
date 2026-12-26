@@ -18,6 +18,13 @@ describe('selectTickIndices', () => {
     expect(selectTickIndices(evenBoxes(5, 20, 400))).toEqual([0, 1, 2, 3, 4]);
   });
 
+  it('treats equal distances alike in spite of rounding errors', () => {
+    // 69.6 - 52.2 is a little less than 17.4, although every distance is 17.4.
+    const boxes = [0, 17.4, 34.8, 52.2, 69.6].map((position) => ({ position, width: 17.4 }));
+
+    expect(selectTickIndices(boxes, 0, false)).toEqual([0, 1, 2, 3, 4]);
+  });
+
   it('thins labels by their measured width, not by a fixed estimate', () => {
     const narrow = selectTickIndices(evenBoxes(10, 20, 400));
     const wide = selectTickIndices(evenBoxes(10, 80, 400));
@@ -61,6 +68,14 @@ describe('selectTickIndices', () => {
 
     expect(indices.at(-1)).toBe(10);
     expect(indices).not.toContain(9);
+  });
+
+  it('gives the same labels when the positions run backwards, as on a vertical axis', () => {
+    const down = evenBoxes(6, 17, 300);
+    const up = down.map((box) => ({ ...box, position: 300 - box.position }));
+
+    expect(selectTickIndices(up, 0, false)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(selectTickIndices(up, 50, false)).toEqual(selectTickIndices(down, 50, false));
   });
 
   it('handles zero, one and two labels', () => {

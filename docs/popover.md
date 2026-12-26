@@ -87,7 +87,7 @@ left-end                  right-end
 bottom-start bottom-center bottom-end   <- default
 ```
 
-12 positions total. Auto-flip to opposite side if the preferred placement would exit the viewport.
+12 positions total. A panel that does not fit moves to another one, see **Fallback** under [Behaviour](#behaviour).
 
 ## Content helpers
 
@@ -102,29 +102,31 @@ All other layout (buttons, forms, images) is developer-provided via `<ng-content
 
 ## CSS custom properties
 
-| Token                      | Default                        | Description                                 |
-| -------------------------- | ------------------------------ | ------------------------------------------- |
-| `--kui-popover-bg`         | `--kui-color-surface-elevated` | Panel background                            |
-| `--kui-popover-border`     | `--kui-color-border`           | Border colour                               |
-| `--kui-popover-radius`     | `--kui-radius-lg`              | Corner radius                               |
-| `--kui-popover-shadow`     | `--kui-shadow-lg`              | Drop shadow                                 |
-| `--kui-popover-padding-x`  | `--kui-space-4`                | Horizontal padding                          |
-| `--kui-popover-padding-y`  | `--kui-space-4`                | Vertical padding                            |
-| `--kui-popover-min-width`  | `160px`                        | Minimum panel width                         |
-| `--kui-popover-max-width`  | `320px`                        | Maximum panel width                         |
-| `--kui-popover-arrow-size` | `10px`                         | Arrow caret size                            |
-| `--kui-z-popover`          | `400`                          | z-index in browsers without the Popover API |
+| Token                      | Default                        | Description                                        |
+| -------------------------- | ------------------------------ | -------------------------------------------------- |
+| `--kui-popover-bg`         | `--kui-color-surface-elevated` | Panel background                                   |
+| `--kui-popover-border`     | `--kui-color-border`           | Border colour                                      |
+| `--kui-popover-radius`     | `--kui-radius-lg`              | Corner radius                                      |
+| `--kui-popover-shadow`     | `--kui-shadow-lg`              | Drop shadow                                        |
+| `--kui-popover-padding-x`  | `--kui-space-4`                | Horizontal padding                                 |
+| `--kui-popover-padding-y`  | `--kui-space-4`                | Vertical padding                                   |
+| `--kui-popover-min-width`  | `160px`                        | Minimum panel width                                |
+| `--kui-popover-max-width`  | `320px`                        | Maximum panel width                                |
+| `--kui-popover-max-height` | not set                        | Maximum panel height; the free space limits it too |
+| `--kui-popover-arrow-size` | `10px`                         | Arrow caret size                                   |
+| `--kui-z-popover`          | `400`                          | z-index in browsers without the Popover API        |
 
 ## Behaviour
 
 - **Click mode:** trigger click toggles open/closed. Click outside or ESC closes. Focus returns to the trigger unless the user already moved it elsewhere.
 - **From code:** `[(open)]` opens the panel at its `[kuiPopoverFor]` trigger: the one used last, or the first one. Without a trigger call `openFor(element)`.
 - **Hover mode:** `mouseenter` on trigger opens. `mouseleave` starts a `hoverDelay` timer. Mouse entering the panel cancels the timer. `mouseleave` on the panel closes.
-- **Flip:** CDK `FlexibleConnectedPositionStrategy` prefers stated `placement` and flips to the opposite side if needed. `align` is preserved after flip.
+- **Fallback:** a panel that fits at its `placement` and `align` stays there. Otherwise `top` and `bottom` take another alignment (the opposite one, then `center`; a centered panel tries `start`, then `end`) and flip to the opposite side. `left` and `right` flip to the opposite side, or go below the trigger, then above it, when neither side has room. A panel that fits at no alignment moves sideways to stay 8 px inside the screen; one that cannot get as narrow as the screen keeps its start edge in reach. `data-side`, `data-align`, the arrow and the height limit follow the position in use. In right-to-left layouts only the flip to the opposite side applies.
+- **Height:** the panel is limited to the free space on its side of the trigger (but not below 120 px) and to `--kui-popover-max-height`. Only a panel limited this way scrolls its content; the arrow stays in place. The space is measured on open, on a new position, and on scroll and resize of the page.
 - **No backdrop:** click anywhere outside the panel closes it via document `mousedown` listener.
 - **Scroll tracking:** shared floating-panel dismissal reapplies position on scroll/viewport resize and closes if the anchor scrolls fully off-screen.
 - **Animations:** entry 160 ms ease-out (slide 5 px + fade), exit 120 ms ease-in (slide 4 px + fade). Direction matches `data-side` attribute. `prefers-reduced-motion`: opacity only.
-- **Accessibility:** `role="dialog"` and `aria-label` on panel, `aria-expanded` on trigger, ESC returns focus to trigger. Override `ariaLabel` with content-specific text when possible.
+- **Accessibility:** `role="dialog"` and `aria-label` on panel, `aria-expanded` on trigger, ESC returns focus to trigger. Content that scrolls is a tab stop, so the arrow keys can scroll it. Override `ariaLabel` with content-specific text when possible.
 
 ## Architecture
 
@@ -137,11 +139,12 @@ All other layout (buttons, forms, images) is developer-provided via `<ng-content
 Set any of these on the component or an ancestor to restyle one part. Each token is optional: when it
 is not set, the part uses the semantic role in the Default column.
 
-| Token                       | Default                      | Controls    |
-| --------------------------- | ---------------------------- | ----------- |
-| `--kui-popover-color`       | `--kui-color-text`           | Color       |
-| `--kui-popover-title-color` | `--kui-color-text`           | Title color |
-| `--kui-popover-desc-color`  | `--kui-color-text-secondary` | Desc color  |
+| Token                            | Default                      | Controls                               |
+| -------------------------------- | ---------------------------- | -------------------------------------- |
+| `--kui-popover-color`            | `--kui-color-text`           | Color                                  |
+| `--kui-popover-title-color`      | `--kui-color-text`           | Title color                            |
+| `--kui-popover-desc-color`       | `--kui-color-text-secondary` | Desc color                             |
+| `--kui-popover-focus-ring-color` | `--kui-color-focus`          | Focus ring color of scrollable content |
 
 <!-- color-tokens:end -->
 

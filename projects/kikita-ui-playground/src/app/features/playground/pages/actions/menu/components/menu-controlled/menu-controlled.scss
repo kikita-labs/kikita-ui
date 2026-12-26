@@ -1,0 +1,18 @@
+@layer app.components {
+  .menu-controlled__example {
+    display: grid;
+    gap: var(--kui-space-3);
+    min-inline-size: 0;
+  }
+
+  .menu-controlled__example p {
+    margin: 0;
+  }
+
+  .menu-controlled__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kui-space-3);
+    min-inline-size: 0;
+  }
+}

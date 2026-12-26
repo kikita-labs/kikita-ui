@@ -53,6 +53,7 @@
   }
 
   .kui-command__search-icon > svg,
+  .kui-command__item-icon > svg,
   .kui-command__clear > svg {
     inline-size: 100%;
     block-size: 100%;

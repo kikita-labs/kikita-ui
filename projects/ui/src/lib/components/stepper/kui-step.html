@@ -13,6 +13,8 @@
     >
       @if (state() === 'done') {
         <svg width="14" height="14" [kuiGlyph]="checkGlyph()" [kuiGlyphStroke]="2"></svg>
+      } @else if (iconTemplate(); as template) {
+        <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="iconContext()" />
       } @else {
         {{ index() + 1 }}
       }
@@ -21,6 +23,8 @@
     <span class="kui-step-circle">
       @if (state() === 'error') {
         <svg width="14" height="14" [kuiGlyph]="errorGlyph" [kuiGlyphStroke]="2"></svg>
+      } @else if (iconTemplate(); as template) {
+        <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="iconContext()" />
       } @else {
         {{ index() + 1 }}
       }

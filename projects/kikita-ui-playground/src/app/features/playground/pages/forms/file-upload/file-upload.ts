@@ -6,6 +6,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import {
   FileUploadField,
+  FileUploadOwnRows,
   FileUploadSelection,
   FileUploadSizes,
   FileUploadStates,
@@ -17,6 +18,7 @@ import {
   selector: 'app-file-upload',
   imports: [
     FileUploadField,
+    FileUploadOwnRows,
     FileUploadSelection,
     FileUploadSizes,
     FileUploadStates,

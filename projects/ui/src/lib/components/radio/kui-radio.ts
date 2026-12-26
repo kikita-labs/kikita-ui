@@ -3,11 +3,13 @@ import { booleanAttribute, computed, Directive, inject, input } from '@angular/c
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
 import {
   createKuiControlSize,
   createKuiFieldWiring,
 } from '../../utils/kui-field-control-wiring.util';
 import { KUI_FIELD } from '../field/kui-field-host.token';
+import { KUI_RADIO_GROUP } from './kui-radio-group-context.token';
 
 /** Applies Kikita UI radio styling and field ARIA wiring to native radio inputs. */
 @Directive({
@@ -22,7 +24,7 @@ import { KUI_FIELD } from '../field/kui-field-host.token';
   },
 })
 export class KuiRadio {
-  /** Radio size mapped to Kikita UI radio tokens. Defaults to `defaults.radio.size`, then the parent field, then the global `defaults.size`, then `'md'`. */
+  /** Radio size mapped to Kikita UI radio tokens. Defaults to the size set on the parent field, then `defaults.radio.size`, then the field's own default, then the global `defaults.size`, then `'md'`. */
   readonly size = input<KuiSize | undefined>();
 
   /** Marks the radio as invalid outside a `kui-field` error state. */
@@ -52,5 +54,13 @@ export class KuiRadio {
 
   protected readonly invalid = this.wiring.invalid;
 
-  protected readonly describedBy = this.wiring.describedBy;
+  private readonly group = inject(KUI_RADIO_GROUP, { optional: true });
+  private readonly authoredDescription = injectKuiAuthoredAttribute('aria-describedby');
+
+  /** A group of the same field carries the hint and the error, so they are not read twice. */
+  protected readonly describedBy = computed(() =>
+    this.field && this.group?.field === this.field
+      ? this.authoredDescription
+      : this.wiring.describedBy(),
+  );
 }

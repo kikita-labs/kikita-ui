@@ -97,6 +97,42 @@ Only rendered by `variant="full"`. Changing the picker's value sets `pageSize` a
 `currentPage` to `1` in the same update -- a stale page offset into a resized list is wrong, not
 just visually different, matching every researched kit's own Paginator behavior.
 
+## Links
+
+Set `pageHref` when every page has its own URL, for example in a public list:
+
+```html
+<kui-pagination
+  [totalPages]="12"
+  [currentPage]="page()"
+  (currentPageChange)="openPage($event)"
+  [pageHref]="pageHref"
+/>
+```
+
+```ts
+private readonly router = inject(Router);
+
+// The `page` query parameter, bound by withComponentInputBinding().
+readonly page = input(1, { transform: (value: string | undefined) => Number(value ?? 1) });
+protected readonly pageHref = (page: number) => `/articles?page=${page}`;
+
+protected openPage(page: number): void {
+  void this.router.navigateByUrl(this.pageHref(page));
+}
+```
+
+First, Previous, the page numbers, Next and Last are then `<a href>` elements: search engines can follow
+them, the server-rendered page works before hydration, and a user can copy a link or open it in a new tab.
+The look does not change.
+
+- A plain click sets `currentPage` and does not follow the link, so navigate in `(currentPageChange)`.
+  The library does not depend on `@angular/router`.
+- A click with Ctrl, Cmd, Shift or Alt and the middle button are left to the browser.
+- An unavailable control has no `href`, so it cannot be followed or focused with Tab.
+- `pageHref` returns the full URL. Add the base href yourself when the application is not at `/`.
+- The rows-per-page picker of `full` stays a select.
+
 ## Usage with `kui-table`
 
 `kui-pagination` is a standalone sibling of `table[kuiTable]`, never nested inside it: `kuiTable`
@@ -146,7 +182,7 @@ piece of shared state, owned by the consuming page/component, the same as `mat-p
 ```
 
 `disabled` blocks every control with the native `disabled` attribute (not just visually), removing
-them from tab order.
+them from tab order. Links from `pageHref` lose their `href` instead.
 
 ## API
 
@@ -161,6 +197,7 @@ them from tab order.
 | `pageSize`        | `number`                          | `25`                       | Rows shown per page. Only used by `variant="full"`. Two-way model.                                                      |
 | `pageSizeOptions` | `readonly number[]`               | `[10, 25, 50, 100]`        | Choices offered by the rows-per-page picker. Only used by `variant="full"`.                                             |
 | `totalItems`      | `number \| undefined`             | `totalPages * pageSize`    | Total item count, for the summary text. Only used by `variant="full"`.                                                  |
+| `pageHref`        | `(page: number) => string`        | `undefined`                | Returns the URL of a page and makes the page controls links. See Links above.                                           |
 | `disabled`        | `boolean`                         | `false`                    | Disables every control.                                                                                                 |
 | `ariaLabel`       | `string`                          | `pagination.label` message | Accessible name for the `nav` landmark.                                                                                 |
 | `messages`        | `Partial<KuiPaginationMessages>`  | `undefined`                | Text overrides for this instance (button names, `rowsPerPage`, `summary`, `page`). See [Internationalization](i18n.md). |
@@ -211,6 +248,8 @@ Each option resolves as `local input > defaults.pagination.<option> > built-in d
   (`"Page N, current"`) -- state is not carried by `shape="solid"`/`appearance="primary"` color
   alone.
 - First/Prev/Next/Last are `button[kuiIconButton]` with a required `aria-label`, no visible text.
+- With `pageHref` the same controls are links with the same names. An unavailable one has no `href` and
+  keeps `role="link"` with `aria-disabled="true"`, out of the tab order.
 - The ellipsis is `<span aria-hidden="true">`, excluded from both the accessibility tree and the
   tab order -- it is never a button.
 - Range boundaries use the native `disabled` attribute on First/Prev (`currentPage === 1`) and
@@ -227,7 +266,7 @@ Each option resolves as `local input > defaults.pagination.<option> > built-in d
 | Key               | Action                                                                                                           |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `Tab`/`Shift+Tab` | Moves between every non-disabled control in visual order (First → Prev → numbers → Next → Last → rows-per-page). |
-| `Enter`/`Space`   | Activates the focused page/step button.                                                                          |
+| `Enter`/`Space`   | Activates the focused page/step button. A link (`pageHref`) reacts to `Enter` only.                              |
 
 ## CSS custom properties
 

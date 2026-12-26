@@ -23,7 +23,7 @@ import { KUI_FIELD } from '../field/kui-field-host.token';
   },
 })
 export class KuiTextarea {
-  /** Textarea size mapped to Kikita UI control height and spacing tokens. Defaults to `defaults.textarea.size`, then the parent field, then the global `defaults.size`, then `'md'`. */
+  /** Textarea size mapped to Kikita UI control height and spacing tokens. Defaults to the size set on the parent field, then `defaults.textarea.size`, then the field's own default, then the global `defaults.size`, then `'md'`. */
   readonly size = input<KuiSize | undefined>();
 
   /** Marks the textarea as invalid outside a `kui-field` error state. */

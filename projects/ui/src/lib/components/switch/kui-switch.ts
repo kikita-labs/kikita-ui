@@ -24,7 +24,7 @@ import { KUI_FIELD } from '../field/kui-field-host.token';
   },
 })
 export class KuiSwitch {
-  /** Switch size mapped to Kikita UI switch tokens. Defaults to `defaults.switch.size`, then the parent field, then the global `defaults.size`, then `'md'`. */
+  /** Switch size mapped to Kikita UI switch tokens. Defaults to the size set on the parent field, then `defaults.switch.size`, then the field's own default, then the global `defaults.size`, then `'md'`. */
   readonly size = input<KuiSize | undefined>();
 
   /** Marks the switch as invalid outside a `kui-field` error state. */

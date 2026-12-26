@@ -1,0 +1,38 @@
+<app-playground-example-card [heading]="'stepper.examples.icons' | transloco">
+  <div class="stepper-icon-list">
+    @for (example of examples; track example.id) {
+      <section
+        role="group"
+        [attr.aria-label]="'stepper.accessibility.icons.' + example.id | transloco"
+      >
+        <kui-stepper
+          [linear]="false"
+          [size]="example.size"
+          [orientation]="example.orientation"
+          [compact]="example.compact"
+          [(currentIndex)]="currentIndex"
+          [attr.aria-label]="'stepper.accessibility.progress' | transloco"
+        >
+          <kui-step [label]="'stepper.steps.account' | transloco">
+            <ng-template kuiStepIcon>
+              <kui-icon [source]="icons.user" [size]="example.iconSize" />
+            </ng-template>
+          </kui-step>
+          <kui-step
+            [label]="'stepper.steps.payment' | transloco"
+            [hasError]="example.id === 'medium' && currentIndex() !== 1"
+          >
+            <ng-template kuiStepIcon>
+              <kui-icon [source]="icons.card" [size]="example.iconSize" />
+            </ng-template>
+          </kui-step>
+          <kui-step [label]="'stepper.steps.confirm' | transloco">
+            <ng-template kuiStepIcon>
+              <kui-icon [source]="icons.flag" [size]="example.iconSize" />
+            </ng-template>
+          </kui-step>
+        </kui-stepper>
+      </section>
+    }
+  </div>
+</app-playground-example-card>

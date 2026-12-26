@@ -26,6 +26,26 @@ class CalendarRangeHost {
   readonly dayClass = signal<KuiCalendarDayClass | undefined>(undefined);
 }
 
+/** The range length recipe of `docs/calendar-range.md`, here with at most 3 nights. */
+@Component({
+  imports: [KuiCalendarRange],
+  template: `<kui-calendar-range
+    [(value)]="range"
+    [viewDate]="viewDate"
+    [disabledDates]="tooFar"
+  />`,
+})
+class CalendarRangeLengthHost {
+  readonly viewDate = new Date(2026, 4, 1);
+  readonly range = signal<KuiDateRange | null>(null);
+  readonly tooFar = (date: Date): boolean => {
+    const range = this.range();
+    if (!range || range.end) return false;
+    const nights = Math.abs(Math.round((date.getTime() - range.start.getTime()) / 86_400_000));
+    return nights > 3;
+  };
+}
+
 describe('KuiCalendarRange', () => {
   let fixture: ComponentFixture<CalendarRangeHost>;
   let host: CalendarRangeHost;
@@ -209,5 +229,30 @@ describe('KuiCalendarRange', () => {
       )}-${String.fromCharCode(0x044f)}${String.fromCharCode(0x0401)}${String.fromCharCode(0x0451)}]`,
     );
     expect(title?.textContent).toMatch(cyrillicPattern);
+  });
+
+  it('limits the range length with a disabledDates predicate that reads the value', () => {
+    const lengthFixture = TestBed.createComponent(CalendarRangeLengthHost);
+    lengthFixture.detectChanges();
+    const root = lengthFixture.nativeElement as HTMLElement;
+    const enabled = () =>
+      Array.from(root.querySelectorAll<HTMLButtonElement>('.kui-calendar-day')).filter(
+        (day) => !day.hasAttribute('aria-disabled'),
+      );
+
+    expect(enabled()).toHaveLength(42);
+    // The grid of May 2026 starts on 26 April, so the cell 14 is 10 May.
+    root.querySelectorAll<HTMLButtonElement>('.kui-calendar-day')[14].click();
+    lengthFixture.detectChanges();
+
+    expect(enabled().map((day) => day.textContent?.trim())).toEqual([
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+      '12',
+      '13',
+    ]);
   });
 });

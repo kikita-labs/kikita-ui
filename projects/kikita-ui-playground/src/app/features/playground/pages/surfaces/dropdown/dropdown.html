@@ -260,5 +260,32 @@
         </div>
       </app-playground-example-card>
     </section>
+
+    <section
+      role="group"
+      [attr.aria-label]="'dropdown.accessibility.alignmentAndGroups' | transloco"
+    >
+      <app-playground-example-card [heading]="'dropdown.examples.alignmentAndGroups' | transloco">
+        <div class="dropdown-playground__aligned">
+          @for (align of alignments; track align.value) {
+            <button kuiButton type="button" [kuiDropdownFor]="alignedDropdown">
+              {{ align.label | transloco }}
+            </button>
+
+            <kui-dropdown #alignedDropdown width="16rem" [panelAlign]="align.value">
+              @for (group of optionGroups; track group.label) {
+                <div kuiOptionGroup [label]="group.label | transloco">
+                  @for (option of group.options; track option.value) {
+                    <div kuiOption [value]="option.value" [disabled]="option.disabled">
+                      {{ option.label | transloco }}
+                    </div>
+                  }
+                </div>
+              }
+            </kui-dropdown>
+          }
+        </div>
+      </app-playground-example-card>
+    </section>
   </div>
 </main>

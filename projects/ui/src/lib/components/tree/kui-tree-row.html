@@ -12,7 +12,7 @@
   [attr.aria-selected]="ctx.effectiveMode() === 'display' ? selected() : null"
   [attr.aria-checked]="ctx.effectiveMode() === 'checkable' ? checkedState() : null"
   [attr.aria-disabled]="node().disabled ? 'true' : null"
-  (click)="onRowClick()"
+  (click)="onRowClick($event)"
   (keydown)="onKeydown($event)"
 >
   @if (hasChildren()) {
@@ -47,21 +47,27 @@
     />
   }
 
-  @if (node().icon === 'folder') {
-    <span class="kui-tree-icon" aria-hidden="true">
-      @if (expanded()) {
-        <svg width="16" height="16" [kuiGlyph]="folderOpenGlyph" [kuiGlyphStroke]="1.5"></svg>
-      } @else {
-        <svg width="16" height="16" [kuiGlyph]="folderGlyph" [kuiGlyphStroke]="1.5"></svg>
-      }
+  @if (ctx.contentTemplate(); as template) {
+    <span #content class="kui-tree-content">
+      <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="contentContext()" />
     </span>
-  } @else if (node().icon === 'file') {
-    <span class="kui-tree-icon" aria-hidden="true">
-      <svg width="16" height="16" [kuiGlyph]="fileGlyph" [kuiGlyphStroke]="1.5"></svg>
-    </span>
-  }
+  } @else {
+    @if (node().icon === 'folder') {
+      <span class="kui-tree-icon" aria-hidden="true">
+        @if (expanded()) {
+          <svg width="16" height="16" [kuiGlyph]="folderOpenGlyph" [kuiGlyphStroke]="1.5"></svg>
+        } @else {
+          <svg width="16" height="16" [kuiGlyph]="folderGlyph" [kuiGlyphStroke]="1.5"></svg>
+        }
+      </span>
+    } @else if (node().icon === 'file') {
+      <span class="kui-tree-icon" aria-hidden="true">
+        <svg width="16" height="16" [kuiGlyph]="fileGlyph" [kuiGlyphStroke]="1.5"></svg>
+      </span>
+    }
 
-  <span class="kui-tree-label">{{ node().label }}</span>
+    <span class="kui-tree-label">{{ node().label }}</span>
+  }
 </div>
 
 @if (expanded() && hasChildren()) {

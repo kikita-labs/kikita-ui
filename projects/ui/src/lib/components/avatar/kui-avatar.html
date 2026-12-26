@@ -4,10 +4,13 @@
   <img
     #imageEl
     class="kui-avatar__image"
-    [src]="image"
+    [attr.loading]="imageLoading()"
+    [attr.src]="image"
     [alt]="imageAlt()"
     (error)="onImageError()"
   />
+} @else if (ownIcon()) {
+  <span class="kui-avatar__icon" aria-hidden="true"><ng-content select="[kuiAvatarIcon]" /></span>
 } @else if (displayInitials(); as initialsText) {
   <span class="kui-avatar__initials" aria-hidden="true">{{ initialsText }}</span>
 } @else {

@@ -1,0 +1,30 @@
+<app-playground-example-card [heading]="'select.examples.valueTemplate' | transloco">
+  <div
+    class="select-value-template__examples"
+    role="group"
+    [attr.aria-label]="'select.accessibility.valueTemplate' | transloco"
+  >
+    @for (field of fields; track field.label) {
+      <kui-field [size]="field.size" [label]="field.label | transloco">
+        <input
+          kuiSelect
+          [(value)]="field.value"
+          clearable
+          [disabled]="field.disabled"
+          [placeholder]="'select.placeholders.person' | transloco"
+        />
+
+        <ng-template kuiSelectValue let-label="label">
+          <kui-avatar size="xs" [name]="label" />
+          <span>{{ label }}</span>
+        </ng-template>
+
+        <kui-dropdown>
+          @for (person of people; track person) {
+            <div kuiOption [value]="person">{{ person }}</div>
+          }
+        </kui-dropdown>
+      </kui-field>
+    }
+  </div>
+</app-playground-example-card>

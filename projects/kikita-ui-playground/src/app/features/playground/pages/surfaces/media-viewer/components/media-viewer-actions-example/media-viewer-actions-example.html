@@ -1,0 +1,21 @@
+<button kuiButton shape="outline" type="button" (click)="open()">
+  {{ 'mediaViewer.actions.openWithActions' | transloco }}
+</button>
+
+<ng-template #photoActions let-photo let-index="index">
+  <button
+    kuiIconButton
+    type="button"
+    shape="ghost"
+    size="md"
+    [attr.aria-label]="'mediaViewer.actions.markPhoto' | transloco: { number: index + 1 }"
+    [attr.aria-pressed]="marked().has(photo.id)"
+    (click)="toggle(photo.id)"
+  >
+    <kui-icon [source]="starGlyph" />
+  </button>
+</ng-template>
+
+<p class="media-viewer-actions-example__status" role="status">
+  {{ 'mediaViewer.status.marked' | transloco: { count: marked().size } }}
+</p>

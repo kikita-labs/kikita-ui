@@ -20,7 +20,7 @@
     (keydown)="onCellKeydown($index, $event)"
     (paste)="onCellPaste($event)"
     (focus)="onCellFocus($index, $event)"
-    (mouseup)="$event.preventDefault()"
+    (mouseup)="onCellMouseup($event)"
   />
 }
 @if (loading()) {

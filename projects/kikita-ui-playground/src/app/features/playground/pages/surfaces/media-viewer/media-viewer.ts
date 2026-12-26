@@ -6,6 +6,7 @@ import { PlaygroundExampleCard } from '@features/playground/components';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import {
+  MediaViewerActionsExample,
   MediaViewerDefaultExample,
   MediaViewerGridExample,
   MediaViewerOptionExamples,
@@ -17,6 +18,7 @@ import {
 @Component({
   selector: 'app-media-viewer',
   imports: [
+    MediaViewerActionsExample,
     MediaViewerDefaultExample,
     MediaViewerGridExample,
     MediaViewerOptionExamples,

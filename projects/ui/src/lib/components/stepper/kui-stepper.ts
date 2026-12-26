@@ -100,7 +100,9 @@ export class KuiStepper implements KuiStepperContext {
   protected readonly effectiveOrientation = computed(
     () => this.orientation() ?? this.stepperDefaults()?.orientation ?? 'horizontal',
   );
-  protected readonly effectiveCompact = computed(
+
+  /** @internal */
+  readonly effectiveCompact = computed(
     () => this.compact() ?? this.stepperDefaults()?.compact ?? false,
   );
 

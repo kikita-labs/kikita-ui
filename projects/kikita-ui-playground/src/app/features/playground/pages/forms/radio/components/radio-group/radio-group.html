@@ -1,0 +1,22 @@
+<section role="group" [attr.aria-label]="'radio.accessibility.group' | transloco">
+  <app-playground-example-card [heading]="'radio.examples.group' | transloco">
+    <kui-field
+      [label]="'radio.groups.period' | transloco"
+      [hint]="'radio.hints.period' | transloco"
+      [error]="
+        periodForm.period().touched() && periodForm.period().invalid()
+          ? ('radio.errors.periodRequired' | transloco)
+          : undefined
+      "
+    >
+      <div kuiRadioGroup class="radio-group__options">
+        @for (period of periods; track period) {
+          <label class="radio-group__option">
+            <input kuiRadio type="radio" [value]="period" [formField]="periodForm.period" />
+            <span kuiText>{{ 'radio.labels.' + period | transloco }}</span>
+          </label>
+        }
+      </div>
+    </kui-field>
+  </app-playground-example-card>
+</section>

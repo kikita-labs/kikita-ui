@@ -57,16 +57,38 @@ hints only; they do not bind global keyboard commands.
 </button>
 ```
 
+## Open From Code
+
+`[(open)]` opens and closes the menu from code and tells when it does, for example to load its items:
+
+```html
+<button kuiButton type="button" [kuiMenuFor]="menu">Projects</button>
+
+<kui-menu #menu ariaLabel="Projects" [(open)]="menuOpen" (openChange)="$event && loadProjects()">
+  @for (project of projects(); track project.id) {
+  <button type="button" kuiMenuItem>{{ project.name }}</button>
+  }
+</kui-menu>
+```
+
+The menu opens at its `[kuiMenuFor]` trigger: the one used last, or the first one. Without a trigger call
+`openFor(element)`. `openChange` emits `false` after the exit animation.
+
+Writing `true` does not move the focus, like a click with the pointer. When the keyboard starts the action, call
+`menu.openFor(element, 'first')`, which also focuses the first item.
+
 ## API
 
 ### `kui-menu`
 
-| Input       | Type               | Default              | Description                                              |
-| ----------- | ------------------ | -------------------- | -------------------------------------------------------- |
-| `ariaLabel` | `string`           | `menu.label` message | Accessible name for the menu panel.                      |
-| `menuAlign` | `'start' \| 'end'` | `'start'`            | Horizontal alignment relative to the trigger.            |
-| `offset`    | `number`           | `4`                  | Pixel gap between trigger and menu panel.                |
-| `minWidth`  | `string \| null`   | `null`               | Optional minimum inline size for the visible menu panel. |
+| Input       | Type                                     | Default              | Description                                                                               |
+| ----------- | ---------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------- |
+| `ariaLabel` | `string`                                 | `menu.label` message | Accessible name for the menu panel.                                                       |
+| `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'`           | Preferred side of the trigger. See [Placement](#placement).                               |
+| `menuAlign` | `'start' \| 'end'`                       | `'start'`            | Preferred alignment along the trigger edge.                                               |
+| `offset`    | `number`                                 | `4`                  | Pixel gap between trigger and menu panel.                                                 |
+| `minWidth`  | `string \| null`                         | `null`               | Optional minimum inline size for the visible menu panel.                                  |
+| `open`      | `boolean` (model)                        | `false`              | Whether the menu is open. Two-way: write `true` or `false` to open or close it from code. |
 
 ### `[kuiMenuFor]`
 
@@ -114,6 +136,18 @@ providers: [
 
 Each option resolves as `local input > defaults.menu.<option> > built-in default`. See [DI defaults](di-defaults.md).
 
+## Placement
+
+A menu that fits at its `placement` and `menuAlign` stays there. Otherwise it moves:
+
+- `top` and `bottom` take the opposite alignment, and flip to the opposite side.
+- `left` and `right` flip to the opposite side. Without room on either side, the menu goes below its
+  trigger, then above it.
+- A menu that fits at no alignment moves sideways to stay 8 px inside the screen. One that cannot get
+  as narrow as the screen keeps its start edge in reach.
+
+In right-to-left layouts only the flip to the opposite side applies.
+
 ## Accessibility
 
 - The panel uses `role="menu"`.
@@ -125,6 +159,7 @@ Each option resolves as `local input > defaults.menu.<option> > built-in default
 - Inside the menu, `ArrowDown`, `ArrowUp`, `Home`, and `End` move focus.
 - Typing the first letters of an item moves focus to it.
 - `Escape` closes the menu and returns focus to the trigger.
+- Closing with `open` returns focus to the trigger unless the user already moved it out of the menu.
 - `Tab` closes the menu and moves on to the element next to the trigger.
 - When `prefers-reduced-motion: reduce` is active, closing completes without waiting for an exit
   animation.

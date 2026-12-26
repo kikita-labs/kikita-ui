@@ -1,4 +1,5 @@
 import { hexToOklch, oklchToRgb8, rgbToHex } from '../../foundation/color/kui-color-math';
+import type { KuiColorPreset } from './kui-color-preset.interface';
 
 const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const OKLCH_COLOR_RE =
@@ -28,6 +29,37 @@ export function parseColor(value: string): KuiParsedColor | null {
   const hex = normalizeHexForPicker(trimmed);
   if (hex) return hexToParsed(hex);
   return parseOklch(trimmed);
+}
+
+/** A preset of the picker, ready to draw. */
+export interface KuiResolvedColorPreset {
+  readonly hex: string;
+  readonly label: string;
+}
+
+/** The presets the picker can show, named by `name` and the hex value. Unknown colours are left out. */
+export function resolveColorPresets(
+  presets: readonly (string | KuiColorPreset)[],
+): readonly KuiResolvedColorPreset[] {
+  return presets.flatMap((preset) => {
+    const { value, name } = typeof preset === 'string' ? { value: preset } : preset;
+    const hex = parseColor(value)?.hex;
+
+    return hex ? [{ hex, label: name ? `${name}: ${hex}` : hex }] : [];
+  });
+}
+
+/** Whether two preset lists draw the same row, so that a new array alone does not redraw it. */
+export function sameColorPresets(
+  a: readonly KuiResolvedColorPreset[] | undefined,
+  b: readonly KuiResolvedColorPreset[] | undefined,
+): boolean {
+  if (!a || !b) return a === b;
+
+  return (
+    a.length === b.length &&
+    a.every((preset, index) => preset.hex === b[index].hex && preset.label === b[index].label)
+  );
 }
 
 /** Clamps OKLCH components to what the picker can show and derives the hex value. */

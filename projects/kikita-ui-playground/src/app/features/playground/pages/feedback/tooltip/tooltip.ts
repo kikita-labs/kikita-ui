@@ -9,6 +9,7 @@ import {
   TooltipContentExamples,
   TooltipPlacementExamples,
   TooltipProviderExamples,
+  TooltipTemplateExample,
   TooltipTriggerExamples,
 } from './components';
 
@@ -20,6 +21,7 @@ import {
     TooltipContentExamples,
     TooltipPlacementExamples,
     TooltipProviderExamples,
+    TooltipTemplateExample,
     TooltipTriggerExamples,
     KuiText,
     TranslocoPipe,

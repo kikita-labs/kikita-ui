@@ -5,7 +5,12 @@ import { KuiPagination, KuiText } from '@kikita-labs/ui';
 import { PlaygroundExampleCard } from '@features/playground/components';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { PaginationExample, PaginationRowsPerPage, PaginationTable } from './components';
+import {
+  PaginationExample,
+  PaginationLinks,
+  PaginationRowsPerPage,
+  PaginationTable,
+} from './components';
 import {
   PAGINATION_BOUNDARY_EXAMPLES,
   PAGINATION_DISABLED_EXAMPLES,
@@ -21,6 +26,7 @@ import {
     KuiPagination,
     KuiText,
     PaginationExample,
+    PaginationLinks,
     PaginationRowsPerPage,
     PaginationTable,
     PlaygroundExampleCard,

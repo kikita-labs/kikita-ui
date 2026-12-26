@@ -13,6 +13,7 @@ import {
   KuiDropdown,
   KuiField,
   KuiOption,
+  KuiOptionGroup,
   KuiSelect,
   KuiSelectValue,
   provideKuiDefaults,
@@ -59,6 +60,26 @@ Use `kuiLabelFn` when the selected value is an object.
 ```ts
 user = signal<User | null>(null);
 userLabel = (user: User) => user.name;
+```
+
+## Option Groups
+
+Put options into `[kuiOptionGroup]` to show them under a label. The value and the keyboard work the
+same as in a flat list.
+
+```html
+<kui-field label="Skill">
+  <input kuiSelect [(value)]="skill" />
+  <kui-dropdown>
+    @for (group of skillGroups; track group.name) {
+    <div kuiOptionGroup [label]="group.name">
+      @for (item of group.items; track item) {
+      <div kuiOption [value]="item">{{ item }}</div>
+      }
+    </div>
+    }
+  </kui-dropdown>
+</kui-field>
 ```
 
 ## Multiple Values
@@ -131,6 +152,32 @@ per-item appearance, avatars, or a different remove affordance.
 The custom template replaces the default chip for each visible selected item.
 If the template should be removable, call the provided `remove` callback from a
 native button. Hidden values still collapse into the default `+N` overflow chip.
+
+Without `multiple`, the same template replaces the visible text of the one selected value, for example
+to show an avatar, a flag or a status next to the name:
+
+```html
+<kui-field label="Owner">
+  <input kuiSelect [(value)]="owner" [kuiLabelFn]="ownerName" clearable />
+
+  <ng-template kuiSelectValue let-owner let-label="label">
+    <kui-avatar size="xs" [name]="label" />
+    <span>{{ label }}</span>
+  </ng-template>
+
+  <kui-dropdown>
+    @for (person of people; track person.id) {
+    <div kuiOption [value]="person">{{ person.name }}</div>
+    }
+  </kui-dropdown>
+</kui-field>
+```
+
+- The input keeps the text from `kuiLabelFn`, and assistive technology reads that text. The template is
+  a visual copy (`inert`): it takes no clicks and no focus, so do not put controls into it. Use
+  `clearable` to let the user clear the value.
+- Without a value, or when the label is an empty string, the placeholder shows.
+- The template covers the start of the field. Do not combine it with a leading affix.
 
 ## Inputs
 
@@ -220,12 +267,14 @@ and automatic error messages from the projected form field.
 
 - The input uses `role="combobox"`, `aria-haspopup="listbox"`, and `aria-expanded`.
 - The dropdown panel uses `role="listbox"`.
+- A `kuiOptionGroup` uses `role="group"` and is named by its visible label.
 - Each `kuiOption` uses `role="option"`, `aria-selected`, and `aria-disabled`.
 - The clear button is a native button with `aria-label="Clear"`.
 - Multiple selected values render as chips with a remove button inside the field. A disabled or
   read-only select has no remove buttons.
 - The listbox of a multiple select has `aria-multiselectable="true"`.
 - Custom selected value templates receive `item`, `label`, and `remove` context values.
+- The template of a single select is hidden from assistive technology; the input holds the text.
 - `maxVisibleChips` is count-based. It does not currently auto-measure field width.
 - Use `kui-field` for label, hint, error, `aria-describedby`, and `aria-invalid` wiring.
 

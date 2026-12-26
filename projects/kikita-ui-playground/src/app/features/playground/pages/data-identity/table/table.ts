@@ -7,6 +7,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import {
   TableControlledSortingExamples,
   TableDefaultExamples,
+  TableSelectableExamples,
   TableSelectionExamples,
   TableSizeExamples,
   TableSortingExamples,
@@ -20,6 +21,7 @@ import {
     KuiText,
     TableControlledSortingExamples,
     TableDefaultExamples,
+    TableSelectableExamples,
     TableSelectionExamples,
     TableSizeExamples,
     TableSortingExamples,

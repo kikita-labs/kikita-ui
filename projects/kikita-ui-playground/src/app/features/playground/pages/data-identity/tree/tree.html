@@ -79,5 +79,11 @@
         <app-tree-size-examples [mobile]="true" [data]="displayNodes()" />
       </app-playground-example-card>
     </section>
+
+    <section role="group" [attr.aria-label]="'tree.accessibility.content' | transloco">
+      <app-playground-example-card [heading]="'tree.examples.content' | transloco">
+        <app-tree-content-example [data]="displayNodes()" />
+      </app-playground-example-card>
+    </section>
   </div>
 </main>

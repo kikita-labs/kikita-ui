@@ -1,6 +1,6 @@
 import { Overlay } from '@angular/cdk/overlay';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import type { OnDestroy } from '@angular/core';
+import type { OnDestroy, TemplateRef } from '@angular/core';
 import {
   computed,
   Directive,
@@ -16,6 +16,7 @@ import { replaceKuiIdTokens } from '../../utils/kui-authored-attribute.util';
 import { kuiNextId } from '../../utils/kui-id.util';
 import type { KuiTooltipPlacement } from './kui-tooltip-placement.type';
 import { KuiTooltipPresenter } from './kui-tooltip-presenter';
+import type { KuiTooltipContent } from './kui-tooltip-surface';
 import type { KuiTooltipTrigger } from './kui-tooltip-trigger.type';
 import { KuiTooltipTriggerType } from './kui-tooltip-trigger.type';
 
@@ -26,7 +27,7 @@ function optionalTooltipNumber(value: unknown): number | undefined {
 }
 
 /**
- * Shows a text tooltip on hover and keyboard focus, with an adaptive tap trigger for touch
+ * Shows a tooltip on hover and keyboard focus, with an adaptive tap trigger for touch
  * input. Keep the content short and non-interactive; use `kuiPopover` for interactive content.
  *
  * The tooltip meets WCAG 1.4.13: the pointer can move onto it without it closing, Escape dismisses
@@ -35,6 +36,9 @@ function optionalTooltipNumber(value: unknown): number | undefined {
  * @example
  * ```html
  * <button kuiButton [kuiTooltip]="'Save changes'" placement="top">Save</button>
+ *
+ * <button kuiButton [kuiTooltip]="shortcut">Search</button>
+ * <ng-template #shortcut>Search everywhere <kbd>Ctrl K</kbd></ng-template>
  * ```
  */
 @Directive({
@@ -50,8 +54,11 @@ function optionalTooltipNumber(value: unknown): number | undefined {
   },
 })
 export class KuiTooltip implements OnDestroy {
-  /** Tooltip text content. Empty string disables the tooltip. */
-  readonly kuiTooltip = input<string>('');
+  /**
+   * Tooltip text, or a template for line breaks, bold text or `<kbd>`. The template describes the
+   * trigger, so it must not contain anything interactive. An empty string disables the tooltip.
+   */
+  readonly kuiTooltip = input<string | TemplateRef<void>>('');
 
   /** Preferred placement relative to the trigger element. Defaults to `defaults.tooltip.placement`, then `top`. */
   readonly placement = input<KuiTooltipPlacement | undefined>();
@@ -147,15 +154,16 @@ export class KuiTooltip implements OnDestroy {
   /** @internal */
   protected show(): void {
     this.cancelShow();
-    const text = this.kuiTooltip().trim();
+    const value = this.kuiTooltip();
+    const content = typeof value === 'string' ? value.trim() : value;
     if (
-      !text ||
+      !content ||
       !isPlatformBrowser(this.platformId) ||
       this.effectiveTrigger() === KuiTooltipTriggerType.None ||
       this.presenter?.isOpen
     )
       return;
-    this.showWithText(text);
+    this.open(content);
   }
 
   /**
@@ -212,8 +220,7 @@ export class KuiTooltip implements OnDestroy {
       return;
     }
 
-    presenter.show(this.el.nativeElement, text, this.tooltipId);
-    if (presenter.isOpen) this.setDescribed(true);
+    this.open(text);
   }
 
   /** Update text of an already-visible tooltip. */
@@ -237,6 +244,12 @@ export class KuiTooltip implements OnDestroy {
   private setDescribed(described: boolean): void {
     const own = [this.tooltipId];
     replaceKuiIdTokens(this.el.nativeElement, 'aria-describedby', own, described ? own : []);
+  }
+
+  private open(content: KuiTooltipContent): void {
+    const presenter = this.ensurePresenter();
+    presenter.show(this.el.nativeElement, content, this.tooltipId);
+    if (presenter.isOpen) this.setDescribed(true);
   }
 
   private ensurePresenter(): KuiTooltipPresenter {

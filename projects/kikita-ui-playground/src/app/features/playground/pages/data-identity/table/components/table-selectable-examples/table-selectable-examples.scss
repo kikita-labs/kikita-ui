@@ -1,0 +1,21 @@
+@layer app.components {
+  :host,
+  section {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .table-selectable-examples__region {
+    min-inline-size: 0;
+    overflow: auto;
+  }
+
+  .table-selectable-examples__region caption {
+    text-align: start;
+  }
+
+  .table-selectable-examples__status {
+    display: block;
+    margin-block-start: var(--kui-space-2);
+  }
+}

@@ -3,7 +3,11 @@ import { TestBed } from '@angular/core/testing';
 
 import { KUI_ENGLISH_MESSAGES } from '../../i18n/kui-messages.en';
 import type { KuiBoundMessages, KuiColorInputMessages } from '../../i18n/kui-messages.interface';
-import { hexToParsed, type KuiParsedColor } from './kui-color-input-color.util';
+import {
+  hexToParsed,
+  type KuiParsedColor,
+  type KuiResolvedColorPreset,
+} from './kui-color-input-color.util';
 import { KuiColorPickerPanel } from './kui-color-picker-panel';
 
 function boundMessages(): KuiBoundMessages<KuiColorInputMessages> {
@@ -25,6 +29,7 @@ function setup() {
   const panel = document.createElement('div');
   document.body.append(panel);
   const color = signal<KuiParsedColor>(hexToParsed('#5b4fe0')!);
+  const presets = signal<readonly KuiResolvedColorPreset[] | undefined>(undefined);
   const commits: KuiParsedColor[] = [];
   const tooltips: string[] = [];
   const picker = new KuiColorPickerPanel({
@@ -32,6 +37,7 @@ function setup() {
     panel,
     messages: boundMessages,
     color: () => color(),
+    presets: () => presets(),
     commit: (next) => {
       commits.push(next);
       color.set(next);
@@ -43,7 +49,7 @@ function setup() {
     leaveTooltip: () => tooltips.push('hide'),
   });
 
-  return { panel, color, commits, tooltips, picker };
+  return { panel, color, presets, commits, tooltips, picker };
 }
 
 describe('KuiColorPickerPanel', () => {
@@ -135,6 +141,42 @@ describe('KuiColorPickerPanel', () => {
     hue.value = '120';
     hue.dispatchEvent(new Event('input'));
     expect(Math.round(commits.at(-1)!.h)).toBe(120);
+  });
+
+  it('draws the given presets before the copy button, redraws a new list and hides an empty one', () => {
+    const { panel, presets, commits, tooltips, picker } = setup();
+    const labels = () =>
+      Array.from(panel.querySelectorAll('.kui-color-input-preset'), (el) =>
+        el.getAttribute('aria-label'),
+      );
+
+    presets.set([{ hex: '#ff0000', label: 'Brand: #ff0000' }]);
+    picker.sync();
+    expect(labels()).toEqual(['Brand: #ff0000']);
+    expect(panel.lastElementChild?.classList).toContain('kui-color-input-copy-btn');
+
+    const row = panel.querySelector('.kui-color-input-presets');
+    picker.sync();
+    expect(panel.querySelector('.kui-color-input-presets')).toBe(row);
+
+    presets.set([]);
+    picker.sync();
+    expect(panel.querySelector('.kui-color-input-presets')).toBeNull();
+
+    presets.set([{ hex: '#00ff00', label: '#00ff00' }]);
+    picker.sync();
+    expect(labels()).toEqual(['#00ff00']);
+    expect(panel.lastElementChild?.classList).toContain('kui-color-input-copy-btn');
+
+    const preset = panel.querySelector('.kui-color-input-preset') as HTMLButtonElement;
+    preset.dispatchEvent(new Event('mouseenter'));
+    expect(tooltips).toContain('hover:#00ff00');
+    preset.click();
+    expect(commits.at(-1)?.hex).toBe('#00ff00');
+
+    presets.set(undefined);
+    picker.sync();
+    expect(labels()).toHaveLength(6);
   });
 
   it('shows tooltips for the presets and the copy button and hides them on teardown', () => {

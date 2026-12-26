@@ -1,0 +1,41 @@
+<app-playground-example-card [heading]="'combobox.examples.restore' | transloco">
+  <div role="group" [attr.aria-label]="'combobox.accessibility.restore' | transloco">
+    <form class="combobox-restore__form" (submit)="save($event)">
+      <kui-field
+        [label]="'combobox.fields.backupAssignee' | transloco"
+        [hint]="'combobox.hints.restore' | transloco"
+      >
+        <input
+          kuiCombobox
+          restoreOnBlur
+          [(value)]="assignee"
+          [(query)]="query"
+          [kuiLabelFn]="personLabel"
+          [placeholder]="'combobox.placeholders.assignee' | transloco"
+        />
+
+        <kui-dropdown>
+          @for (person of filteredPeople(); track person.id) {
+            <button kuiOption type="button" [value]="person" [disabled]="person.disabled">
+              {{ person.name }}
+            </button>
+          } @empty {
+            <div class="kui-combobox-empty">{{ 'combobox.states.noMatches' | transloco }}</div>
+          }
+        </kui-dropdown>
+      </kui-field>
+
+      <button kuiButton type="submit">{{ 'combobox.actions.save' | transloco }}</button>
+
+      @if (saved(); as result) {
+        <p kuiText variant="body-sm" role="status">
+          @if (result.name) {
+            {{ 'combobox.states.saved' | transloco: { name: result.name } }}
+          } @else {
+            {{ 'combobox.states.savedEmpty' | transloco }}
+          }
+        </p>
+      }
+    </form>
+  </div>
+</app-playground-example-card>

@@ -28,6 +28,24 @@ export interface KuiChartAxesOptions {
   readonly xTitle?: string;
   /** Label for the value axis, rendered outside the SVG. */
   readonly yTitle?: string;
+  /**
+   * Lowest value of the value axis, exact. The other end stays automatic. Line and scatter charts cut
+   * off what is outside; a bar chart ignores a bound that would cut a bar or the zero line.
+   */
+  readonly yMin?: number;
+  /** Highest value of the value axis, exact. See `yMin`. */
+  readonly yMax?: number;
+  /**
+   * Distance between two labels of the value axis. They start at `yMin` when it is set, else they are
+   * multiples of the step. Ignored when it is not positive or gives more than 100 steps.
+   */
+  readonly yStep?: number;
+  /** Lowest value of the horizontal axis, exact. `kui-scatter-chart` only. */
+  readonly xMin?: number;
+  /** Highest value of the horizontal axis, exact. `kui-scatter-chart` only. */
+  readonly xMax?: number;
+  /** Distance between two labels of the horizontal axis, as `yStep`. `kui-scatter-chart` only. */
+  readonly xStep?: number;
 }
 
 /**

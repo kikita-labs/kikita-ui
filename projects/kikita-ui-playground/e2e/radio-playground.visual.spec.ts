@@ -283,3 +283,22 @@ test('captures real hover and pressed radio states @visual', async ({ page }) =>
   await expect(example).toHaveScreenshot('radio-pressed.png', { animations: 'disabled' });
   await page.mouse.up();
 });
+
+test('names a radio group by its field and shows its error on the group', async ({ page }) => {
+  const example = page.getByRole('group', { name: 'Radio group example', exact: true });
+  const group = example.getByRole('radiogroup', { name: /^Billing period/ });
+  const options = group.getByRole('radio');
+
+  await expect(group).toHaveAttribute('aria-required', 'true');
+  await expect(group).toHaveAccessibleDescription('Choose one billing period.');
+  await options.first().focus();
+  await options.first().blur();
+  await expect(group).toHaveAttribute('aria-invalid', 'true');
+  await expect(group).toHaveAccessibleDescription(/Choose a billing period to continue\./);
+
+  await options.first().focus();
+  await options.first().press('ArrowDown');
+  await expect(options.nth(1)).toBeFocused();
+  await expect(options.nth(1)).toBeChecked();
+  await expect(group).not.toHaveAttribute('aria-invalid', 'true');
+});

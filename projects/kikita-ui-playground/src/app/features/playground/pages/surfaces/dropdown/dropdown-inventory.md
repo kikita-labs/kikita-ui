@@ -60,3 +60,7 @@ The source audit is grounded in `projects/ui/src/lib/components/dropdown/kui-dro
 - The one-time accessible-name snapshot in `KuiDropdown` remains a library concern: a
   trigger whose text changes while its panel is open keeps a stale panel name. It is reported to
   the library owners rather than changed here.
+
+## Latest API case
+
+The last card shows `panelAlign` and `kuiOptionGroup`. Behavior tests check the aligned edges, the turn at the screen edge, the group names and the arrow keys across groups.

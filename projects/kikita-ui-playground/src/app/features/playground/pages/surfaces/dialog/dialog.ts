@@ -7,6 +7,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import {
   DialogAppearanceExamples,
+  DialogAsyncConfirmExamples,
   DialogBehaviorExamples,
   DialogConfirmExamples,
   DialogSizeExamples,
@@ -23,6 +24,7 @@ import {
     PlaygroundExampleCard,
     KuiText,
     TranslocoPipe,
+    DialogAsyncConfirmExamples,
   ],
   templateUrl: './dialog.html',
   styleUrl: './dialog.scss',

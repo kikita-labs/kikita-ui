@@ -5,12 +5,19 @@ import { KuiText, kuiToast } from '@kikita-labs/ui';
 
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { ToastLifecycle, ToastNotifications, ToastPositions } from './components';
+import { ToastCustom, ToastLifecycle, ToastNotifications, ToastPositions } from './components';
 
 /** Shows Toast defaults, supported appearances, positions, and lifecycle behavior. */
 @Component({
   selector: 'app-toast',
-  imports: [KuiText, ToastLifecycle, ToastNotifications, ToastPositions, TranslocoPipe],
+  imports: [
+    KuiText,
+    ToastCustom,
+    ToastLifecycle,
+    ToastNotifications,
+    ToastPositions,
+    TranslocoPipe,
+  ],
   templateUrl: './toast.html',
   styleUrl: './toast.scss',
 })

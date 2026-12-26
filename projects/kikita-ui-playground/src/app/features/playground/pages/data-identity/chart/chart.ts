@@ -23,6 +23,7 @@ import {
   ChartClickExamples,
   ChartDenseExamples,
   ChartExample,
+  ChartHeightExamples,
   ChartSizeExamples,
   ChartStateExamples,
   ChartStressExamples,
@@ -44,6 +45,7 @@ import {
   CHART_SESSIONS_WITH_GAPS,
   CHART_SIGNUPS,
   CHART_TRIALS,
+  CHART_UPTIME,
 } from './constants';
 import type { ChartCatalogueData } from './interfaces';
 
@@ -58,6 +60,7 @@ const PLAN_KEYS = ['free', 'pro', 'business', 'enterprise', 'team'] as const;
     ChartClickExamples,
     ChartDenseExamples,
     ChartExample,
+    ChartHeightExamples,
     ChartSizeExamples,
     ChartStateExamples,
     ChartStressExamples,
@@ -105,6 +108,7 @@ export class Chart {
       plans: plans.slice(0, 4),
 
       sessions: [sessions],
+      uptime: [this.cartesian('uptime', CHART_UPTIME)],
       traffic: [sessions, signups, trials],
       trafficPair: [sessions, signups],
       sessionsWithGaps: [this.cartesian('sessions', CHART_SESSIONS_WITH_GAPS)],

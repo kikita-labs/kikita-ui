@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -45,6 +45,19 @@ class ProviderTooltipHost {}
   template: `<button type="button" kuiTooltip="Later" showDelay="300">Trigger</button>`,
 })
 class DelayedTooltipHost {}
+
+@Component({
+  imports: [KuiTooltip],
+  template: `
+    <button type="button" [kuiTooltip]="shortcut" placement="right">Search</button>
+    <ng-template #shortcut
+      >Search <kbd>{{ key() }}</kbd></ng-template
+    >
+  `,
+})
+class TemplateTooltipHost {
+  readonly key = signal('Ctrl K');
+}
 
 describe('KuiTooltip', () => {
   afterEach(() => vi.useRealTimers());
@@ -104,6 +117,41 @@ describe('KuiTooltip', () => {
     dispatchPointerEvent(btn, 'pointerleave');
     vi.advanceTimersByTime(KUI_TOOLTIP_CLOSE_DELAY + 200);
     expect(document.getElementById(describedById)).toBeNull();
+  });
+
+  it('renders a template as the description of the trigger and keeps its bindings live', () => {
+    vi.useFakeTimers();
+    const fixture = createFixture(TemplateTooltipHost);
+    const btn = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+
+    dispatchPointerEvent(btn, 'pointerenter');
+    const tip = document.getElementById(btn.getAttribute('aria-describedby')!)!;
+
+    expect(tip.getAttribute('role')).toBe('tooltip');
+    expect(tip.getAttribute('data-kui-placement')).toBe('right');
+    expect(tip.textContent).toBe('Search Ctrl K');
+    expect(tip.querySelector('kbd')?.textContent).toBe('Ctrl K');
+
+    fixture.componentInstance.key.set('/');
+    TestBed.tick();
+    expect(tip.querySelector('kbd')?.textContent).toBe('/');
+
+    dispatchPointerEvent(btn, 'pointerleave');
+    vi.advanceTimersByTime(KUI_TOOLTIP_CLOSE_DELAY + 200);
+    expect(document.querySelector('.kui-tooltip')).toBeNull();
+    expect(btn.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('removes a template tooltip together with the component that declares it', () => {
+    vi.useFakeTimers();
+    const fixture = createFixture(TemplateTooltipHost);
+    dispatchPointerEvent(fixture.nativeElement.querySelector('button'), 'pointerenter');
+    expect(document.querySelector('.kui-tooltip kbd')).not.toBeNull();
+
+    fixture.destroy();
+    TestBed.tick();
+    vi.advanceTimersByTime(200);
+    expect(document.querySelector('.kui-tooltip')).toBeNull();
   });
 
   it('does not append tooltip when text is empty', () => {

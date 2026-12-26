@@ -26,6 +26,7 @@ import type {
   KuiChartTooltipFormatter,
   KuiChartValueFormat,
 } from '../chart.types';
+import { optionalChartHeightAttribute } from '../core/chart-height.util';
 import type { KuiChartNavMark } from '../core/chart-keyboard-nav.util';
 import { KuiChartLayout } from '../core/chart-layout';
 import type { KuiChartTickAnchor } from '../core/chart-layout.util';
@@ -42,9 +43,10 @@ import {
   toPlotPointer,
 } from '../core/chart-pointer.util';
 import {
+  computeAxisScale,
   computeGroupedDomain,
   computeLoadingGridLines,
-  computeNiceScale,
+  isOnScale,
 } from '../core/chart-scale.util';
 import { KuiChartSession } from '../core/chart-session';
 import {
@@ -124,7 +126,7 @@ interface KuiLineChartMark {
   templateUrl: './kui-line-chart.html',
   host: {
     class: 'kui-chart kui-line-chart',
-    '[style.--kui-chart-height.px]': 'height()',
+    '[style.--kui-chart-height.px]': 'canvasHeight()',
   },
   encapsulation: ViewEncapsulation.None,
 })
@@ -135,9 +137,11 @@ interface KuiLineChartMark {
  * scale math, missing-data handling, accessibility, and design limitations.
  *
  * `null` values in a series' `data` are gaps -- the line breaks there instead of connecting
- * across, and the gap is never silently drawn as `0`. The value axis always includes `0` and is
- * never log-scaled or domain-clamped. Hiding a series through the legend does not recompute the
- * axis domain, so the remaining series' scale stays stable across toggles.
+ * across, and the gap is never silently drawn as `0`. The value axis includes `0` unless
+ * `axes.yMin`/`axes.yMax` leave it out, and is never log-scaled. With those bounds the line is cut at
+ * the plot area and a point outside has no marker; the data table still lists it. Hiding a series
+ * through the legend does not recompute the axis domain, so the remaining series' scale stays stable
+ * across toggles.
  *
  * Implements {@link KuiChartLegendSource} -- pass this component (via a template reference
  * variable) to `kui-chart-legend` to render its legend anywhere in the DOM instead of (or as well
@@ -163,6 +167,14 @@ export class KuiLineChart implements KuiChartLegendSource {
   /** Canvas height: 200 / 280 / 360px for sm / md / lg. Defaults to `defaults.lineChart.size`, then `'md'`. */
   readonly size = input<'sm' | 'md' | 'lg' | undefined>();
 
+  /**
+   * Height of the chart in CSS pixels, without the legend and the table button. Wins over `size`. A
+   * value that is not a positive number is ignored.
+   */
+  readonly height = input<number | undefined, unknown>(undefined, {
+    transform: optionalChartHeightAttribute,
+  });
+
   /** Shows a skeleton placeholder instead of the chart. */
   readonly loading = input(false, { transform: booleanAttribute });
 
@@ -180,7 +192,7 @@ export class KuiLineChart implements KuiChartLegendSource {
     transform: optionalBooleanAttribute,
   });
 
-  /** Axis visibility, titles and grid line configuration. */
+  /** Axis visibility, titles, grid lines, and the ends and step of the value axis. */
   readonly axes = input<KuiChartAxesOptions>({});
 
   /** Formats axis tick labels and legend/tooltip numbers. Defaults to the locale's compact notation (`1.2K` in English). */
@@ -249,11 +261,16 @@ export class KuiLineChart implements KuiChartLegendSource {
   protected readonly isSeriesHidden = this.session.isHidden;
 
   protected readonly width = this.layout.width;
-  protected readonly height = computed(() => SIZE_DIMENSIONS[this.effectiveSize()].height);
+  protected readonly canvasHeight = computed(
+    () => this.height() ?? SIZE_DIMENSIONS[this.effectiveSize()].height,
+  );
   protected readonly fontSize = computed(() => this.layout.font().size);
 
   /** The skeleton is a sketch in the nominal box and keeps scaling with its container. */
-  protected readonly nominal = computed(() => SIZE_DIMENSIONS[this.effectiveSize()]);
+  protected readonly nominal = computed(() => ({
+    width: SIZE_DIMENSIONS[this.effectiveSize()].width,
+    height: this.canvasHeight(),
+  }));
   protected readonly loadingPadding = LOADING_PADDING;
   protected readonly loadingWavePoints = computed(() => {
     const { width, height } = this.nominal();
@@ -291,7 +308,22 @@ export class KuiLineChart implements KuiChartLegendSource {
 
   /** Axis domain includes hidden series so legend toggles do not move the scale. */
   private readonly domain = computed(() => computeGroupedDomain(this.normalizedSeries()));
-  private readonly scale = computed(() => computeNiceScale(this.domain().min, this.domain().max));
+  private readonly scale = computed(() =>
+    computeAxisScale(
+      this.domain(),
+      { min: this.axes().yMin, max: this.axes().yMax, step: this.axes().yStep },
+      { chart: 'kui-line-chart', axis: 'y' },
+    ),
+  );
+
+  /** Cuts the lines at the plot area. Set only when a value is off the axis. */
+  protected readonly lineClip = computed(() =>
+    this.visibleSeries().some((s) =>
+      s.slots.some((slot) => slot && !isOnScale(this.scale(), slot.y)),
+    )
+      ? `url(#${this.chartId}-plot)`
+      : null,
+  );
 
   protected readonly gridLines = computed(() => this.axes().gridLines ?? 'both');
   protected readonly showXAxis = computed(() => this.axes().x ?? true);
@@ -332,7 +364,7 @@ export class KuiLineChart implements KuiChartLegendSource {
       x: insets.left,
       y: insets.top,
       width: Math.max(1, this.width() - insets.left - insets.right),
-      height: Math.max(1, this.height() - insets.top - insets.bottom),
+      height: Math.max(1, this.canvasHeight() - insets.top - insets.bottom),
     };
   });
 
@@ -380,7 +412,7 @@ export class KuiLineChart implements KuiChartLegendSource {
   /** Public {@link KuiChartLegendSource} implementation -- see the class doc. */
   readonly hoveredLegendId: () => string | null = computed(() => this.hoveredSeriesId());
 
-  /** Non-gap visible marks in category-major order. */
+  /** Non-gap visible marks in category-major order; a point off the axis has none. */
   protected readonly marks = computed<readonly KuiLineChartMark[]>(() => {
     const distinct = this.distinctShapes();
     const all = this.normalizedSeries();
@@ -390,7 +422,7 @@ export class KuiLineChart implements KuiChartLegendSource {
     for (let categoryIndex = 0; categoryIndex < this.categories().length; categoryIndex++) {
       visible.forEach((s, seriesIndex) => {
         const slot = s.slots[categoryIndex];
-        if (slot === null || slot === undefined) return;
+        if (!slot || !isOnScale(this.scale(), slot.y)) return;
         result.push({
           key: `${s.seriesId}:${categoryIndex}`,
           seriesId: s.seriesId,
@@ -493,7 +525,9 @@ export class KuiLineChart implements KuiChartLegendSource {
   }
 
   private buildAreaPath(series: KuiChartNormalizedCartesianSeries): string {
-    const baselineY = this.yForValue(0);
+    const { min, max } = this.scale();
+    // The area stands on zero, or on the end of the axis nearest to it.
+    const baselineY = this.yForValue(Math.min(max, Math.max(min, 0)));
     let d = '';
     let segment: { x: number; y: number }[] = [];
     const segments: { x: number; y: number }[][] = [];
@@ -552,14 +586,22 @@ export class KuiLineChart implements KuiChartLegendSource {
     });
   });
 
-  protected readonly yTicks = computed<readonly KuiChartAxisTick[]>(() =>
-    this.scale().ticks.map((tick, index) => ({
+  /** The value labels that fit without touching: a low chart has no room for all of them. */
+  protected readonly yTicks = computed<readonly KuiChartAxisTick[]>(() => {
+    const labels = this.yLabels();
+    const lineHeight = Math.ceil(this.fontSize() * 1.25);
+    const boxes = this.scale().ticks.map((tick) => ({
       position: this.yForValue(tick),
-      label: this.yLabels()[index],
-      full: this.yLabels()[index],
+      width: lineHeight,
+    }));
+
+    return selectTickIndices(boxes, 0, false).map((index) => ({
+      position: boxes[index].position,
+      label: labels[index],
+      full: labels[index],
       anchor: 'end' as const,
-    })),
-  );
+    }));
+  });
 
   constructor() {
     // When the marks change (a series was hidden, the data changed), a mark that had focus may be

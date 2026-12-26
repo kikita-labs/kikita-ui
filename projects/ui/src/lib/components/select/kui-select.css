@@ -47,6 +47,46 @@
     transform: translateY(-50%);
   }
 
+  /* One templated value stands where the text of the input would, in the same type. */
+  .kui-select-value-layer {
+    inset-inline-start: var(
+      --kui-select-chip-layer-inline-start,
+      calc(
+        var(--kui-input-border-width, 1px) +
+          var(--kui-input-padding-inline, var(--kui-input-px, var(--kui-space-4)))
+      )
+    );
+    color: var(--kui-input-color, var(--kui-input-text, var(--kui-color-text, FieldText)));
+    font-size: var(--kui-input-font-size, var(--kui-text-sm-size));
+    line-height: var(--kui-line-height-control);
+    white-space: nowrap;
+  }
+
+  .kui-field[data-kui-size='xs'] .kui-select-value-layer {
+    font-size: var(--kui-input-font-size-xs, var(--kui-text-xs-size));
+  }
+
+  .kui-field[data-kui-size='lg'] .kui-select-value-layer {
+    font-size: var(--kui-input-font-size-lg, var(--kui-text-base-size));
+  }
+
+  input.kui-input[kuiSelect]:disabled ~ .kui-select-control-overlay .kui-select-value-layer {
+    opacity: var(--kui-opacity-disabled);
+  }
+
+  /* Forced colors replace the transparent text color of the input, so the layer covers that text. */
+  @media (forced-colors: active) {
+    .kui-select-chip-layer {
+      min-block-size: 1.5em;
+      background: Field;
+    }
+
+    input.kui-input[kuiSelect]:disabled ~ .kui-select-control-overlay .kui-select-value-layer {
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+
   .kui-select-chip-layer [kuiChip] {
     min-inline-size: 0;
     pointer-events: auto;

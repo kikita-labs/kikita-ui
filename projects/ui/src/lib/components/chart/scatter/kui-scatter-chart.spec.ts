@@ -4,7 +4,11 @@ import { TestBed } from '@angular/core/testing';
 
 import { describe, expect, it } from 'vitest';
 
-import type { KuiChartScatterSeries, KuiChartTooltipFormatter } from '../chart.types';
+import type {
+  KuiChartAxesOptions,
+  KuiChartScatterSeries,
+  KuiChartTooltipFormatter,
+} from '../chart.types';
 import { markerPath } from '../core/chart-symbols.util';
 import { KuiScatterChart } from './kui-scatter-chart';
 
@@ -15,6 +19,7 @@ import { KuiScatterChart } from './kui-scatter-chart';
       [series]="series()"
       [bubble]="bubble()"
       [loading]="loading()"
+      [axes]="axes()"
       [tooltip]="tooltip()"
     />
   `,
@@ -33,6 +38,7 @@ class HostComponent {
   ]);
   readonly bubble = signal(false);
   readonly loading = signal(false);
+  readonly axes = signal<KuiChartAxesOptions>({});
   readonly tooltip = signal<KuiChartTooltipFormatter | undefined>(undefined);
 }
 
@@ -227,5 +233,41 @@ describe('KuiScatterChart', () => {
     fixture.componentInstance.series.set([{ id: 's', name: 'S', points }]);
     fixture.detectChanges();
     expect(hitMarks(fixture)).toHaveLength(500);
+  });
+
+  it('fixes the ends and the step of both axes and leaves out the points outside', () => {
+    const fixture = createFixture();
+    fixture.componentInstance.axes.set({
+      xMin: 1,
+      xMax: 5,
+      xStep: 2,
+      yMin: 15,
+      yMax: 35,
+      yStep: 10,
+    });
+    fixture.detectChanges();
+    const labels = (axis: string) =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll(
+          `.kui-chart__axis-text--${axis}`,
+        ) as NodeListOf<SVGElement>,
+        (label) => label.firstChild?.textContent?.trim(),
+      );
+
+    expect(labels('x')).toEqual(['1', '3', '5']);
+    expect(labels('y')).toEqual(['15', '25', '35']);
+    expect(hitMarks(fixture).map((mark) => mark.getAttribute('aria-label'))).toEqual([
+      'Cohort A: (3, 30)',
+      'Cohort A: (5, 20)',
+    ]);
+    expect(hitMarks(fixture)[0].getAttribute('tabindex')).toBe('0');
+
+    fixture.componentInstance.axes.set({ xMax: 4 });
+    fixture.detectChanges();
+    expect(hitMarks(fixture)).toHaveLength(2);
+
+    (fixture.nativeElement.querySelector('.kui-chart__toolbar button') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.kui-chart__table tbody tr')).toHaveLength(3);
   });
 });

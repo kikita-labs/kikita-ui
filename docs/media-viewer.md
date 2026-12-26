@@ -101,20 +101,54 @@ this.openViewer({
 `onIndexChange` fires once on open (with the clamped initial index) and again on every
 prev/next/thumbnail/keyboard navigation while the lightbox stays open.
 
+### Own actions
+
+`actions` puts your own buttons, such as Download or Share, into the toolbar before the zoom buttons.
+The context holds the photo on screen and its index, and follows the navigation.
+
+```html
+<ng-template #photoActions let-photo let-index="index">
+  <button
+    type="button"
+    kuiIconButton
+    shape="ghost"
+    size="md"
+    aria-label="Download photo"
+    (click)="download(photo)"
+  >
+    <kui-icon name="download" />
+  </button>
+</ng-template>
+```
+
+```ts
+private readonly openViewer = kuiMediaViewer();
+private readonly photoActions =
+  viewChild.required<TemplateRef<KuiMediaViewerActionsContext>>('photoActions');
+
+protected openPhotoAt(index: number): void {
+  this.openViewer({ items: this.photos, index, actions: this.photoActions() });
+}
+```
+
+`items` is fixed while the viewer is open. An action that removes the photo has to close the viewer
+with `close()` of the returned reference, and can open it again with the new list.
+
 ## API
 
 `kuiMediaViewer(): (data: KuiMediaViewerData) => Observable<void | undefined>`
 
 `KuiMediaViewerData`:
 
-| Field           | Type                            | Default          | Description                                                         |
-| --------------- | ------------------------------- | ---------------- | ------------------------------------------------------------------- |
-| `items`         | `readonly KuiMediaViewerItem[]` | --               | Photos to browse. Required, must contain at least one item.         |
-| `index`         | `number`                        | `0`              | Index to open on. Clamped to the valid range.                       |
-| `maxZoom`       | `number`                        | `3`              | Upper zoom bound.                                                   |
-| `zoomStep`      | `number`                        | `0.5`            | Zoom increment per Zoom in/out click.                               |
-| `ariaLabel`     | `string`                        | `'Photo viewer'` | Base accessible name; "photo N of total" is appended automatically. |
-| `onIndexChange` | `(index: number) => void`       | --               | Called on open and on every navigation.                             |
+| Field           | Type                                        | Default          | Description                                                                           |
+| --------------- | ------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| `items`         | `readonly KuiMediaViewerItem[]`             | --               | Photos to browse. Required, must contain at least one item.                           |
+| `index`         | `number`                                    | `0`              | Index to open on. Clamped to the valid range.                                         |
+| `maxZoom`       | `number`                                    | `3`              | Upper zoom bound.                                                                     |
+| `zoomStep`      | `number`                                    | `0.5`            | Zoom increment per Zoom in/out click.                                                 |
+| `ariaLabel`     | `string`                                    | `'Photo viewer'` | Base accessible name; "photo N of total" is appended automatically.                   |
+| `actions`       | `TemplateRef<KuiMediaViewerActionsContext>` | --               | Own buttons in the toolbar, before the zoom buttons. Not drawn when `items` is empty. |
+| `onIndexChange` | `(index: number) => void`                   | --               | Called on open and on every navigation.                                               |
 
 `KuiMediaViewerItem`:
 
@@ -123,6 +157,8 @@ prev/next/thumbnail/keyboard navigation while the lightbox stays open.
 | `id`  | `string?` | Stable identifier, used for tracking and thumb keys. Optional -- defaults to `src` when omitted (a URL is already a natural stable key for a photo). Pass an explicit `id` only when two items can legitimately share the same `src`. |
 | `src` | `string`  | Image URL. The viewer never fetches or transforms it.                                                                                                                                                                                 |
 | `alt` | `string`  | Accessible/alt text for the photo. Required, not defaulted to `''` -- pass `alt: ''` explicitly for a genuinely decorative photo.                                                                                                     |
+
+`KuiMediaViewerActionsContext`: `$implicit` is the `KuiMediaViewerItem` on screen, `index` its position in `items`.
 
 The returned `Observable` completes when the lightbox closes (Close button or Escape); it carries no
 result value. The viewer fills the whole viewport, so there is no backdrop to click.
@@ -139,6 +175,12 @@ result value. The viewer fills the whole viewport, so there is no backdrop to cl
 - Mouse wheel / trackpad zooms in/out by one `zoomStep` per wheel event (scroll up zooms in). A
   trackpad two-finger pinch is reported by the browser as a wheel event with `ctrlKey: true`, so it
   is handled the same way.
+- At zoom 1 a swipe with one finger goes to the next (left) or previous (right) photo when the finger
+  lifts. It has to be at least 50 px long and mostly horizontal; a second finger cancels it. The photo
+  does not follow the finger. A mouse or pen drag does not change the photo. Like the buttons, it does
+  not wrap.
+- A double click or a double tap zooms to 2, or to `maxZoom` when that is lower, and back to 1 when the
+  photo is already zoomed in. It zooms to the middle of the photo, like the buttons.
 - A touchscreen two-finger pinch zooms continuously (not stepped), scaling from the zoom level and
   finger distance at the moment the second finger touched down.
 
@@ -155,8 +197,14 @@ result value. The viewer fills the whole viewport, so there is no backdrop to cl
   native `disabled` at their bounds instead of only a dimmed appearance; when the pressed button is
   disabled this way, the focus moves to the other one of the pair. Prev/Next are not rendered
   at all for a single photo, rather than shown permanently disabled.
+- Buttons from `actions` come first in the toolbar and in the Tab order. Opening the
+  viewer still puts the focus on Zoom in, never on one of them. Give each an accessible name; the
+  arrow, Home and End keys keep navigating the photos while one of them has the focus.
 - Every thumbnail is a real `<button>` with an `aria-label` ("Go to photo N of total") and
   `aria-current="true"` on the currently viewed one.
+
+The swipe and the double tap are only shortcuts: Previous, Next, the thumbnails, the arrow keys and the
+zoom buttons do the same with a single press (WCAG 2.5.1).
 
 | Key             | Action                                                             |
 | --------------- | ------------------------------------------------------------------ |

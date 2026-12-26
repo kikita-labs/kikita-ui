@@ -7,7 +7,8 @@
     "sizes": "Sizes",
     "states": "Disabled and error",
     "compact": "Compact",
-    "nonlinear": "Non-linear navigation"
+    "nonlinear": "Non-linear navigation",
+    "icons": "Own icons"
   },
   "steps": {
     "account": "Account",
@@ -47,6 +48,13 @@
     "compactAccount": "Account step",
     "compactWorkspace": "Workspace step",
     "compactReview": "Review step",
-    "nonlinear": "Non-linear navigation stepper"
+    "nonlinear": "Non-linear navigation stepper",
+    "icons": {
+      "small": "Small stepper with icons",
+      "medium": "Stepper with icons and an error",
+      "large": "Large stepper with icons",
+      "vertical": "Vertical stepper with icons",
+      "compact": "Compact stepper that keeps its dots"
+    }
   }
 }

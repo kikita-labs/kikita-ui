@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { KuiAvatar } from './kui-avatar';
 import { KuiAvatarGroup } from './kui-avatar-group';
+import { KuiAvatarIcon } from './kui-avatar-icon';
+import type { KuiAvatarItem } from './kui-avatar-item.interface';
+import { KuiAvatarOverflow } from './kui-avatar-overflow';
 
 @Component({
   imports: [KuiAvatar],
@@ -132,6 +135,140 @@ describe('KuiAvatarGroup', () => {
     expect(avatars.length).toBe(2);
     expect(overflow.textContent?.trim()).toBe('+1');
     expect(overflow.getAttribute('aria-label')).toBe('1 more');
+  });
+});
+
+@Component({
+  imports: [KuiAvatar, KuiAvatarGroup],
+  template: `
+    <kui-avatar src="/a.png" name="A" [imageLoading]="imageLoading()" />
+    <kui-avatar-group [avatars]="[{ src: '/b.png', name: 'B' }]" [imageLoading]="imageLoading()" />
+  `,
+})
+class ImageLoadingHost {
+  readonly imageLoading = signal<'eager' | 'lazy' | undefined>(undefined);
+}
+
+@Component({
+  imports: [KuiAvatar, KuiAvatarIcon],
+  template: `
+    <kui-avatar name="Design team" [src]="src()" [loading]="loading()">
+      @if (icon()) {
+        <svg kuiAvatarIcon class="own"></svg>
+      }
+    </kui-avatar>
+  `,
+})
+class IconHost {
+  readonly src = signal<string | undefined>(undefined);
+  readonly loading = signal(false);
+  readonly icon = signal(true);
+}
+
+@Component({
+  imports: [KuiAvatarGroup, KuiAvatarOverflow],
+  template: `
+    <kui-avatar-group [avatars]="avatars()" [max]="2">
+      <ng-template kuiAvatarOverflow let-count let-hidden="avatars">
+        <button type="button">+{{ count }}: {{ names(hidden) }}</button>
+      </ng-template>
+    </kui-avatar-group>
+  `,
+})
+class OverflowTemplateHost {
+  readonly avatars = signal<readonly KuiAvatarItem[]>([
+    { name: 'A' },
+    { name: 'B' },
+    { name: 'C' },
+    { name: 'D' },
+  ]);
+
+  protected names(avatars: readonly KuiAvatarItem[]): string {
+    return avatars.map(({ name }) => name).join(', ');
+  }
+}
+
+describe('KuiAvatarGroup overflow template', () => {
+  it('draws the circle content with the hidden avatars and leaves the name to it', () => {
+    const fixture = createFixture(OverflowTemplateHost);
+    const circle = fixture.nativeElement.querySelector('.kui-avatar--overflow') as HTMLElement;
+    const button = circle.querySelector('button');
+
+    expect(button?.textContent).toBe('+2: C, D');
+    expect(circle.textContent?.trim()).toBe('+2: C, D');
+    expect(circle.hasAttribute('role')).toBe(false);
+    expect(circle.hasAttribute('aria-label')).toBe(false);
+
+    fixture.componentInstance.avatars.update((avatars) => [...avatars, { name: 'E' }]);
+    fixture.detectChanges();
+    expect(circle.querySelector('button')).toBe(button);
+    expect(button?.textContent).toBe('+3: C, D, E');
+  });
+
+  it('is not drawn when every avatar is visible', () => {
+    const fixture = createFixture(OverflowTemplateHost);
+    fixture.componentInstance.avatars.set([{ name: 'A' }]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+});
+
+describe('KuiAvatar projected icon', () => {
+  it('replaces the initials and keeps the name', () => {
+    const fixture = createFixture(IconHost);
+    const avatar = fixture.nativeElement.querySelector('kui-avatar') as HTMLElement;
+
+    expect(avatar.querySelector('.own')?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(avatar.querySelector('.kui-avatar__initials')).toBeNull();
+    expect(avatar.getAttribute('role')).toBe('img');
+    expect(avatar.getAttribute('aria-label')).toBe('Design team');
+
+    fixture.componentInstance.icon.set(false);
+    fixture.detectChanges();
+    expect(avatar.querySelector('.kui-avatar__initials')?.textContent).toBe('DT');
+  });
+
+  it('waits behind the image and the skeleton and follows a failed image', () => {
+    const fixture = createFixture(IconHost);
+    const avatar = fixture.nativeElement.querySelector('kui-avatar') as HTMLElement;
+
+    fixture.componentInstance.src.set('/broken.png');
+    fixture.detectChanges();
+    expect(avatar.querySelector('.own')).toBeNull();
+
+    avatar.querySelector('img')!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(avatar.querySelector('.own')).not.toBeNull();
+
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+    expect(avatar.querySelector('.own')).toBeNull();
+  });
+});
+
+describe('KuiAvatar image loading', () => {
+  function images(fixture: ComponentFixture<unknown>): HTMLImageElement[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('img'));
+  }
+
+  it('leaves the loading attribute out by default', () => {
+    for (const image of images(createFixture(ImageLoadingHost))) {
+      expect(image.hasAttribute('loading')).toBe(false);
+    }
+  });
+
+  it('sets the attribute before the source, for an avatar and for a group', () => {
+    const fixture = TestBed.createComponent(ImageLoadingHost);
+    fixture.componentInstance.imageLoading.set('lazy');
+    fixture.detectChanges();
+
+    expect(images(fixture)).toHaveLength(2);
+    for (const image of images(fixture)) {
+      const attributes = image.getAttributeNames();
+      expect(image.getAttribute('loading')).toBe('lazy');
+      expect(attributes.indexOf('loading')).toBeLessThan(attributes.indexOf('src'));
+    }
   });
 });
 

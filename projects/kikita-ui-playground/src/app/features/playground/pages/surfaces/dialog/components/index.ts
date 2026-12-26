@@ -1,4 +1,5 @@
 export { DialogAppearanceExamples } from './dialog-appearance-examples';
+export { DialogAsyncConfirmExamples } from './dialog-async-confirm-examples';
 export { DialogBehaviorExamples } from './dialog-behavior-examples';
 export { DialogConfirmExamples } from './dialog-confirm-examples';
 export { DialogExampleActions } from './dialog-example-actions';

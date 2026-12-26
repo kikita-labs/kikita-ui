@@ -13,6 +13,7 @@ export interface ChartCatalogueData {
   readonly plans: readonly string[];
 
   readonly sessions: readonly KuiChartCartesianSeries[];
+  readonly uptime: readonly KuiChartCartesianSeries[];
   readonly traffic: readonly KuiChartCartesianSeries[];
   readonly trafficPair: readonly KuiChartCartesianSeries[];
   readonly sessionsWithGaps: readonly KuiChartCartesianSeries[];

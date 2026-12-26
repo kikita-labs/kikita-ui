@@ -1,0 +1,17 @@
+@layer app.components {
+  .calendar-range-day-template__calendar {
+    display: block;
+
+    --kui-calendar-width: min(100%, 360px);
+  }
+
+  .calendar-range-day-template__day {
+    display: grid;
+    justify-items: center;
+    line-height: 1.1;
+  }
+
+  .calendar-range-day-template__day small {
+    font-size: var(--kui-text-2xs-size);
+  }
+}

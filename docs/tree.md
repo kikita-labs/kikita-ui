@@ -8,8 +8,10 @@ navigation.
 ## Import
 
 ```ts
-import { KuiTree } from '@kikita-labs/ui';
+import { KuiTree, KuiTreeNodeContent } from '@kikita-labs/ui';
 ```
+
+`KuiTreeNodeContent` is needed only for [custom content](#custom-node-content).
 
 ## Usage
 
@@ -65,6 +67,50 @@ Expanding the node again calls `loadChildren` again.
 
 Call `resetChildren(id)` on the component when the data changed: it forgets the loaded children and
 collapses the node, so the next expand loads them again. Without an id it resets every loaded node.
+
+## Custom Node Content
+
+`ng-template[kuiTreeNodeContent]` draws the content of every row in place of the icon and the label. The
+toggle, the checkbox, the indent, the keyboard and the ARIA state stay.
+
+```html
+<kui-tree ariaLabel="Project files" [data]="files" [(value)]="selectedId">
+  <ng-template kuiTreeNodeContent let-node>
+    <span class="file-name">{{ node.label }}</span>
+    <small>{{ sizeOf(node) }}</small>
+  </ng-template>
+</kui-tree>
+```
+
+```ts
+interface FileInfo {
+  readonly size: string;
+}
+
+protected readonly files: KuiTreeNode<FileInfo>[] = [
+  { id: 'main-ts', label: 'main.ts', data: { size: '2 KB' } },
+];
+protected readonly sizeOf = (node: KuiTreeNode): string => (node.data as FileInfo).size;
+```
+
+```css
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+```
+
+| Variable                  | Type          | Notes                                                       |
+| ------------------------- | ------------- | ----------------------------------------------------------- |
+| `let-node`                | `KuiTreeNode` | The node. `node.data` is `unknown`; give it a type in code. |
+| `let-level="level"`       | `number`      | 1-based depth.                                              |
+| `let-expanded="expanded"` | `boolean`     | Whether the children are shown.                             |
+
+The template is a flex row on one line. It does not cut long text, so set `text-overflow` on your own
+element as above. `label` stays required: type-ahead and the name of the checkbox use it.
+
+Clicks and keys on a control inside the template (a button, a link, an input or an element with
+`tabindex`) belong to that control and do not select, check or expand the row.
 
 ## Inputs
 
@@ -152,10 +198,13 @@ nested children. `aria-expanded` on nodes with children, `aria-selected`
 `aria-disabled="true"` on disabled nodes. Exactly one node is in the tab order
 (`tabindex="0"`, roving tabindex); the rest are `tabindex="-1"`.
 
+With `kuiTreeNodeContent` the text of the template names the node, so keep the label in it. Every control in
+the template is a tab stop of its own in every visible row. Prefer to show actions next to the tree for the
+selected node, and give each control a name that includes the node.
+
 ## Known Gaps
 
-- `icon` only supports the built-in `folder`/`file` glyphs. A custom
-  per-node icon `TemplateRef` slot is not implemented.
+- `icon` only supports the built-in `folder`/`file` glyphs. Use `kuiTreeNodeContent` for other icons.
 - No virtualization; very large flattened trees render every visible row.
 
 ## Styles

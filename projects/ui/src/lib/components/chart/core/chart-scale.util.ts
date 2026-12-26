@@ -1,3 +1,4 @@
+import { warnChartOnce } from './chart-dev-warn.util';
 import type { KuiChartNormalizedCartesianSeries, KuiChartSlicePoint } from './chart-normalize.util';
 
 /** How many evenly-spaced horizontal grid lines the loading skeleton renders for line/bar/scatter
@@ -24,6 +25,23 @@ export interface KuiChartNiceScale {
   readonly ticks: readonly number[];
 }
 
+/** Half the width a domain gets when all its values are the same. */
+function flatPadding(value: number): number {
+  return value === 0 ? 1 : Math.abs(value) * 0.1;
+}
+
+/** The round step (1, 2 or 5 times a power of ten) that splits `range` into about `tickCount` parts. */
+function niceStep(range: number, tickCount = 5): number {
+  const rawStep = range / tickCount;
+  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+  const normalized = rawStep / magnitude;
+
+  if (normalized < 1.5) return magnitude;
+  if (normalized < 3) return 2 * magnitude;
+  if (normalized < 7) return 5 * magnitude;
+  return 10 * magnitude;
+}
+
 /**
  * Computes a rounded tick scale covering `[min, max]`, expanding to round step boundaries the way
  * `d3-scale`'s `nice()` does. `min === max` (a single data point, or a fully flat series) is widened
@@ -39,23 +57,12 @@ export function computeNiceScale(min: number, max: number, tickCount = 5): KuiCh
   }
   if (min > max) [min, max] = [max, min];
   if (min === max) {
-    const padding = min === 0 ? 1 : Math.abs(min) * 0.1;
+    const padding = flatPadding(min);
     min -= padding;
     max += padding;
   }
 
-  const range = max - min;
-  const rawStep = range / tickCount;
-  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
-  const normalized = rawStep / magnitude;
-  const step =
-    normalized < 1.5
-      ? magnitude
-      : normalized < 3
-        ? 2 * magnitude
-        : normalized < 7
-          ? 5 * magnitude
-          : 10 * magnitude;
+  const step = niceStep(max - min, tickCount);
   // The epsilon keeps `0.3 / 0.1` (2.9999999999999996) from losing a whole step.
   const niceMin = Math.floor(min / step + 1e-9) * step;
   const niceMax = Math.ceil(max / step - 1e-9) * step;
@@ -67,9 +74,128 @@ export function computeNiceScale(min: number, max: number, tickCount = 5): KuiCh
   return { min: round(niceMin), max: round(niceMax), ticks };
 }
 
+/** What a consumer fixed on one axis: `yMin`, `yMax`, `yStep` or their `x` counterparts. */
+export interface KuiChartAxisBounds {
+  readonly min?: number;
+  readonly max?: number;
+  readonly step?: number;
+}
+
+/** Options of {@link computeAxisScale}. */
+export interface KuiChartAxisScaleOptions {
+  /** Selector of the chart, for the development warnings. */
+  readonly chart: string;
+
+  /** Which axis the bounds belong to, for the development warnings. */
+  readonly axis: 'x' | 'y';
+
+  /** Ignores a bound that leaves a part of the domain out. Bars need it: a cut bar misleads. */
+  readonly keepDomain?: boolean;
+}
+
+/** Differences below this part of the axis are floating point noise, such as in `0.1 + 0.2`. */
+const AXIS_TOLERANCE = 1e-9;
+
+/** Whether `value` is between the ends of the scale; only a fixed end can leave a value out. */
+export function isOnScale(scale: KuiChartNiceScale, value: number): boolean {
+  const tolerance = (scale.max - scale.min) * AXIS_TOLERANCE;
+
+  return value >= scale.min - tolerance && value <= scale.max + tolerance;
+}
+
+/** A step that splits the axis into more parts than this is ignored. */
+const MAX_AXIS_STEPS = 100;
+
+function isUsableNumber(value: number | undefined): value is number {
+  return value !== undefined && Number.isFinite(value);
+}
+
+/**
+ * The scale of one axis: {@link computeNiceScale} of the data domain, unless the consumer fixed an end
+ * or the step. A fixed end is exact and the other one stays automatic, rounded outward to a step. The
+ * ticks are multiples of the step, or start at a fixed `min` when the step is fixed too, so that
+ * `min: 1, step: 2` gives `1, 3, 5`. Bounds that make no sense are ignored with a development warning.
+ */
+export function computeAxisScale(
+  domain: { readonly min: number; readonly max: number },
+  bounds: KuiChartAxisBounds,
+  options: KuiChartAxisScaleOptions,
+): KuiChartNiceScale {
+  const { chart, axis } = options;
+  const warn = (reason: string): void =>
+    warnChartOnce(`${chart}:axis:${axis}:${reason}`, `${chart}: ${reason}`);
+
+  let min = isUsableNumber(bounds.min) ? bounds.min : undefined;
+  let max = isUsableNumber(bounds.max) ? bounds.max : undefined;
+
+  if (min !== undefined && max !== undefined && min >= max) {
+    warn(`axes.${axis}Min (${min}) is not below axes.${axis}Max (${max}); both are ignored.`);
+    min = undefined;
+    max = undefined;
+  }
+
+  const tolerance = (domain.max - domain.min) * AXIS_TOLERANCE;
+
+  if (options.keepDomain && min !== undefined && min > domain.min + tolerance) {
+    warn(`axes.${axis}Min (${min}) would cut a bar or the zero line; it is ignored.`);
+    min = undefined;
+  }
+  if (options.keepDomain && max !== undefined && max < domain.max - tolerance) {
+    warn(`axes.${axis}Max (${max}) would cut a bar or the zero line; it is ignored.`);
+    max = undefined;
+  }
+  if (min === undefined && max === undefined && bounds.step === undefined) {
+    return computeNiceScale(domain.min, domain.max);
+  }
+
+  let low = min ?? domain.min;
+  let high = max ?? domain.max;
+
+  // Flat data, or data that lies wholly beyond the fixed end: widen the automatic side.
+  if (low >= high) {
+    if (min !== undefined) high = low + flatPadding(low);
+    else if (max !== undefined) low = high - flatPadding(high);
+    else {
+      const padding = flatPadding(low);
+      low -= padding;
+      high += padding;
+    }
+  }
+
+  let step = niceStep(high - low);
+  let start = 0;
+
+  if (bounds.step !== undefined) {
+    if (bounds.step > 0 && (high - low) / bounds.step <= MAX_AXIS_STEPS) {
+      step = bounds.step;
+      start = min ?? 0;
+    } else {
+      warn(
+        `axes.${axis}Step (${bounds.step}) must be positive and give at most ${MAX_AXIS_STEPS} steps; it is ignored.`,
+      );
+    }
+  }
+
+  // The same epsilon as in `computeNiceScale`; a fixed end keeps only the ticks inside it.
+  const from = (low - start) / step;
+  const to = (high - start) / step;
+  const first = min === undefined ? Math.floor(from + 1e-9) : Math.ceil(from - 1e-9);
+  const last = max === undefined ? Math.ceil(to - 1e-9) : Math.floor(to + 1e-9);
+
+  // Digits far below the step are floating point noise; `+ 0` turns `-0` into `0`.
+  const decimals = Math.min(20, Math.max(0, 8 - Math.floor(Math.log10(step))));
+  const tick = (index: number): number => Number((start + index * step).toFixed(decimals)) + 0;
+
+  return {
+    min: min ?? tick(first),
+    max: max ?? tick(last),
+    ticks: Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => tick(first + index)),
+  };
+}
+
 /**
  * Computes the value-axis domain for grouped (non-stacked) line/bar series: always includes `0`
- * (`--kui-chart` charts never suppress the zero baseline), but does not clamp out negative
+ * (only a consumer's `yMin`/`yMax` can leave it out, see `computeAxisScale`), but does not clamp out negative
  * values -- the domain is `[min(0, dataMin), max(0, dataMax)]`, not `[0, dataMax]`.
  */
 export function computeGroupedDomain(series: readonly KuiChartNormalizedCartesianSeries[]): {

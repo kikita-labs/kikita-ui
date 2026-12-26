@@ -12,7 +12,7 @@ export interface KuiTimeRules {
   readonly minutes: readonly number[];
   /** Offered seconds; `[0]` while the seconds column is hidden. */
   readonly seconds: readonly number[];
-  /** Inclusive bounds in seconds since midnight. */
+  /** Inclusive bounds in seconds since midnight. See {@link isKuiTimeWithin}. */
   readonly min: number | undefined;
   readonly max: number | undefined;
   readonly disabledHours: () => readonly number[];
@@ -34,10 +34,9 @@ export class KuiTimeAvailability {
     const { min, max } = this.rules;
     const time = hour * 3600 + minute * 60 + second;
 
-    if (min !== undefined && time < min) return false;
-    if (max !== undefined && time > max) return false;
-
-    return !this.rules.disabledSeconds(hour, minute).includes(second);
+    return (
+      isKuiTimeWithin(time, min, max) && !this.rules.disabledSeconds(hour, minute).includes(second)
+    );
   }
 
   isMinuteAvailable(hour: number, minute: number): boolean {
@@ -60,11 +59,34 @@ export class KuiTimeAvailability {
     );
   }
 
-  /** The earliest available time, or midnight when nothing is available. */
+  /**
+   * The earliest available time, or midnight when nothing is available. A range over midnight begins
+   * at `min`, so the hours after midnight come last.
+   */
   first(): KuiTimeOfDay {
-    const hour = this.rules.hours.find((item) => this.isHourAvailable(item)) ?? 0;
+    const { min, max } = this.rules;
+    const afterMin = crossesMidnight(min, max) ? this.firstFrom(min!) : undefined;
 
-    return this.settle({ hour, minute: 0, second: 0 }) ?? { hour: 0, minute: 0, second: 0 };
+    return afterMin ?? this.firstFrom(0) ?? { hour: 0, minute: 0, second: 0 };
+  }
+
+  private firstFrom(start: number): KuiTimeOfDay | undefined {
+    for (const hour of this.rules.hours) {
+      if ((hour + 1) * 3600 <= start || !this.isHourAvailable(hour)) continue;
+
+      for (const minute of this.rules.minutes) {
+        if (!this.isMinuteAvailable(hour, minute)) continue;
+
+        const second = this.rules.seconds.find(
+          (item) =>
+            toSeconds({ hour, minute, second: item }) >= start &&
+            this.isSecondAvailable(hour, minute, item),
+        );
+        if (second !== undefined) return { hour, minute, second };
+      }
+    }
+
+    return undefined;
   }
 
   /**
@@ -119,6 +141,31 @@ export class KuiTimeAvailability {
 
     return best;
   }
+}
+
+/**
+ * Whether a time of day lies in `[min, max]`, all in seconds since midnight. A `min` later than `max`
+ * means a range over midnight, the same as for a native `input type="time"`: 22:00 to 06:00 holds
+ * 23:00 and 05:00.
+ */
+export function isKuiTimeWithin(
+  time: number,
+  min: number | undefined,
+  max: number | undefined,
+): boolean {
+  const afterMin = min === undefined || time >= min;
+  const beforeMax = max === undefined || time <= max;
+
+  return crossesMidnight(min, max) ? afterMin || beforeMax : afterMin && beforeMax;
+}
+
+/** Seconds since midnight; the date part is ignored. */
+export function timeOfDaySeconds(date: Date): number {
+  return date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
+}
+
+function crossesMidnight(min: number | undefined, max: number | undefined): boolean {
+  return min !== undefined && max !== undefined && min > max;
 }
 
 function toSeconds(time: KuiTimeOfDay): number {

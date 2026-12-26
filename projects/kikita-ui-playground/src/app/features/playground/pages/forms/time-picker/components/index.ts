@@ -5,5 +5,6 @@ export { TimePickerFieldWiring } from './time-picker-field-wiring';
 export { TimePickerForm } from './time-picker-form';
 export { TimePickerFormats } from './time-picker-formats';
 export { TimePickerInline } from './time-picker-inline';
+export { TimePickerOvernight } from './time-picker-overnight';
 export { TimePickerSizes } from './time-picker-sizes';
 export { TimePickerSteps } from './time-picker-steps';

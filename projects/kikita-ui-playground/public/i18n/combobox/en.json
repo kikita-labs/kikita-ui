@@ -9,7 +9,8 @@
     "states": "States",
     "affordances": "Loading and clear action",
     "signalForms": "Signal Forms",
-    "clearable": "Clear action"
+    "clearable": "Clear action",
+    "restore": "Previous value on blur"
   },
   "modes": {
     "free": "Free input",
@@ -17,6 +18,7 @@
   },
   "fields": {
     "assignee": "Assignee",
+    "backupAssignee": "Backup assignee",
     "searchPeople": "Search people",
     "tag": "Tag",
     "reviewer": "Reviewer",
@@ -33,7 +35,8 @@
     "free": "Typed text becomes the value",
     "async": "The consumer filters results",
     "disabled": "Cannot edit or open options",
-    "readonly": "Value stays visible and cannot change"
+    "readonly": "Value stays visible and cannot change",
+    "restore": "Text without a choice gives the previous person back"
   },
   "placeholders": {
     "assignee": "Choose a person",
@@ -62,7 +65,9 @@
     "loading": "Loading",
     "loadingPeople": "Loading people",
     "noMatches": "No matches",
-    "requiredOwner": "Choose an owner"
+    "requiredOwner": "Choose an owner",
+    "saved": "Saved: {{name}}",
+    "savedEmpty": "Saved without a person"
   },
   "accessibility": {
     "default": "Default combobox example",
@@ -70,6 +75,10 @@
     "modes": "Free input and async filtering examples",
     "fieldStates": "Field sizes and states",
     "affordances": "Loading and clear action examples",
-    "signalForms": "Signal Forms required validation example"
+    "signalForms": "Signal Forms required validation example",
+    "restore": "Combobox that restores its value"
+  },
+  "actions": {
+    "save": "Save"
   }
 }

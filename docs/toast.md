@@ -86,6 +86,49 @@ const ref = this.toast.open({
 ref.action$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.undoDelete());
 ```
 
+## With a template
+
+`template` replaces `message` with your own content, such as a link, a list or a value in bold. The
+title, the icon, the action and the close button stay. The context holds the `KuiToastRef`.
+
+```html
+<ng-template #exported let-toast>
+  <b>report.pdf</b> is ready. <a kuiLink routerLink="/files" (click)="toast.close()">Open files</a>
+</ng-template>
+```
+
+```ts
+private readonly toast = kuiToast();
+private readonly exported = viewChild.required<TemplateRef<KuiToastTemplateContext>>('exported');
+
+protected onExported(): void {
+  this.toast.open({ title: 'Export finished', template: this.exported() });
+}
+```
+
+The toast can stay open after the component that declares the template is destroyed, for example
+after a navigation. The content stays and its bindings and handlers keep working on that component,
+so do not rely on anything the component releases on destroy. `ref.update({ template: undefined })`
+goes back to `message`.
+
+## Own icon
+
+`icon` takes the same `KuiIconGlyph` data as the [structural icons](structural-icons.md) and replaces
+the icon of the appearance for one toast. A `neutral` toast, which has no icon of its own, gets one in
+the neutral icon color. The icon is hidden from assistive technology, so say the same in the text.
+
+```ts
+const ARCHIVE: KuiIconGlyph = {
+  node: [
+    ['rect', { width: 20, height: 5, x: 2, y: 3, rx: 1 }],
+    ['path', { d: 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8' }],
+    ['path', { d: 'M10 12h4' }],
+  ],
+};
+
+this.toast.open({ title: 'Conversation archived', icon: ARCHIVE });
+```
+
 ## Global defaults
 
 ```ts
@@ -101,17 +144,19 @@ export const appConfig: ApplicationConfig = {
 
 ## KuiToastConfig
 
-| Property       | Type                         | Default     | Description                                                                        |
-| -------------- | ---------------------------- | ----------- | ---------------------------------------------------------------------------------- |
-| `title`        | `string`                     | -           | **Required.** Headline text.                                                       |
-| `message`      | `string`                     | -           | Supporting text below the title.                                                   |
-| `appearance`   | `KuiToastAppearance`         | `'neutral'` | Visual intent, controls accent bar and icon colour.                                |
-| `actionLabel`  | `string`                     | -           | Label for inline action button. Clicking emits `ref.action$` and closes the toast. |
-| `duration`     | `number`                     | `5000`      | Auto-dismiss delay in ms; `Infinity` keeps the toast open.                         |
-| `persistent`   | `boolean \| Signal<boolean>` | `false`     | Keep the toast open; a signal can control this reactively.                         |
-| `closable`     | `boolean`                    | `true`      | Show the close button.                                                             |
-| `showIcon`     | `boolean`                    | `true`      | Show the appearance icon (neutral has no icon).                                    |
-| `showProgress` | `boolean`                    | `false`     | Show a progress bar tracking time until auto-dismiss.                              |
+| Property       | Type                                   | Default     | Description                                                                          |
+| -------------- | -------------------------------------- | ----------- | ------------------------------------------------------------------------------------ |
+| `title`        | `string`                               | -           | **Required.** Headline text.                                                         |
+| `message`      | `string`                               | -           | Supporting text below the title.                                                     |
+| `template`     | `TemplateRef<KuiToastTemplateContext>` | -           | Content shown in place of `message`. The context holds the `KuiToastRef`.            |
+| `appearance`   | `KuiToastAppearance`                   | `'neutral'` | Visual intent, controls accent bar and icon colour.                                  |
+| `actionLabel`  | `string`                               | -           | Label for inline action button. Clicking emits `ref.action$` and closes the toast.   |
+| `duration`     | `number`                               | `5000`      | Auto-dismiss delay in ms; `Infinity` keeps the toast open.                           |
+| `persistent`   | `boolean \| Signal<boolean>`           | `false`     | Keep the toast open; a signal can control this reactively.                           |
+| `closable`     | `boolean`                              | `true`      | Show the close button.                                                               |
+| `icon`         | `KuiIconGlyph`                         | -           | Icon of this toast in place of the icon of its appearance; also shown for `neutral`. |
+| `showIcon`     | `boolean`                              | `true`      | Show the icon (neutral has one only with `icon`).                                    |
+| `showProgress` | `boolean`                              | `false`     | Show a progress bar tracking time until auto-dismiss.                                |
 
 ## KuiToastRef
 
@@ -165,13 +210,13 @@ this.toast.dismissAll();
 
 ## Appearances
 
-| Value     | Accent / Icon colour                  |
-| --------- | ------------------------------------- |
-| `neutral` | `--kui-color-border-strong` (no icon) |
-| `success` | `--kui-color-success-fill`            |
-| `warning` | `--kui-color-warning-fill`            |
-| `danger`  | `--kui-color-danger-fill`             |
-| `info`    | `--kui-color-info-fill`               |
+| Value     | Accent / Icon colour                                       |
+| --------- | ---------------------------------------------------------- |
+| `neutral` | `--kui-color-border-strong` (no icon unless `icon` is set) |
+| `success` | `--kui-color-success-fill`                                 |
+| `warning` | `--kui-color-warning-fill`                                 |
+| `danger`  | `--kui-color-danger-fill`                                  |
+| `info`    | `--kui-color-info-fill`                                    |
 
 ## Positions
 
@@ -208,6 +253,7 @@ bottom-start bottom-center bottom-end   <- default
 - **Action:** clicking the action button emits `action$` once and closes the toast. Call `ref.update()` in the handler to keep it open, for example to show a retry in progress. Its text uses `--kui-toast-accent-color` when set and the color of the icon of the appearance otherwise.
 - **Eviction:** when `maxVisible` is reached, the oldest visible toast is dismissed before the new one appears.
 - **No focus steal:** toast does not capture keyboard focus on appear (unlike Dialog).
+- **Template content:** it is part of the live region, so it is read with the title. Keep it short, and keep every action in it available elsewhere, because the toast disappears.
 - **`aria-live="polite"`** on the region, screen readers announce new toasts without interrupting current speech.
 - **Mobile:** card stretches to `100vw - 32px`; region ignores the start, center or end part of the position and keeps its top or bottom edge.
 - **`prefers-reduced-motion`:** slide animations replaced with opacity-only fade.

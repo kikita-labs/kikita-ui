@@ -4,6 +4,7 @@
     type="checkbox"
     [checked]="table.allSelected()"
     [indeterminate]="table.someSelected()"
+    [disabled]="table.nothingSelectable()"
     (change)="table.toggleAll()"
     [attr.aria-label]="ariaLabel() ?? t().selectAllRows"
   />

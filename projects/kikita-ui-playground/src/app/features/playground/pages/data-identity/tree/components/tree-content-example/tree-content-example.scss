@@ -1,0 +1,24 @@
+@layer app.components {
+  .tree-content-example__name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tree-content-example__level {
+    color: var(--kui-color-text-secondary);
+  }
+
+  /* The name of the row goes first on a narrow screen. */
+  @media (width < 480px) {
+    .tree-content-example__level {
+      display: none;
+    }
+  }
+
+  .tree-content-example__status {
+    display: block;
+    margin-block-start: var(--kui-space-3);
+  }
+}

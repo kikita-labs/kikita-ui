@@ -66,6 +66,7 @@ import type { KuiComboboxMode } from './kui-combobox-mode.type';
     '(pointerdown)': 'handlePointerdown()',
     '(click)': 'handleClick($event)',
     '(input)': 'handleInput($event)',
+    '(focusout)': 'handleFocusout($event)',
     '(keydown)': 'handleKeydown($event)',
   },
 })
@@ -113,6 +114,15 @@ export class KuiCombobox<T = unknown>
   readonly clearable = input<boolean | undefined, unknown>(undefined, {
     transform: optionalBooleanAttribute,
   });
+  /**
+   * Puts the previous value back when focus leaves the control after the text was edited and no
+   * option was chosen. Text without a previous value is cleared; an emptied field stays empty.
+   * Applies to the `filter` and `async` modes. Falls back to `defaults.combobox.restoreOnBlur`,
+   * then `false`, which keeps the typed text and the `null` value.
+   */
+  readonly restoreOnBlur = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBooleanAttribute,
+  });
   /** Shows a loading affordance in the field suffix. */
   readonly loading = input(false, { transform: booleanAttribute });
 
@@ -121,6 +131,8 @@ export class KuiCombobox<T = unknown>
   private readonly field = inject(KUI_FIELD, { optional: true });
   private readonly comboboxDefaults = inject(KuiDefaults).get('combobox');
   private readonly suffixRef: ComponentRef<KuiComboboxInputSuffix>;
+  /** The value the running edit replaced; `null` while the text is not being edited. */
+  private edited: { readonly value: T | string | null } | null = null;
 
   private readonly dropdown = createKuiFieldDropdown({
     field: this.field,
@@ -130,7 +142,11 @@ export class KuiCombobox<T = unknown>
     keyClearable: () => this.comboboxDefaults()?.clearable,
     clearableFallback: true,
     hasValue: () => this.hasValue(),
-    touch: () => this.touch.emit(),
+    touch: () => {
+      // Before `touch`, so a form that reacts to it already sees the restored value.
+      if (!this.holdsFocus()) this.settleEdit();
+      this.touch.emit();
+    },
   });
 
   protected readonly dropdownOpen = this.dropdown.isOpen;
@@ -161,6 +177,7 @@ export class KuiCombobox<T = unknown>
 
   readonly select = (value: unknown): void => {
     if (this.dropdown.locked()) return;
+    this.edited = null;
     this.value.set(value as T);
     this.query.set('');
     this.writeNativeValue(this.labelFor(value as T));
@@ -201,10 +218,28 @@ export class KuiCombobox<T = unknown>
     if (this.mode() === 'free') {
       this.value.set(nextQuery);
     } else {
+      const previous = this.value();
+      if (!this.edited || previous != null) this.edited = { value: previous };
       this.value.set(null);
     }
 
     this.dropdown.open();
+  }
+
+  /**
+   * The dropdown closes with an animation and reports `touch` only after it, which is too late for
+   * the button that took focus and submits the form. Focus that goes nowhere comes from a press
+   * inside the panel, which the closing panel settles, or from a press on anything that takes no
+   * focus, such as a button in Safari.
+   */
+  protected handleFocusout(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    const panel = this.field?.getDropdown()?.getPanel();
+    const staysInControl = next
+      ? this.controlElement().contains(next) || panel?.contains(next)
+      : panel?.matches(':active');
+
+    if (!staysInControl && !this.holdsFocus()) this.settleEdit();
   }
 
   protected handleKeydown(event: KeyboardEvent): void {
@@ -230,8 +265,41 @@ export class KuiCombobox<T = unknown>
     }
   }
 
+  /** Ends an edit that chose no option. */
+  private settleEdit(): void {
+    const edited = this.edited;
+    this.edited = null;
+
+    if (!edited || !(this.restoreOnBlur() ?? this.comboboxDefaults()?.restoreOnBlur)) return;
+    if (this.value() != null || this.el.nativeElement.value === '') return;
+
+    const panel = this.field?.getDropdown()?.getPanel();
+    if (panel) {
+      // The cleared query brings all options back. A panel that grew on its way out would cover the
+      // button being pressed, which then gets no click.
+      panel.style.maxHeight = `${panel.offsetHeight}px`;
+      panel.style.overflow = 'hidden';
+      this.dropdown.close();
+    }
+
+    this.value.set(edited.value);
+    this.query.set('');
+    this.writeNativeValue(edited.value == null ? '' : this.labelFor(edited.value as T));
+  }
+
+  /** Also true while the browser window is in the background: the input keeps its place. */
+  private holdsFocus(): boolean {
+    return this.controlElement().contains(this.el.nativeElement.ownerDocument.activeElement);
+  }
+
+  private controlElement(): HTMLElement {
+    const input = this.el.nativeElement;
+    return input.closest<HTMLElement>('.kui-field__control') ?? input;
+  }
+
   private clear(): void {
     if (this.dropdown.locked()) return;
+    this.edited = null;
     this.value.set(null);
     this.query.set('');
     this.writeNativeValue('');

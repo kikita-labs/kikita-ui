@@ -1,7 +1,8 @@
-import type { Signal } from '@angular/core';
+import type { Signal, TemplateRef } from '@angular/core';
 import { InjectionToken } from '@angular/core';
 
 import type { KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
+import type { KuiTreeNodeContentContext } from './kui-tree-node-content';
 
 /** Aggregate checked state of a node, including the checkbox `indeterminate` case. */
 export type KuiTreeCheckedState = 'true' | 'false' | 'mixed';
@@ -10,6 +11,8 @@ export type KuiTreeCheckedState = 'true' | 'false' | 'mixed';
 export interface KuiTreeContext {
   /** Effective mode: the `mode` input, then `defaults.tree.mode`, then `display`. */
   readonly effectiveMode: Signal<KuiTreeMode>;
+  /** Template of the row content, from `ng-template[kuiTreeNodeContent]`. */
+  readonly contentTemplate: Signal<TemplateRef<KuiTreeNodeContentContext> | undefined>;
   hasChildren(node: KuiTreeNode): boolean;
   childrenFor(node: KuiTreeNode): readonly KuiTreeNode[];
   isExpanded(id: string): boolean;

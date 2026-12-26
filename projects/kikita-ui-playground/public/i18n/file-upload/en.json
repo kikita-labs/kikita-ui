@@ -9,7 +9,8 @@
     "states": "File list states",
     "sizes": "Sizes",
     "disabled": "Disabled pickers",
-    "field": "Inside Field"
+    "field": "Inside Field",
+    "ownRows": "Own row content"
   },
   "accessibility": {
     "default": "Default file upload",
@@ -20,7 +21,8 @@
     "states": "File list states",
     "sizes": "File Upload sizes",
     "disabled": "Disabled File Upload pickers",
-    "field": "File Upload inside a field"
+    "field": "File Upload inside a field",
+    "ownRows": "File Upload rows drawn with a template"
   },
   "labels": {
     "dropzoneMultiple": "Dropzone · multiple",
@@ -31,7 +33,8 @@
     "sizeMd": "Medium (md)",
     "sizeLg": "Large (lg)",
     "disabledDropzone": "Disabled dropzone with an existing file",
-    "disabledCompact": "Disabled compact picker with an existing file"
+    "disabledCompact": "Disabled compact picker with an existing file",
+    "caption": "Caption of {{name}}"
   },
   "hints": {
     "anyFormats": "PNG, JPG, or PDF",
@@ -41,11 +44,15 @@
     "imageWildcard": "Image files (image/*)",
     "unavailable": "Temporarily unavailable",
     "pdfLimit": "PDF up to 10 MB",
-    "document": "PDF document, up to 10 MB."
+    "document": "PDF document, up to 10 MB.",
+    "caption": "Add a caption"
   },
   "actions": {
     "startUpload": "Start upload",
-    "finishUpload": "Finish upload"
+    "finishUpload": "Finish upload",
+    "retry": "Try again",
+    "remove": "Remove",
+    "removeFile": "Remove {{name}}"
   },
   "fields": {
     "verification": "Verification document"

@@ -1,7 +1,7 @@
 @if (loading()) {
   <div
     class="kui-chart__loading-bars"
-    [style.height.px]="height()"
+    [style.height.px]="canvasHeight()"
     role="status"
     aria-live="polite"
     [attr.aria-label]="t().loading"
@@ -23,7 +23,7 @@
     }
   </div>
 } @else if (!hasData()) {
-  <div class="kui-chart__empty" [style.height.px]="height()">
+  <div class="kui-chart__empty" [style.height.px]="canvasHeight()">
     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M4 19V5M4 19H20M8 15V11M12 15V7M16 15V12"
@@ -44,9 +44,9 @@
         role="graphics-document"
         [attr.aria-roledescription]="t().barRoleDescription"
         [attr.aria-label]="effectiveAriaLabel()"
-        [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+        [attr.viewBox]="'0 0 ' + width() + ' ' + canvasHeight()"
         preserveAspectRatio="xMinYMin meet"
-        [style.height.px]="height()"
+        [style.height.px]="canvasHeight()"
       >
         <defs kuiChartPatterns [patterns]="patternDefs()"></defs>
         <rect class="kui-chart__bar-probe" aria-hidden="true" width="0" height="0" />

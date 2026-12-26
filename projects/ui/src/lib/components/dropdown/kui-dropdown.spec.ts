@@ -3,13 +3,15 @@ import { Component, signal, viewChild } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 
+import { provideKuiDefaults } from '../../providers/provide-kui-defaults';
 import { KuiCalendar } from '../calendar/kui-calendar';
 import type { KuiDateRange } from '../calendar/kui-calendar.types';
 import { KuiCalendarRange } from '../calendar-range/kui-calendar-range';
 import { KuiDropdown } from './kui-dropdown';
 import { KuiDropdownFor } from './kui-dropdown-for';
+import type { KuiDropdownAlign } from './kui-dropdown-options.interface';
 import { KuiOption } from './kui-option';
 
 @Component({
@@ -135,6 +137,34 @@ describe('KuiDropdown', () => {
     expect(document.querySelector('.kui-dropdown--closing')).not.toBeNull();
   });
 
+  it('opens again when the controlled model becomes true during the exit animation', () => {
+    const fixture = createFixture();
+    const host = fixture.componentInstance;
+
+    host.dropdown().open();
+    fixture.detectChanges();
+    host.dropdown().close();
+    fixture.detectChanges();
+    host.open.set(true);
+    fixture.detectChanges();
+
+    expect(document.querySelectorAll('.kui-dropdown')).toHaveLength(1);
+    expect(document.querySelector('.kui-dropdown--closing')).toBeNull();
+    expect(host.open()).toBe(true);
+  });
+
+  it('stays closed when it closes before the opening was rendered', () => {
+    const fixture = createFixture();
+    const host = fixture.componentInstance;
+
+    host.dropdown().open();
+    host.dropdown().close();
+    fixture.detectChanges();
+
+    expect(host.open()).toBe(false);
+    expect(document.querySelector('.kui-dropdown--closing')).not.toBeNull();
+  });
+
   it('closes after keyboard option selection in standalone mode', async () => {
     const fixture = createFixture();
     const host = fixture.componentInstance;
@@ -233,6 +263,80 @@ describe('KuiDropdown', () => {
 
     expect(host.open()).toBe(true);
     expect(document.querySelector('.kui-dropdown--closing')).toBeNull();
+  });
+
+  describe('panelAlign', () => {
+    @Component({
+      imports: [KuiDropdown, KuiDropdownFor, KuiOption],
+      template: `
+        <button id="trigger" type="button" [kuiDropdownFor]="dropdown">Open</button>
+        <kui-dropdown #dropdown panelWidth="auto" [panelAlign]="align()">
+          <div kuiOption value="first">First</div>
+        </kui-dropdown>
+      `,
+    })
+    class AlignHost {
+      readonly align = signal<KuiDropdownAlign | undefined>(undefined);
+      readonly dropdown = viewChild.required(KuiDropdown);
+    }
+
+    /** Opens a 200 by 100 panel at a 40 wide trigger in an 800 by 600 viewport. */
+    function openAt(left: number, align?: KuiDropdownAlign, top = 100): string {
+      const root = document.documentElement;
+      vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(800);
+      vi.spyOn(root, 'clientHeight', 'get').mockReturnValue(600);
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.id === 'trigger') return new DOMRect(left, top, 40, 30);
+        if (this.classList.contains('cdk-overlay-pane')) return new DOMRect(0, 0, 200, 100);
+        return new DOMRect(0, 0, 0, 0);
+      });
+
+      const fixture = TestBed.createComponent(AlignHost);
+      fixture.componentInstance.align.set(align);
+      fixture.detectChanges();
+      fixture.componentInstance.dropdown().open();
+      fixture.detectChanges();
+      TestBed.tick();
+
+      const box = document.querySelector<HTMLElement>(
+        '.cdk-overlay-connected-position-bounding-box',
+      )!;
+      return `${box.style.alignItems} ${box.style.justifyContent}`;
+    }
+
+    // CDK writes the pair as `align-items` (inline axis) and `justify-content` (block axis).
+    const START = 'flex-start flex-start';
+    const END = 'flex-end flex-start';
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('lines up with the start edge by default and with the end edge on request', () => {
+      expect(openAt(400)).toBe(START);
+      TestBed.inject(OverlayContainer).getContainerElement().innerHTML = '';
+      expect(openAt(400, 'end')).toBe(END);
+    });
+
+    it('uses the opposite edge when the panel would leave the screen', () => {
+      expect(openAt(740)).toBe(END);
+      TestBed.inject(OverlayContainer).getContainerElement().innerHTML = '';
+      expect(openAt(20, 'end')).toBe(START);
+    });
+
+    it('turns upwards before it changes the edge', () => {
+      expect(openAt(400, undefined, 560)).toBe('flex-start flex-end');
+      expect(document.querySelector('.kui-dropdown')?.getAttribute('data-placement')).toBe('top');
+    });
+
+    it('falls back to the dropdown defaults, and the input wins', () => {
+      TestBed.configureTestingModule({
+        providers: [provideKuiDefaults({ dropdown: { panelAlign: 'end' } })],
+      });
+      expect(openAt(400)).toBe(END);
+      TestBed.inject(OverlayContainer).getContainerElement().innerHTML = '';
+      expect(openAt(400, 'start')).toBe(START);
+    });
   });
 });
 

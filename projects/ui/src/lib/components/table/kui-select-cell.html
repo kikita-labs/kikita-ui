@@ -3,6 +3,7 @@
     class="kui-table__cb"
     type="checkbox"
     [checked]="row.selected()"
+    [disabled]="disabled()"
     (change)="table.toggle(row.value())"
     [attr.aria-label]="ariaLabel() ?? t().selectRow"
   />

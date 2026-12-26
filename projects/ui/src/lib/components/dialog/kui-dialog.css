@@ -85,6 +85,11 @@
     animation: kui-dialog-in var(--kui-duration-normal) var(--kui-ease) both;
   }
 
+  /* Focused only from code, while the buttons of a busy confirm dialog are disabled. */
+  .kui-dialog:focus {
+    outline: none;
+  }
+
   .kui-dialog--closing {
     animation: kui-dialog-out var(--kui-duration-quick) var(--kui-ease-exit) both;
   }

@@ -36,6 +36,9 @@ import { focusInputGroupControl } from './kui-input-group.util';
 import type { KuiOptionContext } from './kui-option-context.token';
 import { KUI_OPTION_CONTEXT } from './kui-option-context.token';
 
+/** Code of the Angular error NG0950, a required input that is read before it is bound. */
+const REQUIRED_INPUT_NOT_SET = -950;
+
 /** Wraps a form control with Kikita UI label, hint, error, and required state semantics. */
 @Component({
   selector: 'kui-field',
@@ -90,17 +93,24 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
   /** Stable id for error text. */
   readonly errorId = `${this.controlId}-error`;
 
-  /** Error text rendered by shorthand input or inferred from a projected Angular Signal Forms field. */
+  /**
+   * Error text: the `error` input, then the first message of a projected Angular Signal Forms field,
+   * then `defaults.field.errorMessage` for an error without a message.
+   */
   readonly displayedError = computed(() => {
     if (this.effectiveHideErrors()) return undefined;
 
     const explicitError = this.error();
     if (explicitError) return explicitError;
 
-    const formFieldState = this.signalFormField()?.state();
+    const formFieldState = this.signalFormFieldState();
     if (!formFieldState?.touched()) return undefined;
 
-    return formFieldState.errors().find((error) => error.message)?.message;
+    const errors = formFieldState.errors();
+    const message = errors.find((error) => error.message)?.message;
+    if (message || errors.length === 0 || this.projectedError()) return message;
+
+    return this.fieldDefaults()?.errorMessage?.(errors[0]);
   });
 
   /** Whether the field currently has an error. */
@@ -108,14 +118,12 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
     () =>
       Boolean(this.error()) ||
       Boolean(this.projectedError()) ||
-      Boolean(
-        this.signalFormField()?.state().touched() && this.signalFormField()?.state().invalid(),
-      ),
+      Boolean(this.signalFormFieldState()?.touched() && this.signalFormFieldState()?.invalid()),
   );
 
   /** Whether the required marker should be visible. */
   readonly isRequired = computed(
-    () => this.required() ?? this.signalFormField()?.state().required() ?? false,
+    () => this.required() ?? this.signalFormFieldState()?.required() ?? false,
   );
 
   /**
@@ -234,6 +242,22 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
   );
 
   private readonly signalFormField = contentChild<FormField<unknown>>(FormField);
+
+  /**
+   * An effect of a projected part, such as `kuiRadioGroup`, runs before Angular binds the inputs of
+   * the controls inside an `@for` or `@if`. A `[formField]` found that early has no state yet; the
+   * failed read is tracked, so the state arrives with the binding.
+   */
+  private readonly signalFormFieldState = computed(() => {
+    const formField = this.signalFormField();
+
+    try {
+      return formField?.state();
+    } catch (error) {
+      if ((error as { code?: number }).code === REQUIRED_INPUT_NOT_SET) return undefined;
+      throw error;
+    }
+  });
   private readonly projectedHint = contentChild(KuiHint);
   private readonly projectedError = contentChild(KuiError);
   private readonly hostEl = inject(ElementRef<HTMLElement>);
@@ -357,7 +381,8 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
    * (`_selectCtx`) to avoid double-handling the same key.
    */
   protected handleKeydown(event: KeyboardEvent): void {
-    if (this._selectCtx() || this._selectDisabled()) return;
+    // A picker prevents the default of a key it handled; its press must not count twice.
+    if (this._selectCtx() || this._selectDisabled() || event.defaultPrevented) return;
     const target = event.target as Node | null;
     const control = this.controlSlot()?.nativeElement;
     if (!target || !control?.contains(target)) return;
@@ -365,7 +390,7 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
     const dropdown = this.dropdown();
     if (!dropdown) return;
 
-    if (!dropdown.isOpen()) {
+    if (!dropdown.closesOnToggle()) {
       if (!['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) return;
       event.preventDefault();
       dropdown.open();

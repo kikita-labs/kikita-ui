@@ -127,6 +127,11 @@ local size > parent kui-field local size > defaults.<control>.size > defaults.fi
 `kui-field` itself resolves `local size > defaults.field.size > defaults.size > md`. `kuiSelect`,
 `kuiCombobox`, `kuiDatePicker` and `kuiTimePicker` have no `size` input and follow the parent field.
 
+## Field error text
+
+`defaults.field.errorMessage` gives a Signal Forms error without a `message` its text. See
+[Errors Without A Message](field.md#errors-without-a-message).
+
 ## Clearable controls
 
 ```text
@@ -138,6 +143,9 @@ Select defaults to `false`; Combobox, Date Picker and Time Picker default to `tr
 `defaults.select.multipleDisplay` (`chips` or `text`) sets how a multiple select shows its selection and
 `defaults.select.maxVisibleChips` how many chips it shows before the `+N` chip.
 
+`defaults.combobox.restoreOnBlur` (built-in default `false`) puts the previous value of a combobox back
+when focus leaves it without a choice.
+
 ## Tooltip
 
 ```text
@@ -147,7 +155,7 @@ local triggerType > defaults.tooltip.triggerType > auto
 `auto` shows tooltips on mouse hover and keyboard focus and toggles them on touch tap. `hover`
 disables touch taps. `click` uses click or keyboard activation on every input device. `none`
 disables the directive. Tooltip content stays supplemental and non-interactive; use `kuiPopover`
-for links, buttons or richer content.
+for links, buttons or other interactive content.
 
 ## Overlays
 
@@ -157,7 +165,7 @@ Anchored overlays share `KuiOverlayPositionOptions` (`placement`, `offset`); eac
 | ---------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
 | `popover`  | `placement`, `offset`, `align`, `arrow`, `triggerType`, `hoverDelay`   | `bottom`, `8`, `center`, `false`, `click`, `100` |
 | `menu`     | `placement`, `offset`, `menuAlign`, `minWidth`                         | `bottom`, `4`, `start`, none                     |
-| `dropdown` | `maxHeight`, `offset`, `closeOnSelect`, `panelWidth`                   | `240px`, `4`, `true`, `anchor`                   |
+| `dropdown` | `maxHeight`, `offset`, `closeOnSelect`, `panelWidth`, `panelAlign`     | `240px`, `4`, `true`, `anchor`, `start`          |
 | `tooltip`  | `triggerType`, `placement`                                             | `auto`, `top`                                    |
 | `dialog`   | `size`, `appearance`, `dismissable`, `closable` (per `kuiDialog` call) | `md`, `default`, `true`, `true`                  |
 | `drawer`   | `side`, `size`, `closeOnBackdropClick`, `closeOnEscape`, `closable`    | `right`, `md`, `true`, `true`, `true`            |
@@ -198,7 +206,8 @@ Every remaining primitive has a key. Each option resolves as `local input > defa
 | Key                                                                          | Options                                            |
 | ---------------------------------------------------------------------------- | -------------------------------------------------- |
 | `badge`, `breadcrumbs`, `chip`, `emptyState`, `loader`, `segmented`, `table` | `size`                                             |
-| `input`, `textarea`, `checkbox`, `radio`, `switch`, `colorInput`             | `size`                                             |
+| `input`, `textarea`, `checkbox`, `radio`, `switch`                           | `size`                                             |
+| `colorInput`                                                                 | `size`, `presets`                                  |
 | `numberInput`                                                                | `size`, `variant`                                  |
 | `slider`, `progress`                                                         | `size`, `color`                                    |
 | `accordion`                                                                  | `size`, `mode`, `appearance`                       |

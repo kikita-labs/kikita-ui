@@ -3,6 +3,7 @@ import type { FlexibleConnectedPositionStrategyOrigin, Overlay } from '@angular/
 import type { KuiTooltipOverlayHandle } from './kui-tooltip-overlay.util';
 import { createKuiTooltipOverlay } from './kui-tooltip-overlay.util';
 import type { KuiTooltipPlacement } from './kui-tooltip-placement.type';
+import type { KuiTooltipContent } from './kui-tooltip-surface';
 
 /** How long a tooltip stays open after the pointer left both its trigger and its surface, in ms. */
 export const KUI_TOOLTIP_CLOSE_DELAY = 150;
@@ -75,14 +76,18 @@ export class KuiTooltipPresenter {
   }
 
   /** Shows the tooltip at an anchor, or retargets and updates the one that is open. */
-  show(anchor: FlexibleConnectedPositionStrategyOrigin, text: string, id?: string): void {
+  show(
+    anchor: FlexibleConnectedPositionStrategyOrigin,
+    content: KuiTooltipContent,
+    id?: string,
+  ): void {
     if (this.dismissedFlag) return;
 
     this.cancelClose();
 
     if (this.handle) {
       this.handle.retarget(anchor);
-      this.handle.updateText(text);
+      this.handle.updateContent(content);
       return;
     }
 
@@ -92,7 +97,7 @@ export class KuiTooltipPresenter {
       overlay: this.options.overlay,
       placement: this.options.placement(),
       offset: this.options.offset?.(),
-      text,
+      content,
       touchEnabled: this.options.touchEnabled?.(),
       hoverable: this.options.hoverable ?? true,
     });
@@ -100,14 +105,14 @@ export class KuiTooltipPresenter {
     this.attachEscape();
   }
 
-  /** Moves the open tooltip to a new anchor without touching its text. */
+  /** Moves the open tooltip to a new anchor without touching its content. */
   retarget(anchor: FlexibleConnectedPositionStrategyOrigin): void {
     this.handle?.retarget(anchor);
   }
 
   /** Replaces the text of the open tooltip. */
   updateText(text: string): void {
-    this.handle?.updateText(text);
+    this.handle?.updateContent(text);
   }
 
   /** Recomputes the position of the open tooltip. */

@@ -26,6 +26,7 @@ import type {
   KuiChartTooltipFormatter,
   KuiChartValueFormat,
 } from '../chart.types';
+import { optionalChartHeightAttribute } from '../core/chart-height.util';
 import type { KuiChartNavMark } from '../core/chart-keyboard-nav.util';
 import { KuiChartLayout } from '../core/chart-layout';
 import type { KuiChartTickAnchor } from '../core/chart-layout.util';
@@ -38,9 +39,10 @@ import {
   toPlotPointer,
 } from '../core/chart-pointer.util';
 import {
+  computeAxisScale,
   computeLoadingGridLines,
-  computeNiceScale,
   computeScatterDomain,
+  isOnScale,
 } from '../core/chart-scale.util';
 import { KuiChartSession } from '../core/chart-session';
 import {
@@ -111,7 +113,7 @@ interface KuiScatterChartMark {
   templateUrl: './kui-scatter-chart.html',
   host: {
     class: 'kui-chart kui-scatter-chart',
-    '[style.--kui-chart-height.px]': 'height()',
+    '[style.--kui-chart-height.px]': 'canvasHeight()',
   },
   encapsulation: ViewEncapsulation.None,
 })
@@ -122,7 +124,8 @@ interface KuiScatterChartMark {
  * Unlike `kui-line-chart`/`kui-bar-chart`, there is no `categories` input -- both axes are
  * independent numeric domains computed from the data's own extent, **not** forced to include `0`
  * (see `computeScatterDomain`'s JSDoc for why this is a deliberate per-type deviation from the
- * line/bar "always include 0" rule).
+ * line/bar "always include 0" rule). `axes.xMin`/`xMax`/`yMin`/`yMax` fix the ends of an axis; a point
+ * outside them has no mark, and the data table still lists it.
  *
  * Implements {@link KuiChartLegendSource} -- see `kui-line-chart`'s matching class doc.
  */
@@ -136,6 +139,14 @@ export class KuiScatterChart implements KuiChartLegendSource {
 
   /** Canvas height: 200 / 280 / 360px for sm / md / lg. Defaults to `defaults.scatterChart.size`, then `'md'`. */
   readonly size = input<'sm' | 'md' | 'lg' | undefined>();
+
+  /**
+   * Height of the chart in CSS pixels, without the legend and the table button. Wins over `size`. A
+   * value that is not a positive number is ignored.
+   */
+  readonly height = input<number | undefined, unknown>(undefined, {
+    transform: optionalChartHeightAttribute,
+  });
 
   /** Shows a loading placeholder instead of the chart. */
   readonly loading = input(false, { transform: booleanAttribute });
@@ -154,7 +165,7 @@ export class KuiScatterChart implements KuiChartLegendSource {
     transform: optionalBooleanAttribute,
   });
 
-  /** Axis visibility, titles and grid line configuration. */
+  /** Axis visibility, titles, grid lines, and the ends and step of both axes. */
   readonly axes = input<KuiChartAxesOptions>({});
 
   /** Formats axis tick labels and legend/tooltip numbers. Defaults to the locale's compact notation (`1.2K` in English). */
@@ -223,11 +234,16 @@ export class KuiScatterChart implements KuiChartLegendSource {
   protected readonly isSeriesHidden = this.session.isHidden;
 
   protected readonly width = this.layout.width;
-  protected readonly height = computed(() => SIZE_DIMENSIONS[this.effectiveSize()].height);
+  protected readonly canvasHeight = computed(
+    () => this.height() ?? SIZE_DIMENSIONS[this.effectiveSize()].height,
+  );
   protected readonly fontSize = computed(() => this.layout.font().size);
 
   /** The skeleton is a sketch in the nominal box and keeps scaling with its container. */
-  protected readonly nominal = computed(() => SIZE_DIMENSIONS[this.effectiveSize()]);
+  protected readonly nominal = computed(() => ({
+    width: SIZE_DIMENSIONS[this.effectiveSize()].width,
+    height: this.canvasHeight(),
+  }));
   protected readonly loadingPadding = LOADING_PADDING;
   protected readonly loadingScatterPoints = computed(() => {
     const { width, height } = this.nominal();
@@ -261,10 +277,18 @@ export class KuiScatterChart implements KuiChartLegendSource {
   private readonly xDomain = computed(() => computeScatterDomain(this.normalizedSeries(), 'x'));
   private readonly yDomain = computed(() => computeScatterDomain(this.normalizedSeries(), 'y'));
   private readonly xScale = computed(() =>
-    computeNiceScale(this.xDomain().min, this.xDomain().max),
+    computeAxisScale(
+      this.xDomain(),
+      { min: this.axes().xMin, max: this.axes().xMax, step: this.axes().xStep },
+      { chart: 'kui-scatter-chart', axis: 'x' },
+    ),
   );
   private readonly yScale = computed(() =>
-    computeNiceScale(this.yDomain().min, this.yDomain().max),
+    computeAxisScale(
+      this.yDomain(),
+      { min: this.axes().yMin, max: this.axes().yMax, step: this.axes().yStep },
+      { chart: 'kui-scatter-chart', axis: 'y' },
+    ),
   );
 
   protected readonly gridLines = computed(() => this.axes().gridLines ?? 'both');
@@ -322,7 +346,7 @@ export class KuiScatterChart implements KuiChartLegendSource {
       x: insets.left,
       y: insets.top,
       width: Math.max(1, this.width() - insets.left - insets.right),
-      height: Math.max(1, this.height() - insets.top - insets.bottom),
+      height: Math.max(1, this.canvasHeight() - insets.top - insets.bottom),
     };
   });
 
@@ -370,7 +394,7 @@ export class KuiScatterChart implements KuiChartLegendSource {
   readonly hoveredLegendId: () => string | null = computed(() => this.hoveredSeriesId());
 
   /**
-   * One mark per point of every visible series. Series run in order and the points of a series by
+   * One mark per point of every visible series; a point off a fixed axis has none. Series run in order and the points of a series by
    * their x, which is also the order the arrow keys follow.
    */
   protected readonly marks = computed<readonly KuiScatterChartMark[]>(() => {
@@ -378,10 +402,14 @@ export class KuiScatterChart implements KuiChartLegendSource {
     const all = this.normalizedSeries();
     const distinct = this.distinctShapes();
     const baseRadius = this.layout.markRadius();
+    const xScale = this.xScale();
+    const yScale = this.yScale();
 
     this.visibleSeries().forEach((s, seriesIndex) => {
       const shape = markerShapeForSeries(all.indexOf(s), distinct);
-      const indexed = s.points.map((point, index) => ({ point, index }));
+      const indexed = s.points
+        .map((point, index) => ({ point, index }))
+        .filter(({ point }) => isOnScale(xScale, point.x) && isOnScale(yScale, point.y));
       indexed.sort((a, b) => a.point.x - b.point.x || a.point.y - b.point.y || a.index - b.index);
 
       indexed.forEach(({ point, index }, order) => {
@@ -468,14 +496,22 @@ export class KuiScatterChart implements KuiChartLegendSource {
     });
   });
 
-  protected readonly yTicks = computed<readonly KuiChartAxisTick[]>(() =>
-    this.yScale().ticks.map((tick, index) => ({
+  /** The value labels that fit without touching: a low chart has no room for all of them. */
+  protected readonly yTicks = computed<readonly KuiChartAxisTick[]>(() => {
+    const labels = this.yLabels();
+    const lineHeight = Math.ceil(this.fontSize() * 1.25);
+    const boxes = this.yScale().ticks.map((tick) => ({
       position: this.yCoord(tick),
-      label: this.yLabels()[index],
-      full: this.yLabels()[index],
+      width: lineHeight,
+    }));
+
+    return selectTickIndices(boxes, 0, false).map((index) => ({
+      position: boxes[index].position,
+      label: labels[index],
+      full: labels[index],
       anchor: 'end' as const,
-    })),
-  );
+    }));
+  });
 
   constructor() {
     effect(() => {

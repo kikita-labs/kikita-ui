@@ -15,6 +15,8 @@
       color: HighlightText;
     }
 
+    /* `currentColor` in a background does not survive the forced palette. */
+    :root .kui-checkbox::before,
     :root .kui-radio::before {
       background-color: HighlightText;
     }
@@ -31,6 +33,19 @@
     :root :is(.kui-checkbox, .kui-radio, .kui-switch):is(:disabled, [readonly]) {
       border-color: GrayText;
       opacity: 1;
+    }
+
+    /* A checked control that cannot be changed keeps its mark, but not the fill of one in use. */
+    :root
+      :is(.kui-checkbox:is(:checked, :indeterminate), .kui-radio:checked, .kui-switch:checked):is(
+        :disabled,
+        [readonly]
+      ) {
+      background-color: GrayText;
+
+      &::before {
+        background-color: Canvas;
+      }
     }
 
     /* Slider */
@@ -69,45 +84,105 @@
       stroke: Highlight;
     }
 
-    /* Selected cells and items */
-    :root .kui-calendar-day--selected .kui-calendar-day-inner,
+    /*
+     * Selected and active parts. The browser paints a Canvas plate behind forced text, which hides
+     * HighlightText, so the parts opt out of the forced palette. That brings the author colors of
+     * their content back, and the content takes the color of the part instead.
+     * `:is()` gives every part the weight of the longest selector, so hover rules lose to it.
+     */
     :root
-      .kui-calendar-day--selected:hover:not(.kui-calendar-day--disabled)
-      .kui-calendar-day-inner,
-    :root .kui-timepicker-opt--selected,
-    :root .kui-timepicker-opt--selected:hover {
+      :is(
+        .kui-calendar-day--selected .kui-calendar-day-inner,
+        .kui-calendar-day--range-start,
+        .kui-calendar-day--range-middle,
+        .kui-calendar-day--range-end,
+        .kui-calendar-day--range-start .kui-calendar-day-inner,
+        .kui-calendar-day--range-middle .kui-calendar-day-inner,
+        .kui-calendar-day--range-end .kui-calendar-day-inner,
+        .kui-calendar-picker-cell--active,
+        .kui-timepicker-opt--selected,
+        .kui-tabs[data-kui-variant='pill'] .kui-tab[data-kui-selected],
+        .kui-segment[data-kui-selected],
+        .kui-chip--active,
+        .kui-listbox-option--selected,
+        .kui-tree-row[aria-selected='true'],
+        .kui-command__item--active,
+        .kui-pagination__page[aria-current='page']
+      ) {
+      forced-color-adjust: none;
+      border-color: Highlight;
       background-color: Highlight;
       color: HighlightText;
+      outline-color: CanvasText;
+
+      /* The focus ring of these is inside the fill. */
+      &:is(.kui-listbox-option, .kui-tree-row) {
+        outline-color: HighlightText;
+      }
+
+      /* `!important` because content from application templates has styles outside this layer. */
+      & * {
+        color: inherit !important;
+        outline-color: currentColor;
+      }
+
+      & mark {
+        background: none;
+      }
+
+      /* Parts with a background of their own stay forced. */
+      &
+        :is(
+          a,
+          button:not(.kui-chip-remove, .kui-tree-toggle),
+          input,
+          select,
+          textarea,
+          .kui-avatar,
+          .kui-badge,
+          .kui-chip,
+          .kui-command__badge,
+          .kui-kbd
+        ) {
+        color: CanvasText !important;
+        forced-color-adjust: auto;
+      }
+    }
+
+    /* The forced color of `mark` is black in every palette. */
+    :root :is(.kui-command__item mark, .kui-combobox-highlight) {
+      color: CanvasText;
     }
 
     :root .kui-calendar-day--today .kui-calendar-day-inner {
       text-decoration: underline;
     }
 
-    /* Tabs */
-    :root .kui-tabs .kui-tab-indicator {
-      background-color: Highlight;
+    /* The range before the second click */
+    :root .kui-calendar-day--preview {
+      border-block: 2px dashed Highlight;
     }
 
-    :root .kui-tabs[data-kui-variant='pill'] .kui-tab[data-kui-selected] {
+    /* Tabs: the transparent border of a tab would be drawn, so every tab looked selected. */
+    :root .kui-tabs[data-kui-variant='line'] .kui-tab {
+      border-color: Canvas;
+    }
+
+    :root .kui-tab-error-dot {
+      background-color: CanvasText;
+    }
+
+    :root .kui-tabs[data-kui-variant='pill'] [data-kui-selected] .kui-tab-error-dot {
+      background-color: HighlightText;
+    }
+
+    :root .kui-tabs .kui-tab-indicator {
       background-color: Highlight;
-      color: HighlightText;
     }
 
     /* Segmented */
     :root .kui-segmented .kui-segmented__thumb {
       background-color: Highlight;
-    }
-
-    :root .kui-segment[data-kui-selected] {
-      color: HighlightText;
-    }
-
-    /* Chip pressed */
-    :root .kui-chip--active {
-      border-color: Highlight;
-      background-color: Highlight;
-      color: HighlightText;
     }
 
     /* Stepper */
@@ -130,20 +205,25 @@
       color: Highlight;
     }
 
-    /* Selected options, tree rows and the active command */
-    :root .kui-listbox-option--selected,
-    :root .kui-tree-row[aria-selected='true'],
-    :root .kui-command__item--active {
-      background-color: Highlight;
-      color: HighlightText;
+    /* A compact stepper has only the dots, and their fill is gone. The current one is a ring. */
+    :root
+      .kui-stepper[data-kui-compact]
+      .kui-step:is([data-kui-state='upcoming'], [data-kui-state='disabled'])
+      .kui-step-circle {
+      background-color: GrayText;
+    }
+
+    :root .kui-stepper[data-kui-compact] .kui-step[data-kui-state='current'] .kui-step-circle {
+      border-width: 3px;
+      background-color: Canvas;
+    }
+
+    :root .kui-stepper[data-kui-compact] .kui-step[data-kui-state='error'] .kui-step-circle {
+      background-color: CanvasText;
     }
 
     :root .kui-listbox-option--selected .kui-listbox-check {
       background-color: HighlightText;
-    }
-
-    :root .kui-command__item--active .kui-command__item-label {
-      color: HighlightText;
     }
 
     /* Table row checkbox */
@@ -152,26 +232,26 @@
       background-color: Highlight;
     }
 
+    :root .kui-table__cb:disabled {
+      border-color: GrayText;
+      opacity: 1;
+    }
+
     :root .kui-table__cb:checked::after {
       border-color: HighlightText;
     }
 
-    :root .kui-table__cb:indeterminate::after {
-      background-color: HighlightText;
+    /* A selected row that cannot be changed keeps its mark, but not the fill of a control in use. */
+    :root .kui-table__cb:disabled:is(:checked, :indeterminate) {
+      background-color: GrayText;
     }
 
-    /* Calendar range */
-    :root .kui-calendar-day:is(.kui-calendar-day--range-start, .kui-calendar-day--range-end),
-    :root .kui-calendar-day--range-middle,
-    :root
-      .kui-calendar-day:is(
-        .kui-calendar-day--range-start,
-        .kui-calendar-day--range-middle,
-        .kui-calendar-day--range-end
-      )
-      .kui-calendar-day-inner {
-      background-color: Highlight;
-      color: HighlightText;
+    :root .kui-table__cb:disabled:checked::after {
+      border-color: Canvas;
+    }
+
+    :root .kui-table__cb:indeterminate::after {
+      background-color: HighlightText;
     }
 
     /* Carousel dots */
@@ -199,6 +279,40 @@
     :root .kui-avatar__status[data-kui-status='offline'] {
       border-color: CanvasText;
       background-color: Canvas;
+    }
+
+    /* A round avatar cuts the dot off, and without its fill too little of the dot is left to see. */
+    :root .kui-avatar:has(> .kui-avatar__status) {
+      overflow: visible;
+
+      & > .kui-avatar__image {
+        border-radius: inherit;
+      }
+    }
+
+    /* Splitter */
+    :root .kui-splitter-gutter .kui-splitter-gutter__line {
+      background-color: GrayText;
+    }
+
+    :root .kui-splitter-gutter .kui-splitter-gutter__thumb {
+      background-color: ButtonText;
+    }
+
+    /* Color Input: the color is the content. */
+    :root
+      :is(
+        .kui-color-input__swatch-fill,
+        .kui-color-input-swatch__fill,
+        .kui-color-input-preset,
+        .kui-color-input-picker,
+        .kui-color-input-thumb,
+        .kui-color-input-hue-track,
+        .kui-color-input-hue-thumb
+      ) {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      outline-color: CanvasText;
     }
 
     /* Media Viewer thumbnails */

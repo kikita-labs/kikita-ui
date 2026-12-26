@@ -287,14 +287,21 @@ export class KuiOtpInput implements FormValueControl<string> {
     return this.t().digit({ index: i + 1, total: this.length() });
   }
 
-  /**
-   * Selects the cell content so typing replaces it. The cell template also cancels `mouseup`: Safari
-   * otherwise collapses this selection when the button is released, and `maxlength` would then drop
-   * the typed character.
-   */
+  /** Selects the cell content so typing replaces it. */
   protected onCellFocus(i: number, event: FocusEvent): void {
     this.activeCell.set(i);
     (event.target as HTMLInputElement).select();
+  }
+
+  /**
+   * Keeps the content selected after a press: Safari collapses the selection of `onCellFocus` when
+   * the button is released, and Firefox puts the caret into a cell that already has the focus.
+   * `maxlength` would then drop the typed character, and Backspace before the character does nothing.
+   */
+  protected onCellMouseup(event: MouseEvent): void {
+    event.preventDefault();
+    const cell = event.target as HTMLInputElement;
+    if (cell === cell.ownerDocument.activeElement) cell.select();
   }
 
   protected onCellInput(i: number, event: Event): void {

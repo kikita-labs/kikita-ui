@@ -6,6 +6,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import {
   ColorInputDefault,
+  ColorInputPresets,
   ColorInputSizes,
   ColorInputStates,
   ColorInputValues,
@@ -21,6 +22,7 @@ import {
     ColorInputValues,
     KuiText,
     TranslocoPipe,
+    ColorInputPresets,
   ],
   templateUrl: './color-input.html',
   styleUrl: './color-input.scss',

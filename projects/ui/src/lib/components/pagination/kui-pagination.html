@@ -4,30 +4,60 @@
 
 <nav class="kui-pagination__nav" [attr.aria-label]="ariaLabel() ?? t().label">
   @if (showEnds()) {
+    @if (firstLink(); as link) {
+      <a
+        kuiIconButton
+        shape="ghost"
+        [attr.href]="link.href"
+        [attr.role]="link.href === null ? 'link' : null"
+        [size]="effectiveSize()"
+        [attr.aria-label]="t().first"
+        [disabled]="firstDisabled()"
+        (click)="onLinkClick($event, link.page)"
+      >
+        <svg width="16" height="16" [kuiGlyph]="firstGlyph()" [kuiGlyphStroke]="1.5"></svg>
+      </a>
+    } @else {
+      <button
+        type="button"
+        kuiIconButton
+        shape="ghost"
+        [size]="effectiveSize()"
+        [attr.aria-label]="t().first"
+        [disabled]="firstDisabled()"
+        (click)="goFirst()"
+      >
+        <svg width="16" height="16" [kuiGlyph]="firstGlyph()" [kuiGlyphStroke]="1.5"></svg>
+      </button>
+    }
+  }
+
+  @if (prevLink(); as link) {
+    <a
+      kuiIconButton
+      shape="ghost"
+      [attr.href]="link.href"
+      [attr.role]="link.href === null ? 'link' : null"
+      [size]="effectiveSize()"
+      [attr.aria-label]="t().previous"
+      [disabled]="prevDisabled()"
+      (click)="onLinkClick($event, link.page)"
+    >
+      <svg width="16" height="16" [kuiGlyph]="previousGlyph()" [kuiGlyphStroke]="1.5"></svg>
+    </a>
+  } @else {
     <button
       type="button"
       kuiIconButton
       shape="ghost"
       [size]="effectiveSize()"
-      [attr.aria-label]="t().first"
-      [disabled]="firstDisabled()"
-      (click)="goFirst()"
+      [attr.aria-label]="t().previous"
+      [disabled]="prevDisabled()"
+      (click)="goPrev()"
     >
-      <svg width="16" height="16" [kuiGlyph]="firstGlyph()" [kuiGlyphStroke]="1.5"></svg>
+      <svg width="16" height="16" [kuiGlyph]="previousGlyph()" [kuiGlyphStroke]="1.5"></svg>
     </button>
   }
-
-  <button
-    type="button"
-    kuiIconButton
-    shape="ghost"
-    [size]="effectiveSize()"
-    [attr.aria-label]="t().previous"
-    [disabled]="prevDisabled()"
-    (click)="goPrev()"
-  >
-    <svg width="16" height="16" [kuiGlyph]="previousGlyph()" [kuiGlyphStroke]="1.5"></svg>
-  </button>
 
   @if (showNumbers()) {
     @for (item of pages(); track item.key) {
@@ -38,6 +68,22 @@
           [attr.data-kui-size]="effectiveSize()"
           >&hellip;</span
         >
+      } @else if (pageHref()) {
+        <a
+          kuiButton
+          [attr.href]="item.href"
+          [attr.role]="item.href === null ? 'link' : null"
+          class="kui-pagination__page"
+          [shape]="item.shape"
+          [appearance]="item.appearance"
+          [size]="effectiveSize()"
+          [attr.aria-label]="item.ariaLabel"
+          [attr.aria-current]="item.ariaCurrent"
+          [disabled]="disabled()"
+          (click)="onLinkClick($event, item.page)"
+        >
+          {{ item.label }}
+        </a>
       } @else {
         <button
           type="button"
@@ -63,30 +109,60 @@
     }}</span>
   }
 
-  <button
-    type="button"
-    kuiIconButton
-    shape="ghost"
-    [size]="effectiveSize()"
-    [attr.aria-label]="t().next"
-    [disabled]="nextDisabled()"
-    (click)="goNext()"
-  >
-    <svg width="16" height="16" [kuiGlyph]="nextGlyph()" [kuiGlyphStroke]="1.5"></svg>
-  </button>
-
-  @if (showEnds()) {
+  @if (nextLink(); as link) {
+    <a
+      kuiIconButton
+      shape="ghost"
+      [attr.href]="link.href"
+      [attr.role]="link.href === null ? 'link' : null"
+      [size]="effectiveSize()"
+      [attr.aria-label]="t().next"
+      [disabled]="nextDisabled()"
+      (click)="onLinkClick($event, link.page)"
+    >
+      <svg width="16" height="16" [kuiGlyph]="nextGlyph()" [kuiGlyphStroke]="1.5"></svg>
+    </a>
+  } @else {
     <button
       type="button"
       kuiIconButton
       shape="ghost"
       [size]="effectiveSize()"
-      [attr.aria-label]="t().last"
-      [disabled]="lastDisabled()"
-      (click)="goLast()"
+      [attr.aria-label]="t().next"
+      [disabled]="nextDisabled()"
+      (click)="goNext()"
     >
-      <svg width="16" height="16" [kuiGlyph]="lastGlyph()" [kuiGlyphStroke]="1.5"></svg>
+      <svg width="16" height="16" [kuiGlyph]="nextGlyph()" [kuiGlyphStroke]="1.5"></svg>
     </button>
+  }
+
+  @if (showEnds()) {
+    @if (lastLink(); as link) {
+      <a
+        kuiIconButton
+        shape="ghost"
+        [attr.href]="link.href"
+        [attr.role]="link.href === null ? 'link' : null"
+        [size]="effectiveSize()"
+        [attr.aria-label]="t().last"
+        [disabled]="lastDisabled()"
+        (click)="onLinkClick($event, link.page)"
+      >
+        <svg width="16" height="16" [kuiGlyph]="lastGlyph()" [kuiGlyphStroke]="1.5"></svg>
+      </a>
+    } @else {
+      <button
+        type="button"
+        kuiIconButton
+        shape="ghost"
+        [size]="effectiveSize()"
+        [attr.aria-label]="t().last"
+        [disabled]="lastDisabled()"
+        (click)="goLast()"
+      >
+        <svg width="16" height="16" [kuiGlyph]="lastGlyph()" [kuiGlyphStroke]="1.5"></svg>
+      </button>
+    }
   }
 
   @if (showPageSize()) {

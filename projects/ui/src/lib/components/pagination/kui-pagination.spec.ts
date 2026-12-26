@@ -7,6 +7,7 @@ import { By } from '@angular/platform-browser';
 import { afterEach } from 'vitest';
 
 import { KuiPagination } from './kui-pagination';
+import type { KuiPaginationVariant } from './kui-pagination-variant.type';
 
 @Component({
   imports: [KuiPagination],
@@ -53,6 +54,23 @@ class DisabledHost {}
   template: `<kui-pagination totalPages="12" siblingCount="0" boundaryCount="0" />`,
 })
 class StaticNumberHost {}
+
+@Component({
+  imports: [KuiPagination],
+  template: `<kui-pagination
+    [variant]="variant()"
+    [totalPages]="4"
+    [(currentPage)]="page"
+    [pageHref]="pageHref"
+    [disabled]="disabled()"
+  />`,
+})
+class LinkHost {
+  readonly variant = signal<KuiPaginationVariant>('compact');
+  readonly page = signal(3);
+  readonly disabled = signal(false);
+  readonly pageHref = (page: number): string => `/list?page=${page}`;
+}
 
 // Helpers
 
@@ -244,5 +262,92 @@ describe('KuiPagination', () => {
 
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Next page');
     fixture.nativeElement.remove();
+  });
+
+  describe('with pageHref', () => {
+    const links = (fixture: ComponentFixture<unknown>): HTMLAnchorElement[] =>
+      Array.from(fixture.nativeElement.querySelectorAll('nav a'));
+    const link = (fixture: ComponentFixture<unknown>, name: string): HTMLAnchorElement =>
+      links(fixture).find((item) => item.getAttribute('aria-label') === name)!;
+
+    /** Clicks and returns whether the browser would still follow the link; stops jsdom from it. */
+    function click(target: HTMLElement, init: MouseEventInit = {}): boolean {
+      let followed = false;
+      const check = (event: Event) => {
+        followed = !event.defaultPrevented;
+        event.preventDefault();
+      };
+      window.addEventListener('click', check, { once: true });
+      target.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, ...init }),
+      );
+      window.removeEventListener('click', check);
+      return followed;
+    }
+
+    it('renders every page control as a link with its URL', () => {
+      const fixture = createFixture(LinkHost);
+
+      expect(getButtons(fixture)).toEqual([]);
+      expect(links(fixture).map((item) => item.getAttribute('href'))).toEqual(
+        [1, 2, 1, 2, 3, 4, 4, 4].map((page) => `/list?page=${page}`),
+      );
+      expect(link(fixture, 'Page 3, current').getAttribute('aria-current')).toBe('page');
+      expect(links(fixture).some((item) => item.hasAttribute('role'))).toBe(false);
+    });
+
+    it('sets the page on a plain click and leaves the other clicks to the browser', () => {
+      const fixture = createFixture(LinkHost);
+      document.body.append(fixture.nativeElement);
+      const page = fixture.componentInstance.page;
+
+      expect(click(link(fixture, 'Page 2'), { ctrlKey: true })).toBe(true);
+      expect(click(link(fixture, 'Page 2'), { metaKey: true })).toBe(true);
+      expect(click(link(fixture, 'Page 2'), { shiftKey: true })).toBe(true);
+      expect(click(link(fixture, 'Page 2'), { button: 1 })).toBe(true);
+      expect(page()).toBe(3);
+
+      expect(click(link(fixture, 'Page 2'))).toBe(false);
+      expect(page()).toBe(2);
+      fixture.detectChanges();
+      expect(click(link(fixture, 'Next page'))).toBe(false);
+      expect(page()).toBe(3);
+      fixture.nativeElement.remove();
+    });
+
+    it('takes the URL and the tab stop from unavailable controls', () => {
+      const fixture = createFixture(LinkHost);
+      fixture.componentInstance.page.set(4);
+      fixture.detectChanges();
+      const next = link(fixture, 'Next page');
+
+      expect(next.hasAttribute('href')).toBe(false);
+      expect(next.getAttribute('role')).toBe('link');
+      expect(next.getAttribute('aria-disabled')).toBe('true');
+      expect(next.getAttribute('tabindex')).toBe('-1');
+
+      fixture.componentInstance.disabled.set(true);
+      fixture.detectChanges();
+      expect(links(fixture).some((item) => item.hasAttribute('href'))).toBe(false);
+    });
+
+    it('moves the focus off a link that its own click disabled', () => {
+      const fixture = createFixture(LinkHost);
+      document.body.append(fixture.nativeElement);
+
+      link(fixture, 'Next page').focus();
+      click(link(fixture, 'Next page'));
+      fixture.detectChanges();
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Page 4, current');
+
+      fixture.componentInstance.variant.set('simple');
+      fixture.componentInstance.page.set(2);
+      fixture.detectChanges();
+      link(fixture, 'Previous page').focus();
+      click(link(fixture, 'Previous page'));
+      fixture.detectChanges();
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Next page');
+      fixture.nativeElement.remove();
+    });
   });
 });

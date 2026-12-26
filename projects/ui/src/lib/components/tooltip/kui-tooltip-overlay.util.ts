@@ -9,6 +9,7 @@ import { ComponentPortal } from '@angular/cdk/portal';
 import type { ComponentRef } from '@angular/core';
 
 import type { KuiTooltipPlacement } from './kui-tooltip-placement.type';
+import type { KuiTooltipContent } from './kui-tooltip-surface';
 import { KuiTooltipSurface } from './kui-tooltip-surface';
 
 /** Gap in px between the anchor and the tooltip when no offset is given. */
@@ -29,7 +30,7 @@ interface KuiTooltipOverlayOptions {
   readonly placement: KuiTooltipPlacement;
   /** Gap in px between the anchor and the tooltip. Defaults to {@link KUI_TOOLTIP_DEFAULT_OFFSET}. */
   readonly offset?: number;
-  readonly text: string;
+  readonly content: KuiTooltipContent;
   readonly touchEnabled?: boolean;
   /** Lets the pointer rest on the tooltip (WCAG 1.4.13). The surface then receives pointer events. */
   readonly hoverable?: boolean;
@@ -40,7 +41,7 @@ export interface KuiTooltipOverlayHandle {
   readonly overlayRef: OverlayRef;
   readonly tooltipEl: HTMLElement;
   updatePosition(): void;
-  updateText(text: string): void;
+  updateContent(content: KuiTooltipContent): void;
   /**
    * Repositions this same overlay against a different anchor without destroying and recreating
    * it -- `FlexibleConnectedPositionStrategy.setOrigin` is a public CDK API made exactly for this.
@@ -55,7 +56,7 @@ export interface KuiTooltipOverlayHandle {
 export function createKuiTooltipOverlay(
   options: KuiTooltipOverlayOptions,
 ): KuiTooltipOverlayHandle {
-  const { anchor, id, overlay, placement, text, touchEnabled, hoverable } = options;
+  const { anchor, id, overlay, placement, content, touchEnabled, hoverable } = options;
   const offset = options.offset ?? KUI_TOOLTIP_DEFAULT_OFFSET;
   const positionStrategy = overlay
     .position()
@@ -71,7 +72,7 @@ export function createKuiTooltipOverlay(
   const tooltipRef = overlayRef.attach(new ComponentPortal(KuiTooltipSurface));
   tooltipRef.setInput('tooltipId', id ?? null);
   tooltipRef.setInput('placement', placement);
-  tooltipRef.setInput('text', text);
+  tooltipRef.setInput('content', content);
   tooltipRef.setInput('touchEnabled', touchEnabled ?? false);
   tooltipRef.setInput('hoverable', hoverable ?? false);
   tooltipRef.changeDetectorRef.detectChanges();
@@ -86,7 +87,7 @@ export function createKuiTooltipOverlay(
     overlayRef,
     tooltipEl,
     updatePosition: () => overlayRef.updatePosition(),
-    updateText: (nextText: string) => setTooltipText(tooltipRef, nextText),
+    updateContent: (nextContent: KuiTooltipContent) => setTooltipContent(tooltipRef, nextContent),
     retarget: (nextAnchor: FlexibleConnectedPositionStrategyOrigin) => {
       positionStrategy.setOrigin(nextAnchor);
       overlayRef.updatePosition();
@@ -94,8 +95,11 @@ export function createKuiTooltipOverlay(
   };
 }
 
-function setTooltipText(componentRef: ComponentRef<KuiTooltipSurface>, text: string): void {
-  componentRef.setInput('text', text);
+function setTooltipContent(
+  componentRef: ComponentRef<KuiTooltipSurface>,
+  content: KuiTooltipContent,
+): void {
+  componentRef.setInput('content', content);
   componentRef.changeDetectorRef.detectChanges();
 }
 

@@ -9,11 +9,13 @@
     <span></span>
   }
   <div class="kui-media-viewer__toolbar-actions">
+    <ng-container [ngTemplateOutlet]="actions()" [ngTemplateOutletContext]="actionsContext()" />
     <button
       type="button"
       kuiIconButton
       shape="ghost"
       size="md"
+      class="kui-media-viewer__zoom"
       [attr.aria-label]="t().zoomOut"
       [disabled]="zoomOutDisabled()"
       (click)="zoomOut()"
@@ -25,7 +27,9 @@
       kuiIconButton
       shape="ghost"
       size="md"
+      class="kui-media-viewer__zoom"
       [attr.aria-label]="t().zoomIn"
+      [attr.cdkFocusInitial]="zoomInTakesFocus() ? '' : null"
       [disabled]="zoomInDisabled()"
       (click)="zoomIn()"
     >
@@ -67,6 +71,7 @@
     (pointermove)="onFramePointerMove($event)"
     (pointerup)="onFramePointerUp($event)"
     (pointercancel)="onFramePointerUp($event)"
+    (dblclick)="onFrameDoubleClick()"
     (wheel)="onFrameWheel($event)"
   >
     @if (current(); as photo) {

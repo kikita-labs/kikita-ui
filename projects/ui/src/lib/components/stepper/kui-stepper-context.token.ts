@@ -9,6 +9,8 @@ export interface KuiStepperContext {
   readonly currentIndex: Signal<number>;
   /** Effective linear flag: the `linear` input, then `defaults.stepper.linear`, then `true`. */
   readonly effectiveLinear: Signal<boolean>;
+  /** Effective compact flag: the `compact` input, then `defaults.stepper.compact`, then `false`. */
+  readonly effectiveCompact: Signal<boolean>;
   readonly steps: Signal<readonly KuiStep[]>;
   readonly messages: Signal<Partial<KuiStepperMessages> | undefined>;
   goTo(index: number): void;

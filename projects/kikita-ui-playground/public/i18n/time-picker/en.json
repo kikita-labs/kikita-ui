@@ -9,7 +9,8 @@
     "fieldWiring": "Field hint, required marker, and typing",
     "sizes": "Field sizes",
     "signalForms": "Signal Forms",
-    "inline": "Inline panel"
+    "inline": "Inline panel",
+    "overnight": "Range over midnight"
   },
   "fields": {
     "meetingTime": "Meeting time",
@@ -34,7 +35,9 @@
     "sizeSM": "Small field",
     "sizeMD": "Medium field",
     "sizeLG": "Large field",
-    "requiredTime": "Required delivery time"
+    "requiredTime": "Required delivery time",
+    "nightShift": "Night shift",
+    "nightShift12": "Night shift, 12-hour time"
   },
   "hints": {
     "businessHours": "Available from 09:00 through 18:00.",
@@ -43,7 +46,8 @@
     "secondsBlocked": "Seconds 00 through 14 are unavailable.",
     "deliveryTime": "Business hours 09:00-18:00",
     "typedTime": "Type 12:3 and stop to see the invalid state.",
-    "requiredTime": "Choose a delivery time."
+    "requiredTime": "Choose a delivery time.",
+    "nightShift": "Available from 22:00 through 06:00."
   },
   "placeholders": {
     "custom": "Enter a time"
@@ -60,6 +64,7 @@
     "fieldWiring": "Time picker field wiring example",
     "sizes": "Time picker sizes example",
     "signalForms": "Time picker Signal Forms example",
-    "inline": "Inline time picker panel example"
+    "inline": "Inline time picker panel example",
+    "overnight": "Time picker range over midnight example"
   }
 }

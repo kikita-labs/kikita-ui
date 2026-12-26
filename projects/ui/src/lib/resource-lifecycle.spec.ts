@@ -247,6 +247,9 @@ describe('resource lifecycle', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    // jsdom adds its own window listeners on the first complex selector query of a document. Trigger
+    // that before counting, or they show up as a leak of whichever test runs first.
+    document.querySelectorAll('[id^=root]');
     ledger = new ListenerLedger();
   });
 

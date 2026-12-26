@@ -26,6 +26,7 @@ import {
   type KuiCalendarNavigationView,
 } from '../../utils/kui-calendar-navigation.util';
 import { KuiClock } from '../../utils/kui-clock';
+import { kuiNextId } from '../../utils/kui-id.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_CHEVRON_LEFT, KUI_GLYPH_CHEVRON_RIGHT } from '../icon/kui-chrome-glyphs';
 import type {
@@ -33,6 +34,7 @@ import type {
   KuiCalendarDisabledPredicate,
   KuiCalendarSize,
 } from './kui-calendar.types';
+import type { KuiCalendarDayContext } from './kui-calendar-day';
 import type { KuiCalendarViewOptions } from './kui-calendar-options.interface';
 
 /** One rendered day of the month grid. */
@@ -46,6 +48,12 @@ export interface KuiCalendarDayCell {
   readonly ariaCurrent: 'date' | null;
   readonly ariaDisabled: 'true' | null;
   readonly disabled: boolean;
+
+  /** Id of the element around the content, which describes the button when a template draws it. */
+  readonly contentId: string;
+
+  /** What `ng-template[kuiCalendarDay]` gets for this day. */
+  readonly context: KuiCalendarDayContext;
 }
 
 /** One rendered month or year of the picker grids. */
@@ -55,6 +63,9 @@ export interface KuiCalendarPickerCell {
   /** The month or year that is currently shown; it holds the Tab stop of its grid. */
   readonly active: boolean;
   readonly cls: string;
+
+  /** No day of the month or year lies within `minDate` and `maxDate`. */
+  readonly ariaDisabled: 'true' | null;
   readonly onClick: () => void;
 }
 
@@ -128,6 +139,7 @@ export class KuiCalendarEngine {
   private readonly i18n = inject(KuiI18n);
   private readonly rootDefaultSize = injectKuiRootSizeDefault<KuiCalendarSize>(KUI_CALENDAR_SIZES);
   private readonly today = this.clock.today;
+  private readonly idPrefix = kuiNextId('kui-calendar');
 
   /** Which grid is showing: days, months or years. */
   readonly view = signal<KuiCalendarNavigationView>('days');
@@ -251,9 +263,11 @@ export class KuiCalendarEngine {
       const extra = dayClass?.(date);
       if (extra) cls += ` ${extra}`;
 
+      const label = String(date.getDate());
+
       cells.push({
         date,
-        label: String(date.getDate()),
+        label,
         ariaLabel: this.fullDateLabel(date),
         cls,
         tabIndex: isSameDay(date, focused) ? 0 : -1,
@@ -261,6 +275,15 @@ export class KuiCalendarEngine {
         ariaCurrent: isToday ? 'date' : null,
         ariaDisabled: disabled ? 'true' : null,
         disabled,
+        contentId: `${this.idPrefix}-day-${i}`,
+        context: {
+          $implicit: date,
+          day: label,
+          selected: selected.ariaSelected === 'true',
+          disabled,
+          today: isToday,
+          outside: muted,
+        },
       });
     }
     return cells;
@@ -274,38 +297,53 @@ export class KuiCalendarEngine {
 
   readonly monthCells = computed<KuiCalendarPickerCell[]>(() => {
     const activeMonth = this.viewMonth();
-    return this.localeText().monthsShort.map((label, idx) => ({
-      label,
-      active: idx === activeMonth,
-      cls:
-        'kui-calendar-picker-cell' +
-        (idx === activeMonth ? ' kui-calendar-picker-cell--active' : ''),
-      onClick: () => {
-        this.options.viewDate.set(new Date(this.viewYear(), idx, 1));
-        this.view.set('days');
-        this.focusActiveDay();
-        this.liveAnnounce.set(this.headerLabel());
-      },
-    }));
+    const year = this.viewYear();
+    return this.localeText().monthsShort.map((label, idx) => {
+      const disabled = this.isOutsideBounds(new Date(year, idx, 1), new Date(year, idx + 1, 0));
+
+      return {
+        label,
+        active: idx === activeMonth,
+        cls:
+          'kui-calendar-picker-cell' +
+          (idx === activeMonth ? ' kui-calendar-picker-cell--active' : '') +
+          (disabled ? ' kui-calendar-picker-cell--disabled' : ''),
+        ariaDisabled: disabled ? 'true' : null,
+        onClick: () => {
+          if (disabled) return;
+          this.options.viewDate.set(new Date(year, idx, 1));
+          this.view.set('days');
+          this.focusActiveDay();
+          this.liveAnnounce.set(this.headerLabel());
+        },
+      };
+    });
   });
 
   readonly yearCells = computed<KuiCalendarPickerCell[]>(() => {
     const activeYear = this.viewYear();
     const start = decadeStart(activeYear) - 1;
-    return Array.from({ length: 12 }, (_, i) => start + i).map((year) => ({
-      label: String(year),
-      active: year === activeYear,
-      cls:
-        'kui-calendar-picker-cell' +
-        (year === activeYear ? ' kui-calendar-picker-cell--active' : '') +
-        (year === start || year === start + 11 ? ' kui-calendar-picker-cell--muted' : ''),
-      onClick: () => {
-        this.options.viewDate.set(new Date(year, this.viewMonth(), 1));
-        this.view.set('months');
-        this.focusActiveDay();
-        this.liveAnnounce.set(this.headerLabel());
-      },
-    }));
+    return Array.from({ length: 12 }, (_, i) => start + i).map((year) => {
+      const disabled = this.isOutsideBounds(new Date(year, 0, 1), new Date(year, 11, 31));
+
+      return {
+        label: String(year),
+        active: year === activeYear,
+        cls:
+          'kui-calendar-picker-cell' +
+          (year === activeYear ? ' kui-calendar-picker-cell--active' : '') +
+          (year === start || year === start + 11 ? ' kui-calendar-picker-cell--muted' : '') +
+          (disabled ? ' kui-calendar-picker-cell--disabled' : ''),
+        ariaDisabled: disabled ? 'true' : null,
+        onClick: () => {
+          if (disabled) return;
+          this.options.viewDate.set(new Date(year, this.viewMonth(), 1));
+          this.view.set('months');
+          this.focusActiveDay();
+          this.liveAnnounce.set(this.headerLabel());
+        },
+      };
+    });
   });
 
   readonly valueLabel = computed(() => this.options.selection.valueLabel((d) => this.formatIso(d)));
@@ -500,14 +538,22 @@ export class KuiCalendarEngine {
 
   /** Whether `date` cannot be picked: outside the bounds or matched by `disabledDates`. */
   isDisabled(date: Date): boolean {
-    const min = this.options.minDate();
-    const max = this.options.maxDate();
-    if (min && date.getTime() < startOfDay(min).getTime()) return true;
-    if (max && date.getTime() > startOfDay(max).getTime()) return true;
+    if (this.isOutsideBounds(date, date)) return true;
     const disabledDates = this.options.disabledDates();
     if (typeof disabledDates === 'function') return disabledDates(date);
     if (disabledDates) return disabledDates.some((d) => isSameDay(d, date));
     return false;
+  }
+
+  /** Whether every day from `first` to `last` lies before `minDate` or after `maxDate`. */
+  private isOutsideBounds(first: Date, last: Date): boolean {
+    const min = this.options.minDate();
+    const max = this.options.maxDate();
+
+    return (
+      (!!min && last.getTime() < startOfDay(min).getTime()) ||
+      (!!max && first.getTime() > startOfDay(max).getTime())
+    );
   }
 
   private monthYearLabel(year: number, month: number): string {

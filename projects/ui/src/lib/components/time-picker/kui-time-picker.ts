@@ -32,6 +32,7 @@ import {
 import { pushKuiModel, syncKuiModels } from '../../utils/kui-sync-model.util';
 import { createKuiFieldDropdown } from '../field/kui-field-dropdown.util';
 import { KUI_FIELD } from '../field/kui-field-host.token';
+import { isKuiTimeWithin, timeOfDaySeconds } from './kui-time-availability.util';
 import {
   autoMaskTimeInputText,
   formatDisplayTime,
@@ -124,7 +125,8 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
    * Earliest selectable time-of-day (inclusive; only the hours/minutes/seconds fields are read).
    * Typing/selecting an earlier time is invalid, the same convention `kuiDatePicker`'s `minDate`
    * uses. Auto-wired (push-only) into a sibling `kui-time-picker-panel`, which disables every
-   * wheel cell outside the range.
+   * wheel cell outside the range. When it is later than `maxTime`, the range goes over midnight:
+   * 22:00 to 06:00 allows 23:00 and 05:00.
    */
   readonly minTime = input<Date | undefined>(undefined);
   /** Latest selectable time-of-day (inclusive). See {@link minTime}. */
@@ -285,13 +287,13 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
     if (!value) return false;
     const min = this.minTime();
     const max = this.maxTime();
-    const seconds = value.getHours() * 3600 + value.getMinutes() * 60 + value.getSeconds();
-    if (min && seconds < min.getHours() * 3600 + min.getMinutes() * 60 + min.getSeconds()) {
-      return true;
-    }
-    if (max && seconds > max.getHours() * 3600 + max.getMinutes() * 60 + max.getSeconds()) {
-      return true;
-    }
+    const within = isKuiTimeWithin(
+      timeOfDaySeconds(value),
+      min && timeOfDaySeconds(min),
+      max && timeOfDaySeconds(max),
+    );
+    if (!within) return true;
+
     const hour = value.getHours();
     const minute = value.getMinutes();
     if (this.disabledHours()?.().includes(hour)) return true;
@@ -384,7 +386,7 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        if (this.dropdownOpen()) {
+        if (this.dropdown.closesOnToggle()) {
           // ArrowDown has no caret meaning, so it hands over to the first column of the open panel.
           this.dropdown.focusInPanel('.kui-timepicker-col');
         } else {
@@ -393,7 +395,7 @@ export class KuiTimePicker implements OnDestroy, FormValueControl<Date | null> {
         break;
       case 'Enter':
         event.preventDefault();
-        this.dropdownOpen() ? this.dropdown.close() : this.dropdown.open();
+        this.dropdown.toggle();
         break;
       case 'Escape':
         this.dropdown.close();

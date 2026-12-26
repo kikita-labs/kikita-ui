@@ -585,6 +585,65 @@ test('captures the dropzone hover produced by pointer interaction @visual', asyn
   await expect(defaultExample).toHaveScreenshot('file-upload-hovered-dropzone.png');
 });
 
+test('keeps the controls of an own file row usable at 320px @visual', async ({ page }) => {
+  await page.setViewportSize(mobileCatalogueViewport);
+  await page.goto('/components/file-upload');
+  const example = page.getByRole('group', {
+    name: 'File Upload rows drawn with a template',
+    exact: true,
+  });
+  const rows = example.locator('.kui-file-upload-item');
+
+  await expect(rows).toHaveCount(2);
+  for (const row of await rows.all()) {
+    expect(
+      await row.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+
+        return [...element.querySelectorAll('a, input, button')].every((control) => {
+          const inner = control.getBoundingClientRect();
+
+          return inner.left >= box.left && inner.right <= box.right && inner.bottom <= box.bottom;
+        });
+      }),
+      'every control is inside its row',
+    ).toBe(true);
+  }
+  await example.scrollIntoViewIfNeeded();
+  await expect(example).toHaveScreenshot('file-upload-own-rows-320.png', {
+    animations: 'disabled',
+  });
+});
+
+test('edits, retries and removes with the controls of an own file row', async ({ page }) => {
+  await page.goto('/components/file-upload');
+  const example = page.getByRole('group', {
+    name: 'File Upload rows drawn with a template',
+    exact: true,
+  });
+  const rows = example.locator('.kui-file-upload-item');
+  const caption = example.getByRole('textbox', { name: 'Caption of team-photo.png', exact: true });
+
+  // Backspace and Delete edit the caption and do not remove the row around it.
+  await caption.fill('Team');
+  await caption.press('Backspace');
+  await caption.press('Home');
+  await caption.press('Delete');
+  await expect(caption).toHaveValue('ea');
+  await expect(rows).toHaveCount(2);
+
+  await example.getByRole('button', { name: 'Try again', exact: true }).click();
+  await expect(example.getByRole('button', { name: 'Try again', exact: true })).toHaveCount(0);
+  await expect(caption).toHaveValue('ea');
+
+  await example.getByRole('button', { name: 'Remove team-photo.png', exact: true }).press('Enter');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toBeFocused();
+
+  await page.keyboard.press('Delete');
+  await expect(rows).toHaveCount(0);
+});
+
 async function tabTo(page: Page, target: Locator): Promise<void> {
   for (let attempt = 0; attempt < 200; attempt += 1) {
     if (await target.evaluate((element) => element === document.activeElement)) return;

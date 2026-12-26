@@ -1,3 +1,5 @@
+import type { KuiIconGlyph } from '../icon/kui-icon-glyph.type';
+
 /** A selectable command palette item. */
 export interface KuiCommandItem {
   /**
@@ -17,6 +19,8 @@ export interface KuiCommandItem {
   readonly shortcut?: readonly string[];
   /** Optional decorative icon text or symbol. */
   readonly icon?: string;
+  /** Optional decorative SVG icon as glyph data. Wins over `icon`. */
+  readonly glyph?: KuiIconGlyph;
   /** Marks the item as destructive. */
   readonly danger?: boolean;
   /** Prevents selection and keyboard focus. */

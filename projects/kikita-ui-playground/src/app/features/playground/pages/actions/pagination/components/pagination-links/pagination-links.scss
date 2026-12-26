@@ -1,0 +1,16 @@
+@layer app.components {
+  :host {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .pagination-links {
+    display: grid;
+    gap: var(--kui-space-4);
+    min-inline-size: 0;
+  }
+
+  .pagination-links__status {
+    color: var(--kui-color-text-secondary);
+  }
+}

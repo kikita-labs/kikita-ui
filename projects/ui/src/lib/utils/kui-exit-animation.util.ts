@@ -27,7 +27,8 @@ export function finishKuiExit({ isClosing, element, finish }: KuiExitOptions): v
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const end = (): void => {
-      if (!active) return;
+      // Opening again removes the leaving element, which ends its animation before this effect reruns.
+      if (!active || !isClosing()) return;
       active = false;
       finish();
     };

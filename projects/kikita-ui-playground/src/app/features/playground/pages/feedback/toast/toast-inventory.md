@@ -143,6 +143,12 @@ and the full Toast spec passed 60/60 with `--repeat-each=5 --workers=1`. Only th
 and the failing `toast-position-bottom-320` artifacts were visually inspected in that pass; this
 does not replace the parent-owned full Playground gate.
 
+## Template and own icon
+
+Added after 2.2.0. The component `toast-custom` shows `template` and `icon`. A message template with a link that closes the toast, and an own icon in a neutral and a danger toast.
+
+Browser evidence covers the rendered template, closing from the link with Enter, and the icon in both toasts.
+
 ## Self-review checklist
 
 - [x] Every public config field, option, service method, reference member, type domain, and default is mapped above.

@@ -276,6 +276,7 @@
 
   .kui-color-input-presets {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--kui-color-input-presets-gap, var(--kui-space-2));
     margin-top: var(--kui-space-4);
   }
