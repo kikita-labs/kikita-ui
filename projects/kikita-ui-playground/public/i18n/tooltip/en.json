@@ -4,14 +4,16 @@
     "placements": "Placements",
     "modes": "Interaction modes",
     "content": "Content and trigger",
-    "providers": "Scoped defaults"
+    "providers": "Scoped defaults",
+    "template": "Template content"
   },
   "accessibility": {
     "placements": "Tooltip placement examples",
     "modes": "Tooltip interaction mode examples",
     "content": "Tooltip content and trigger examples",
     "providers": "Tooltip scoped default examples",
-    "infoTrigger": "Plan information"
+    "infoTrigger": "Plan information",
+    "template": "Tooltip template example"
   },
   "placement": {
     "top": "Top (default)",
@@ -31,7 +33,9 @@
     "long": "This longer tooltip stays supplemental while wrapping within the component's 280 pixel maximum width. It is intended to show how several short lines remain readable.",
     "info": "Your plan renews automatically on the date shown here.",
     "inherited": "This trigger inherits the scoped Hover default.",
-    "localOverride": "This trigger's local Click mode overrides the scoped Hover default."
+    "localOverride": "This trigger's local Click mode overrides the scoped Hover default.",
+    "templateTitle": "Search everywhere",
+    "templateText": "Finds pages, people and files."
   },
   "mode": {
     "auto": "Auto (default)",
@@ -42,7 +46,8 @@
   "content": {
     "empty": "Empty text",
     "whitespace": "Whitespace only",
-    "long": "Long text"
+    "long": "Long text",
+    "template": "Search"
   },
   "provider": {
     "inherited": "Inherits Hover",

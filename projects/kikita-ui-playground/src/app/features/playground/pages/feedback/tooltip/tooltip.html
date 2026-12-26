@@ -27,5 +27,11 @@
         <app-tooltip-provider-examples />
       </app-playground-example-card>
     </section>
+
+    <section role="group" [attr.aria-label]="'tooltip.accessibility.template' | transloco">
+      <app-playground-example-card [heading]="'tooltip.examples.template' | transloco">
+        <app-tooltip-template-example />
+      </app-playground-example-card>
+    </section>
   </div>
 </main>

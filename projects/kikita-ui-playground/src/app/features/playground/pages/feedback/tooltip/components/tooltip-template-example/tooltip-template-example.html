@@ -1,0 +1,13 @@
+<button kuiButton type="button" [kuiTooltip]="shortcut">
+  {{ 'tooltip.content.template' | transloco }}
+</button>
+
+<ng-template #shortcut>
+  <b>{{ 'tooltip.messages.templateTitle' | transloco }}</b>
+  &ngsp;
+  <kbd>Ctrl</kbd>
+  +
+  <kbd>K</kbd>
+  <br />
+  {{ 'tooltip.messages.templateText' | transloco }}
+</ng-template>
