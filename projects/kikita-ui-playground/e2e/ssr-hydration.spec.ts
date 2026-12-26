@@ -523,6 +523,21 @@ test('server HTML already carries the global scrollbar mode', async ({ request }
   expect(html).toMatch(/<html[^>]*\sdata-kui-scrollbars="styled"/);
 });
 
+test('a sortable header gets its button in the browser, not on the server', async ({
+  page,
+  request,
+}) => {
+  // Development builds stop hydration with NG0500 when the server moves the header text.
+  const html = await (await request.get('/components/table')).text();
+  expect(html).toContain('kui-th--sortable');
+  expect(html).not.toMatch(/<button[^>]*kui-th__sort-button/);
+
+  await page.goto('/components/table');
+  const header = page.locator('.kui-th--sortable').first();
+  await header.getByRole('button').click();
+  await expect(header).toHaveAttribute('aria-sort', 'ascending');
+});
+
 test('server HTML already carries the density and the layered theme', async ({ request }) => {
   const html = await (await request.get('/components/button')).text();
 

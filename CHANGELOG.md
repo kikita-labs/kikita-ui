@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Table: a sortable header no longer breaks the hydration of a server-rendered page in development
+  mode (NG0500). The browser adds its sort button.
+- Table: the text of a sortable header, and the name of its sort button, follow a later change, for
+  example of the page language.
+
 ## [2.3.0] - 2026-12-26
 
 ### Added
