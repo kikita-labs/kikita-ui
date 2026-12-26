@@ -667,7 +667,7 @@ test('captures each Media Viewer catalogue group @visual', async ({ page }) => {
 
 test('captures the catalogue at 320px in both shell themes @visual', async ({ page }) => {
   // A tall viewport keeps the whole catalogue inside the shell scroller for the capture.
-  await page.setViewportSize({ width: 320, height: 2800 });
+  await page.setViewportSize({ width: 320, height: 3100 });
   await page.goto('/components/media-viewer');
 
   for (const theme of ['dark', 'light'] as const) {
