@@ -1,4 +1,12 @@
-import { Directive, ElementRef, HostListener, inject, input } from '@angular/core';
+import {
+  Directive,
+  effect,
+  ElementRef,
+  HostListener,
+  inject,
+  input,
+  untracked,
+} from '@angular/core';
 
 import type { KuiMenu } from './kui-menu';
 
@@ -16,6 +24,13 @@ export class KuiMenuFor {
   readonly kuiMenuFor = input<KuiMenu | undefined>();
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    effect((onCleanup) => {
+      const menu = this.kuiMenuFor();
+      if (menu) onCleanup(untracked(() => menu.registerTrigger(this.el.nativeElement)));
+    });
+  }
 
   protected menu(): KuiMenu | undefined {
     return this.kuiMenuFor();

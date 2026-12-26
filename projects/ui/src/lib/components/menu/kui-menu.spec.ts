@@ -1,9 +1,9 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component, viewChild } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 
 import { KuiSeparator } from '../separator';
 import { KuiMenu } from './kui-menu';
@@ -169,6 +169,111 @@ describe('KuiMenu', () => {
     fixture.detectChanges();
 
     expect(document.activeElement).toBe(trigger);
+  });
+
+  describe('[(open)]', () => {
+    @Component({
+      imports: [KuiMenu, KuiMenuFor, KuiMenuItem],
+      template: `
+        <button type="button" [kuiMenuFor]="menu" id="trigger">Actions</button>
+        <button type="button" [kuiMenuFor]="menu" id="second">More</button>
+        <kui-menu #menu [open]="open()" (openChange)="changes.push($event); open.set($event)">
+          <button type="button" kuiMenuItem>Rename</button>
+        </kui-menu>
+      `,
+    })
+    class ControlledHost {
+      readonly menu = viewChild.required(KuiMenu);
+      readonly open = signal(false);
+      readonly changes: boolean[] = [];
+    }
+
+    function create(open = false): ComponentFixture<ControlledHost> {
+      const fixture = TestBed.createComponent(ControlledHost);
+      fixture.componentInstance.open.set(open);
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    function endExit(fixture: ComponentFixture<unknown>): void {
+      fixture.detectChanges();
+      getPanel()?.dispatchEvent(animationEndEvent());
+      fixture.detectChanges();
+    }
+
+    it('follows a value written from outside, also from the start', () => {
+      const fixture = create(true);
+      const { open, changes } = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(getPanel()).not.toBeNull();
+
+      open.set(false);
+      fixture.detectChanges();
+      expect(getPanel()?.classList).toContain('kui-menu--closing');
+
+      open.set(true);
+      fixture.detectChanges();
+      expect(getPanel()?.classList).not.toContain('kui-menu--closing');
+
+      open.set(false);
+      endExit(fixture);
+      expect(getPanel()).toBeNull();
+      expect(changes).toEqual([]);
+    });
+
+    it('reports true on open, also for another trigger, and false after the exit animation', () => {
+      const fixture = create();
+      const { menu, changes } = fixture.componentInstance;
+      const second = fixture.nativeElement.querySelector('#second') as HTMLElement;
+
+      fixture.nativeElement.querySelector('#trigger').click();
+      fixture.detectChanges();
+      menu().openFor(second);
+      fixture.detectChanges();
+      expect(changes).toEqual([true]);
+
+      menu().close();
+      fixture.detectChanges();
+      expect(changes).toEqual([true]);
+      endExit(fixture);
+      expect(changes).toEqual([true, false]);
+    });
+
+    it('opens at the trigger used last and otherwise at the first one', () => {
+      const fixture = create();
+      const { menu, open } = fixture.componentInstance;
+      const openFor = vi.spyOn(menu(), 'openFor');
+      const second = fixture.nativeElement.querySelector('#second') as HTMLElement;
+
+      open.set(true);
+      fixture.detectChanges();
+      expect(openFor).toHaveBeenLastCalledWith(fixture.nativeElement.querySelector('#trigger'));
+
+      menu().openFor(second);
+      open.set(false);
+      endExit(fixture);
+      openFor.mockClear();
+      open.set(true);
+      fixture.detectChanges();
+      expect(openFor).toHaveBeenLastCalledWith(second);
+    });
+
+    it.each([
+      ['returns focus to the trigger when it is still in the menu', false],
+      ['leaves focus where the user moved it', true],
+    ])('%s', (_, movesFocus) => {
+      const fixture = create();
+      const trigger = fixture.nativeElement.querySelector('#trigger') as HTMLElement;
+      const second = fixture.nativeElement.querySelector('#second') as HTMLElement;
+
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      fixture.detectChanges();
+      if (movesFocus) second.focus();
+      fixture.componentInstance.open.set(false);
+      endExit(fixture);
+
+      expect(document.activeElement).toBe(movesFocus ? second : trigger);
+    });
   });
 
   it('closes immediately when reduced motion is preferred', () => {

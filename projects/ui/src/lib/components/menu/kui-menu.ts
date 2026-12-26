@@ -5,13 +5,16 @@ import { ViewportRuler } from '@angular/cdk/scrolling';
 import { DOCUMENT } from '@angular/common';
 import type { OnDestroy, TemplateRef } from '@angular/core';
 import {
+  afterRenderEffect,
   Component,
   computed,
   contentChildren,
   DestroyRef,
   inject,
   input,
+  model,
   signal,
+  untracked,
   viewChild,
   ViewContainerRef,
   ViewEncapsulation,
@@ -72,8 +75,14 @@ export class KuiMenu implements OnDestroy {
   /** Minimum panel width. Defaults to `defaults.menu.minWidth`, then none. */
   readonly minWidth = input<string | null | undefined>();
 
-  /** Whether the menu is currently open. */
-  readonly isOpen = signal(false);
+  /**
+   * Whether the menu is open. Writing `true` opens it at its `[kuiMenuFor]` trigger (the one used last,
+   * or the first one), writing `false` closes it. Without a trigger use `openFor(element)`.
+   */
+  readonly open = model(false);
+
+  /** Whether the menu is currently open. The same signal as `open`. */
+  readonly isOpen = this.open;
 
   private readonly menuDefaults = inject(KuiDefaults).get('menu');
 
@@ -132,6 +141,8 @@ export class KuiMenu implements OnDestroy {
   private triggerEl: HTMLElement | null = null;
   private openSubs: { unsubscribe: () => void }[] = [];
   private restoreFocusOnClose = true;
+  private wasOpen = false;
+  private readonly triggers = signal<readonly HTMLElement[]>([]);
 
   constructor() {
     finishKuiExit({
@@ -139,21 +150,33 @@ export class KuiMenu implements OnDestroy {
       element: () => this.overlayRef?.overlayElement.querySelector<HTMLElement>('.kui-menu'),
       finish: () => this.finishClose(),
     });
+    // After render, because the panel template has to exist before it can be opened.
+    afterRenderEffect(() => {
+      const open = this.open();
+      const triggers = this.triggers();
+      untracked(() => this.followOpen(open, triggers));
+    });
     this.destroyRef.onDestroy(() => this.cleanup());
+  }
+
+  /** @internal Makes an element an anchor for `open`. Returns the function that removes it. */
+  registerTrigger(trigger: HTMLElement): () => void {
+    this.triggers.update((triggers) => [...triggers, trigger]);
+
+    return () => this.triggers.update((triggers) => triggers.filter((item) => item !== trigger));
   }
 
   /** Opens the menu for a trigger element. */
   openFor(anchor: HTMLElement, focus: 'first' | 'last' | 'none' = 'none'): void {
-    if (this.isOpen() && this.triggerEl === anchor) {
+    if (this.overlayRef && !this.isClosing() && this.triggerEl === anchor) {
       if (focus === 'first') this.focusFirstItem();
       if (focus === 'last') this.focusLastItem();
       return;
     }
 
-    if (this.isOpen() || this.isClosing()) {
+    if (this.overlayRef) {
       this.cleanup();
       this.detachOverlay();
-      this.isOpen.set(false);
       this.isClosing.set(false);
     }
 
@@ -172,7 +195,7 @@ export class KuiMenu implements OnDestroy {
 
   /** Closes the menu. */
   close(restoreFocus = true): void {
-    if (!this.isOpen() && !this.isClosing()) return;
+    if (!this.overlayRef) return;
 
     this.cleanup();
     this.restoreFocusOnClose = restoreFocus;
@@ -219,6 +242,26 @@ export class KuiMenu implements OnDestroy {
         const items = this.focusableItems().map((item) => item.getElement());
         this.typeahead.match(event, items)?.focus();
       }
+    }
+  }
+
+  /** Brings the panel in line with a value of `open` that was written from outside. */
+  private followOpen(open: boolean, triggers: readonly HTMLElement[]): void {
+    const reopens = open && this.isClosing() && !this.wasOpen;
+    this.wasOpen = open;
+
+    if (!open) {
+      if (this.isClosing()) return;
+      const active = this.document.activeElement;
+      // Focus the user already moved elsewhere, for example into a field, stays there.
+      this.close(
+        !active ||
+          active === this.document.body ||
+          Boolean(this.overlayRef?.overlayElement.contains(active)),
+      );
+    } else if (!this.overlayRef || reopens) {
+      const anchor = this.triggerEl?.isConnected ? this.triggerEl : triggers[0];
+      if (anchor) this.openFor(anchor);
     }
   }
 

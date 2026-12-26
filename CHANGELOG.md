@@ -12,6 +12,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `kuiConfirm()` accepts `onConfirm` for work that takes time: the dialog stays open with a busy
   confirm button until the promise or observable is over, and becomes usable again when it returns
   `false` or fails.
+- Menu has a two-way `open`, like Popover: `[(open)]` opens it at its trigger, closes it, and
+  reports every change.
 
 ## [2.2.0] - 2026-12-25
 
