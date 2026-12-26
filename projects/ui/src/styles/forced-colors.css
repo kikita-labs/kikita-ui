@@ -158,6 +158,11 @@
       text-decoration: underline;
     }
 
+    /* The range before the second click */
+    :root .kui-calendar-day--preview {
+      border-block: 2px dashed Highlight;
+    }
+
     /* Tabs */
     :root .kui-tabs .kui-tab-indicator {
       background-color: Highlight;

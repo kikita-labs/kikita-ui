@@ -547,3 +547,15 @@ test('the match of a command is readable in a dark palette', async ({ page, brow
   await expect(match).toBeVisible();
   expect(await style(match, 'color')).toBe(await systemColor(page, 'CanvasText'));
 });
+
+test('the range before the second click is visible', async ({ page }) => {
+  await open(page, '/components/calendar-range');
+  const days = page
+    .locator('.kui-calendar')
+    .first()
+    .locator('.kui-calendar-day:not(.kui-calendar-day--muted, .kui-calendar-day--disabled)');
+  await days.nth(8).click();
+  await days.nth(11).hover();
+  await expect(days.nth(10)).toHaveClass(/kui-calendar-day--preview/);
+  expect(await style(days.nth(10), 'border-top-style')).toBe('dashed');
+});
