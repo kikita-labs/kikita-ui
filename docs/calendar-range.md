@@ -35,6 +35,62 @@ interface KuiDateRange {
 <kui-calendar-range [disabledDates]="isWeekend" [(value)]="selectedRange" />
 ```
 
+### Range Length
+
+`disabledDates` can limit the length of the range: read the bound value in the predicate and disable the
+days that are too far from the start. The grid updates after the first click, and the keyboard follows the
+same rule. For at most 30 nights:
+
+```ts
+protected readonly range = signal<KuiDateRange | null>(null);
+protected readonly tooFar = (date: Date): boolean => {
+  const range = this.range();
+  if (!range || range.end) return false;
+  const nights = Math.abs(Math.round((date.getTime() - range.start.getTime()) / 86_400_000));
+  return nights > 30;
+};
+```
+
+```html
+<kui-calendar-range [(value)]="range" [disabledDates]="tooFar" />
+```
+
+### Presets
+
+A preset is a button of your own that sets the value and the shown month:
+
+```ts
+protected readonly range = signal<KuiDateRange | null>(null);
+protected readonly month = signal(new Date(2026, 0, 1));
+
+protected pick(start: Date, end: Date): void {
+  this.range.set({ start, end });
+  this.month.set(new Date(start.getFullYear(), start.getMonth(), 1));
+}
+```
+
+```html
+<button kuiButton type="button" (click)="pick(weekStart, weekEnd)">This week</button>
+<kui-calendar-range [(value)]="range" [(viewDate)]="month" />
+```
+
+### Day Template
+
+`ng-template[kuiCalendarDay]` draws the content of the day cells, same as
+[Calendar > Day Template](./calendar.md#day-template). `selected` is `true` for the start and the end of
+the range.
+
+```html
+<kui-calendar-range [(value)]="selectedRange">
+  <ng-template kuiCalendarDay let-date let-day="day">
+    <span class="app-day">
+      <span aria-hidden="true">{{ day }}</span>
+      <small>{{ priceOf(date) }}</small>
+    </span>
+  </ng-template>
+</kui-calendar-range>
+```
+
 ### Footer
 
 ```html
@@ -100,7 +156,7 @@ Same `Intl`-driven locale resolution as `kui-calendar` — see [Calendar > Local
 - `showPrevNav` / `showNextNav`: `boolean` (default: `true`). Hide a header nav button.
 - `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled, and so are the cells of
   the month and year views that have no day inside it.
-- `disabledDates`: `readonly Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
+- `disabledDates`: `readonly Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions. The predicate may read signals; see [Range Length](#range-length).
 - `dayClass`: `(date: Date) => string | null | undefined` (`KuiCalendarDayClass`). Extra classes of single day buttons, same as [Calendar > Per-Date Classes](./calendar.md#per-date-classes).
 - `firstDayOfWeek`: `number | undefined`. First day of the week, from 0 (Sunday) to 6 (Saturday). Defaults to the week start of the locale.
 - `locale`: `string | undefined`. BCP 47 locale tag overriding the locale of the nearest `KuiI18n` level for this instance.

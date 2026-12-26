@@ -1,6 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
+  contentChild,
   ElementRef,
   inject,
   Injector,
@@ -25,6 +27,7 @@ import type {
   KuiCalendarSize,
   KuiDateRange,
 } from '../calendar/kui-calendar.types';
+import { KuiCalendarDay } from '../calendar/kui-calendar-day';
 import { KuiCalendarEngine } from '../calendar/kui-calendar-engine';
 import { KuiGlyph } from '../icon/kui-glyph';
 import { KuiSeparator } from '../separator/kui-separator';
@@ -51,7 +54,7 @@ import { KuiSeparator } from '../separator/kui-separator';
     '[attr.data-kui-flat]': "engine.effectiveFlat() ? '' : null",
     'data-kui-range': '',
   },
-  imports: [KuiButton, KuiSeparator, KuiGlyph],
+  imports: [KuiButton, KuiSeparator, KuiGlyph, NgTemplateOutlet],
   encapsulation: ViewEncapsulation.None,
 })
 /** Displays a navigable calendar grid for selecting a start/end date range. */
@@ -156,6 +159,9 @@ export class KuiCalendarRange {
       return null;
     },
   );
+
+  /** Draws the content of the day cells, when given. */
+  protected readonly dayTemplate = contentChild(KuiCalendarDay);
 
   /** Grid, navigation, keyboard and labels; the selection below is what makes it a range. */
   protected readonly engine = new KuiCalendarEngine({

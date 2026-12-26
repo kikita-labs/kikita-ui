@@ -26,6 +26,7 @@ import {
   type KuiCalendarNavigationView,
 } from '../../utils/kui-calendar-navigation.util';
 import { KuiClock } from '../../utils/kui-clock';
+import { kuiNextId } from '../../utils/kui-id.util';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_CHEVRON_LEFT, KUI_GLYPH_CHEVRON_RIGHT } from '../icon/kui-chrome-glyphs';
 import type {
@@ -33,6 +34,7 @@ import type {
   KuiCalendarDisabledPredicate,
   KuiCalendarSize,
 } from './kui-calendar.types';
+import type { KuiCalendarDayContext } from './kui-calendar-day';
 import type { KuiCalendarViewOptions } from './kui-calendar-options.interface';
 
 /** One rendered day of the month grid. */
@@ -46,6 +48,12 @@ export interface KuiCalendarDayCell {
   readonly ariaCurrent: 'date' | null;
   readonly ariaDisabled: 'true' | null;
   readonly disabled: boolean;
+
+  /** Id of the element around the content, which describes the button when a template draws it. */
+  readonly contentId: string;
+
+  /** What `ng-template[kuiCalendarDay]` gets for this day. */
+  readonly context: KuiCalendarDayContext;
 }
 
 /** One rendered month or year of the picker grids. */
@@ -131,6 +139,7 @@ export class KuiCalendarEngine {
   private readonly i18n = inject(KuiI18n);
   private readonly rootDefaultSize = injectKuiRootSizeDefault<KuiCalendarSize>(KUI_CALENDAR_SIZES);
   private readonly today = this.clock.today;
+  private readonly idPrefix = kuiNextId('kui-calendar');
 
   /** Which grid is showing: days, months or years. */
   readonly view = signal<KuiCalendarNavigationView>('days');
@@ -254,9 +263,11 @@ export class KuiCalendarEngine {
       const extra = dayClass?.(date);
       if (extra) cls += ` ${extra}`;
 
+      const label = String(date.getDate());
+
       cells.push({
         date,
-        label: String(date.getDate()),
+        label,
         ariaLabel: this.fullDateLabel(date),
         cls,
         tabIndex: isSameDay(date, focused) ? 0 : -1,
@@ -264,6 +275,15 @@ export class KuiCalendarEngine {
         ariaCurrent: isToday ? 'date' : null,
         ariaDisabled: disabled ? 'true' : null,
         disabled,
+        contentId: `${this.idPrefix}-day-${i}`,
+        context: {
+          $implicit: date,
+          day: label,
+          selected: selected.ariaSelected === 'true',
+          disabled,
+          today: isToday,
+          outside: muted,
+        },
       });
     }
     return cells;

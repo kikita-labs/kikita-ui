@@ -24,6 +24,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   standalone lists.
 - Select: `ng-template[kuiSelectValue]` also draws the value of a select without `multiple`. A
   template that was declared there and ignored before now shows.
+- Calendar and Calendar Range: `ng-template[kuiCalendarDay]` draws the content of the day cells, for
+  example a price; the button, keyboard and accessible name stay.
 
 ### Fixed
 

@@ -73,13 +73,23 @@
                 type="button"
                 [tabIndex]="cell.tabIndex"
                 [attr.aria-label]="cell.ariaLabel"
+                [attr.aria-describedby]="dayTemplate() ? cell.contentId : null"
                 [attr.aria-current]="cell.ariaCurrent"
                 [attr.aria-disabled]="cell.ariaDisabled"
                 (click)="!cell.disabled && engine.selectDate(cell.date)"
                 (mouseenter)="engine.onDayHover(cell.date)"
                 (focus)="engine.focusedDate.set(cell.date); engine.onDayHover(cell.date)"
               >
-                <span class="kui-calendar-day-inner">{{ cell.label }}</span>
+                @if (dayTemplate(); as template) {
+                  <span class="kui-calendar-day-inner" [attr.id]="cell.contentId">
+                    <ng-container
+                      [ngTemplateOutlet]="template.templateRef"
+                      [ngTemplateOutletContext]="cell.context"
+                    />
+                  </span>
+                } @else {
+                  <span class="kui-calendar-day-inner">{{ cell.label }}</span>
+                }
               </button>
             </div>
           }

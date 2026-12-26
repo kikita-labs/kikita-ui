@@ -1,5 +1,7 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  contentChild,
   ElementRef,
   inject,
   Injector,
@@ -27,6 +29,7 @@ import type {
   KuiCalendarDisabledPredicate,
   KuiCalendarSize,
 } from './kui-calendar.types';
+import { KuiCalendarDay } from './kui-calendar-day';
 import { KuiCalendarEngine } from './kui-calendar-engine';
 
 /**
@@ -50,7 +53,7 @@ import { KuiCalendarEngine } from './kui-calendar-engine';
     '[attr.data-kui-size]': "engine.effectiveSize() === 'sm' ? 'sm' : null",
     '[attr.data-kui-flat]': "engine.effectiveFlat() ? '' : null",
   },
-  imports: [KuiButton, KuiSeparator, KuiGlyph],
+  imports: [KuiButton, KuiSeparator, KuiGlyph, NgTemplateOutlet],
   encapsulation: ViewEncapsulation.None,
 })
 /** Displays a navigable calendar grid for selecting a single date. */
@@ -139,6 +142,9 @@ export class KuiCalendar implements OnInit {
    * month apart in a range popover.
    */
   readonly viewDate = model<Date>(startOfMonth(this.clock.initialNow()));
+
+  /** Draws the content of the day cells, when given. */
+  protected readonly dayTemplate = contentChild(KuiCalendarDay);
 
   /** Grid, navigation, keyboard and labels; the selection below is what makes it single-date. */
   protected readonly engine = new KuiCalendarEngine({
