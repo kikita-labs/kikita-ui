@@ -138,6 +138,18 @@
       color: HighlightText;
     }
 
+    /*
+     * Without `forced-color-adjust` the browser paints a Canvas plate behind the row text, which
+     * hides it. Controls inside own row content keep their system colors.
+     */
+    :root .kui-tree-row[aria-selected='true'] {
+      forced-color-adjust: none;
+    }
+
+    :root .kui-tree-row[aria-selected='true'] :is(a, button, input, select, textarea) {
+      forced-color-adjust: auto;
+    }
+
     :root .kui-listbox-option--selected .kui-listbox-check {
       background-color: HighlightText;
     }

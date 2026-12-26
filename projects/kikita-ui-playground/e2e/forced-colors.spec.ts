@@ -352,3 +352,17 @@ test('pagination marks the current page of buttons and links', async ({ page }) 
     await expectNoTextPlate(nav.locator('.kui-pagination__page[aria-current="page"]'));
   }
 });
+
+test('a selected tree row keeps its text readable and its own controls in system colors', async ({
+  page,
+}) => {
+  await open(page, '/components/tree');
+  const row = page
+    .getByRole('group', { name: 'Tree with own row content', exact: true })
+    .getByRole('treeitem', { name: /Documents/ });
+
+  await row.getByText('Documents', { exact: true }).click();
+  await expect(row).toHaveAttribute('aria-selected', 'true');
+  await expectNoTextPlate(row);
+  expect(await style(row.getByRole('button'), 'forced-color-adjust')).not.toBe('none');
+});
