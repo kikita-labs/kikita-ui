@@ -76,7 +76,7 @@ Safari on macOS does not focus a button when it is clicked with the mouse, so th
 - Labels, hints, errors, and required markers come from `kui-field` by default.
 - The accessible name comes from the visible label when possible.
 - Hint and error ids are referenced only while the elements exist.
-- Required and invalid states are exposed to AT. `kui-field` sets `aria-required` from its merged required state on every control whose role supports it; a single radio and a slider are the documented exceptions (see `docs/field.md`).
+- Required and invalid states are exposed to AT. `kui-field` sets `aria-required` from its merged required state on every control whose role supports it; a single radio (its `kuiRadioGroup` carries the state) and a slider are the documented exceptions (see `docs/field.md`).
 - Automatic focus (`kuiAutoFocus`, OTP `autoFocus`) is opt-in and limited to places where focus on arrival is expected; see `docs/auto-focus.md`.
 - First error announcement is understandable after blur, submit, or validation state changes.
 - Disabled and readonly states are visually distinct and semantically accurate.

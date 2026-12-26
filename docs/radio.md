@@ -5,14 +5,14 @@
 ## Import
 
 ```ts
-import { KuiRadio } from '@kikita-labs/ui';
+import { KuiRadio, KuiRadioGroup } from '@kikita-labs/ui';
 ```
 
 ## Usage
 
 ```html
 <kui-field label="Plan" hint="Choose a billing plan">
-  <div role="radiogroup">
+  <div kuiRadioGroup>
     <label>
       <input kuiRadio type="radio" name="plan" value="starter" />
       Starter
@@ -26,8 +26,25 @@ import { KuiRadio } from '@kikita-labs/ui';
 ```
 
 Use a shared native `name` for mutually exclusive radio choices. Use `kui-field` for the
-field-level label, hint, error, and description wiring; keep native labels for each option. Only the
-first radio takes the id the field label points at.
+field-level label, hint, error, and description wiring; keep native labels for each option.
+
+## Radio Group
+
+Put `kuiRadioGroup` on the element around the radios. It has no inputs and no value: the native `name` or
+`[formField]` of the radios already gives one choice and the arrow keys. It sets:
+
+- `role="radiogroup"`
+- inside `kui-field`: the field label as the name of the group, the hint and the error as its
+  description, and `aria-required` / `aria-invalid` from the field. The radios inside then drop their own
+  copy of the description, so it is read once.
+
+An `aria-label` or `aria-labelledby` of your own wins. Outside a field, write one:
+
+```html
+<div kuiRadioGroup aria-label="Plan">...</div>
+```
+
+Without the group, `kui-field` can only connect its label and required marker with the first radio.
 
 ## Signal Forms
 
@@ -35,14 +52,20 @@ Use Angular Signal Forms `[formField]` on each native radio input:
 
 ```html
 <kui-field label="Plan" hint="Choose a billing plan">
-  <label>
-    <input kuiRadio type="radio" value="pro" [formField]="billingForm.plan" />
-    Pro
-  </label>
+  <div kuiRadioGroup>
+    <label>
+      <input kuiRadio type="radio" value="starter" [formField]="billingForm.plan" />
+      Starter
+    </label>
+    <label>
+      <input kuiRadio type="radio" value="pro" [formField]="billingForm.plan" />
+      Pro
+    </label>
+  </div>
 </kui-field>
 ```
 
-## Inputs
+## Inputs - `kuiRadio`
 
 - `size`: `xs | sm | md | lg`; defaults to the parent `kui-field` size, then
   `provideKikitaUi({ defaults.size })`, then `md`

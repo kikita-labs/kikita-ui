@@ -61,6 +61,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   error steps keep the check and the cross.
 - Pagination: `pageHref` returns the URL of a page and turns the page controls into links that can
   be crawled, copied and opened in a new tab. A plain click still only sets `currentPage`.
+- Radio: `[kuiRadioGroup]` names a set of radios by the label of `kui-field` and carries its hint,
+  error, required and invalid state.
 
 ### Fixed
 

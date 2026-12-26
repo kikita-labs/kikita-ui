@@ -3,11 +3,13 @@ import { booleanAttribute, computed, Directive, inject, input } from '@angular/c
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSize } from '../../types';
+import { injectKuiAuthoredAttribute } from '../../utils/kui-authored-attribute.util';
 import {
   createKuiControlSize,
   createKuiFieldWiring,
 } from '../../utils/kui-field-control-wiring.util';
 import { KUI_FIELD } from '../field/kui-field-host.token';
+import { KUI_RADIO_GROUP } from './kui-radio-group-context.token';
 
 /** Applies Kikita UI radio styling and field ARIA wiring to native radio inputs. */
 @Directive({
@@ -52,5 +54,13 @@ export class KuiRadio {
 
   protected readonly invalid = this.wiring.invalid;
 
-  protected readonly describedBy = this.wiring.describedBy;
+  private readonly group = inject(KUI_RADIO_GROUP, { optional: true });
+  private readonly authoredDescription = injectKuiAuthoredAttribute('aria-describedby');
+
+  /** A group of the same field carries the hint and the error, so they are not read twice. */
+  protected readonly describedBy = computed(() =>
+    this.field && this.group?.field === this.field
+      ? this.authoredDescription
+      : this.wiring.describedBy(),
+  );
 }

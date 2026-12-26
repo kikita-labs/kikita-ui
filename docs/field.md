@@ -94,11 +94,11 @@ technology as `aria-required="true"` on the projected control. Signal Forms alre
 describe one state, so nothing is announced twice.
 
 Every control that has a role supporting `aria-required` receives it: Input, Textarea, Checkbox, Switch,
-Number Input, Color Input, Select, Combobox, Date Picker and Time Picker. Two controls are exceptions:
-a single Radio does not support it, because the requirement belongs to the radio group the application
-builds, and Slider does not, because its role does not support the state. `kui-otp-input` marks only its
-first cell, the one the label points at. `kui-segmented` always has one active segment and exposes no
-required state.
+Number Input, Color Input, Select, Combobox, Date Picker and Time Picker. Two controls are exceptions: a
+single Radio does not support it, because the requirement belongs to the radio group (put
+[`kuiRadioGroup`](radio.md#radio-group) around the radios to expose it), and Slider does not, because its
+role does not support the state. `kui-otp-input` marks only its first cell, the one the label points at.
+`kui-segmented` always has one active segment and exposes no required state.
 
 ```html
 <kui-field label="Project" hint="Minimum 3 characters" hideErrors>
