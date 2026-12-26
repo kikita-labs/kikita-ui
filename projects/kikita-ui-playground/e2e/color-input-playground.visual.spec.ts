@@ -356,3 +356,28 @@ async function expectNoHorizontalOverflow(page: Page): Promise<void> {
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
     .toBe(true);
 }
+
+test('offers its own presets by name inside the panel', async ({ page }) => {
+  const example = getGroup(page, 'Color input presets');
+  const input = example.getByLabel('Label color', { exact: true });
+  await example.locator('.kui-color-input__swatch').first().click();
+  const presets = page.locator('.kui-color-input-preset');
+  await expect(presets).toHaveCount(10);
+  await expect(presets.first()).toHaveAccessibleName(/Red/);
+
+  const panel = await page.locator('.kui-dropdown, .kui-color-input-panel').first().boundingBox();
+  const last = await presets.last().boundingBox();
+  if (!panel || !last) throw new Error('The presets should be visible.');
+  expect(last.x + last.width).toBeLessThanOrEqual(panel.x + panel.width);
+  expect(last.y + last.height).toBeLessThanOrEqual(panel.y + panel.height);
+
+  await presets.first().click();
+  await expect(input).not.toHaveValue('#1570ef');
+});
+
+test('hides the presets row for an empty list', async ({ page }) => {
+  const example = getGroup(page, 'Color input presets');
+  await example.locator('.kui-color-input__swatch').last().click();
+  await expect(page.getByRole('button', { name: 'Copy value' })).toBeVisible();
+  await expect(page.locator('.kui-color-input-preset')).toHaveCount(0);
+});
