@@ -1,0 +1,12 @@
+@layer app.components {
+  :host {
+    display: contents;
+  }
+
+  .toast-custom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kui-space-3);
+    min-inline-size: 0;
+  }
+}

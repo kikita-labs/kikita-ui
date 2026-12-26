@@ -1,0 +1,23 @@
+<app-playground-example-card [heading]="'toast.examples.custom' | transloco">
+  <div
+    class="toast-custom"
+    role="group"
+    [attr.aria-label]="'toast.accessibility.custom' | transloco"
+  >
+    <button kuiButton shape="outline" type="button" (click)="showTemplate()">
+      {{ 'toast.actions.showTemplate' | transloco }}
+    </button>
+    <button kuiButton shape="outline" type="button" (click)="showIcon()">
+      {{ 'toast.actions.showIcon' | transloco }}
+    </button>
+  </div>
+
+  <ng-template #exported let-toast>
+    {{ 'toast.labels.templateMessage' | transloco }}
+    <b>report.pdf</b>
+    &ngsp;
+    <a kuiLink href="/components/toast" (click)="$event.preventDefault(); toast.close()">
+      {{ 'toast.actions.openFiles' | transloco }}
+    </a>
+  </ng-template>
+</app-playground-example-card>
