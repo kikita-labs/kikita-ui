@@ -261,3 +261,32 @@ test('server-renders, hydrates, and switches the Stepper translation scope', asy
   await expect(heading).toHaveText('Stepper');
   expect(errors).toEqual([]);
 });
+
+test('shows own step icons and keeps the check and the cross @visual', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 2000 });
+  const medium = page.getByRole('group', { name: 'Stepper with icons and an error', exact: true });
+  const card = page.locator('app-stepper-icon-examples article');
+
+  for (const circle of await card.locator('.kui-step-circle:has(kui-icon)').all()) {
+    const [outer, inner] = await circle.evaluate((element) =>
+      [element, element.querySelector('svg') as SVGElement].map((part) => {
+        const box = part.getBoundingClientRect();
+
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2, size: box.width };
+      }),
+    );
+    expect(inner.size).toBeLessThan(outer.size);
+    expect(inner.x).toBeCloseTo(outer.x, 0);
+    expect(inner.y).toBeCloseTo(outer.y, 0);
+  }
+  await expect(card).toHaveScreenshot('stepper-icons-desktop.png', { animations: 'disabled' });
+
+  await medium.getByRole('button', { name: /Confirm/ }).click();
+  await expect(medium.locator('.kui-step[data-kui-state="error"] kui-icon')).toHaveCount(0);
+  await expect(medium.locator('.kui-step[data-kui-state="done"] kui-icon')).toHaveCount(0);
+  await expect(medium.locator('.kui-step[data-kui-state="disabled"] kui-icon')).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(medium).toHaveScreenshot('stepper-icons-error-desktop.png', {
+    animations: 'disabled',
+  });
+});
