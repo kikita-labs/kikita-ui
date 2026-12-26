@@ -23,7 +23,7 @@ import { KUI_FIELD } from '../field/kui-field-host.token';
   },
 })
 export class KuiCheckbox {
-  /** Checkbox size mapped to Kikita UI checkbox tokens. Defaults to `defaults.checkbox.size`, then the parent field, then the global `defaults.size`, then `'md'`. */
+  /** Checkbox size mapped to Kikita UI checkbox tokens. Defaults to the size set on the parent field, then `defaults.checkbox.size`, then the field's own default, then the global `defaults.size`, then `'md'`. */
   readonly size = input<KuiSize | undefined>();
 
   /** Marks the checkbox as invalid outside a `kui-field` error state. */

@@ -65,7 +65,7 @@ providers: [
 | ------ | ------------------------------ | ----------------------------------------------------------------- |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | Component size. Takes precedence over the global `defaults.size`. |
 
-Each option resolves as `local input > defaults.textarea.<option> > built-in default`. See [DI defaults](di-defaults.md).
+Each option resolves as `local input > defaults.textarea.<option> > built-in default`; a `size` set on the parent `kui-field` wins over `defaults.textarea.size`. See [DI defaults](di-defaults.md#global-control-size).
 
 ## Geometry Tokens
 

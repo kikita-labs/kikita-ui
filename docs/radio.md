@@ -67,8 +67,9 @@ Use Angular Signal Forms `[formField]` on each native radio input:
 
 ## Inputs - `kuiRadio`
 
-- `size`: `xs | sm | md | lg`; defaults to the parent `kui-field` size, then
-  `provideKikitaUi({ defaults.size })`, then `md`
+- `size`: `xs | sm | md | lg`. Without it: the `size` set on the parent `kui-field`, then
+  `defaults.radio.size`, then the size the field resolved from its own defaults, then the global
+  `defaults.size`, then `md`
 - `invalid`: marks the radio invalid outside a field error state
 - `id`: explicit id override
 
@@ -96,4 +97,4 @@ providers: [
 | ------ | ------------------------------ | ----------------------------------------------------------------- |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | Component size. Takes precedence over the global `defaults.size`. |
 
-Each option resolves as `local input > defaults.radio.<option> > built-in default`. See [DI defaults](di-defaults.md).
+Each option resolves as `local input > defaults.radio.<option> > built-in default`; a `size` set on the parent `kui-field` wins over `defaults.radio.size`. See [DI defaults](di-defaults.md#global-control-size).

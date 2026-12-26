@@ -77,7 +77,7 @@ import type { KuiColorPreset } from './kui-color-preset.interface';
 export class KuiColorInput implements AfterViewInit, DoCheck, OnDestroy {
   private readonly nextId = kuiIdFactory();
 
-  /** Control height matched to Kikita UI size tokens. Defaults to `defaults.colorInput.size`, then the parent field, then the global `defaults.size`, then `'md'`. */
+  /** Control height matched to Kikita UI size tokens. Defaults to the size set on the parent field, then `defaults.colorInput.size`, then the field's own default, then the global `defaults.size`, then `'md'`. */
   readonly size = input<KuiSize | undefined>();
 
   /** Applies error border. Also inherited from a parent `kui-field` with an error. */

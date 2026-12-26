@@ -23,7 +23,7 @@ import { KUI_FIELD } from '../field/kui-field-host.token';
   },
 })
 export class KuiInput {
-  /** Input size mapped to Kikita UI control height tokens. Defaults to `defaults.input.size`, then the parent field, then the global `defaults.size`, then `'md'`. */
+  /** Input size mapped to Kikita UI control height tokens. Defaults to the size set on the parent field, then `defaults.input.size`, then the field's own default, then the global `defaults.size`, then `'md'`. */
   readonly size = input<KuiSize | undefined>();
 
   /** Marks the input as invalid outside a `kui-field` error state. */

@@ -42,11 +42,11 @@ specialized number, color, date, selection, and other input behaviors.
 The selector is `input[kuiInput]`. `KuiInput` has no outputs, models, content slots,
 or component-owned form value.
 
-| Input     | Type                                            | Default and behavior                                                                                                                                                                                                                                                                                                                          |
-| --------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `size`    | `KuiSize \| undefined` (`xs`, `sm`, `md`, `lg`) | The `data-kui-size` host attribute resolves local input size, then parent Field effective size, then root `provideKikitaUi({ defaults: { size } })`, then `md`. A Field's effective size resolves its own `size`, `defaults.field.size`, root default, then `md`. An explicit local Input size takes precedence over its parent Field's size. |
-| `invalid` | `boolean`                                       | Defaults to `false` and uses Angular's `booleanAttribute` coercion. When true outside a Signal Forms Field error state, sets `data-kui-invalid` and `aria-invalid="true"`.                                                                                                                                                                    |
-| `id`      | `string \| undefined`                           | Omitted inside a Field, uses the Field's generated control id. Omitted outside a Field, no id is added. An explicit value sets the native input id.                                                                                                                                                                                           |
+| Input     | Type                                            | Default and behavior                                                                                                                                                                                                                                                                                                      |
+| --------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `size`    | `KuiSize \| undefined` (`xs`, `sm`, `md`, `lg`) | The `data-kui-size` host attribute resolves local input size, then the `size` set on the parent Field, then `defaults.input.size`, then `defaults.field.size` inside a Field, then root `provideKikitaUi({ defaults: { size } })`, then `md`. An explicit local Input size takes precedence over its parent Field's size. |
+| `invalid` | `boolean`                                       | Defaults to `false` and uses Angular's `booleanAttribute` coercion. When true outside a Signal Forms Field error state, sets `data-kui-invalid` and `aria-invalid="true"`.                                                                                                                                                |
+| `id`      | `string \| undefined`                           | Omitted inside a Field, uses the Field's generated control id. Omitted outside a Field, no id is added. An explicit value sets the native input id.                                                                                                                                                                       |
 
 The directive styles a native input; `type`, `value`, `placeholder`, `name`, `disabled`, `readonly`,
 `required`, `autocomplete`, and native input constraints remain standard HTML attributes and
@@ -101,7 +101,7 @@ providers: [
 | ------ | ------------------------------ | ----------------------------------------------------------------- |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | Component size. Takes precedence over the global `defaults.size`. |
 
-Each option resolves as `local input > defaults.input.<option> > built-in default`. See [DI defaults](di-defaults.md).
+Each option resolves as `local input > defaults.input.<option> > built-in default`; a `size` set on the parent `kui-field` wins over `defaults.input.size`. See [DI defaults](di-defaults.md#global-control-size).
 
 ## Accessibility
 

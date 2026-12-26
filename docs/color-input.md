@@ -145,7 +145,7 @@ providers: [
 | `chevronIcon` | `KuiIconGlyph`                          | Icon of the options toggle. Takes precedence over `defaults.icons.pickerChevron`. See [Structural Icons](structural-icons.md). |
 | `presets`     | `readonly (string \| KuiColorPreset)[]` | Swatches of the picker. An empty list hides the row.                                                                           |
 
-Each option resolves as `local input > defaults.colorInput.<option> > built-in default`. See [DI defaults](di-defaults.md).
+Each option resolves as `local input > defaults.colorInput.<option> > built-in default`; a `size` set on the parent `kui-field` wins over `defaults.colorInput.size`. See [DI defaults](di-defaults.md#global-control-size).
 
 ## Accessibility
 

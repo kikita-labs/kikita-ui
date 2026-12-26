@@ -43,7 +43,9 @@ the code stays complete, and fires again only after the code becomes incomplete 
 <kui-otp-input size="lg" [(value)]="code" />
 ```
 
-`size` uses the same `xs | sm | md | lg` scale as `Input`. Without it the cells take the size of the parent `kui-field`, then `'md'`.
+`size` uses the same `xs | sm | md | lg` scale as `Input`. Without it the cells take the `size`
+set on the parent `kui-field`, then `defaults.otpInput.size`, then the size the field resolved from its own
+defaults, then the global `defaults.size`, then `'md'`.
 
 ## Mask and backup codes
 
@@ -155,7 +157,7 @@ providers: [
 | `mask`        | `boolean`                      | Masks the entered characters.                                     |
 | `integerOnly` | `boolean`                      | Accepts digits only.                                              |
 
-Each option resolves as `local input > defaults.otpInput.<option> > built-in default`. See [DI defaults](di-defaults.md).
+Each option resolves as `local input > defaults.otpInput.<option> > built-in default`; a `size` set on the parent `kui-field` wins over `defaults.otpInput.size`. See [DI defaults](di-defaults.md#global-control-size).
 
 ## Accessibility
 

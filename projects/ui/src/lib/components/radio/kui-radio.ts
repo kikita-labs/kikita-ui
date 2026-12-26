@@ -24,7 +24,7 @@ import { KUI_RADIO_GROUP } from './kui-radio-group-context.token';
   },
 })
 export class KuiRadio {
-  /** Radio size mapped to Kikita UI radio tokens. Defaults to `defaults.radio.size`, then the parent field, then the global `defaults.size`, then `'md'`. */
+  /** Radio size mapped to Kikita UI radio tokens. Defaults to the size set on the parent field, then `defaults.radio.size`, then the field's own default, then the global `defaults.size`, then `'md'`. */
   readonly size = input<KuiSize | undefined>();
 
   /** Marks the radio as invalid outside a `kui-field` error state. */
