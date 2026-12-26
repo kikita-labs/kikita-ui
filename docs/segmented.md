@@ -65,13 +65,15 @@ does not expose a required state.
 
 ## Keyboard
 
-| Key                        | Action                      |
-| -------------------------- | --------------------------- |
-| `ArrowLeft` / `ArrowRight` | Move focus between segments |
-| `ArrowUp` / `ArrowDown`    | Move focus between segments |
-| `Home`                     | Focus first segment         |
-| `End`                      | Focus last segment          |
-| `Enter` / `Space`          | Select focused segment      |
+| Key                        | Action                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `ArrowRight` / `ArrowDown` | Focus and select the next enabled segment; after the last one, the first      |
+| `ArrowLeft` / `ArrowUp`    | Focus and select the previous enabled segment; before the first one, the last |
+| `Home`                     | Focus and select the first enabled segment                                    |
+| `End`                      | Focus and select the last enabled segment                                     |
+| `Enter` / `Space`          | Select the focused segment                                                    |
+
+As with native radio buttons, the selection follows the focus, so `value` changes with every arrow key.
 
 ## Provider Defaults
 
