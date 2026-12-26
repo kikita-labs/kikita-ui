@@ -152,6 +152,17 @@
       background-color: Highlight;
     }
 
+    /*
+     * The current page is told apart by its fill alone, whether it is a button or a link. Without
+     * `forced-color-adjust` the browser paints a Canvas plate behind the number, which hides it.
+     */
+    :root .kui-pagination__page[aria-current='page'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
     :root .kui-table__cb:disabled {
       border-color: GrayText;
       opacity: 1;

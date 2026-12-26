@@ -53,6 +53,18 @@ async function expectDifferent(
     .toBe(true);
 }
 
+/**
+ * The browser paints a Canvas plate behind forced text. On a Highlight fill the text is
+ * HighlightText, which is close to Canvas, so the plate hides it unless the element opts out.
+ */
+async function expectNoTextPlate(locator: Locator): Promise<void> {
+  // WebKit paints no plate and does not know the property.
+  if (!(await locator.evaluate(() => CSS.supports('forced-color-adjust', 'none')))) return;
+
+  expect(await style(locator, 'forced-color-adjust')).toBe('none');
+  expect(await style(locator, 'color')).not.toBe(await style(locator, 'background-color'));
+}
+
 test('checkbox and radio show checked state with a different background', async ({ page }) => {
   await open(page, '/components/checkbox');
   await expectDifferent(
@@ -324,4 +336,19 @@ test('a locked selected table row does not look like one that can be changed', a
   await box('Ava').check();
   await expectDifferent(box('Tomas'), box('Ava'), 'background-color', 'locked and free');
   await expectDifferent(box('Tomas'), box('Liam'), 'background-color', 'locked and not selected');
+});
+
+test('pagination marks the current page of buttons and links', async ({ page }) => {
+  await open(page, '/components/pagination');
+
+  for (const name of ['Pagination', 'Pages with their own URL']) {
+    const nav = page.getByRole('navigation', { name, exact: true });
+    await expectDifferent(
+      nav.locator('.kui-pagination__page[aria-current="page"]'),
+      nav.locator('.kui-pagination__page:not([aria-current])'),
+      'background-color',
+      name,
+    );
+    await expectNoTextPlate(nav.locator('.kui-pagination__page[aria-current="page"]'));
+  }
 });
