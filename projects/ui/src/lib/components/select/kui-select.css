@@ -74,6 +74,19 @@
     opacity: var(--kui-opacity-disabled);
   }
 
+  /* Forced colors replace the transparent text color of the input, so the layer covers that text. */
+  @media (forced-colors: active) {
+    .kui-select-chip-layer {
+      min-block-size: 1.5em;
+      background: Field;
+    }
+
+    input.kui-input[kuiSelect]:disabled ~ .kui-select-control-overlay .kui-select-value-layer {
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+
   .kui-select-chip-layer [kuiChip] {
     min-inline-size: 0;
     pointer-events: auto;
