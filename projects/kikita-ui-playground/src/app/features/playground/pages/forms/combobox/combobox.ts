@@ -10,6 +10,7 @@ import {
   ComboboxFieldStates,
   ComboboxFiltering,
   ComboboxModes,
+  ComboboxRestore,
   ComboboxSignalForms,
 } from './components';
 
@@ -24,6 +25,7 @@ import {
     ComboboxSignalForms,
     KuiText,
     TranslocoPipe,
+    ComboboxRestore,
   ],
   templateUrl: './combobox.html',
   styleUrl: './combobox.scss',

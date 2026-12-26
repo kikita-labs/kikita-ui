@@ -90,3 +90,7 @@ The public `KuiComboboxHighlightPipe` accepts `(label: string, query: string | n
 - All 25 referenced captures were opened: desktop default, filtering, filter results, modes, field states, focused, hover, option hover, affordances, loading options, and the three Signal Forms states, plus the default, filtering, modes, field-states, Signal Forms, and affordances sections at 768px and 320px. No clipping, overlap, horizontal overflow, or misleading state labels were found. Inherited observations: the Loading column label sits lower than its heading because the grid row aligns with the taller Clear action column, and the filter-results listbox capture includes a sliver of underlying page text at its bottom edge; both are unchanged from the reviewed `fac5651` baselines.
 - Orphaned `combobox-page-tablet-768` and `combobox-page-mobile-320` baselines are no longer referenced by the spec and were removed.
 - Scoped Prettier, ESLint (`--max-warnings 0`), Stylelint, EN/RU key parity (55/55), and the Cyrillic/mojibake audit passed. The shared `component-pages.spec.ts` and `ssr-hydration.spec.ts` are parent-owned and were not run in this task.
+
+## Latest API case
+
+The last card shows `restoreOnBlur` in a form. Behavior tests check Tab, an emptied field, the submit button with and without focus, a press inside the panel and a press beside the control.

@@ -1,0 +1,16 @@
+@layer app.components {
+  .combobox-restore__form {
+    display: grid;
+    justify-items: start;
+    gap: var(--kui-space-3);
+    min-inline-size: 0;
+  }
+
+  .combobox-restore__form kui-field {
+    inline-size: 100%;
+  }
+
+  .combobox-restore__form p {
+    margin: 0;
+  }
+}
