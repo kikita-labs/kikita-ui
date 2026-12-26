@@ -24,9 +24,9 @@ export interface KuiChartAxesOptions {
   readonly y?: boolean;
   /** Which grid lines to draw, by screen orientation. Defaults to `'both'`. */
   readonly gridLines?: KuiChartGridLines;
-  /** Label for the categorical axis, rendered outside the SVG. */
+  /** Label for the categorical axis, drawn in the SVG. */
   readonly xTitle?: string;
-  /** Label for the value axis, rendered outside the SVG. */
+  /** Label for the value axis, drawn in the SVG. */
   readonly yTitle?: string;
   /**
    * Lowest value of the value axis, exact. The other end stays automatic. Line and scatter charts cut
