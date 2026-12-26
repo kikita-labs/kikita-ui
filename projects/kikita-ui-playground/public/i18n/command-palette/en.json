@@ -4,13 +4,15 @@
     "default": "Commands",
     "filtering": "Filtering",
     "loading": "Loading",
-    "empty": "No results"
+    "empty": "No results",
+    "icons": "Icons"
   },
   "actions": {
     "openDefault": "Open command palette",
     "openFiltered": "Open filtered palette",
     "openLoading": "Open loading state",
-    "openEmpty": "Open empty state"
+    "openEmpty": "Open empty state",
+    "openIcons": "Open palette with icons"
   },
   "status": {
     "selected": "Selected: {{command}}",
@@ -53,6 +55,7 @@
     "empty": "Empty command palette example",
     "dialogLabel": "Command palette",
     "searchPlaceholder": "Type a command or search...",
-    "emptyText": "No matching commands"
+    "emptyText": "No matching commands",
+    "icons": "Command palette icons example"
   }
 }

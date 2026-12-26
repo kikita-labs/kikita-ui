@@ -73,3 +73,7 @@ All listed optional command fields are used in the page. A heading-less group is
 - [x] Desktop, tablet, and 320px screenshots were opened and visually reviewed for clipping, overlap, and scroll ownership.
 - [x] Production build and static audit/format/locale-parity checks passed; project lint reports no Command Palette issues but remains red on import-sort errors in unrelated pages.
 - [ ] The shared `component-pages.spec.ts` route/responsive integration sweep remains parent-owned and pending.
+
+## Latest API case
+
+The last card shows `glyph` on commands, one of them disabled and one dangerous. A behavior test checks the size of the glyph and its alignment with the label.

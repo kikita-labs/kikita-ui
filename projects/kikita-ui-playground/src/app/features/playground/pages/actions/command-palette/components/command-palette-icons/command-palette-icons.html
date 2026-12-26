@@ -1,0 +1,14 @@
+<app-playground-example-card [heading]="'commandPalette.examples.icons' | transloco">
+  <div role="group" [attr.aria-label]="'commandPalette.accessibility.icons' | transloco">
+    <button kuiButton type="button" (click)="open.set(true)">
+      {{ 'commandPalette.actions.openIcons' | transloco }}
+    </button>
+  </div>
+
+  <kui-command-palette
+    [(open)]="open"
+    [groups]="groups()"
+    [label]="'commandPalette.accessibility.dialogLabel' | transloco"
+    [placeholder]="'commandPalette.accessibility.searchPlaceholder' | transloco"
+  />
+</app-playground-example-card>
