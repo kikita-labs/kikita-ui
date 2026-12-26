@@ -1,0 +1,20 @@
+<section role="group" [attr.aria-label]="'calendar.accessibility.dayTemplate' | transloco">
+  <app-playground-example-card [heading]="'calendar.examples.dayTemplate' | transloco">
+    <kui-calendar
+      class="calendar-day-template__calendar"
+      [minDate]="minDate"
+      [maxDate]="maxDate"
+      [(value)]="value"
+      [(viewDate)]="viewDate"
+    >
+      <ng-template kuiCalendarDay let-date let-day="day" let-outside="outside">
+        <span class="calendar-day-template__day">
+          <span aria-hidden="true">{{ day }}</span>
+          @if (!outside) {
+            <small>{{ priceOf(date) | currency: 'USD' : 'symbol' : '1.0-0' }}</small>
+          }
+        </span>
+      </ng-template>
+    </kui-calendar>
+  </app-playground-example-card>
+</section>

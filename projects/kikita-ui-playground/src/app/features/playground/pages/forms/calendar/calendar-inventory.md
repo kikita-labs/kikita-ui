@@ -65,3 +65,7 @@ This inventory is a retrospective source audit of the Calendar page and its brow
 - [x] Root independently reviewed the four changed Calendar captures: `calendar-compact-flat.png`, `calendar-footer-today-view.png`, `calendar-page-tablet-768.png`, and `calendar-page-mobile-320.png`.
 - [x] 2026-09-28 flake follow-up: the keyboard boundary test failed once in the full serial gate because it focused a server-rendered day before hydration re-rendered the grid in the browser locale. After adding the hydration/locale and roving tab stop waits, it passed 10/10 with `--repeat-each=10 --workers=1`, the disabled-date keyboard test passed 10/10, and the full Calendar spec passed 16/16 against the fresh build with no capture changes.
 - [x] 2026-09-28 pointer locale follow-up: the disabled-date mouse test waits for the browser-locale weekday row before resolving day 18 and reading its bounding box; the inclusive endpoint test uses the same guard before resolving either endpoint. The clean focused Calendar spec passed 16/16 without snapshot diffs, and the compact-flat, footer-Today, tablet, and mobile captures were reviewed against their existing baselines.
+
+## Latest API case
+
+The last card shows `kuiCalendarDay` with a price in each day and bounds. A behavior test checks the description of a day and that months and years outside the bounds do nothing.

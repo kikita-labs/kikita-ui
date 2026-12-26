@@ -8,7 +8,8 @@
     "footer": "Footer",
     "constraints": "Date limits and disabled date",
     "locales": "Locales",
-    "dayClass": "Styled dates"
+    "dayClass": "Styled dates",
+    "dayTemplate": "Prices in the days"
   },
   "locales": {
     "english": "English (United States)",
@@ -22,6 +23,7 @@
     "footer": "Calendar footer example",
     "constraints": "Calendar date limits and disabled date example",
     "locales": "Calendar locale examples",
-    "dayClass": "Calendar styled dates example"
+    "dayClass": "Calendar styled dates example",
+    "dayTemplate": "Calendar day template example"
   }
 }
