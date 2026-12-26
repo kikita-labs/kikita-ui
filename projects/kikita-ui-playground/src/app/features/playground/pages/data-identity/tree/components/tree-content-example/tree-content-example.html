@@ -1,0 +1,31 @@
+<kui-tree
+  [ariaLabel]="'tree.accessibility.contentTree' | transloco"
+  [data]="data()"
+  [(expandedIds)]="expandedIds"
+  [(value)]="value"
+>
+  <ng-template kuiTreeNodeContent let-node let-level="level">
+    <span class="tree-content-example__name">{{ node.label }}</span>
+    <small class="tree-content-example__level">
+      {{ 'tree.labels.level' | transloco: { level } }}
+    </small>
+    <button
+      kuiButton
+      type="button"
+      size="xs"
+      shape="ghost"
+      [attr.aria-label]="'tree.actions.pinNode' | transloco: { label: node.label }"
+      (click)="pinned.set(node.label)"
+    >
+      {{ 'tree.actions.pin' | transloco }}
+    </button>
+  </ng-template>
+</kui-tree>
+
+<output class="tree-content-example__status">
+  @if (pinned(); as label) {
+    {{ 'tree.status.pinned' | transloco: { label } }}
+  } @else {
+    {{ 'tree.status.noPinned' | transloco }}
+  }
+</output>

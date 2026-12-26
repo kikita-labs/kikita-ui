@@ -9,12 +9,19 @@ import { PlaygroundExampleCard } from '@features/playground/components';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { KuiTreeNode } from '@kikita-labs/ui';
 
-import { TreeSizeExamples } from './components';
+import { TreeContentExample, TreeSizeExamples } from './components';
 
 /** Shows Tree's default, checkable, size, keyboard, lazy, and mobile behavior. */
 @Component({
   selector: 'app-tree',
-  imports: [KuiText, KuiTree, PlaygroundExampleCard, TranslocoPipe, TreeSizeExamples],
+  imports: [
+    KuiText,
+    KuiTree,
+    PlaygroundExampleCard,
+    TranslocoPipe,
+    TreeContentExample,
+    TreeSizeExamples,
+  ],
   templateUrl: './tree.html',
   styleUrl: './tree.scss',
 })

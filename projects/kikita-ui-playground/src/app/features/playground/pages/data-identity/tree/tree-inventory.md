@@ -54,6 +54,12 @@ Re-verified on 2026-09-28 against the current Tree source, docs, styles, and uni
 - All 15 captures were opened and reviewed at desktop, 768px, and 320px: no clipping, overlap, horizontal overflow, or unreadable density. The hover capture is visually identical to the default capture (discrepancy 7).
 - Manual assistive-technology review has not been performed; automated DOM and keyboard evidence does not substitute for a screen-reader review.
 
+## Own row content
+
+Added after 2.2.0. The component `tree-content-example` shows `kuiTreeNodeContent` with `level`. A name, the level (hidden on narrow screens) and a button in every row.
+
+Browser evidence covers the button works with the pointer and Enter without selecting its row, row selection and arrow keys still work, and the forced-colors look of a selected row.
+
 ## Self-review checklist
 
 - [x] The page presents one entity in a compact card-based catalogue with its name, examples, and concise labels.

@@ -5,7 +5,8 @@
     "sizes": "Sizes",
     "checkable": "Checkable and disabled leaf",
     "lazy": "Lazy loading",
-    "mobile": "Mobile targets"
+    "mobile": "Mobile targets",
+    "content": "Own row content"
   },
   "accessibility": {
     "default": "Default tree example",
@@ -21,10 +22,13 @@
     "expansionStatus": "Expanded branch status",
     "mobile": "Mobile target examples",
     "mobileSize": "Mobile size {{size}} example",
-    "mobileTree": "Mobile size {{size}} tree"
+    "mobileTree": "Mobile size {{size}} tree",
+    "content": "Tree with own row content",
+    "contentTree": "Workspace with own rows"
   },
   "labels": {
-    "size": "Size {{size}}"
+    "size": "Size {{size}}",
+    "level": "level {{level}}"
   },
   "nodes": {
     "workspace": "Workspace",
@@ -46,6 +50,12 @@
     "lazyReady": "Expand the folder to load its children.",
     "lazyLoaded": "Children loaded.",
     "checkGroupExpanded": "Project files branch expanded.",
-    "checkGroupCollapsed": "Project files branch collapsed."
+    "checkGroupCollapsed": "Project files branch collapsed.",
+    "noPinned": "Nothing is pinned.",
+    "pinned": "Pinned: {{label}}"
+  },
+  "actions": {
+    "pin": "Pin",
+    "pinNode": "Pin {{label}}"
   }
 }
