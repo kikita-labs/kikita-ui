@@ -29,6 +29,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Charts: `height` input sets the height in pixels and wins over `size`.
 - Charts: `axes.yMin`, `yMax` and `yStep` fix the value axis, and `xMin`, `xMax` and `xStep` the
   horizontal axis of a scatter chart. A bar chart ignores a bound that would cut a bar.
+- Toast: a config accepts a `template` in place of `message`, for a link, a list or bold text. Its
+  context holds the toast reference.
 
 ### Fixed
 

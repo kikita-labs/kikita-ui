@@ -1,10 +1,25 @@
-import { ApplicationRef } from '@angular/core';
+import type { TemplateRef } from '@angular/core';
+import { ApplicationRef, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { KuiToast } from './kui-toast';
+import type { KuiToastTemplateContext } from './kui-toast.types';
+
+@Component({
+  template: `
+    <ng-template #content let-toast>
+      <b>{{ name() }}</b>
+      <button type="button" class="own" (click)="name.set('Clicked'); toast.close()">Close</button>
+    </ng-template>
+  `,
+})
+class TemplateHost {
+  readonly name = signal('report.pdf');
+  readonly content = viewChild.required<TemplateRef<KuiToastTemplateContext>>('content');
+}
 
 describe('KuiToast', () => {
   let service: KuiToast | undefined;
@@ -43,6 +58,103 @@ describe('KuiToast', () => {
     TestBed.inject(ApplicationRef).tick();
 
     expect(document.querySelectorAll('.kui-toast')).toHaveLength(0);
+  });
+
+  describe('template', () => {
+    function toastElement(): HTMLElement {
+      return document.querySelector('.kui-toast') as HTMLElement;
+    }
+
+    function openTemplate(): ReturnType<typeof createHost> {
+      vi.useFakeTimers();
+      service = TestBed.inject(KuiToast);
+      return createHost();
+    }
+
+    function createHost() {
+      const fixture = TestBed.createComponent(TemplateHost);
+      TestBed.inject(ApplicationRef).attachView(fixture.componentRef.hostView);
+      TestBed.inject(ApplicationRef).tick();
+      return fixture;
+    }
+
+    it('replaces the message and keeps the title', () => {
+      const host = openTemplate();
+      service?.open({
+        title: 'Saved',
+        message: 'Plain text',
+        template: host.componentInstance.content(),
+        persistent: true,
+      });
+      TestBed.inject(ApplicationRef).tick();
+
+      expect(toastElement().querySelector('.kui-toast-title')?.textContent).toBe('Saved');
+      expect(toastElement().querySelector('.kui-toast-message b')?.textContent).toBe('report.pdf');
+      expect(toastElement().textContent).not.toContain('Plain text');
+    });
+
+    it('closes the toast through the reference in the context', () => {
+      const host = openTemplate();
+      const ref = service?.open({
+        title: 'Saved',
+        template: host.componentInstance.content(),
+        persistent: true,
+      });
+      let closed = false;
+      ref?.closed$.subscribe(() => (closed = true));
+      TestBed.inject(ApplicationRef).tick();
+
+      toastElement().querySelector<HTMLButtonElement>('.own')?.click();
+      vi.advanceTimersByTime(200);
+
+      expect(closed).toBe(true);
+    });
+
+    it('keeps the rendered template on an unrelated update and goes back to the message', () => {
+      const host = openTemplate();
+      const ref = service?.open({
+        title: 'Saving',
+        message: 'Plain text',
+        template: host.componentInstance.content(),
+        persistent: true,
+      });
+      TestBed.inject(ApplicationRef).tick();
+      const button = toastElement().querySelector('.own');
+
+      ref?.update({ title: 'Saved' });
+      TestBed.inject(ApplicationRef).tick();
+      expect(toastElement().querySelector('.kui-toast-title')?.textContent).toBe('Saved');
+      expect(toastElement().querySelector('.own')).toBe(button);
+
+      ref?.update({ template: undefined });
+      TestBed.inject(ApplicationRef).tick();
+      expect(toastElement().querySelector('.own')).toBeNull();
+      expect(toastElement().textContent).toContain('Plain text');
+    });
+
+    it('outlives the component that declares the template', () => {
+      const host = openTemplate();
+      const template = host.componentInstance.content();
+      service?.open({ title: 'Before', template, persistent: true });
+      TestBed.inject(ApplicationRef).tick();
+
+      host.destroy();
+      TestBed.inject(ApplicationRef).tick();
+      expect(toastElement().querySelector('b')?.textContent).toBe('report.pdf');
+
+      // A handler that navigates away right after `open()` destroys the component before the first render.
+      service?.open({ title: 'After', template, persistent: true });
+      TestBed.inject(ApplicationRef).tick();
+      const buttons = document.querySelectorAll<HTMLButtonElement>('.kui-toast .own');
+      expect(buttons).toHaveLength(2);
+
+      buttons[0].click();
+      TestBed.inject(ApplicationRef).tick();
+      expect(toastElement().querySelector('b')?.textContent).toBe('Clicked');
+      vi.advanceTimersByTime(200);
+      TestBed.inject(ApplicationRef).tick();
+      expect(document.querySelectorAll('.kui-toast')).toHaveLength(1);
+    });
   });
 
   describe('region defaults', () => {

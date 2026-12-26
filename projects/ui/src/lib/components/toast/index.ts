@@ -5,4 +5,5 @@ export type {
   KuiToastOptions,
   KuiToastPosition,
   KuiToastRef,
+  KuiToastTemplateContext,
 } from './kui-toast.types';

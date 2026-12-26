@@ -1,4 +1,4 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import type { EffectRef, ElementRef, OnDestroy, Signal } from '@angular/core';
 import {
   afterNextRender,
@@ -33,6 +33,7 @@ import type {
   KuiToastConfig,
   KuiToastPosition,
   KuiToastRef,
+  KuiToastTemplateContext,
 } from './kui-toast.types';
 
 interface InternalToastItem {
@@ -44,6 +45,8 @@ interface InternalToastItem {
   readonly actionSubject: Subject<void>;
   /** Duration used when a config has no finite duration of its own. */
   readonly defaultDuration: number;
+  /** One object for the life of the toast, so an update keeps the rendered template. */
+  readonly templateContext: KuiToastTemplateContext;
 }
 
 const DEFAULT_DURATION = 5000;
@@ -64,7 +67,7 @@ function readPersistent(value: PersistentConfig): boolean {
  */
 @Component({
   selector: 'kui-toast-region',
-  imports: [KuiGlyph],
+  imports: [KuiGlyph, NgTemplateOutlet],
   templateUrl: './kui-toast-region.html',
   encapsulation: ViewEncapsulation.None,
 })
@@ -128,6 +131,13 @@ export class KuiToastRegion implements OnDestroy {
     const actionSubject = new Subject<void>();
     const closingSignal = signal(false);
     const pausedSignal = signal(false);
+    const ref: KuiToastRef = {
+      id,
+      close: () => this.dismiss(id),
+      update: (nextConfig) => this.update(id, nextConfig),
+      closed$: closedSubject.asObservable(),
+      action$: actionSubject.asObservable(),
+    };
 
     // Evict oldest visible toast if at capacity
     const visible = this._toasts().filter((t) => !t.closing());
@@ -144,6 +154,7 @@ export class KuiToastRegion implements OnDestroy {
         closedSubject,
         actionSubject,
         defaultDuration,
+        templateContext: { $implicit: ref },
       },
     ]);
 
@@ -156,13 +167,7 @@ export class KuiToastRegion implements OnDestroy {
     this.trackPersistentSignal(id, config.persistent);
     this.raiseToTopLayer();
 
-    return {
-      id,
-      close: () => this.dismiss(id),
-      update: (nextConfig) => this.update(id, nextConfig),
-      closed$: closedSubject.asObservable(),
-      action$: actionSubject.asObservable(),
-    };
+    return ref;
   }
 
   update(id: number, config: Partial<KuiToastConfig>): void {

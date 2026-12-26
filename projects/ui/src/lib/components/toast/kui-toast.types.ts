@@ -1,4 +1,4 @@
-import type { Signal } from '@angular/core';
+import type { Signal, TemplateRef } from '@angular/core';
 
 import type { Observable } from 'rxjs';
 
@@ -17,6 +17,11 @@ export interface KuiToastConfig {
   title: string;
   /** Optional supporting text below the title. */
   message?: string;
+  /**
+   * Content shown in place of `message`, for a link, a list or a value in bold. The title, the icon and
+   * the buttons stay. The toast may outlive the component that declares the template.
+   */
+  template?: TemplateRef<KuiToastTemplateContext>;
   /** Visual intent — controls accent bar and icon colour. Defaults to `'neutral'`. */
   appearance?: KuiToastAppearance;
   /** Label for the inline action button. When set, clicking it emits on `KuiToastRef.action$`. */
@@ -31,6 +36,12 @@ export interface KuiToastConfig {
   showIcon?: boolean;
   /** Show a progress bar that tracks time until auto-dismiss. Defaults to `false`. */
   showProgress?: boolean;
+}
+
+/** Context of the `template` of a {@link KuiToastConfig}. */
+export interface KuiToastTemplateContext {
+  /** Handle of the toast that shows the template, for example to close it from a link. */
+  readonly $implicit: KuiToastRef;
 }
 
 /** Global defaults applied by {@link KuiToast.open} before per-call config is merged. */
