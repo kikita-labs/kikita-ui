@@ -534,7 +534,7 @@ test.describe('Combobox that restores its value', () => {
       label.htmlFor = 'save';
       label.textContent = 'Press without focus';
       label.style.cssText = 'position: fixed; inset: 100px auto auto 0; z-index: 1';
-      element.append(label);
+      element.querySelector('form')?.append(label);
     });
     await input.fill('zz');
     await page.getByText('Press without focus', { exact: true }).click();
