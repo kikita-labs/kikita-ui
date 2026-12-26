@@ -1,0 +1,15 @@
+@layer app.components {
+  :host {
+    display: contents;
+  }
+
+  .stepper-icon-list {
+    display: grid;
+    gap: var(--kui-space-5);
+    min-inline-size: 0;
+  }
+
+  .stepper-icon-list > section {
+    min-inline-size: 0;
+  }
+}

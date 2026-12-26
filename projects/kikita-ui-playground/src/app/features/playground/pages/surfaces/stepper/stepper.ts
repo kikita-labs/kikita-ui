@@ -5,6 +5,7 @@ import { KuiText } from '@kikita-labs/ui';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import {
+  StepperIconExamples,
   StepperNavigationExamples,
   StepperStateExamples,
   StepperStaticExamples,
@@ -15,6 +16,7 @@ import {
   selector: 'app-stepper',
   imports: [
     KuiText,
+    StepperIconExamples,
     StepperNavigationExamples,
     StepperStateExamples,
     StepperStaticExamples,
