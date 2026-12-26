@@ -239,6 +239,31 @@ describe('KuiMenu', () => {
       expect(changes).toEqual([true, false]);
     });
 
+    it('stays closed when it closes before the opening was rendered', () => {
+      const fixture = create();
+      fixture.nativeElement.querySelector('#trigger').click();
+      fixture.componentInstance.menu().close();
+      fixture.detectChanges();
+      expect(getPanel()?.classList).toContain('kui-menu--closing');
+      endExit(fixture);
+      expect(getPanel()).toBeNull();
+    });
+
+    it('opens again with a press on the trigger during the exit animation', () => {
+      const fixture = create();
+      const trigger = fixture.nativeElement.querySelector('#trigger') as HTMLElement;
+      trigger.click();
+      fixture.detectChanges();
+      trigger.click();
+      fixture.detectChanges();
+      expect(getPanel()?.classList).toContain('kui-menu--closing');
+
+      trigger.click();
+      fixture.detectChanges();
+      expect(getPanel()?.classList).not.toContain('kui-menu--closing');
+      expect(fixture.componentInstance.open()).toBe(true);
+    });
+
     it('opens at the trigger used last and otherwise at the first one', () => {
       const fixture = create();
       const { menu, open } = fixture.componentInstance;

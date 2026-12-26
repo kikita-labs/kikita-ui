@@ -321,6 +321,8 @@ export class KuiPopover implements OnDestroy {
 
     this._overlayRef.attach(new TemplatePortal(this.tplRef(), this.vcr));
     this.open.set(true);
+    // The panel can close before the effect sees this value; that is not a request to open it again.
+    this._wasOpen = true;
     this._closing.set(false);
 
     const overlayEl = this._overlayRef.overlayElement;

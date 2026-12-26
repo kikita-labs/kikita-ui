@@ -41,7 +41,7 @@ export class KuiMenuFor {
     const menu = this.menu();
     if (!menu) return;
 
-    if (menu.isOpen()) {
+    if (menu.closesOnToggle()) {
       menu.close();
       return;
     }
@@ -77,6 +77,6 @@ export class KuiMenuFor {
     if (event.key !== 'Enter' && event.key !== ' ') return;
 
     event.preventDefault();
-    menu.isOpen() ? menu.close() : menu.openFor(this.el.nativeElement, 'first');
+    menu.closesOnToggle() ? menu.close() : menu.openFor(this.el.nativeElement, 'first');
   }
 }

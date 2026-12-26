@@ -105,6 +105,8 @@ export class KuiMenu implements OnDestroy {
   readonly panelId = kuiNextId('kui-menu');
 
   protected readonly isClosing = signal(false);
+  /** @internal Open and not on its way out: the next press on the trigger closes the menu. */
+  readonly closesOnToggle = computed(() => this.open() && !this.isClosing());
   /** @internal Actual rendered side, tracked separately from `placement` since it can flip. */
   protected readonly renderedSide = signal<KuiMenuPlacement>('bottom');
   /** @internal Actual rendered align, tracked separately from `menuAlign` for the same reason. */
@@ -190,7 +192,7 @@ export class KuiMenu implements OnDestroy {
 
   /** Toggles the menu for a trigger element. */
   toggleFor(anchor: HTMLElement): void {
-    this.isOpen() ? this.close() : this.openFor(anchor);
+    this.closesOnToggle() ? this.close() : this.openFor(anchor);
   }
 
   /** Closes the menu. */
@@ -326,6 +328,8 @@ export class KuiMenu implements OnDestroy {
     this.openSubs = [posSub, resizeSub, dismissSub];
 
     this.isOpen.set(true);
+    // The panel can close before the effect sees this value; that is not a request to open it again.
+    this.wasOpen = true;
     this.isClosing.set(false);
   }
 

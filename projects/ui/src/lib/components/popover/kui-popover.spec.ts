@@ -258,6 +258,16 @@ describe('KuiPopover - click trigger', () => {
     expect(open()).toBe(false);
   });
 
+  it('stays closed when it closes before the opening was rendered', () => {
+    const fixture = createFixture(ClickHost);
+    const { pop } = fixture.componentInstance;
+    pop().openFor(getTrigger(fixture));
+    pop().close();
+    fixture.detectChanges();
+
+    expect(getPanel()?.classList.contains('kui-popover--out')).toBe(true);
+  });
+
   it('sets data-side from placement input', () => {
     const fixture = createFixture(ClickHost);
 
