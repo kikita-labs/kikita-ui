@@ -84,6 +84,18 @@
     opacity: 0.35;
   }
 
+  /* Server-rendered: the size the header has once the browser adds the button. */
+  .kui-th--sortable:not(:has(> .kui-th__sort-button)) {
+    line-height: var(--kui-type-caption-line-height);
+  }
+
+  .kui-th--sortable:not(:has(> .kui-th__sort-button))::after {
+    content: '\2195';
+    margin-inline-start: 3px;
+    font-size: var(--kui-table-th-sort-icon-font-size, var(--kui-text-2xs-size));
+    opacity: 0.35;
+  }
+
   .kui-th--sort-asc .kui-th__sort-button::after {
     content: ' \2191';
     color: var(--kui-table-sort-active-color, var(--kui-color-primary-text));

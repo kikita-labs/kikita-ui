@@ -1,4 +1,5 @@
-import type { AfterViewInit, OnDestroy } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import type { AfterViewChecked, AfterViewInit, OnDestroy } from '@angular/core';
 import {
   booleanAttribute,
   computed,
@@ -7,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  PLATFORM_ID,
   Renderer2,
   signal,
   untracked,
@@ -27,10 +29,11 @@ import { KUI_TABLE_CTX } from './kui-table';
   },
 })
 /** Applies Kikita UI header-cell behavior and optional sort state to a table header. */
-export class KuiTh<T = unknown> implements AfterViewInit, OnDestroy {
+export class KuiTh<T = unknown> implements AfterViewChecked, AfterViewInit, OnDestroy {
   private readonly table = inject(KUI_TABLE_CTX, { optional: true });
   private readonly el = inject<ElementRef<HTMLTableCellElement>>(ElementRef);
   private readonly renderer = inject(Renderer2);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly t = injectKuiMessages('table', () => this.table?.messages());
 
   /** Makes the column sortable: the property of the row to sort by, and the key of the sort state. */
@@ -90,37 +93,34 @@ export class KuiTh<T = unknown> implements AfterViewInit, OnDestroy {
     if (this.sortButton) return;
 
     const host = this.el.nativeElement;
-    // A hydrated client instance re-runs ngAfterViewInit on the same DOM node a server-side
-    // instance already wrapped; reuse that button instead of nesting a second one inside it.
-    const existingButton = Array.from(host.children).find(
-      (child): child is HTMLButtonElement =>
-        child instanceof HTMLButtonElement && child.classList.contains('kui-th__sort-button'),
-    );
-
-    if (existingButton) {
-      this.sortColumnLabel.set(existingButton.textContent?.trim() || this.sortKey() || 'column');
-      this.removeSortListener = this.renderer.listen(existingButton, 'click', () => this.onSort());
-      this.sortButton = existingButton;
-      return;
-    }
-
     const button = this.renderer.createElement('button') as HTMLButtonElement;
     this.renderer.setAttribute(button, 'type', 'button');
     this.renderer.addClass(button, 'kui-th__sort-button');
 
     Array.from(host.childNodes).forEach((node) => this.renderer.appendChild(button, node));
-    this.sortColumnLabel.set(button.textContent?.trim() || this.sortKey() || 'column');
     this.renderer.appendChild(host, button);
     this.removeSortListener = this.renderer.listen(button, 'click', () => this.onSort());
     this.sortButton = button;
   }
 
   ngAfterViewInit(): void {
-    if (!this.sortKey()) return;
+    // Hydration expects the header as the template wrote it, so the server does not wrap the text.
+    if (!this.sortKey() || !this.isBrowser) return;
     this.ensureSortButton();
+    this.readColumnLabel();
     if (this.sortButton) {
       this.renderer.setAttribute(this.sortButton, 'aria-label', this.sortButtonLabel());
     }
+  }
+
+  ngAfterViewChecked(): void {
+    this.readColumnLabel();
+  }
+
+  /** The header text can change later, for example with the language of the page. */
+  private readColumnLabel(): void {
+    if (!this.sortButton) return;
+    this.sortColumnLabel.set(this.sortButton.textContent?.trim() || this.sortKey() || 'column');
   }
 
   private onSort(): void {

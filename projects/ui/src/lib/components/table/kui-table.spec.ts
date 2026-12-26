@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -68,6 +68,41 @@ function getSortableButtons(fixture: ComponentFixture<TableHost>): HTMLButtonEle
 }
 
 describe('KuiTable', () => {
+  it('names the sort button by the current header text', () => {
+    @Component({
+      imports: [KuiTable, KuiTh],
+      template: `<table kuiTable>
+        <tr>
+          <th kuiTh sortKey="score">{{ label() }}</th>
+        </tr>
+      </table>`,
+    })
+    class LabelHost {
+      readonly label = signal('Score');
+    }
+    const fixture = TestBed.createComponent(LabelHost);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('.kui-th__sort-button') as HTMLElement;
+    expect(button.getAttribute('aria-label')).toBe('Sort Score ascending');
+
+    fixture.componentInstance.label.set('Points');
+    fixture.detectChanges();
+
+    expect(button.textContent?.trim()).toBe('Points');
+    expect(button.getAttribute('aria-label')).toBe('Sort Points ascending');
+  });
+
+  it('leaves a sortable header as the template wrote it on the server', () => {
+    // A header text moved into a button there is a hydration mismatch (NG0500).
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const fixture = createFixture();
+    const header = fixture.nativeElement.querySelector('.kui-th--sortable') as HTMLElement;
+
+    expect(getSortableButtons(fixture)).toHaveLength(0);
+    expect(header.children).toHaveLength(0);
+    expect(header.textContent?.trim()).not.toBe('');
+  });
+
   it('pins a body cell marked as sticky', () => {
     const cells = createFixture().nativeElement.querySelectorAll('tbody tr:first-child .kui-cell');
 

@@ -95,7 +95,7 @@ readonly members = [
 
 When the number of items exceeds `max`, the group renders a `+N` overflow avatar with an
 accessible label such as `2 more`. Static numeric values are coerced; `max` below `1` and invalid
-values use the default of `4`.
+values show one.
 
 ### Overflow Action
 
@@ -162,7 +162,7 @@ preserves native keyboard and accessibility behavior.
 | Input          | Type                              | Default          | Description                                                                                  |
 | -------------- | --------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
 | `avatars`      | `readonly KuiAvatarItem[]`        | `[]`             | Items rendered by the group.                                                                 |
-| `max`          | `number`                          | `4`              | Maximum visible avatars before overflow; invalid or less-than-one values use `4`.            |
+| `max`          | `number`                          | `4`              | Maximum visible avatars before overflow; invalid or less-than-one values use `1`.            |
 | `size`         | `KuiAvatarSize`                   | `'md'`           | Size applied to every avatar in the group.                                                   |
 | `shape`        | `KuiAvatarShape`                  | `'circle'`       | Shape applied to every avatar in the group.                                                  |
 | `imageLoading` | `'eager' \| 'lazy' \| undefined`  | `undefined`      | Native `loading` attribute of every image in the group.                                      |

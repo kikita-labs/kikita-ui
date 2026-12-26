@@ -398,34 +398,34 @@ test('loads the Table locale scope and translates consumer labels and sort actio
   const sorting = getGroup(page, russian.accessibility.sorting);
   const region = sorting.getByRole('region', { name: russian.regions.sorting });
   await expect(region.locator('thead th').first()).toHaveText(russian.columns.name);
-  await expect(region.locator('thead th').nth(3)).toHaveText('Score');
+  await expect(region.locator('thead th').nth(3)).toHaveText(russian.columns.score);
   const scoreButton = region.getByRole('button', {
-    name: kuiMessage(kui, 'table', 'sortAscending', { label: 'Score' }),
+    name: kuiMessage(kui, 'table', 'sortAscending', { label: russian.columns.score }),
     exact: true,
   });
   await expect(scoreButton).toBeVisible();
   await scoreButton.click();
   const descendingScoreButton = region.getByRole('button', {
-    name: kuiMessage(kui, 'table', 'sortDescending', { label: 'Score' }),
+    name: kuiMessage(kui, 'table', 'sortDescending', { label: russian.columns.score }),
     exact: true,
   });
   await expect(descendingScoreButton).toBeVisible();
   await descendingScoreButton.click();
   await expect(
     region.getByRole('button', {
-      name: kuiMessage(kui, 'table', 'clearSort', { label: 'Score' }),
+      name: kuiMessage(kui, 'table', 'clearSort', { label: russian.columns.score }),
       exact: true,
     }),
   ).toBeVisible();
   await region
     .getByRole('button', {
-      name: kuiMessage(kui, 'table', 'clearSort', { label: 'Score' }),
+      name: kuiMessage(kui, 'table', 'clearSort', { label: russian.columns.score }),
       exact: true,
     })
     .click();
   await expect(
     region.getByRole('button', {
-      name: kuiMessage(kui, 'table', 'sortAscending', { label: 'Score' }),
+      name: kuiMessage(kui, 'table', 'sortAscending', { label: russian.columns.score }),
       exact: true,
     }),
   ).toBeVisible();
