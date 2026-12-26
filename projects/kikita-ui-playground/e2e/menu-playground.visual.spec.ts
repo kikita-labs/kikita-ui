@@ -585,3 +585,40 @@ async function countGridColumns(locator: Locator): Promise<number> {
     return columns ? columns.split(/\s+/).length : 0;
   });
 }
+
+test('opens a menu from code at its trigger and gives focus back to it', async ({ page }) => {
+  const example = page.getByRole('group', { name: 'Menu opened from code example', exact: true });
+  const trigger = example.getByRole('button', { name: 'Project actions', exact: true });
+  const status = example.getByText(/^The menu is /);
+  const menu = page.getByRole('menu', { name: 'Project actions', exact: true });
+
+  await example.getByRole('button', { name: 'Open from code', exact: true }).click();
+  await expect(status).toHaveText('The menu is open');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expectBottomAlignment(page, trigger, menu, 'start');
+
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(status).toHaveText('The menu is closed');
+  await expect(trigger).toBeFocused();
+});
+
+test('opens a menu again while its exit animation runs', async ({ page }) => {
+  const example = page.getByRole('group', { name: 'Menu opened from code example', exact: true });
+  const trigger = example.getByRole('button', { name: 'Project actions', exact: true });
+  const menu = page.getByRole('menu', { name: 'Project actions', exact: true });
+
+  await trigger.click();
+  await waitForMenuToSettle(menu);
+  // Both clicks land in one task, so the second one always meets the exit animation of the first.
+  await trigger.evaluate((element: HTMLElement) => {
+    element.click();
+    element.click();
+  });
+
+  await expect(menu).toHaveCount(1);
+  await waitForMenuToSettle(menu);
+  await expect(menu).toBeVisible();
+  await expect(menu).not.toHaveClass(/kui-menu--closing/);
+  await expect(example.getByText(/^The menu is /)).toHaveText('The menu is open');
+});
