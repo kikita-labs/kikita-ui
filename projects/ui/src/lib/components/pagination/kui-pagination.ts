@@ -1,3 +1,4 @@
+import type { Signal } from '@angular/core';
 import {
   booleanAttribute,
   Component,
@@ -40,6 +41,8 @@ interface KuiPaginationPageItem {
   readonly key: string;
   readonly ellipsis: false;
   readonly page: number;
+  /** URL of the page in link mode; `null` while the control is disabled. */
+  readonly href: string | null;
   readonly label: string;
   readonly active: boolean;
   readonly shape: 'solid' | 'ghost';
@@ -51,6 +54,12 @@ interface KuiPaginationPageItem {
 interface KuiPaginationEllipsisItem {
   readonly key: string;
   readonly ellipsis: true;
+}
+
+/** The target of First, Previous, Next or Last in link mode. */
+interface KuiPaginationStep {
+  readonly page: number;
+  readonly href: string | null;
 }
 
 type KuiPaginationItem = KuiPaginationPageItem | KuiPaginationEllipsisItem;
@@ -65,6 +74,11 @@ type KuiPaginationItem = KuiPaginationPageItem | KuiPaginationEllipsisItem;
  * @example
  * ```html
  * <kui-pagination [totalPages]="12" [(currentPage)]="page" />
+ * ```
+ *
+ * @example Page controls as links
+ * ```html
+ * <kui-pagination [totalPages]="12" [(currentPage)]="page" [pageHref]="pageUrl" />
  * ```
  *
  * @example Full variant with summary and rows-per-page
@@ -130,6 +144,14 @@ export class KuiPagination {
 
   /** Current page, 1-based. Two-way bindable via `[(currentPage)]`. Defaults to `1`. */
   readonly currentPage = model(1);
+
+  /**
+   * Returns the URL of a page. With it First, Previous, the page numbers, Next and Last are links, so
+   * they can be crawled, copied and opened in a new tab. A plain click still only sets `currentPage`
+   * and does not follow the link: navigate in `(currentPageChange)`. The browser handles a click with
+   * Ctrl, Cmd, Shift or Alt and the middle button. Without it the controls are buttons.
+   */
+  readonly pageHref = input<((page: number) => string) | undefined>();
 
   /** How many page numbers to show beside the current page before an ellipsis appears. */
   readonly siblingCount = input<number | undefined, unknown>(undefined, {
@@ -207,6 +229,17 @@ export class KuiPagination {
   );
   protected readonly nextDisabled = this.lastDisabled;
 
+  protected readonly firstLink = this.stepLink(() => 1, this.firstDisabled);
+  protected readonly prevLink = this.stepLink(
+    () => this.clampedCurrentPage() - 1,
+    this.prevDisabled,
+  );
+  protected readonly nextLink = this.stepLink(
+    () => this.clampedCurrentPage() + 1,
+    this.nextDisabled,
+  );
+  protected readonly lastLink = this.stepLink(() => this.totalPages(), this.lastDisabled);
+
   protected readonly pages = computed<readonly KuiPaginationItem[]>(() => {
     const page = this.clampedCurrentPage();
     const raw = computePageWindow(
@@ -226,6 +259,7 @@ export class KuiPagination {
         key: `${this.instanceId}-p${it}`,
         ellipsis: false,
         page: it,
+        href: this.disabled() ? null : (this.pageHref()?.(it) ?? null),
         label: this.i18n.context().formatNumber(it),
         active,
         shape: active ? 'solid' : 'ghost',
@@ -250,8 +284,30 @@ export class KuiPagination {
   private readonly keepFocus = injectKuiKeepFocus(
     ({ parentElement: nav }) =>
       nav?.querySelector<HTMLElement>('[aria-current="page"]') ??
-      nav?.querySelector<HTMLElement>('button:not(:disabled)'),
+      nav?.querySelector<HTMLElement>('button:not(:disabled), a[href]'),
   );
+
+  /** Page and URL of a step control, or `undefined` without `pageHref`: the control is a button then. */
+  private stepLink(
+    page: () => number,
+    disabled: Signal<boolean>,
+  ): Signal<KuiPaginationStep | undefined> {
+    return computed(() => {
+      const pageHref = this.pageHref();
+      if (!pageHref) return undefined;
+      return { page: page(), href: disabled() ? null : pageHref(page()) };
+    });
+  }
+
+  /** Handles a plain click on a link; any other click is left to the browser. */
+  protected onLinkClick(event: MouseEvent, page: number): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+    this.setPage(page);
+  }
 
   protected setPage(page: number): void {
     const clamped = Math.min(Math.max(page, 1), this.totalPages());

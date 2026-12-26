@@ -6,7 +6,7 @@ export type KuiFocusFallback = (lost: HTMLElement) => HTMLElement | null | undef
 
 /**
  * Keeps the keyboard in a component whose focused control is disabled by its own action, such as
- * Next on the last page: the browser would drop the focus to the page. Call it in an injection
+ * Next on the last page: the browser would drop the focus to the page, or leave it on a disabled link. Call it in an injection
  * context, and the returned function right after the change; it focuses the fallback only if the
  * focus is really lost.
  */
@@ -23,7 +23,8 @@ export function injectKuiKeepFocus(fallback: KuiFocusFallback): () => void {
       () => {
         const active = document.activeElement;
         const lost =
-          focused.matches(':disabled') && (active === focused || active === document.body);
+          focused.matches(':disabled, a[aria-disabled="true"]') &&
+          (active === focused || active === document.body);
         if (lost) fallback(focused)?.focus();
       },
       { injector },

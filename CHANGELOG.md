@@ -59,6 +59,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the toggle, checkbox, keyboard and ARIA state stay.
 - Stepper: `ng-template[kuiStepIcon]` inside `kui-step` replaces the number in the circle; done and
   error steps keep the check and the cross.
+- Pagination: `pageHref` returns the URL of a page and turns the page controls into links that can
+  be crawled, copied and opened in a new tab. A plain click still only sets `currentPage`.
 
 ### Fixed
 
