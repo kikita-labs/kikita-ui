@@ -262,4 +262,14 @@ describe('KuiBarChart', () => {
 
     expect(bars(fixture).map((bar) => bar.style.fill)).toEqual(before);
   });
+
+  it('draws every value label of a vertical chart that has room for them', () => {
+    const fixture = createFixture();
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll('.kui-chart__axis-text--y') as NodeListOf<SVGElement>,
+      (label) => label.firstChild?.textContent?.trim(),
+    );
+
+    expect(labels).toEqual(['0', '5', '10', '15', '20', '25', '30']);
+  });
 });

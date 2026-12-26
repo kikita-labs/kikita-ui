@@ -576,7 +576,8 @@ export class KuiBarChart implements KuiChartLegendSource {
       position: this.valueCoord(tick),
       width: vertical ? lineHeight : this.layout.textWidth(labels[index]),
     }));
-    const selected = selectTickIndices(boxes, 8, !vertical);
+    // The line height already holds the space between two lines of text.
+    const selected = selectTickIndices(boxes, vertical ? 0 : undefined, !vertical);
 
     return selected.map((index, rank) => {
       const anchor: KuiChartTickAnchor =

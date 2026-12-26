@@ -33,6 +33,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   its content, which is then a tab stop. `--kui-popover-max-height` sets a lower limit.
 - Calendar and Calendar Range: months and years with no day between `minDate` and `maxDate` are
   disabled in the month and year views.
+- Bar Chart: a vertical chart shows all its value labels and grid lines, not only the first and the
+  last.
 
 ## [2.2.0] - 2026-12-25
 

@@ -43,17 +43,23 @@ function fits(
  * up and takes the first one whose labels, measured, keep `gap` pixels between them; the first label
  * anchors to its start and the last to its end, as the renderer draws them. The last tick is always
  * kept, so the axis never silently drops its final value; when the stride does not land on it the
- * tick before it is dropped if the two would touch. Returns indices into `boxes`, ascending.
- * `anchorEdges` is `false` for a vertical axis, where every label is centred on its position.
+ * tick before it is dropped if the two would touch. Returns indices into `ticks`, ascending.
+ * `anchorEdges` is `false` for a vertical axis, where every label is centred on its position. The boxes
+ * may run in either direction: the values of a vertical axis grow towards smaller positions.
  */
 export function selectTickIndices(
-  boxes: readonly KuiChartTickBox[],
+  ticks: readonly KuiChartTickBox[],
   gap = KUI_CHART_TICK_GAP,
   anchorEdges = true,
 ): readonly number[] {
-  const count = boxes.length;
+  const count = ticks.length;
   if (count === 0) return [];
   if (count === 1) return [0];
+
+  const boxes =
+    ticks[0].position > ticks[count - 1].position
+      ? ticks.map((tick) => ({ ...tick, position: -tick.position }))
+      : ticks;
 
   for (let stride = 1; stride < count; stride++) {
     const indices: number[] = [];

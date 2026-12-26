@@ -63,6 +63,14 @@ describe('selectTickIndices', () => {
     expect(indices).not.toContain(9);
   });
 
+  it('gives the same labels when the positions run backwards, as on a vertical axis', () => {
+    const down = evenBoxes(6, 17, 300);
+    const up = down.map((box) => ({ ...box, position: 300 - box.position }));
+
+    expect(selectTickIndices(up, 0, false)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(selectTickIndices(up, 50, false)).toEqual(selectTickIndices(down, 50, false));
+  });
+
   it('handles zero, one and two labels', () => {
     expect(selectTickIndices([])).toEqual([]);
     expect(selectTickIndices([{ position: 0, width: 10 }])).toEqual([0]);
