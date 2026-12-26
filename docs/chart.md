@@ -221,7 +221,8 @@ and pan are a plugin concern). Aggregate or paginate very dense series before pa
 <kui-line-chart ariaLabel="..." [series]="series" [categories]="categories" size="sm" />
 ```
 
-`size` (`sm` / `md` / `lg`, default `md`) sets the plot **height** in CSS pixels (200 / 280 / 360).
+`size` (`sm` / `md` / `lg`, default `md`) sets the plot **height** of line, bar and scatter charts in CSS
+pixels (200 / 280 / 360).
 Line, bar and scatter charts measure their container with a `ResizeObserver` and draw at one user
 unit per CSS pixel, so text, strokes and marks keep their pixel size at any width instead of
 shrinking with the container; the plot follows the width, the axis padding fits the widest measured
@@ -242,7 +243,9 @@ the scale is computed from it, also on the server.
 Server rendering and the first client render use a nominal width (`sm` 320, `md` 480, `lg` 640) inside
 a graphic whose height is already final (`preserveAspectRatio="xMinYMin meet"`), so hydration does
 not shift the layout; the first measurement runs after render. `kui-donut-chart` has no text, so it
-stays CSS-scaled: a square of `min(container, size)`, centred.
+stays CSS-scaled instead: a square as wide as its container, whatever the `size`. `size` sets only the
+units it is drawn in and the height of the empty state. To limit the donut, set `height`, which caps the
+side of the square and centres it, or the width of the container.
 
 Axis text defaults to `--kui-text-sm-size` (13px, above the 12px floor that Chartability asks for);
 `--kui-chart-axis-text-font-size` changes it, and a smaller value is the consumer's decision.
@@ -495,18 +498,18 @@ appearance -- deferred rather than invented; see Known gaps.
 
 ### `kui-donut-chart`
 
-| Input         | Type                                            | Default         | Description                                                                      |
-| ------------- | ----------------------------------------------- | --------------- | -------------------------------------------------------------------------------- |
-| `slices`      | `readonly KuiChartSlice[]`                      | -- (required)   | `{id?, label, value, color?}`. Negative `value` is dropped.                      |
-| `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`          | Square of up to 200 / 280 / 360px.                                               |
-| `height`      | `number \| undefined`                           | --              | Side of the square in CSS pixels, at most the container width. Wins over `size`. |
-| `loading`     | `boolean`                                       | `false`         | Shows a shimmering ring skeleton placeholder instead of the chart.               |
-| `patterns`    | `boolean`                                       | `false`         | Fills each slice with a hatch pattern (see Colour independence).                 |
-| `legend`      | `boolean \| undefined`                          | auto            | Defaults to `true` when there is more than one slice.                            |
-| `tableToggle` | `boolean \| undefined`                          | `true`          | Shows the button that switches to the data table.                                |
-| `valueFormat` | `(value: number) => string`                     | compact         | Default tooltip/legend number formatting.                                        |
-| `tooltip`     | `(point: KuiChartPoint) => string \| undefined` | built-in        | Overrides the default `"<label>: <value> (<share>%)"` tooltip text.              |
-| `ariaLabel`   | `string`                                        | `'Donut chart'` | Accessible name for the chart as a whole; prefer a content-specific name.        |
+| Input         | Type                                            | Default         | Description                                                                                  |
+| ------------- | ----------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------- |
+| `slices`      | `readonly KuiChartSlice[]`                      | -- (required)   | `{id?, label, value, color?}`. Negative `value` is dropped.                                  |
+| `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`          | Drawing units and empty-state height, 200 / 280 / 360. Does not limit the donut (see Sizes). |
+| `height`      | `number \| undefined`                           | --              | Side of the square in CSS pixels, at most the container width. Wins over `size`.             |
+| `loading`     | `boolean`                                       | `false`         | Shows a shimmering ring skeleton placeholder instead of the chart.                           |
+| `patterns`    | `boolean`                                       | `false`         | Fills each slice with a hatch pattern (see Colour independence).                             |
+| `legend`      | `boolean \| undefined`                          | auto            | Defaults to `true` when there is more than one slice.                                        |
+| `tableToggle` | `boolean \| undefined`                          | `true`          | Shows the button that switches to the data table.                                            |
+| `valueFormat` | `(value: number) => string`                     | compact         | Default tooltip/legend number formatting.                                                    |
+| `tooltip`     | `(point: KuiChartPoint) => string \| undefined` | built-in        | Overrides the default `"<label>: <value> (<share>%)"` tooltip text.                          |
+| `ariaLabel`   | `string`                                        | `'Donut chart'` | Accessible name for the chart as a whole; prefer a content-specific name.                    |
 
 | Output       | Type                 | Description                                                                    |
 | ------------ | -------------------- | ------------------------------------------------------------------------------ |

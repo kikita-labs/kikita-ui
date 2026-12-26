@@ -117,7 +117,11 @@ export class KuiDonutChart implements KuiChartLegendSource {
    * `value` is dropped during normalization (donut shares cannot be negative). */
   readonly slices = input.required<readonly KuiChartSlice[]>();
 
-  /** Canvas size: 200 / 280 / 360px square for sm / md / lg. Defaults to `defaults.donutChart.size`, then `'md'`. */
+  /**
+   * Nominal square of the drawing: 200 / 280 / 360 units for sm / md / lg. The donut scales to the full
+   * width of its container, so this does not limit it; use `height` or the width of the container. The
+   * empty state is this many pixels high. Defaults to `defaults.donutChart.size`, then `'md'`.
+   */
   readonly size = input<'sm' | 'md' | 'lg' | undefined>();
 
   /**
