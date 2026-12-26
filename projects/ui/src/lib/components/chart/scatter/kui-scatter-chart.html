@@ -9,6 +9,7 @@
       [attr.viewBox]="'0 0 ' + nominal().width + ' ' + nominal().height"
       preserveAspectRatio="xMidYMid meet"
       class="kui-chart__loading-wave-svg"
+      [style.height.px]="height()"
     >
       @for (y of loadingGridLines(); track y) {
         <line
@@ -44,7 +45,7 @@
     </svg>
   </div>
 } @else if (!hasData()) {
-  <div class="kui-chart__empty" [style.height.px]="height()">
+  <div class="kui-chart__empty" [style.height.px]="canvasHeight()">
     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M4 19V5M4 19H20M8 15V11M12 15V7M16 15V12"
@@ -65,9 +66,9 @@
         role="graphics-document"
         [attr.aria-roledescription]="t().scatterRoleDescription"
         [attr.aria-label]="effectiveAriaLabel()"
-        [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+        [attr.viewBox]="'0 0 ' + width() + ' ' + canvasHeight()"
         preserveAspectRatio="xMinYMin meet"
-        [style.height.px]="height()"
+        [style.height.px]="canvasHeight()"
       >
         <text class="kui-chart__axis-text kui-chart__axis-probe" aria-hidden="true" x="0" y="-100">
           0

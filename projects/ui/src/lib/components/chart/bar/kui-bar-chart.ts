@@ -28,6 +28,7 @@ import type {
 } from '../chart.types';
 import type { KuiChartBarEnd } from '../core/chart-bar-path.util';
 import { barPath } from '../core/chart-bar-path.util';
+import { optionalChartHeightAttribute } from '../core/chart-height.util';
 import type { KuiChartNavigationModel, KuiChartNavMark } from '../core/chart-keyboard-nav.util';
 import { KuiChartLayout } from '../core/chart-layout';
 import type { KuiChartTickAnchor } from '../core/chart-layout.util';
@@ -114,7 +115,7 @@ interface KuiBarChartBar {
   templateUrl: './kui-bar-chart.html',
   host: {
     class: 'kui-chart kui-bar-chart',
-    '[style.--kui-chart-height.px]': 'height()',
+    '[style.--kui-chart-height.px]': 'canvasHeight()',
   },
   encapsulation: ViewEncapsulation.None,
 })
@@ -154,6 +155,14 @@ export class KuiBarChart implements KuiChartLegendSource {
 
   /** Canvas height: 200 / 280 / 360px for sm / md / lg. Defaults to `defaults.barChart.size`, then `'md'`. */
   readonly size = input<'sm' | 'md' | 'lg' | undefined>();
+
+  /**
+   * Height of the chart in CSS pixels, without the legend and the table button. Wins over `size`. A
+   * value that is not a positive number is ignored.
+   */
+  readonly height = input<number | undefined, unknown>(undefined, {
+    transform: optionalChartHeightAttribute,
+  });
 
   /** Shows a loading placeholder instead of the chart. */
   readonly loading = input(false, { transform: booleanAttribute });
@@ -243,7 +252,9 @@ export class KuiBarChart implements KuiChartLegendSource {
   protected readonly loadingGridLineOffsets = LOADING_GRID_LINE_OFFSETS;
 
   protected readonly width = this.layout.width;
-  protected readonly height = computed(() => SIZE_DIMENSIONS[this.effectiveSize()].height);
+  protected readonly canvasHeight = computed(
+    () => this.height() ?? SIZE_DIMENSIONS[this.effectiveSize()].height,
+  );
   protected readonly fontSize = computed(() => this.layout.font().size);
 
   protected readonly isVertical = computed(() => this.orientation() === 'vertical');
@@ -352,7 +363,7 @@ export class KuiBarChart implements KuiChartLegendSource {
       x: insets.left,
       y: insets.top,
       width: Math.max(1, this.width() - insets.left - insets.right),
-      height: Math.max(1, this.height() - insets.top - insets.bottom),
+      height: Math.max(1, this.canvasHeight() - insets.top - insets.bottom),
     };
   });
 

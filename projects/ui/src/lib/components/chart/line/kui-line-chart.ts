@@ -26,6 +26,7 @@ import type {
   KuiChartTooltipFormatter,
   KuiChartValueFormat,
 } from '../chart.types';
+import { optionalChartHeightAttribute } from '../core/chart-height.util';
 import type { KuiChartNavMark } from '../core/chart-keyboard-nav.util';
 import { KuiChartLayout } from '../core/chart-layout';
 import type { KuiChartTickAnchor } from '../core/chart-layout.util';
@@ -124,7 +125,7 @@ interface KuiLineChartMark {
   templateUrl: './kui-line-chart.html',
   host: {
     class: 'kui-chart kui-line-chart',
-    '[style.--kui-chart-height.px]': 'height()',
+    '[style.--kui-chart-height.px]': 'canvasHeight()',
   },
   encapsulation: ViewEncapsulation.None,
 })
@@ -162,6 +163,14 @@ export class KuiLineChart implements KuiChartLegendSource {
 
   /** Canvas height: 200 / 280 / 360px for sm / md / lg. Defaults to `defaults.lineChart.size`, then `'md'`. */
   readonly size = input<'sm' | 'md' | 'lg' | undefined>();
+
+  /**
+   * Height of the chart in CSS pixels, without the legend and the table button. Wins over `size`. A
+   * value that is not a positive number is ignored.
+   */
+  readonly height = input<number | undefined, unknown>(undefined, {
+    transform: optionalChartHeightAttribute,
+  });
 
   /** Shows a skeleton placeholder instead of the chart. */
   readonly loading = input(false, { transform: booleanAttribute });
@@ -249,11 +258,16 @@ export class KuiLineChart implements KuiChartLegendSource {
   protected readonly isSeriesHidden = this.session.isHidden;
 
   protected readonly width = this.layout.width;
-  protected readonly height = computed(() => SIZE_DIMENSIONS[this.effectiveSize()].height);
+  protected readonly canvasHeight = computed(
+    () => this.height() ?? SIZE_DIMENSIONS[this.effectiveSize()].height,
+  );
   protected readonly fontSize = computed(() => this.layout.font().size);
 
   /** The skeleton is a sketch in the nominal box and keeps scaling with its container. */
-  protected readonly nominal = computed(() => SIZE_DIMENSIONS[this.effectiveSize()]);
+  protected readonly nominal = computed(() => ({
+    width: SIZE_DIMENSIONS[this.effectiveSize()].width,
+    height: this.canvasHeight(),
+  }));
   protected readonly loadingPadding = LOADING_PADDING;
   protected readonly loadingWavePoints = computed(() => {
     const { width, height } = this.nominal();
@@ -332,7 +346,7 @@ export class KuiLineChart implements KuiChartLegendSource {
       x: insets.left,
       y: insets.top,
       width: Math.max(1, this.width() - insets.left - insets.right),
-      height: Math.max(1, this.height() - insets.top - insets.bottom),
+      height: Math.max(1, this.canvasHeight() - insets.top - insets.bottom),
     };
   });
 
@@ -552,14 +566,22 @@ export class KuiLineChart implements KuiChartLegendSource {
     });
   });
 
-  protected readonly yTicks = computed<readonly KuiChartAxisTick[]>(() =>
-    this.scale().ticks.map((tick, index) => ({
+  /** The value labels that fit without touching: a low chart has no room for all of them. */
+  protected readonly yTicks = computed<readonly KuiChartAxisTick[]>(() => {
+    const labels = this.yLabels();
+    const lineHeight = Math.ceil(this.fontSize() * 1.25);
+    const boxes = this.scale().ticks.map((tick) => ({
       position: this.yForValue(tick),
-      label: this.yLabels()[index],
-      full: this.yLabels()[index],
+      width: lineHeight,
+    }));
+
+    return selectTickIndices(boxes, 0, false).map((index) => ({
+      position: boxes[index].position,
+      label: labels[index],
+      full: labels[index],
       anchor: 'end' as const,
-    })),
-  );
+    }));
+  });
 
   constructor() {
     // When the marks change (a series was hidden, the data changed), a mark that had focus may be

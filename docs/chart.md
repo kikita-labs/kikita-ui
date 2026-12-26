@@ -170,6 +170,18 @@ unit per CSS pixel, so text, strokes and marks keep their pixel size at any widt
 shrinking with the container; the plot follows the width, the axis padding fits the widest measured
 tick label, and the x-axis padding also fits the axis title.
 
+`height` sets any other height in CSS pixels and wins over `size`:
+
+```html
+<kui-line-chart ariaLabel="..." [series]="series" [categories]="categories" [height]="160" />
+```
+
+It is the height of the graphic, the loading placeholder and the empty state; the legend and the table
+button come below it. For `kui-donut-chart` it is the side of the square, or the container width when that
+is smaller. When a low chart has no room for every value label, the labels that would touch are left out. A
+value that is not a positive number is ignored. `height` is a number of pixels and not a CSS length, because
+the scale is computed from it, also on the server.
+
 Server rendering and the first client render use a nominal width (`sm` 320, `md` 480, `lg` 640) inside
 a graphic whose height is already final (`preserveAspectRatio="xMinYMin meet"`), so hydration does
 not shift the layout; the first measurement runs after render. `kui-donut-chart` has no text, so it
@@ -267,7 +279,7 @@ text alternative of the graphic, so hide the button only when the page offers th
 />
 ```
 
-Shares `series`/`categories`/`size`/`legend`/`axes`/`valueFormat`/`tooltip`/`ariaLabel` with
+Shares `series`/`categories`/`size`/`height`/`legend`/`axes`/`valueFormat`/`tooltip`/`ariaLabel` with
 `kui-line-chart` -- same gap handling, same round-robin default color, same tooltip/keyboard-nav
 mechanics (both reuse the same internal `KuiChartTooltipController`/roving-tabindex helpers). Two
 inputs are bar-specific:
@@ -302,7 +314,7 @@ shrinks with its container instead of overflowing it.
 />
 ```
 
-Shares `size`/`legend`/`axes`/`valueFormat`/`tooltip`/`ariaLabel`/loading/empty/tooltip-retarget/
+Shares `size`/`height`/`legend`/`axes`/`valueFormat`/`tooltip`/`ariaLabel`/loading/empty/tooltip-retarget/
 keyboard-nav mechanics with `kui-line-chart`/`kui-bar-chart`. Structurally different:
 
 - **No `categories` input.** Both axes are independent numeric domains computed from the data's
@@ -368,6 +380,7 @@ appearance -- deferred rather than invented; see Known gaps.
 | `area`        | `boolean`                                       | `false`        | Fills the area under each line. Not a separate chart type.                   |
 | `patterns`    | `boolean`                                       | `false`        | With `area`, fills each area with a hatch pattern (see Colour independence). |
 | `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`         | Plot height: 200 / 280 / 360px.                                              |
+| `height`      | `number \| undefined`                           | --             | Height in CSS pixels. Wins over `size` (see Sizes).                          |
 | `loading`     | `boolean`                                       | `false`        | Shows a wavy-sparkline skeleton placeholder instead of the chart.            |
 | `legend`      | `boolean \| undefined`                          | auto           | Defaults to `true` when there is more than one series.                       |
 | `tableToggle` | `boolean \| undefined`                          | `true`         | Shows the button that switches to the data table.                            |
@@ -390,6 +403,7 @@ appearance -- deferred rather than invented; see Known gaps.
 | `stacked`     | `boolean`                                       | `false`       | Stacks series per category. Only meaningful with >1 series.               |
 | `patterns`    | `boolean`                                       | `false`       | Fills each series with a hatch pattern (see Colour independence).         |
 | `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`        | Plot height: 200 / 280 / 360px.                                           |
+| `height`      | `number \| undefined`                           | --            | Height in CSS pixels. Wins over `size` (see Sizes).                       |
 | `loading`     | `boolean`                                       | `false`       | Shows a var-height skeleton bar silhouette instead of the chart.          |
 | `legend`      | `boolean \| undefined`                          | auto          | Defaults to `true` when there is more than one series.                    |
 | `tableToggle` | `boolean \| undefined`                          | `true`        | Shows the button that switches to the data table.                         |
@@ -409,6 +423,7 @@ appearance -- deferred rather than invented; see Known gaps.
 | `series`      | `readonly KuiChartScatterSeries[]`              | -- (required)     | `{id?, name, color?, points: {x, y, r?}[]}`. Empty renders `EmptyState`.  |
 | `bubble`      | `boolean`                                       | `false`           | Reads `r` from each point as the radius. Not a separate chart type.       |
 | `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`            | Plot height: 200 / 280 / 360px.                                           |
+| `height`      | `number \| undefined`                           | --                | Height in CSS pixels. Wins over `size` (see Sizes).                       |
 | `loading`     | `boolean`                                       | `false`           | Shows a scattered-dot skeleton placeholder instead of the chart.          |
 | `legend`      | `boolean \| undefined`                          | auto              | Defaults to `true` when there is more than one series.                    |
 | `tableToggle` | `boolean \| undefined`                          | `true`            | Shows the button that switches to the data table.                         |
@@ -423,17 +438,18 @@ appearance -- deferred rather than invented; see Known gaps.
 
 ### `kui-donut-chart`
 
-| Input         | Type                                            | Default         | Description                                                               |
-| ------------- | ----------------------------------------------- | --------------- | ------------------------------------------------------------------------- |
-| `slices`      | `readonly KuiChartSlice[]`                      | -- (required)   | `{id?, label, value, color?}`. Negative `value` is dropped.               |
-| `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`          | Square of up to 200 / 280 / 360px.                                        |
-| `loading`     | `boolean`                                       | `false`         | Shows a shimmering ring skeleton placeholder instead of the chart.        |
-| `patterns`    | `boolean`                                       | `false`         | Fills each slice with a hatch pattern (see Colour independence).          |
-| `legend`      | `boolean \| undefined`                          | auto            | Defaults to `true` when there is more than one slice.                     |
-| `tableToggle` | `boolean \| undefined`                          | `true`          | Shows the button that switches to the data table.                         |
-| `valueFormat` | `(value: number) => string`                     | compact         | Default tooltip/legend number formatting.                                 |
-| `tooltip`     | `(point: KuiChartPoint) => string \| undefined` | built-in        | Overrides the default `"<label>: <value> (<share>%)"` tooltip text.       |
-| `ariaLabel`   | `string`                                        | `'Donut chart'` | Accessible name for the chart as a whole; prefer a content-specific name. |
+| Input         | Type                                            | Default         | Description                                                                      |
+| ------------- | ----------------------------------------------- | --------------- | -------------------------------------------------------------------------------- |
+| `slices`      | `readonly KuiChartSlice[]`                      | -- (required)   | `{id?, label, value, color?}`. Negative `value` is dropped.                      |
+| `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`          | Square of up to 200 / 280 / 360px.                                               |
+| `height`      | `number \| undefined`                           | --              | Side of the square in CSS pixels, at most the container width. Wins over `size`. |
+| `loading`     | `boolean`                                       | `false`         | Shows a shimmering ring skeleton placeholder instead of the chart.               |
+| `patterns`    | `boolean`                                       | `false`         | Fills each slice with a hatch pattern (see Colour independence).                 |
+| `legend`      | `boolean \| undefined`                          | auto            | Defaults to `true` when there is more than one slice.                            |
+| `tableToggle` | `boolean \| undefined`                          | `true`          | Shows the button that switches to the data table.                                |
+| `valueFormat` | `(value: number) => string`                     | compact         | Default tooltip/legend number formatting.                                        |
+| `tooltip`     | `(point: KuiChartPoint) => string \| undefined` | built-in        | Overrides the default `"<label>: <value> (<share>%)"` tooltip text.              |
+| `ariaLabel`   | `string`                                        | `'Donut chart'` | Accessible name for the chart as a whole; prefer a content-specific name.        |
 
 | Output       | Type                 | Description                                                                    |
 | ------------ | -------------------- | ------------------------------------------------------------------------------ |

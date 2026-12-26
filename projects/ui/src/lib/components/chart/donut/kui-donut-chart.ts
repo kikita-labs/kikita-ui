@@ -25,6 +25,7 @@ import type {
   KuiChartTooltipFormatter,
   KuiChartValueFormat,
 } from '../chart.types';
+import { optionalChartHeightAttribute } from '../core/chart-height.util';
 import type { KuiChartNavMark } from '../core/chart-keyboard-nav.util';
 import { normalizeSlices } from '../core/chart-normalize.util';
 import { patternId, patternPaint } from '../core/chart-pattern.util';
@@ -119,6 +120,14 @@ export class KuiDonutChart implements KuiChartLegendSource {
   /** Canvas size: 200 / 280 / 360px square for sm / md / lg. Defaults to `defaults.donutChart.size`, then `'md'`. */
   readonly size = input<'sm' | 'md' | 'lg' | undefined>();
 
+  /**
+   * Side of the square in CSS pixels, without the legend and the table button; a narrower container
+   * makes it smaller. Wins over `size`. A value that is not a positive number is ignored.
+   */
+  readonly height = input<number | undefined, unknown>(undefined, {
+    transform: optionalChartHeightAttribute,
+  });
+
   /** Shows a loading placeholder instead of the chart. */
   readonly loading = input(false, { transform: booleanAttribute });
 
@@ -210,7 +219,13 @@ export class KuiDonutChart implements KuiChartLegendSource {
     () => this.size() ?? this.donutChartDefaults()?.size ?? 'md',
   );
 
-  protected readonly dimensions = computed(() => SIZE_DIMENSIONS[this.effectiveSize()]);
+  protected readonly dimensions = computed(() => {
+    const side = this.height();
+
+    return side === undefined
+      ? SIZE_DIMENSIONS[this.effectiveSize()]
+      : { width: side, height: side };
+  });
 
   private readonly normalizedSlices = computed(() => normalizeSlices(this.slices()));
 
@@ -237,8 +252,8 @@ export class KuiDonutChart implements KuiChartLegendSource {
     x: this.dimensions().width / 2,
     y: this.dimensions().height / 2,
   }));
-  private readonly outerRadius = computed(
-    () => Math.min(this.dimensions().width, this.dimensions().height) / 2 - PADDING,
+  private readonly outerRadius = computed(() =>
+    Math.max(1, Math.min(this.dimensions().width, this.dimensions().height) / 2 - PADDING),
   );
   private readonly innerRadius = computed(() => this.outerRadius() * INNER_RADIUS_RATIO);
 

@@ -9,6 +9,7 @@
       [attr.viewBox]="'0 0 ' + dimensions().width + ' ' + dimensions().height"
       preserveAspectRatio="xMidYMid meet"
       class="kui-chart__svg"
+      [style.max-height.px]="height()"
     >
       @for (path of loadingWedgePaths(); track $index) {
         <path [attr.d]="path" class="kui-chart__loading-ring-wedge"></path>
@@ -38,6 +39,7 @@
         [attr.viewBox]="'0 0 ' + dimensions().width + ' ' + dimensions().height"
         preserveAspectRatio="xMidYMid meet"
         class="kui-chart__svg"
+        [style.max-height.px]="height()"
       >
         <defs kuiChartPatterns [patterns]="patternDefs()"></defs>
         <g
