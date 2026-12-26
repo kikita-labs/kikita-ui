@@ -25,6 +25,7 @@ import {
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { finishKuiExit } from '../../utils/kui-exit-animation.util';
+import { placeFloatingPanel } from '../../utils/kui-floating-fallback.util';
 import {
   createFloatingPositionStrategy,
   observeViewportResize,
@@ -151,6 +152,16 @@ export class KuiPopover implements OnDestroy {
   /** Whether the panel is too low for its content, which then scrolls. */
   protected readonly _scrolls = signal(false);
 
+  /** @internal Horizontal move, in pixels, of a panel without a fitting alignment. */
+  protected readonly _shift = signal(0);
+  /** @internal Keeps the arrow at the trigger when the panel moved away from it, inside the panel. */
+  protected readonly _arrowMargin = computed(() => {
+    const shift = this._shift();
+    return shift < 0
+      ? `min(${-shift}px, 100% - var(--kui-popover-arrow-size, 10px) - 2 * var(--kui-space-3))`
+      : null;
+  });
+
   protected readonly _alignTransform = computed(() => {
     const side = this._side();
     const aln = this._align();
@@ -171,7 +182,8 @@ export class KuiPopover implements OnDestroy {
           ? 'translateY(-100%)'
           : ''
       : '';
-    return [tx, ty].filter(Boolean).join(' ') || null;
+    const shift = this._shift();
+    return [tx, ty, shift ? `translateX(${shift}px)` : ''].filter(Boolean).join(' ') || null;
   });
 
   private readonly tplRef = viewChild.required<TemplateRef<void>>('tpl');
@@ -318,6 +330,7 @@ export class KuiPopover implements OnDestroy {
 
     this._side.set(pref);
     this._align.set(aln);
+    this._shift.set(0);
 
     this._overlayRef.attach(new TemplatePortal(this.tplRef(), this.vcr));
     this.open.set(true);
@@ -326,6 +339,33 @@ export class KuiPopover implements OnDestroy {
     this._closing.set(false);
 
     const overlayEl = this._overlayRef.overlayElement;
+
+    let place = `${pref} ${aln}`;
+    /** Takes the preferred place, or the nearest one that is on the screen. */
+    const choosePlace = (): boolean => {
+      const wrapper = overlayEl.querySelector<HTMLElement>('.kui-popover')?.parentElement;
+      // The transform knows no right-to-left layout yet.
+      if (!wrapper || this._overlayRef?.getDirection() === 'rtl') return false;
+
+      const next = placeFloatingPanel(wrapper, anchor, this.document.documentElement.clientWidth, {
+        side: pref,
+        align: aln,
+        aligns: ['start', 'end', 'center'],
+        gap,
+      });
+      this._shift.set(next.shift);
+      if (place === `${next.side} ${next.align}`) return false;
+
+      place = `${next.side} ${next.align}`;
+      posStrategy.withPositions(this._buildPositions(next.side, next.align, gap));
+      return true;
+    };
+    choosePlace();
+
+    const reposition = (): void => {
+      if (choosePlace()) posStrategy.apply();
+      this._limitHeight();
+    };
 
     const posSub = posStrategy.positionChanges.subscribe((change) => {
       const side = this._sideFromPair(change.connectionPair);
@@ -337,7 +377,7 @@ export class KuiPopover implements OnDestroy {
 
     const resizeSub = observeViewportResize(this.viewportRuler, () => {
       posStrategy.apply();
-      this._limitHeight();
+      reposition();
     });
     const dismissSub = wireFloatingPanelDismissal(
       this.document,
@@ -351,7 +391,7 @@ export class KuiPopover implements OnDestroy {
         onEscape: () => this.close(),
         onOutside: () => this.close(),
         onAnchorOffscreen: () => this.close(),
-        onReposition: () => this._limitHeight(),
+        onReposition: reposition,
         shouldIgnoreOutside: (target) =>
           target.closest(
             '.kui-color-input-popover, .kui-dropdown, .kui-menu, .kui-select, .kui-combobox, .kui-command-palette, .kui-popover',

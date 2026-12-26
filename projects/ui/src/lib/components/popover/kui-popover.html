@@ -20,7 +20,11 @@
       (mouseleave)="onPanelMouseLeave()"
     >
       @if (effectiveArrow()) {
-        <div class="kui-popover-arrow" aria-hidden="true"></div>
+        <div
+          class="kui-popover-arrow"
+          aria-hidden="true"
+          [style.margin-left]="_arrowMargin()"
+        ></div>
       }
       <div class="kui-popover-scroll" [attr.tabindex]="_scrolls() ? 0 : null">
         <ng-content />

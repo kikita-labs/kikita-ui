@@ -87,7 +87,7 @@ left-end                  right-end
 bottom-start bottom-center bottom-end   <- default
 ```
 
-12 positions total. Auto-flip to opposite side if the preferred placement would exit the viewport.
+12 positions total. A panel that does not fit moves to another one, see **Fallback** under [Behaviour](#behaviour).
 
 ## Content helpers
 
@@ -121,7 +121,7 @@ All other layout (buttons, forms, images) is developer-provided via `<ng-content
 - **Click mode:** trigger click toggles open/closed. Click outside or ESC closes. Focus returns to the trigger unless the user already moved it elsewhere.
 - **From code:** `[(open)]` opens the panel at its `[kuiPopoverFor]` trigger: the one used last, or the first one. Without a trigger call `openFor(element)`.
 - **Hover mode:** `mouseenter` on trigger opens. `mouseleave` starts a `hoverDelay` timer. Mouse entering the panel cancels the timer. `mouseleave` on the panel closes.
-- **Flip:** CDK `FlexibleConnectedPositionStrategy` prefers stated `placement` and flips to the opposite side if needed. `align` is preserved after flip.
+- **Fallback:** a panel that fits at its `placement` and `align` stays there. Otherwise `top` and `bottom` take another alignment (the opposite one, then `center`; a centered panel tries `start`, then `end`) and flip to the opposite side. `left` and `right` flip to the opposite side, or go below the trigger, then above it, when neither side has room. A panel that fits at no alignment moves sideways to stay 8 px inside the screen; one that cannot get as narrow as the screen keeps its start edge in reach. `data-side`, `data-align`, the arrow and the height limit follow the position in use. In right-to-left layouts only the flip to the opposite side applies.
 - **Height:** the panel is limited to the free space on its side of the trigger (but not below 120 px) and to `--kui-popover-max-height`. Only a panel limited this way scrolls its content; the arrow stays in place. The space is measured on open, on a new position, and on scroll and resize of the page.
 - **No backdrop:** click anywhere outside the panel closes it via document `mousedown` listener.
 - **Scroll tracking:** shared floating-panel dismissal reapplies position on scroll/viewport resize and closes if the anchor scrolls fully off-screen.

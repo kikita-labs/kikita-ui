@@ -891,3 +891,38 @@ test('leaves a popover with short content without a height limit', async ({ page
       .evaluate((node) => node.scrollHeight - node.clientHeight),
   ).toBe(0);
 });
+
+test('keeps every popover and its arrow on the screen at 320px', async ({ page }) => {
+  await page.setViewportSize(mobileViewport);
+  await collapseMobileSidebar(page);
+  const examples = page.getByRole('group', {
+    name: 'Popover placement and alignment examples',
+    exact: true,
+  });
+  const panel = page.locator('.kui-popover');
+
+  for (const trigger of await examples.getByRole('button').all()) {
+    const label = (await trigger.innerText()).trim();
+    await trigger.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await trigger.click();
+    await waitForPopoverAnimation(panel);
+
+    const triggerBox = await trigger.boundingBox();
+    const panelBox = await panel.boundingBox();
+    const arrowBox = await panel.locator('.kui-popover-arrow').boundingBox();
+    if (!triggerBox || !panelBox || !arrowBox) throw new Error(`${label} needs a rendered panel.`);
+
+    expect(panelBox.x, `${label} left edge`).toBeGreaterThanOrEqual(0);
+    expect(panelBox.x + panelBox.width, `${label} right edge`).toBeLessThanOrEqual(320);
+
+    // No trigger leaves room beside it, so left and right go below. The arrow points at the trigger.
+    const side = label.startsWith('Top') ? 'top' : 'bottom';
+    await expect(panel).toHaveAttribute('data-side', side);
+    const arrowCenter = arrowBox.x + arrowBox.width / 2;
+    expect(arrowCenter, `${label} arrow`).toBeGreaterThan(triggerBox.x);
+    expect(arrowCenter, `${label} arrow`).toBeLessThan(triggerBox.x + triggerBox.width);
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+  }
+});

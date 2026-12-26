@@ -6,6 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, vi } from 'vitest';
 
 import { KuiPopover } from './kui-popover';
+import type { KuiPopoverAlign, KuiPopoverPlacement } from './kui-popover.types';
 import { KuiPopoverFor } from './kui-popover-for';
 
 // Host fixtures
@@ -97,6 +98,20 @@ function cleanOverlay(): void {
 }
 
 // Tests
+
+@Component({
+  imports: [KuiPopover, KuiPopoverFor],
+  template: `
+    <button type="button" [kuiPopoverFor]="pop">Open</button>
+    <kui-popover #pop [arrow]="true" [placement]="placement()" [align]="align()"
+      >Content</kui-popover
+    >
+  `,
+})
+class PlacedPopoverHost {
+  readonly placement = signal<KuiPopoverPlacement>('bottom');
+  readonly align = signal<KuiPopoverAlign>('center');
+}
 
 describe('KuiPopoverFor - aria attributes', () => {
   afterEach(() => {
@@ -535,3 +550,45 @@ describe('KuiPopover - height', () => {
     expect(document.activeElement).toBe(document.querySelector('#inside'));
   });
 });
+
+describe('KuiPopover on a narrow screen', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.inject(OverlayContainer).getContainerElement().innerHTML = '';
+  });
+
+  it.each([
+    ['bottom', 'center', 'bottom', 'center', 100, 120],
+    ['bottom', 'center', 'bottom', 'start', 40, 50],
+    ['bottom', 'center', 'bottom', 'end', 260, 50],
+    ['top', 'end', 'top', 'start', 40, 50],
+    ['left', 'center', 'right', 'center', 40, 50],
+    ['left', 'center', 'bottom', 'center', 100, 120],
+    ['right', 'end', 'bottom', 'end', 100, 120],
+  ] as const)('asks for %s %s and gets %s %s', (placement, align, side, used, left, width) => {
+    const fixture = TestBed.createComponent(PlacedPopoverHost);
+    fixture.componentInstance.placement.set(placement);
+    fixture.componentInstance.align.set(align);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    mockNarrowScreen(trigger, left, width);
+
+    trigger.click();
+    TestBed.tick();
+
+    const panel = document.querySelector<HTMLElement>('.kui-popover');
+    expect(panel?.dataset['side']).toBe(side);
+    expect(panel?.dataset['align']).toBe(used);
+  });
+});
+
+/** Lays out a trigger and a 160px wide panel on a screen of 320 by 600 pixels. */
+function mockNarrowScreen(trigger: HTMLElement, left: number, width: number): void {
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320);
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this === trigger ? new DOMRect(left, 100, width, 20) : new DOMRect(0, 0, 160, 40);
+  });
+}
