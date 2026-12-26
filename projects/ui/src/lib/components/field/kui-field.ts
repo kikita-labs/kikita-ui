@@ -36,6 +36,9 @@ import { focusInputGroupControl } from './kui-input-group.util';
 import type { KuiOptionContext } from './kui-option-context.token';
 import { KUI_OPTION_CONTEXT } from './kui-option-context.token';
 
+/** Code of the Angular error NG0950, a required input that is read before it is bound. */
+const REQUIRED_INPUT_NOT_SET = -950;
+
 /** Wraps a form control with Kikita UI label, hint, error, and required state semantics. */
 @Component({
   selector: 'kui-field',
@@ -100,7 +103,7 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
     const explicitError = this.error();
     if (explicitError) return explicitError;
 
-    const formFieldState = this.signalFormField()?.state();
+    const formFieldState = this.signalFormFieldState();
     if (!formFieldState?.touched()) return undefined;
 
     const errors = formFieldState.errors();
@@ -115,14 +118,12 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
     () =>
       Boolean(this.error()) ||
       Boolean(this.projectedError()) ||
-      Boolean(
-        this.signalFormField()?.state().touched() && this.signalFormField()?.state().invalid(),
-      ),
+      Boolean(this.signalFormFieldState()?.touched() && this.signalFormFieldState()?.invalid()),
   );
 
   /** Whether the required marker should be visible. */
   readonly isRequired = computed(
-    () => this.required() ?? this.signalFormField()?.state().required() ?? false,
+    () => this.required() ?? this.signalFormFieldState()?.required() ?? false,
   );
 
   /**
@@ -241,6 +242,22 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
   );
 
   private readonly signalFormField = contentChild<FormField<unknown>>(FormField);
+
+  /**
+   * An effect of a projected part, such as `kuiRadioGroup`, runs before Angular binds the inputs of
+   * the controls inside an `@for` or `@if`. A `[formField]` found that early has no state yet; the
+   * failed read is tracked, so the state arrives with the binding.
+   */
+  private readonly signalFormFieldState = computed(() => {
+    const formField = this.signalFormField();
+
+    try {
+      return formField?.state();
+    } catch (error) {
+      if ((error as { code?: number }).code === REQUIRED_INPUT_NOT_SET) return undefined;
+      throw error;
+    }
+  });
   private readonly projectedHint = contentChild(KuiHint);
   private readonly projectedError = contentChild(KuiError);
   private readonly hostEl = inject(ElementRef<HTMLElement>);

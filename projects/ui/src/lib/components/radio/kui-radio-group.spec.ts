@@ -41,6 +41,24 @@ class FormHost {
 }
 
 @Component({
+  imports: [FormField, KuiField, KuiRadio, KuiRadioGroup],
+  template: `
+    <kui-field label="Plan">
+      <div kuiRadioGroup>
+        @for (plan of plans(); track plan) {
+          <input kuiRadio type="radio" [value]="plan" [formField]="form.plan" />
+        }
+      </div>
+    </kui-field>
+  `,
+})
+class LoopHost {
+  readonly plans = signal(['starter', 'pro']);
+  readonly model = signal({ plan: '' });
+  readonly form = form(this.model, (path) => required(path.plan, { message: 'Choose a plan' }));
+}
+
+@Component({
   imports: [KuiRadio, KuiRadioGroup],
   template: `
     <div kuiRadioGroup aria-label="Plan" aria-required="true">
@@ -114,5 +132,33 @@ describe('KuiRadioGroup', () => {
     expect(element.getAttribute('aria-label')).toBe('Plan');
     expect(element.getAttribute('aria-required')).toBe('true');
     expect(element.hasAttribute('id')).toBe(false);
+  });
+
+  it('reads the form state of radios rendered by a loop', () => {
+    const fixture = createFixture(LoopHost);
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(group(fixture).getAttribute('aria-required')).toBe('true');
+
+    fixture.componentInstance.form.plan().markAsTouched();
+    fixture.detectChanges();
+
+    expect(group(fixture).getAttribute('aria-invalid')).toBe('true');
+    expect(group(fixture).getAttribute('aria-describedby')).toBe(
+      element.querySelector('.kui-field__error')!.id,
+    );
+  });
+
+  it('reads the form state of radios that appear later', () => {
+    TestBed.configureTestingModule({ imports: [LoopHost] });
+    const fixture = TestBed.createComponent(LoopHost);
+    fixture.componentInstance.plans.set([]);
+    fixture.detectChanges();
+    expect(group(fixture).hasAttribute('aria-required')).toBe(false);
+
+    fixture.componentInstance.plans.set(['starter', 'pro']);
+    fixture.detectChanges();
+
+    expect(group(fixture).getAttribute('aria-required')).toBe('true');
   });
 });
