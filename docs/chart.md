@@ -88,6 +88,28 @@ legend entry) -- a two-way cross-highlight. Legend items for hidden series stay 
 "every series hidden" is a legend-only state, not the `EmptyState` shown when `series` itself has
 no data.
 
+### Saving hidden series
+
+`legendItems()` and `toggleLegendItem(id)` are public on every chart, so the hidden series can be saved and
+restored, or kept the same in two charts. Give the series a stable `id`:
+
+```ts
+protected readonly chart = viewChild.required(KuiLineChart);
+
+protected hiddenIds(): readonly string[] {
+  return this.chart()
+    .legendItems()
+    .filter((item) => item.hidden)
+    .map((item) => item.id);
+}
+
+protected hideOnly(ids: readonly string[]): void {
+  for (const item of this.chart().legendItems()) {
+    if (item.hidden !== ids.includes(item.id)) this.chart().toggleLegendItem(item.id);
+  }
+}
+```
+
 ### Standalone legend (`kui-chart-legend`)
 
 Every `kui-*-chart` component implements `KuiChartLegendSource`: a public `legendItems()`/
