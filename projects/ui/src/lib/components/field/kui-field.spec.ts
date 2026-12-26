@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { form, FormField, required } from '@angular/forms/signals';
+import { form, FormField, required, validate } from '@angular/forms/signals';
 
 import { describe, expect, it } from 'vitest';
 
@@ -14,6 +14,7 @@ import { KuiSegment, KuiSegmented } from '../segmented';
 import { KuiField } from './kui-field';
 import { KuiFieldAction, KuiFieldAffix } from './kui-field-affix';
 import { KuiError, KuiHint, KuiLabel } from './kui-field-markers';
+import type { KuiFieldOptions } from './kui-field-options.interface';
 
 @Component({
   imports: [KuiField],
@@ -176,6 +177,31 @@ class FieldActionContentHost {}
 })
 class NoAffixContentHost {}
 
+@Component({
+  imports: [FormField, KuiError, KuiField, KuiInput],
+  template: `
+    <kui-field label="Email" [error]="error()">
+      <input kuiInput [formField]="profileForm.email" />
+      @if (projected()) {
+        <p kuiError>Own text</p>
+      }
+    </kui-field>
+  `,
+})
+class MessagelessErrorHost {
+  readonly error = signal<string | undefined>(undefined);
+  readonly projected = signal(false);
+  readonly lengthMessage = signal<string | undefined>(undefined);
+  readonly model = signal({ email: '' });
+  readonly profileForm = form(this.model, (path) => {
+    required(path.email);
+    validate(path.email, () => {
+      const message = this.lengthMessage();
+      return message === undefined ? undefined : { kind: 'short', message };
+    });
+  });
+}
+
 function requiredMarker(fixture: ComponentFixture<unknown>): HTMLElement | null {
   return fixture.nativeElement.querySelector('.kui-field__required');
 }
@@ -254,6 +280,85 @@ describe('KuiField', () => {
     fixture.detectChanges();
 
     expect(errorMessage(fixture)?.textContent?.trim()).toBe('Email is required');
+  });
+
+  describe('errors without a message', () => {
+    const texts = signal<Record<string, string>>({});
+
+    function setup(defaults?: KuiFieldOptions): ComponentFixture<MessagelessErrorHost> {
+      texts.set({ required: 'Fill in this field' });
+      TestBed.configureTestingModule({
+        imports: [MessagelessErrorHost],
+        providers: defaults ? [provideKikitaUi({ defaults: { field: defaults } })] : [],
+      });
+      const fixture = TestBed.createComponent(MessagelessErrorHost);
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    function touch(fixture: ComponentFixture<MessagelessErrorHost>): void {
+      fixture.componentInstance.profileForm.email().markAsTouched();
+      fixture.detectChanges();
+    }
+
+    const errorMessageOption: KuiFieldOptions = { errorMessage: (error) => texts()[error.kind] };
+
+    it('render no text by default', () => {
+      const fixture = setup();
+      touch(fixture);
+
+      expect(errorMessage(fixture)).toBeNull();
+    });
+
+    it('take the text of defaults.field.errorMessage once touched and follow its signals', () => {
+      const fixture = setup(errorMessageOption);
+      expect(errorMessage(fixture)).toBeNull();
+
+      touch(fixture);
+      const error = errorMessage(fixture);
+      expect(error?.textContent?.trim()).toBe('Fill in this field');
+      expect(fixture.nativeElement.querySelector('input').getAttribute('aria-describedby')).toBe(
+        error?.id,
+      );
+
+      texts.set({ required: 'Required by policy' });
+      fixture.detectChanges();
+      expect(errorMessage(fixture)?.textContent?.trim()).toBe('Required by policy');
+
+      texts.set({});
+      fixture.detectChanges();
+      expect(errorMessage(fixture)).toBeNull();
+    });
+
+    it('give way to the message of a later error and to the error input', () => {
+      const fixture = setup(errorMessageOption);
+      touch(fixture);
+
+      fixture.componentInstance.lengthMessage.set('Too short');
+      fixture.detectChanges();
+      expect(errorMessage(fixture)?.textContent?.trim()).toBe('Too short');
+
+      fixture.componentInstance.error.set('From the server');
+      fixture.detectChanges();
+      expect(errorMessage(fixture)?.textContent?.trim()).toBe('From the server');
+    });
+
+    it('do not repeat a projected kuiError', () => {
+      const fixture = setup(errorMessageOption);
+      fixture.componentInstance.projected.set(true);
+      touch(fixture);
+
+      const errors = fixture.nativeElement.querySelectorAll('.kui-field__error');
+      expect(errors).toHaveLength(1);
+      expect(errors[0].textContent.trim()).toBe('Own text');
+    });
+
+    it('stay hidden with hideErrors', () => {
+      const fixture = setup({ ...errorMessageOption, hideErrors: true });
+      touch(fixture);
+
+      expect(errorMessage(fixture)).toBeNull();
+    });
   });
 
   it('can hide automatically rendered Angular Signal Forms error messages', async () => {

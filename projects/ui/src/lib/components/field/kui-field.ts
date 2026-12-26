@@ -90,7 +90,10 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
   /** Stable id for error text. */
   readonly errorId = `${this.controlId}-error`;
 
-  /** Error text rendered by shorthand input or inferred from a projected Angular Signal Forms field. */
+  /**
+   * Error text: the `error` input, then the first message of a projected Angular Signal Forms field,
+   * then `defaults.field.errorMessage` for an error without a message.
+   */
   readonly displayedError = computed(() => {
     if (this.effectiveHideErrors()) return undefined;
 
@@ -100,7 +103,11 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
     const formFieldState = this.signalFormField()?.state();
     if (!formFieldState?.touched()) return undefined;
 
-    return formFieldState.errors().find((error) => error.message)?.message;
+    const errors = formFieldState.errors();
+    const message = errors.find((error) => error.message)?.message;
+    if (message || errors.length === 0 || this.projectedError()) return message;
+
+    return this.fieldDefaults()?.errorMessage?.(errors[0]);
   });
 
   /** Whether the field currently has an error. */

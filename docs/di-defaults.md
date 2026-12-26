@@ -127,6 +127,11 @@ local size > parent kui-field local size > defaults.<control>.size > defaults.fi
 `kui-field` itself resolves `local size > defaults.field.size > defaults.size > md`. `kuiSelect`,
 `kuiCombobox`, `kuiDatePicker` and `kuiTimePicker` have no `size` input and follow the parent field.
 
+## Field error text
+
+`defaults.field.errorMessage` gives a Signal Forms error without a `message` its text. See
+[Errors Without A Message](field.md#errors-without-a-message).
+
 ## Clearable controls
 
 ```text

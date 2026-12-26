@@ -41,6 +41,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   in.
 - Media Viewer: a double click or double tap zooms the photo to 2 (or `maxZoom` when that is lower)
   and back.
+- `defaults.field.errorMessage` gives a Signal Forms error without a `message` its text, for the
+  whole app or a subtree. A projected `kuiError` turns it off.
 
 ### Fixed
 
