@@ -390,10 +390,17 @@ test.describe('motion', () => {
       .and(page.locator('section'));
     const slices = example.locator('path.kui-chart__slice');
 
+    // The page clock stands still but for `runFor`, so the 260 ms sweep cannot reach its end by itself.
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
     await example.getByRole('button', { name: 'Free' }).click();
+    await page.clock.runFor(100);
     await expect(slices).toHaveCount(3);
+
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(slices).toHaveCount(2, { timeout: 150 });
+    await page.clock.runFor(50);
+    await expect(slices).toHaveCount(2);
+    await page.clock.resume();
   });
 });
 
