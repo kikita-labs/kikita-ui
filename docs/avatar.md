@@ -24,8 +24,9 @@ Import the public stylesheet once:
 <kui-avatar />
 ```
 
-Image avatars render a native `<img>`. If the image fails to load, the component falls back to
-initials generated from `name`, then to the icon fallback when no initials are available.
+Image avatars render a native `<img>`. If the image fails to load, the component falls back to an
+[own icon](#own-icon) when there is one, then to initials generated from `name`, then to the icon
+fallback when no initials are available.
 
 In a long list, `imageLoading="lazy"` leaves the images outside the viewport for later. It is the native
 `loading` attribute; `loading` on the avatar itself is the skeleton state. `kui-avatar-group` takes the same
@@ -50,6 +51,19 @@ input for all its images.
 
 `circle` is the default shape for people. `square` is intended for entities such as bots,
 teams, channels, and projects.
+
+## Own Icon
+
+Put an `<svg>` or a `kui-icon` marked with `kuiAvatarIcon` (import `KuiAvatarIcon`) inside the avatar of an
+entity without a photo. The order is the image, this icon, the initials, the person icon.
+
+```html
+<kui-avatar name="Design team" shape="square">
+  <kui-icon kuiAvatarIcon name="users" />
+</kui-avatar>
+```
+
+The icon gets the size and color of the built-in one and is hidden from assistive technology, so keep `name`.
 
 ## Status
 
@@ -182,7 +196,7 @@ Each option resolves as `local input > defaults.avatarGroup.<option> > built-in 
 ## Accessibility
 
 - Image avatars render a native `<img>` with `alt` derived from `alt`, then `name`.
-- Initials and icon fallback avatars expose `role="img"` and `aria-label`.
+- Initials, a projected icon and the icon fallback expose `role="img"` and `aria-label`.
 - Status is appended to the accessible label, for example `Nikita Repin, online`.
 - The status dot is decorative.
 - Interactive avatars must use a native `<button>` wrapper with `aria-label`.

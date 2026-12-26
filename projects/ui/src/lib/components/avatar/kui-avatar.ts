@@ -4,6 +4,7 @@ import {
   booleanAttribute,
   Component,
   computed,
+  contentChild,
   inject,
   input,
   numberAttribute,
@@ -17,6 +18,7 @@ import { KuiDefaults } from '../../providers/kui-defaults';
 import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import type { KuiSkeletonShape } from '../skeleton';
 import { KuiSkeleton } from '../skeleton';
+import { KuiAvatarIcon } from './kui-avatar-icon';
 import type { KuiAvatarShape } from './kui-avatar-shape.type';
 import type { KuiAvatarSize } from './kui-avatar-size.type';
 import type { KuiAvatarStatus } from './kui-avatar-status.type';
@@ -28,7 +30,7 @@ function numberOrUndefinedAttribute(value: unknown): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-/** Renders an accessible user or entity avatar with image, initials, or icon fallback. */
+/** Renders an accessible user or entity avatar with an image, a projected `kuiAvatarIcon`, initials, or a person icon. */
 @Component({
   selector: 'kui-avatar',
   imports: [KuiSkeleton],
@@ -46,7 +48,7 @@ function numberOrUndefinedAttribute(value: unknown): number | undefined {
   },
 })
 export class KuiAvatar {
-  /** Optional image URL. Falls back to initials or icon when loading fails. */
+  /** Optional image URL. Falls back to a projected `kuiAvatarIcon`, initials or the person icon when loading fails. */
   readonly src = input<string | undefined>();
 
   /**
@@ -89,6 +91,8 @@ export class KuiAvatar {
   private readonly rootDefaultSize = injectKuiRootSizeDefault<KuiAvatarSize>();
   private readonly imageEl = viewChild<ElementRef<HTMLImageElement>>('imageEl');
   private readonly failedImageSrc = signal<string | undefined>(undefined);
+
+  protected readonly ownIcon = contentChild(KuiAvatarIcon);
 
   protected readonly effectiveSize = computed(
     () => this.size() ?? this.avatarDefaults()?.size ?? this.rootDefaultSize() ?? 'md',

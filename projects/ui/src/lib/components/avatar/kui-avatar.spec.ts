@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { KuiAvatar } from './kui-avatar';
 import { KuiAvatarGroup } from './kui-avatar-group';
+import { KuiAvatarIcon } from './kui-avatar-icon';
 
 @Component({
   imports: [KuiAvatar],
@@ -145,6 +146,55 @@ describe('KuiAvatarGroup', () => {
 class ImageLoadingHost {
   readonly imageLoading = signal<'eager' | 'lazy' | undefined>(undefined);
 }
+
+@Component({
+  imports: [KuiAvatar, KuiAvatarIcon],
+  template: `
+    <kui-avatar name="Design team" [src]="src()" [loading]="loading()">
+      @if (icon()) {
+        <svg kuiAvatarIcon class="own"></svg>
+      }
+    </kui-avatar>
+  `,
+})
+class IconHost {
+  readonly src = signal<string | undefined>(undefined);
+  readonly loading = signal(false);
+  readonly icon = signal(true);
+}
+
+describe('KuiAvatar projected icon', () => {
+  it('replaces the initials and keeps the name', () => {
+    const fixture = createFixture(IconHost);
+    const avatar = fixture.nativeElement.querySelector('kui-avatar') as HTMLElement;
+
+    expect(avatar.querySelector('.own')?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(avatar.querySelector('.kui-avatar__initials')).toBeNull();
+    expect(avatar.getAttribute('role')).toBe('img');
+    expect(avatar.getAttribute('aria-label')).toBe('Design team');
+
+    fixture.componentInstance.icon.set(false);
+    fixture.detectChanges();
+    expect(avatar.querySelector('.kui-avatar__initials')?.textContent).toBe('DT');
+  });
+
+  it('waits behind the image and the skeleton and follows a failed image', () => {
+    const fixture = createFixture(IconHost);
+    const avatar = fixture.nativeElement.querySelector('kui-avatar') as HTMLElement;
+
+    fixture.componentInstance.src.set('/broken.png');
+    fixture.detectChanges();
+    expect(avatar.querySelector('.own')).toBeNull();
+
+    avatar.querySelector('img')!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(avatar.querySelector('.own')).not.toBeNull();
+
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+    expect(avatar.querySelector('.own')).toBeNull();
+  });
+});
 
 describe('KuiAvatar image loading', () => {
   function images(fixture: ComponentFixture<unknown>): HTMLImageElement[] {

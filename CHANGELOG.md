@@ -49,6 +49,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   picker with your own named colors; an empty list hides the row.
 - `imageLoading` on `kui-avatar` and `kui-avatar-group` sets the native `loading` attribute of the
   images.
+- An `<svg>` or `kui-icon` marked with `kuiAvatarIcon` replaces the initials and the person icon of
+  `kui-avatar`, for teams, bots and projects.
 
 ### Fixed
 
