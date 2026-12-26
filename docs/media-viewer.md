@@ -175,6 +175,10 @@ result value. The viewer fills the whole viewport, so there is no backdrop to cl
 - Mouse wheel / trackpad zooms in/out by one `zoomStep` per wheel event (scroll up zooms in). A
   trackpad two-finger pinch is reported by the browser as a wheel event with `ctrlKey: true`, so it
   is handled the same way.
+- At zoom 1 a swipe with one finger goes to the next (left) or previous (right) photo when the finger
+  lifts. It has to be at least 50 px long and mostly horizontal; a second finger cancels it. The photo
+  does not follow the finger. A mouse or pen drag does not change the photo. Like the buttons, it does
+  not wrap.
 - A touchscreen two-finger pinch zooms continuously (not stepped), scaling from the zoom level and
   finger distance at the moment the second finger touched down.
 
@@ -196,6 +200,9 @@ result value. The viewer fills the whole viewport, so there is no backdrop to cl
   arrow, Home and End keys keep navigating the photos while one of them has the focus.
 - Every thumbnail is a real `<button>` with an `aria-label` ("Go to photo N of total") and
   `aria-current="true"` on the currently viewed one.
+
+The swipe is only a shortcut: Previous, Next, the thumbnails and the arrow keys do the same without a
+path-based gesture (WCAG 2.5.1).
 
 | Key             | Action                                                             |
 | --------------- | ------------------------------------------------------------------ |

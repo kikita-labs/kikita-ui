@@ -35,6 +35,9 @@ type KuiMediaViewerPhotoStatus = 'loading' | 'loaded' | 'error';
  */
 const PAN_LIMIT_PER_ZOOM_STEP = 120;
 
+/** Shortest horizontal distance of a finger, in px, that counts as a swipe to another photo. */
+const SWIPE_DISTANCE = 50;
+
 /**
  * @internal
  * Fullscreen lightbox content opened by {@link kuiMediaViewer}. Not part of the public API --
@@ -164,6 +167,8 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
   private dragStart: { pointerX: number; pointerY: number; panX: number; panY: number } | null =
     null;
   private readonly activePointers = new Map<number, { x: number; y: number }>();
+  /** Where the only finger on the photo went down; `null` for a mouse, a pen and after a second finger. */
+  private touchStart: { x: number; y: number } | null = null;
   private pinchStart: { distance: number; zoom: number } | null = null;
 
   constructor() {
@@ -244,12 +249,16 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
       // pan drag the first finger had started. `dragging` doubles as "suspend the CSS transform
       // transition while actively manipulating" for both gestures.
       this.dragStart = null;
+      this.touchStart = null;
       this.dragging.set(true);
       this.pinchStart = { distance: this.pinchDistance(), zoom: this.zoom() };
       return;
     }
 
-    if (this.activePointers.size > 2 || this.zoom() <= 1) return;
+    if (this.activePointers.size > 2) return;
+
+    this.touchStart = event.pointerType === 'touch' ? { x: event.clientX, y: event.clientY } : null;
+    if (this.zoom() <= 1) return;
 
     // Prevents the browser's own default pointerdown handling -- most importantly, starting a
     // native "drag this image out" or "drag the current text selection" gesture, which would
@@ -318,6 +327,21 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
     this.pinchStart = null;
     this.dragging.set(false);
     this.dragStart = null;
+
+    const start = this.touchStart;
+    this.touchStart = null;
+    // `pointercancel` and a pan that left the viewer end here too, but they are not a finished gesture.
+    if (start && event.type === 'pointerup') this.endSwipe(event, start);
+  }
+
+  /** The photo does not follow the finger: the swipe is judged once, when the finger lifts. */
+  private endSwipe(event: PointerEvent, start: { x: number; y: number }): void {
+    const x = event.clientX - start.x;
+    const y = event.clientY - start.y;
+    if (this.zoom() > 1 || Math.abs(x) < SWIPE_DISTANCE || Math.abs(x) < Math.abs(y) * 2) return;
+
+    if (x < 0) this.goNext();
+    else this.goPrev();
   }
 
   /** Zoom with the mouse wheel, or a trackpad pinch (browsers report that as `ctrlKey` + wheel). */

@@ -446,4 +446,102 @@ describe('KuiMediaViewerDialog', () => {
       element.remove();
     });
   });
+
+  describe('swipe', () => {
+    interface Point {
+      readonly x: number;
+      readonly y?: number;
+    }
+
+    function setup(data: Partial<KuiMediaViewerData> = {}) {
+      const fixture = create({ index: 1, ...data });
+      const frame: HTMLElement = fixture.nativeElement.querySelector('.kui-media-viewer__frame');
+      const send = (type: string, { x, y = 0 }: Point, init: PointerEventInit = {}): void => {
+        frame.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: 1,
+            pointerType: 'touch',
+            clientX: x,
+            clientY: y,
+            ...init,
+          }),
+        );
+        fixture.detectChanges();
+      };
+      const counter = (): string | undefined =>
+        fixture.nativeElement.querySelector('.kui-media-viewer__counter')?.textContent?.trim();
+      const swipe = (from: Point, to: Point, init?: PointerEventInit): void => {
+        send('pointerdown', from, init);
+        send('pointermove', to, init);
+        send('pointerup', to, init);
+      };
+      return { fixture, send, swipe, counter };
+    }
+
+    it('goes to the next photo to the left and to the previous one to the right', () => {
+      const { swipe, counter } = setup();
+
+      swipe({ x: 300 }, { x: 200, y: 20 });
+      expect(counter()).toBe('3 / 3');
+
+      swipe({ x: 100 }, { x: 200 });
+      swipe({ x: 100 }, { x: 200 });
+      expect(counter()).toBe('1 / 3');
+    });
+
+    it('changes the photo on release, not during the move', () => {
+      const { send, counter } = setup();
+
+      send('pointerdown', { x: 300 });
+      send('pointermove', { x: 100 });
+      expect(counter()).toBe('2 / 3');
+
+      send('pointerup', { x: 100 });
+      expect(counter()).toBe('3 / 3');
+    });
+
+    it('ignores a short, a vertical and a cancelled move', () => {
+      const { send, swipe, counter } = setup();
+
+      swipe({ x: 300 }, { x: 260 });
+      swipe({ x: 300 }, { x: 220, y: 80 });
+      send('pointerdown', { x: 300 });
+      send('pointercancel', { x: 100 });
+
+      expect(counter()).toBe('2 / 3');
+    });
+
+    it('ignores a mouse drag', () => {
+      const { swipe, counter } = setup();
+
+      swipe({ x: 300 }, { x: 100 }, { pointerType: 'mouse' });
+
+      expect(counter()).toBe('2 / 3');
+    });
+
+    it('is cancelled by a second finger, also after that finger lifts', () => {
+      const { send, counter } = setup();
+
+      send('pointerdown', { x: 300 });
+      send('pointerdown', { x: 310 }, { pointerId: 2 });
+      send('pointerup', { x: 310 }, { pointerId: 2 });
+      send('pointermove', { x: 100 });
+      send('pointerup', { x: 100 });
+
+      expect(counter()).toBe('2 / 3');
+    });
+
+    it('pans instead while the photo is zoomed in', () => {
+      const { fixture, swipe, counter } = setup();
+      fixture.nativeElement.querySelectorAll('.kui-media-viewer__zoom')[1].click();
+      fixture.detectChanges();
+
+      swipe({ x: 300 }, { x: 100 });
+
+      expect(counter()).toBe('2 / 3');
+      expect(
+        fixture.nativeElement.querySelector('.kui-media-viewer__image').style.transform,
+      ).toContain('translate(-60px');
+    });
+  });
 });
