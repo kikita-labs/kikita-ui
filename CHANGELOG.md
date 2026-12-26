@@ -39,6 +39,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   It receives the photo on screen and its index.
 - Media Viewer: a one-finger swipe goes to the next or previous photo while the photo is not zoomed
   in.
+- Media Viewer: a double click or double tap zooms the photo to 2 (or `maxZoom` when that is lower)
+  and back.
 
 ### Fixed
 

@@ -38,6 +38,23 @@ const PAN_LIMIT_PER_ZOOM_STEP = 120;
 /** Shortest horizontal distance of a finger, in px, that counts as a swipe to another photo. */
 const SWIPE_DISTANCE = 50;
 
+/** Zoom a double click or double tap goes to, unless `maxZoom` is lower. */
+const DOUBLE_CLICK_ZOOM = 2;
+
+/** Longest movement of a finger, in px, that still counts as a tap. */
+const TAP_MOVEMENT = 10;
+
+/** Longest pause, in ms, and distance, in px, between the two taps of a double tap. */
+const DOUBLE_TAP_DELAY = 300;
+const DOUBLE_TAP_DISTANCE = 30;
+
+/** A finger position with the `timeStamp` of its event. */
+interface KuiMediaViewerTouch {
+  readonly x: number;
+  readonly y: number;
+  readonly time: number;
+}
+
 /**
  * @internal
  * Fullscreen lightbox content opened by {@link kuiMediaViewer}. Not part of the public API --
@@ -168,7 +185,10 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
     null;
   private readonly activePointers = new Map<number, { x: number; y: number }>();
   /** Where the only finger on the photo went down; `null` for a mouse, a pen and after a second finger. */
-  private touchStart: { x: number; y: number } | null = null;
+  private touchStart: KuiMediaViewerTouch | null = null;
+  /** The end of a tap that the next tap may complete to a double tap. */
+  private lastTap: KuiMediaViewerTouch | null = null;
+  private lastPointerType = '';
   private pinchStart: { distance: number; zoom: number } | null = null;
 
   constructor() {
@@ -239,6 +259,7 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
   }
 
   protected onFramePointerDown(event: PointerEvent): void {
+    this.lastPointerType = event.pointerType;
     this.activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     // Optional chaining: not every test/legacy DOM implements pointer capture; the pan/pinch
     // logic below degrades gracefully to plain event listening without it.
@@ -250,6 +271,7 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
       // transition while actively manipulating" for both gestures.
       this.dragStart = null;
       this.touchStart = null;
+      this.lastTap = null;
       this.dragging.set(true);
       this.pinchStart = { distance: this.pinchDistance(), zoom: this.zoom() };
       return;
@@ -257,7 +279,7 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
 
     if (this.activePointers.size > 2) return;
 
-    this.touchStart = event.pointerType === 'touch' ? { x: event.clientX, y: event.clientY } : null;
+    this.touchStart = event.pointerType === 'touch' ? touchOf(event) : null;
     if (this.zoom() <= 1) return;
 
     // Prevents the browser's own default pointerdown handling -- most importantly, starting a
@@ -331,17 +353,43 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
     const start = this.touchStart;
     this.touchStart = null;
     // `pointercancel` and a pan that left the viewer end here too, but they are not a finished gesture.
-    if (start && event.type === 'pointerup') this.endSwipe(event, start);
+    if (start && event.type === 'pointerup') this.endTouch(start, touchOf(event));
   }
 
   /** The photo does not follow the finger: the swipe is judged once, when the finger lifts. */
-  private endSwipe(event: PointerEvent, start: { x: number; y: number }): void {
-    const x = event.clientX - start.x;
-    const y = event.clientY - start.y;
+  private endTouch(start: KuiMediaViewerTouch, end: KuiMediaViewerTouch): void {
+    const x = end.x - start.x;
+    const y = end.y - start.y;
+    const previous = this.lastTap;
+    this.lastTap = null;
+
+    if (Math.hypot(x, y) <= TAP_MOVEMENT) {
+      const isDoubleTap =
+        previous !== null &&
+        start.time - previous.time <= DOUBLE_TAP_DELAY &&
+        Math.hypot(start.x - previous.x, start.y - previous.y) <= DOUBLE_TAP_DISTANCE;
+
+      if (isDoubleTap) this.toggleZoom();
+      else this.lastTap = end;
+      return;
+    }
+
     if (this.zoom() > 1 || Math.abs(x) < SWIPE_DISTANCE || Math.abs(x) < Math.abs(y) * 2) return;
 
     if (x < 0) this.goNext();
     else this.goPrev();
+  }
+
+  /**
+   * For a mouse and a pen. A double tap does not rely on the browser sending `dblclick` for touch: it is
+   * recognized from its pointer events, and a `dblclick` that follows it is ignored.
+   */
+  protected onFrameDoubleClick(): void {
+    if (this.lastPointerType !== 'touch') this.toggleZoom();
+  }
+
+  private toggleZoom(): void {
+    if (this.current()) this.setZoom(this.zoom() > 1 ? 1 : DOUBLE_CLICK_ZOOM);
   }
 
   /** Zoom with the mouse wheel, or a trackpad pinch (browsers report that as `ctrlKey` + wheel). */
@@ -376,6 +424,10 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
         break;
     }
   }
+}
+
+function touchOf(event: PointerEvent): KuiMediaViewerTouch {
+  return { x: event.clientX, y: event.clientY, time: event.timeStamp };
 }
 
 function clamp(value: number, min: number, max: number): number {

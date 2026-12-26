@@ -544,4 +544,98 @@ describe('KuiMediaViewerDialog', () => {
       ).toContain('translate(-60px');
     });
   });
+
+  describe('double click and double tap', () => {
+    function setup(data: Partial<KuiMediaViewerData> = {}) {
+      const fixture = create(data);
+      const frame: HTMLElement = fixture.nativeElement.querySelector('.kui-media-viewer__frame');
+      const send = (type: string, x: number, time: number, init: PointerEventInit = {}): void => {
+        const event = new PointerEvent(type, {
+          pointerId: 1,
+          pointerType: 'touch',
+          clientX: x,
+          clientY: 0,
+          ...init,
+        });
+        Object.defineProperty(event, 'timeStamp', { value: time });
+        frame.dispatchEvent(event);
+      };
+      const tap = (x: number, time: number): void => {
+        send('pointerdown', x, time);
+        send('pointerup', x, time + 50);
+      };
+      const doubleClick = (): void => {
+        frame.dispatchEvent(new MouseEvent('dblclick'));
+      };
+      const transform = (): string => {
+        fixture.detectChanges();
+        return fixture.nativeElement.querySelector('.kui-media-viewer__image').style.transform;
+      };
+      return { send, tap, doubleClick, transform };
+    }
+
+    it('zooms to 2 on a double click and back to 1 without a pan', () => {
+      const { send, doubleClick, transform } = setup();
+
+      doubleClick();
+      expect(transform()).toContain('scale(2)');
+
+      send('pointerdown', 0, 0, { pointerType: 'mouse' });
+      send('pointermove', 40, 10, { pointerType: 'mouse' });
+      send('pointerup', 40, 20, { pointerType: 'mouse' });
+      expect(transform()).toContain('translate(40px');
+
+      doubleClick();
+      expect(transform()).toBe('translate(0px, 0px) scale(1)');
+    });
+
+    it('does not zoom past maxZoom', () => {
+      const { doubleClick, transform } = setup({ maxZoom: 1.5 });
+
+      doubleClick();
+
+      expect(transform()).toContain('scale(1.5)');
+    });
+
+    it('toggles once on a double tap, also when the browser sends dblclick after it', () => {
+      const { tap, doubleClick, transform } = setup();
+
+      tap(100, 0);
+      expect(transform()).toContain('scale(1)');
+      tap(105, 200);
+      doubleClick();
+      expect(transform()).toContain('scale(2)');
+
+      tap(100, 1000);
+      tap(100, 1200);
+      expect(transform()).toContain('scale(1)');
+    });
+
+    it('ignores two slow taps, two distant taps and a tap after a second finger', () => {
+      const { send, tap, transform } = setup();
+
+      tap(100, 0);
+      tap(100, 500);
+      tap(200, 700);
+      send('pointerdown', 200, 800);
+      send('pointerdown', 210, 810, { pointerId: 2 });
+      send('pointerup', 210, 820, { pointerId: 2 });
+      send('pointerup', 200, 830);
+      tap(200, 900);
+
+      expect(transform()).toContain('scale(1)');
+    });
+
+    it('does nothing in an empty gallery', () => {
+      const fixture = create({ items: [] });
+
+      fixture.nativeElement
+        .querySelector('.kui-media-viewer__frame')
+        .dispatchEvent(new MouseEvent('dblclick'));
+      fixture.detectChanges();
+
+      const zoomOut = fixture.nativeElement.querySelector('.kui-media-viewer__zoom');
+      expect(zoomOut.disabled).toBe(true);
+    });
+  });
 });

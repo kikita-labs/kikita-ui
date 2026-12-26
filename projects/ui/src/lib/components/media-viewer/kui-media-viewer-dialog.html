@@ -71,6 +71,7 @@
     (pointermove)="onFramePointerMove($event)"
     (pointerup)="onFramePointerUp($event)"
     (pointercancel)="onFramePointerUp($event)"
+    (dblclick)="onFrameDoubleClick()"
     (wheel)="onFrameWheel($event)"
   >
     @if (current(); as photo) {

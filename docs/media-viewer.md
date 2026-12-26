@@ -179,6 +179,8 @@ result value. The viewer fills the whole viewport, so there is no backdrop to cl
   lifts. It has to be at least 50 px long and mostly horizontal; a second finger cancels it. The photo
   does not follow the finger. A mouse or pen drag does not change the photo. Like the buttons, it does
   not wrap.
+- A double click or a double tap zooms to 2, or to `maxZoom` when that is lower, and back to 1 when the
+  photo is already zoomed in. It zooms to the middle of the photo, like the buttons.
 - A touchscreen two-finger pinch zooms continuously (not stepped), scaling from the zoom level and
   finger distance at the moment the second finger touched down.
 
@@ -201,8 +203,8 @@ result value. The viewer fills the whole viewport, so there is no backdrop to cl
 - Every thumbnail is a real `<button>` with an `aria-label` ("Go to photo N of total") and
   `aria-current="true"` on the currently viewed one.
 
-The swipe is only a shortcut: Previous, Next, the thumbnails and the arrow keys do the same without a
-path-based gesture (WCAG 2.5.1).
+The swipe and the double tap are only shortcuts: Previous, Next, the thumbnails, the arrow keys and the
+zoom buttons do the same with a single press (WCAG 2.5.1).
 
 | Key             | Action                                                             |
 | --------------- | ------------------------------------------------------------------ |
