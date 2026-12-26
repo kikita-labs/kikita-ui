@@ -8,7 +8,8 @@
     "controlledSorting": "Parent-controlled sorting",
     "selection": "Selection",
     "defaultSelectionLabels": "Default selection labels",
-    "stickyHeader": "Sticky header"
+    "stickyHeader": "Sticky header",
+    "selectable": "Rows that cannot be selected"
   },
   "accessibility": {
     "default": "Default table example",
@@ -18,7 +19,8 @@
     "controlledSorting": "Parent-controlled sorting",
     "selection": "Table selection",
     "defaultSelectionLabels": "Default selection label example",
-    "stickyHeader": "Sticky header example"
+    "stickyHeader": "Sticky header example",
+    "selectable": "Table with rows that cannot be selected"
   },
   "captions": {
     "members": "Team members",
@@ -28,7 +30,8 @@
     "controlledSorting": "Parent-sorted team members",
     "selection": "Selectable team members",
     "defaultSelectionLabels": "Rows using default selection labels",
-    "stickyHeader": "Team members with a sticky header"
+    "stickyHeader": "Team members with a sticky header",
+    "selectable": "Only active members can be selected"
   },
   "columns": {
     "name": "Name",
@@ -46,7 +49,8 @@
     "controlledSorting": "Parent-controlled sorted team table",
     "selection": "Selectable team table",
     "defaultSelectionLabels": "Table with default selection labels",
-    "stickyHeader": "Scrollable sticky-header table"
+    "stickyHeader": "Scrollable sticky-header table",
+    "selectable": "Team table with partly selectable rows"
   },
   "hints": {
     "horizontalScroll": "Swipe to see more columns, or focus this region and use the arrow keys."

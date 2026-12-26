@@ -123,6 +123,12 @@ four sizes, sorting, selection/focus, and sticky-header default/scrolled/mobile 
 clipping appeared, and horizontal scrolling remained inside the named mobile region. The shared
 SSR/adaptive route suite passed 2/2 across 43 routes.
 
+## Rows that cannot be selected
+
+Added after 2.2.0. The component `table-selectable-examples` shows `isRowSelectable`. Only active members can be selected; one locked row is selected from the start.
+
+Browser evidence covers disabled row checkboxes, select-all and its mixed state without the locked rows, and the forced-colors look of a locked selected row.
+
 ## Self-review checklist
 
 - [x] The minimally configured default and all four supported sizes are represented.
