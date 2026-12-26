@@ -539,6 +539,8 @@ test('the match of a command is readable in a dark palette', async ({ page, brow
   await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
   await open(page, '/components/command-palette');
   await page.getByRole('button', { name: 'Open command palette', exact: true }).first().click();
+  // The palette renders after the click; a key pressed before that goes to the page.
+  await expect(page.locator('.kui-command__input')).toBeFocused();
   await page.keyboard.type('o');
 
   const match = page.locator('.kui-command__item:not(.kui-command__item--active) mark').first();
