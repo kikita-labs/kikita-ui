@@ -35,6 +35,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   toast one.
 - Tooltip: `kuiTooltip` accepts a template, for line breaks, bold text or `<kbd>`. The content has
   to stay non-interactive.
+- Media Viewer: an `actions` template puts own buttons, such as Download or Share, into the toolbar.
+  It receives the photo on screen and its index.
 
 ### Fixed
 

@@ -1,10 +1,16 @@
+import type { TemplateRef } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { describe, expect, it, vi } from 'vitest';
 
 import { KUI_DIALOG_CONTEXT } from '../dialog/kui-dialog-context.token';
-import type { KuiMediaViewerData, KuiMediaViewerItem } from './kui-media-viewer.types';
+import type {
+  KuiMediaViewerActionsContext,
+  KuiMediaViewerData,
+  KuiMediaViewerItem,
+} from './kui-media-viewer.types';
 import { KuiMediaViewerDialog } from './kui-media-viewer-dialog';
 
 const ITEMS: readonly KuiMediaViewerItem[] = [
@@ -34,6 +40,26 @@ function create(
   const fixture = TestBed.createComponent(KuiMediaViewerDialog);
   fixture.detectChanges();
   return fixture;
+}
+
+@Component({
+  template: `
+    <ng-template #actions let-photo let-index="index">
+      <button type="button" class="own" (click)="clicked.set(photo.id)">
+        {{ index }}: {{ photo.alt }}
+      </button>
+    </ng-template>
+  `,
+})
+class ActionsHost {
+  readonly clicked = signal('');
+  readonly actions = viewChild.required<TemplateRef<KuiMediaViewerActionsContext>>('actions');
+}
+
+function createActionsHost(): ActionsHost {
+  const host = TestBed.createComponent(ActionsHost);
+  host.detectChanges();
+  return host.componentInstance;
 }
 
 describe('KuiMediaViewerDialog', () => {
@@ -358,5 +384,66 @@ describe('KuiMediaViewerDialog', () => {
     fixture.detectChanges();
     expect(document.activeElement).toBe(previous);
     host.remove();
+  });
+
+  describe('actions', () => {
+    function createWithActions(data: Partial<KuiMediaViewerData> = {}) {
+      const dialogContext = {
+        data: { items: ITEMS, ...data } as KuiMediaViewerData,
+        closable: false,
+        appearance: 'default',
+        close: vi.fn(),
+      };
+      TestBed.configureTestingModule({
+        providers: [{ provide: KUI_DIALOG_CONTEXT, useValue: dialogContext }],
+      });
+      const owner = createActionsHost();
+      dialogContext.data = { ...dialogContext.data, actions: owner.actions() };
+      const fixture = TestBed.createComponent(KuiMediaViewerDialog);
+      fixture.detectChanges();
+      return { owner, fixture, element: fixture.nativeElement as HTMLElement };
+    }
+
+    it('draws them before the zoom buttons with the photo on screen', () => {
+      const { owner, fixture, element } = createWithActions({ index: 1 });
+      const own = element.querySelector<HTMLButtonElement>('.own');
+
+      expect(element.querySelector('.kui-media-viewer__toolbar-actions button')).toBe(own);
+      expect(own?.textContent?.trim()).toBe('1: Photo B');
+
+      element.querySelector<HTMLButtonElement>('.kui-media-viewer__nav--next')?.click();
+      fixture.detectChanges();
+      expect(element.querySelector('.own')).toBe(own);
+      expect(own?.textContent?.trim()).toBe('2: Photo C');
+
+      own?.click();
+      expect(owner.clicked()).toBe('c');
+    });
+
+    it('draws nothing for an empty gallery', () => {
+      expect(createWithActions({ items: [] }).element.querySelector('.own')).toBeNull();
+    });
+
+    it('leaves the initial focus of the dialog on Zoom in', () => {
+      const { element } = createWithActions();
+
+      expect(element.querySelector('[cdkFocusInitial]')?.getAttribute('aria-label')).toBe(
+        'Zoom in',
+      );
+    });
+
+    it('still moves the focus to the other zoom button at a limit', () => {
+      const { fixture, element } = createWithActions({ maxZoom: 1.5 });
+      document.body.append(element);
+      const [zoomOut, zoomIn] =
+        element.querySelectorAll<HTMLButtonElement>('.kui-media-viewer__zoom');
+
+      zoomIn.focus();
+      zoomIn.click();
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(zoomOut);
+      element.remove();
+    });
   });
 });

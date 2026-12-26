@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal, ViewEncapsulation } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
@@ -17,7 +18,11 @@ import {
 import { KuiGlyph } from '../icon/kui-glyph';
 import { KuiIconButton } from '../icon-button/kui-icon-button';
 import { KuiSkeleton } from '../skeleton/kui-skeleton';
-import type { KuiMediaViewerData, KuiMediaViewerItem } from './kui-media-viewer.types';
+import type {
+  KuiMediaViewerActionsContext,
+  KuiMediaViewerData,
+  KuiMediaViewerItem,
+} from './kui-media-viewer.types';
 
 /** Per-photo load status, tracked so the stage can show a loading/error placeholder. */
 type KuiMediaViewerPhotoStatus = 'loading' | 'loaded' | 'error';
@@ -43,7 +48,7 @@ const PAN_LIMIT_PER_ZOOM_STEP = 120;
 @Component({
   selector: 'kui-media-viewer',
   templateUrl: './kui-media-viewer-dialog.html',
-  imports: [KuiIconButton, KuiSkeleton, KuiEmptyState, KuiGlyph],
+  imports: [KuiIconButton, KuiSkeleton, KuiEmptyState, KuiGlyph, NgTemplateOutlet],
   host: {
     class: 'kui-media-viewer',
     '(keydown)': 'onKeydown($event)',
@@ -99,6 +104,15 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
     return (photo && this.photoStatus().get(this.itemKey(photo))) ?? 'loading';
   });
 
+  protected readonly actionsContext = computed<KuiMediaViewerActionsContext | null>(() => {
+    const photo = this.current();
+
+    return photo ? { $implicit: photo, index: this.index() } : null;
+  });
+  protected readonly actions = computed(() =>
+    this.actionsContext() ? (this.ctx.data.actions ?? null) : null,
+  );
+
   /**
    * A single photo needs no counter, Prev/Next, or thumbnail strip -- the same gallery API just
    * renders less chrome, rather than a separate single-photo directive/component. This is the
@@ -125,6 +139,10 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
   protected readonly zoomInDisabled = computed(
     () => !this.current() || this.zoom() >= this.maxZoom,
   );
+  /** Own actions come first in the toolbar, but opening a photo must not put the focus on "Delete". */
+  protected readonly zoomInTakesFocus = computed(
+    () => this.actions() !== null && !this.zoomInDisabled(),
+  );
   protected readonly zoomOutDisabled = computed(() => this.zoom() <= 1);
 
   protected readonly imageTransform = computed(
@@ -138,7 +156,9 @@ export class KuiMediaViewerDialog implements KuiDialogHost<void, KuiMediaViewerD
   private readonly keepFocus = injectKuiKeepFocus((button) =>
     button
       .closest('.kui-media-viewer__toolbar-actions, .kui-media-viewer__stage')
-      ?.querySelector<HTMLElement>('button:not(:disabled)'),
+      ?.querySelector<HTMLElement>(
+        '.kui-media-viewer__zoom:not(:disabled), .kui-media-viewer__nav:not(:disabled)',
+      ),
   );
 
   private dragStart: { pointerX: number; pointerY: number; panX: number; panY: number } | null =
