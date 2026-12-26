@@ -71,6 +71,44 @@ validation, and file list as `dropzone`.
 In `single` mode, picking or dropping a new file always replaces the current
 one instead of appending to the list; `maxCount` is ignored.
 
+## Own Row Content
+
+`ng-template[kuiFileUploadItem]` draws the content of every file row, for example a link to the uploaded
+file and a caption. Import `KuiFileUploadItem` for it.
+
+```html
+<kui-file-upload [(files)]="files" (retry)="onRetry($event)">
+  <ng-template kuiFileUploadItem let-file let-remove="remove" let-retry="retry">
+    <a kuiLink [href]="urls()[file.id]">{{ file.name }}</a>
+    <input kuiInput size="sm" [attr.aria-label]="'Caption of ' + file.name" />
+    @if (file.status === 'error') {
+    <button kuiButton type="button" size="sm" shape="outline" (click)="retry()">Retry</button>
+    }
+    <button
+      kuiButton
+      type="button"
+      size="sm"
+      shape="ghost"
+      [attr.aria-label]="'Remove ' + file.name"
+      (click)="remove()"
+    >
+      Remove
+    </button>
+  </ng-template>
+</kui-file-upload>
+```
+
+| Context      | Type             | Notes                                                                                                  |
+| ------------ | ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `$implicit`  | `KuiUploadFile`  | The entry with its `status`, `progress` and error.                                                     |
+| `remove`     | `() => void`     | Removes the file and keeps the keyboard focus in the list, like the built-in button.                   |
+| `retry`      | `() => void`     | Emits `(retry)` with the entry.                                                                        |
+| `previewUrl` | `string \| null` | Object URL of an image file, otherwise `null`. The component revokes it when the file is removed here. |
+
+The template replaces everything in the row: name, size, progress, error text and the remove button. The
+row itself stays, a flex container with its border, focus and keys. An `errorMsg` set by the component is
+in the entry.
+
 ## In `kui-field`
 
 ```html
@@ -125,11 +163,11 @@ errors; `count` files are not added.
 
 ## Keyboard
 
-| Key                    | Action                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| `Enter` / `Space`      | On the dropzone or the "Attach file" button — opens the native file picker.                 |
-| `Tab`                  | Moves between the trigger, each file item, and its remove button.                           |
-| `Delete` / `Backspace` | Removes the focused file item and moves focus to the next one, the last one or the trigger. |
+| Key                    | Action                                                                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Enter` / `Space`      | On the dropzone or the "Attach file" button — opens the native file picker.                                                                                                           |
+| `Tab`                  | Moves between the trigger, each file item, and its remove button.                                                                                                                     |
+| `Delete` / `Backspace` | Removes the focused file item and moves focus to the next one, the last one or the trigger. With `kuiFileUploadItem` only on the row itself, so a text field inside it can be edited. |
 
 ## Provider Defaults
 
@@ -184,6 +222,10 @@ The errored-item Retry control is a native `button[kuiLink]` with caption
 typography and an always-visible underline. It remains an action: it has
 `type="button"`, does not navigate or submit a surrounding form, and emits the
 same `retry` payload for the consumer-owned upload restart.
+
+With `kuiFileUploadItem` the content is yours: keep the file name in it, because the row has no other
+text, and give every control a name that contains the file. The list is a polite live region, so text
+that changes often inside a row, such as a percentage, is announced on each change; use `kui-progress` for it.
 
 ## Known Gaps
 

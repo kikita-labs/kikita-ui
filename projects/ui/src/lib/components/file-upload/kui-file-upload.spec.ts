@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 import type { KuiFileRejection } from './kui-file-rejection.interface';
 import type { KuiFileUploadMode, KuiFileUploadVariant } from './kui-file-upload';
 import { KuiFileUpload } from './kui-file-upload';
+import { KuiFileUploadItem } from './kui-file-upload-item';
 import type { KuiUploadFile } from './kui-upload-file.interface';
 
 function makeFile(name: string, type: string, size: number): File {
@@ -331,6 +332,117 @@ describe('KuiFileUpload', () => {
 
     expect(fixture.nativeElement.querySelector('.kui-file-upload-dropzone')).toBeNull();
     expect(fixture.nativeElement.querySelector('.kui-file-upload-compact-trigger')).toBeTruthy();
+  });
+});
+
+@Component({
+  imports: [KuiFileUpload, KuiFileUploadItem],
+  template: `
+    <kui-file-upload [(files)]="files" (retry)="retried.push($event)">
+      <ng-template
+        kuiFileUploadItem
+        let-file
+        let-remove="remove"
+        let-retry="retry"
+        let-url="previewUrl"
+      >
+        <span class="name">{{ file.name }} {{ file.status }}</span>
+        <span class="url">{{ url }}</span>
+        <input class="caption" />
+        <button class="retry" type="button" (click)="retry()">Again</button>
+        <button class="remove" type="button" (click)="remove()">Drop</button>
+      </ng-template>
+    </kui-file-upload>
+  `,
+})
+class ItemTemplateHost {
+  readonly files = signal<readonly KuiUploadFile[]>([
+    entryOf('a', 'photo.png', 'image/png'),
+    entryOf('b', 'notes.txt', 'text/plain'),
+  ]);
+  readonly retried: KuiUploadFile[] = [];
+}
+
+function entryOf(id: string, name: string, type: string): KuiUploadFile {
+  return { id, name, type, size: 1, file: makeFile(name, type, 1), status: 'pending' };
+}
+
+describe('KuiFileUpload item template', () => {
+  let fixture: ComponentFixture<ItemTemplateHost>;
+  let host: ItemTemplateHost;
+
+  beforeEach(() => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    fixture = TestBed.createComponent(ItemTemplateHost);
+    host = fixture.componentInstance;
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.nativeElement.remove();
+    vi.restoreAllMocks();
+  });
+
+  function rows(): HTMLElement[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('.kui-file-upload-item'));
+  }
+
+  function part<T extends HTMLElement>(row: number, selector: string): T {
+    return rows()[row].querySelector<T>(selector)!;
+  }
+
+  function press(target: HTMLElement, key: string): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    fixture.detectChanges();
+    return event;
+  }
+
+  it('replaces the content of the row and keeps the row', () => {
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0].tabIndex).toBe(0);
+    expect(rows()[0].querySelector('.kui-file-upload-item-name')).toBeNull();
+    expect(part(0, '.name').textContent).toBe('photo.png pending');
+    expect(part(0, '.url').textContent).toBe('blob:photo');
+    expect(part(1, '.url').textContent).toBe('');
+  });
+
+  it('follows an updated entry without redrawing the row', () => {
+    const caption = part<HTMLInputElement>(0, '.caption');
+
+    host.files.update(([first, ...rest]) => [{ ...first, status: 'success' }, ...rest]);
+    fixture.detectChanges();
+
+    expect(part(0, '.name').textContent).toBe('photo.png success');
+    expect(part(0, '.caption')).toBe(caption);
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes and retries through the context, keeping the focus and revoking the preview', async () => {
+    part(1, '.retry').click();
+    expect(host.retried.map(({ id }) => id)).toEqual(['b']);
+
+    const remove = part(0, '.remove');
+    remove.focus();
+    remove.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(host.files().map(({ id }) => id)).toEqual(['b']);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo');
+    expect(document.activeElement).toBe(rows()[0]);
+  });
+
+  it('removes with Delete and Backspace on the row but not inside its content', () => {
+    for (const key of ['Backspace', 'Delete']) {
+      expect(press(part(0, '.caption'), key).defaultPrevented).toBe(false);
+    }
+    expect(host.files()).toHaveLength(2);
+
+    press(rows()[0], 'Backspace');
+    expect(host.files().map(({ id }) => id)).toEqual(['b']);
   });
 });
 

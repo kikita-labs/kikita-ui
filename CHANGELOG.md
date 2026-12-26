@@ -43,6 +43,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and back.
 - `defaults.field.errorMessage` gives a Signal Forms error without a `message` its text, for the
   whole app or a subtree. A projected `kuiError` turns it off.
+- `ng-template[kuiFileUploadItem]` draws the content of the file rows of `kui-file-upload`, with
+  `remove`, `retry` and `previewUrl` in its context. The row keeps its border, focus and keys.
 
 ### Fixed
 
