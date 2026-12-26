@@ -6,6 +6,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import {
   AvatarContentExamples,
+  AvatarCustomExamples,
   AvatarGroupExamples,
   AvatarInteractionExample,
   AvatarStateExamples,
@@ -17,6 +18,7 @@ import {
   selector: 'app-avatar',
   imports: [
     AvatarContentExamples,
+    AvatarCustomExamples,
     AvatarGroupExamples,
     AvatarInteractionExample,
     AvatarStateExamples,

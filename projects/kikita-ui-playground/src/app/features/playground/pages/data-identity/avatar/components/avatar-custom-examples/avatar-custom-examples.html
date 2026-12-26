@@ -1,0 +1,87 @@
+<section role="group" [attr.aria-label]="'avatar.accessibility.custom' | transloco">
+  <app-playground-example-card [heading]="'avatar.examples.custom' | transloco">
+    <div class="avatar-custom-examples__list">
+      <div class="avatar-custom-examples__item">
+        <span kuiText variant="body-sm">{{ 'avatar.custom.svg' | transloco }}</span>
+        <div class="avatar-custom-examples__row">
+          @for (size of sizes; track size) {
+            <kui-avatar
+              shape="square"
+              [name]="'avatar.custom.projectName' | transloco"
+              [size]="size"
+            >
+              <svg
+                kuiAvatarIcon
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+                />
+              </svg>
+            </kui-avatar>
+          }
+        </div>
+      </div>
+
+      <div class="avatar-custom-examples__item">
+        <span kuiText variant="body-sm">{{ 'avatar.custom.icon' | transloco }}</span>
+        <div class="avatar-custom-examples__row">
+          @for (size of sizes; track size) {
+            <kui-avatar status="online" [name]="'avatar.custom.teamName' | transloco" [size]="size">
+              <kui-icon kuiAvatarIcon [source]="teamGlyph" />
+            </kui-avatar>
+          }
+        </div>
+      </div>
+
+      <div class="avatar-custom-examples__item">
+        <span kuiText variant="body-sm">{{ 'avatar.custom.overflow' | transloco }}</span>
+        <div class="avatar-custom-examples__row">
+          @for (size of sizes; track size) {
+            <kui-avatar-group
+              max="2"
+              [avatars]="members()"
+              [label]="'avatar.custom.overflowLabel' | transloco: { size }"
+              [size]="size"
+            >
+              <ng-template kuiAvatarOverflow let-count>
+                <button
+                  type="button"
+                  [kuiPopoverFor]="rest"
+                  [attr.aria-label]="'avatar.custom.showRest' | transloco: { count }"
+                >
+                  +{{ count }}
+                </button>
+              </ng-template>
+            </kui-avatar-group>
+          }
+        </div>
+      </div>
+
+      <div class="avatar-custom-examples__item">
+        <span kuiText variant="body-sm">{{ 'avatar.custom.lazy' | transloco }}</span>
+        <kui-avatar
+          src="/assets/avatar-example.svg"
+          imageLoading="lazy"
+          [name]="'avatar.people.image' | transloco"
+        />
+      </div>
+    </div>
+
+    <kui-popover #rest [ariaLabel]="'avatar.custom.restLabel' | transloco">
+      <ul class="avatar-custom-examples__rest">
+        @for (member of members().slice(2); track member.name) {
+          <li>
+            <kui-avatar size="sm" aria-hidden="true" [name]="member.name" />
+            {{ member.name }}
+          </li>
+        }
+      </ul>
+    </kui-popover>
+  </app-playground-example-card>
+</section>

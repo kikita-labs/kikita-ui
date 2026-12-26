@@ -115,6 +115,12 @@ The routed page uses page-private examples, with all visible page labels and con
 
 E2E includes server-markup/hydration checks, named-role/API scenarios, no-console-error checks, responsive overflow assertions, and section captures at desktop (1440×1000), tablet (768×1024), and narrow mobile (320×2048). The taller mobile capture viewport lets each complete catalogue section fit within the Playground's internally scrolling workspace, matching the Group page precedent; separate responsive overflow and touch-target checks use 320×844. Theme evidence uses the actual persistent shell control; no forced light/dark containers are used. All 18 generated screenshot baselines were opened and visually reviewed. The focused Avatar E2E suite passed twice without snapshot updates after baseline generation; the parent also confirmed a fresh successful Playground build containing this page.
 
+## Own icon, overflow button and lazy image
+
+Added after 2.2.0. The component `avatar-custom-examples` shows `kuiAvatarIcon`, `kuiAvatarOverflow` and `imageLoading`. An SVG and a `kui-icon` at every size, the overflow button of every group size with a popover, and an image with `loading="lazy"`.
+
+Browser evidence covers icon size and centre at every size, the button filling the circle, its focus ring, keyboard opening, Escape and the returned focus.
+
 ## Self-review checklist for implementation and serial verification
 
 - [x] Read and cross-check public docs, public exports, inputs/types/defaults, implementation, unit tests, CSS, theme tokens, root defaults, accessibility, SSR constraints, and the existing consumer before implementation.

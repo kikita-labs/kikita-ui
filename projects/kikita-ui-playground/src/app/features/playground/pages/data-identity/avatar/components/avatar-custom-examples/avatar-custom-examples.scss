@@ -1,0 +1,39 @@
+@layer app.components {
+  :host,
+  section {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .avatar-custom-examples__list,
+  .avatar-custom-examples__item {
+    display: grid;
+    gap: var(--kui-space-4);
+    min-inline-size: 0;
+  }
+
+  .avatar-custom-examples__item {
+    gap: var(--kui-space-2);
+  }
+
+  .avatar-custom-examples__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kui-space-3);
+  }
+
+  .avatar-custom-examples__rest {
+    display: grid;
+    gap: var(--kui-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .avatar-custom-examples__rest li {
+    display: flex;
+    align-items: center;
+    gap: var(--kui-space-2);
+  }
+}

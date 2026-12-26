@@ -7,7 +7,8 @@
     "presence": "Presence status",
     "loading": "Loading",
     "groups": "Avatar groups",
-    "interactive": "Native button interaction"
+    "interactive": "Native button interaction",
+    "custom": "Own icon, overflow button and lazy image"
   },
   "accessibility": {
     "content": "Avatar default and content examples",
@@ -16,7 +17,8 @@
     "presence": "Avatar presence status examples",
     "loading": "Avatar loading examples",
     "groups": "Avatar group examples",
-    "interactive": "Avatar inside a native button"
+    "interactive": "Avatar inside a native button",
+    "custom": "Avatar own icon, overflow button and lazy image examples"
   },
   "content": {
     "minimumDefault": "Minimum default",
@@ -89,5 +91,16 @@
   "interaction": {
     "hint": "Use Tab to focus; activate to record the action.",
     "activationCount": "Profile action activation count: {{count}}"
+  },
+  "custom": {
+    "svg": "Own SVG icon",
+    "icon": "Own Icon component",
+    "overflow": "Overflow button with a popover",
+    "lazy": "Image loaded lazily",
+    "projectName": "Website project",
+    "teamName": "Design team",
+    "overflowLabel": "Team, size {{size}}",
+    "showRest": "+{{count}} more people",
+    "restLabel": "Other team members"
   }
 }
