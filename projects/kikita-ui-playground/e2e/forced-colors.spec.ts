@@ -620,3 +620,27 @@ test('the splitter shows the line and the handle between the panes', async ({ pa
     canvas,
   );
 });
+
+test('the color input keeps its colors', async ({ page }) => {
+  await open(page, '/components/color-input');
+  const canvas = await systemColor(page, 'Canvas');
+  const input = page.locator('.kui-color-input:has(input:enabled:not([readonly]))').nth(1);
+
+  expect(
+    await style(input.locator('.kui-color-input__swatch-fill'), 'background-color'),
+    'swatch',
+  ).not.toBe(canvas);
+  await input.locator('.kui-color-input__trigger').click();
+  for (const part of ['picker', 'hue-track']) {
+    expect(
+      await style(page.locator(`.kui-color-input-${part}`), 'background-image'),
+      part,
+    ).toContain('gradient');
+  }
+  for (const part of ['swatch__fill', 'thumb']) {
+    expect(
+      await style(page.locator(`.kui-color-input-${part}`).first(), 'background-color'),
+      part,
+    ).not.toBe(canvas);
+  }
+});

@@ -299,6 +299,22 @@
       background-color: ButtonText;
     }
 
+    /* Color Input: the color is the content. */
+    :root
+      :is(
+        .kui-color-input__swatch-fill,
+        .kui-color-input-swatch__fill,
+        .kui-color-input-preset,
+        .kui-color-input-picker,
+        .kui-color-input-thumb,
+        .kui-color-input-hue-track,
+        .kui-color-input-hue-thumb
+      ) {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      outline-color: CanvasText;
+    }
+
     /* Media Viewer thumbnails */
     :root .kui-media-viewer__thumb {
       border-color: Canvas;
