@@ -78,6 +78,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Calendar Range, Time Picker, Tabs, Segmented, Chip, Select, Combobox, Command Palette, Tree,
   Pagination, Checkbox, Radio and Switch; the dots of a compact Stepper, the Avatar status, the
   Splitter line and the colors of Color Input are visible.
+- Menu: a press on the trigger while the menu closes opens it again.
 
 ## [2.2.0] - 2026-12-25
 
