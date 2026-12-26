@@ -255,6 +255,54 @@ test('table, calendar range, carousel and avatar keep their states', async ({ pa
   );
 });
 
+test('text on a highlighted part stays readable', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari has no forced-colors mode.');
+
+  // A forced text gets a Canvas plate behind it, which hides HighlightText.
+  const expectReadable = async (part: Locator, label: string): Promise<void> => {
+    await expect(part.first(), label).toBeVisible();
+    expect(await style(part.first(), 'forced-color-adjust'), label).toBe('none');
+    expect(await style(part.first(), 'color'), label).not.toBe(
+      await style(part.first(), 'background-color'),
+    );
+  };
+
+  await open(page, '/components/calendar');
+  await expectReadable(
+    page.locator('.kui-calendar-day--selected .kui-calendar-day-inner'),
+    'selected day',
+  );
+  const calendar = page.getByRole('group', { name: 'Calendar day template example', exact: true });
+  await calendar.getByRole('button', { name: 'May 2026', exact: true }).click();
+  await expectReadable(calendar.locator('.kui-calendar-picker-cell--active'), 'selected month');
+
+  await open(page, '/components/time-picker');
+  await expectReadable(page.locator('.kui-timepicker-opt--selected'), 'selected time');
+
+  await open(page, '/components/command-palette');
+  await page.getByRole('button', { name: 'Open palette with icons', exact: true }).click();
+  const command = page.locator('.kui-command__item--active');
+  await expectReadable(command, 'active command');
+  expect(await style(command.locator('.kui-command__item-icon'), 'color')).toBe(
+    await style(command, 'color'),
+  );
+});
+
+test('the template of a select covers the text of its input', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari has no forced-colors mode.');
+  await open(page, '/components/select');
+  const group = page.getByRole('group', { name: 'Select single value template', exact: true });
+
+  for (const name of ['Long value', 'Disabled']) {
+    const layer = group
+      .getByRole('combobox', { name, exact: true })
+      .locator('xpath=ancestor::kui-field')
+      .locator('.kui-select-value-layer');
+    expect(await style(layer, 'background-color'), name).not.toBe('rgba(0, 0, 0, 0)');
+    expect(await style(layer, 'opacity'), name).toBe('1');
+  }
+});
+
 test('every focusable element keeps a visible outline', async ({ page }) => {
   test.setTimeout(240_000);
 
