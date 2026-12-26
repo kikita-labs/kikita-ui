@@ -8,10 +8,17 @@
   <div class="kui-dialog-body">{{ ctx.data.message }}</div>
 }
 <div class="kui-dialog-footer">
-  <button kuiButton shape="outline" type="button" (click)="ctx.close(false)">
+  <button kuiButton shape="outline" type="button" [disabled]="running()" (click)="ctx.close(false)">
     {{ ctx.data.cancelLabel ?? t().cancel }}
   </button>
-  <button kuiButton [appearance]="confirmAppearance()" type="button" (click)="ctx.close(true)">
+  <button
+    #confirmButton
+    kuiButton
+    [appearance]="confirmAppearance()"
+    type="button"
+    [loading]="running()"
+    (click)="confirm()"
+  >
     {{ ctx.data.confirmLabel ?? t().confirm }}
   </button>
 </div>

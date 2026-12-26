@@ -7,6 +7,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `kuiConfirm()` accepts `onConfirm` for work that takes time: the dialog stays open with a busy
+  confirm button until the promise or observable is over, and becomes usable again when it returns
+  `false` or fails.
+
 ## [2.2.0] - 2026-12-25
 
 ### Added
