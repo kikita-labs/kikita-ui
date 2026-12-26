@@ -311,3 +311,17 @@ test('every focusable element keeps a visible outline', async ({ page }) => {
     expect([...missing], `/components/${name} focus outline`).toEqual([]);
   }
 });
+
+test('a locked selected table row does not look like one that can be changed', async ({ page }) => {
+  await open(page, '/components/table');
+  const example = page.getByRole('group', {
+    name: 'Table with rows that cannot be selected',
+    exact: true,
+  });
+  const box = (name: string) =>
+    example.getByRole('checkbox', { name: `Select ${name}`, exact: true });
+
+  await box('Ava').check();
+  await expectDifferent(box('Tomas'), box('Ava'), 'background-color', 'locked and free');
+  await expectDifferent(box('Tomas'), box('Liam'), 'background-color', 'locked and not selected');
+});

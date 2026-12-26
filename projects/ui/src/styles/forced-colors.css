@@ -161,6 +161,15 @@
       border-color: HighlightText;
     }
 
+    /* A selected row that cannot be changed keeps its mark, but not the fill of a control in use. */
+    :root .kui-table__cb:disabled:is(:checked, :indeterminate) {
+      background-color: GrayText;
+    }
+
+    :root .kui-table__cb:disabled:checked::after {
+      border-color: Canvas;
+    }
+
     :root .kui-table__cb:indeterminate::after {
       background-color: HighlightText;
     }
