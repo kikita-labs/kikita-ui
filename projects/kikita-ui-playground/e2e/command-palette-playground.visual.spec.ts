@@ -1,4 +1,5 @@
 import { expect, test } from './support/fixtures';
+import { settleAnimations } from './support/page-ready';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1200 });
@@ -273,5 +274,23 @@ test('keeps the catalogue and open palette within tablet and 320px layouts @visu
     await expect(dialog).toHaveScreenshot(`command-palette-open-${viewport.name}.png`, {
       animations: 'disabled',
     });
+  }
+});
+
+test('draws the glyph of a command at the icon size beside its label', async ({ page }) => {
+  await page.getByRole('button', { name: 'Open palette with icons', exact: true }).click();
+  const options = page.getByRole('option');
+  await expect(options).toHaveCount(4);
+  await expect(options.first()).toHaveAccessibleName(/^Create task/);
+  await settleAnimations(page);
+
+  for (const option of await options.all()) {
+    const icon = await option.locator('.kui-command__item-icon svg').boundingBox();
+    const label = await option.locator('.kui-command__item-label').boundingBox();
+    if (!icon || !label) throw new Error('The glyph and the label should be visible.');
+
+    expect([Math.round(icon.width), Math.round(icon.height)]).toEqual([16, 16]);
+    expect(Math.abs(icon.y + icon.height / 2 - label.y - label.height / 2)).toBeLessThanOrEqual(1);
+    expect(label.x).toBeGreaterThan(icon.x + icon.width);
   }
 });
