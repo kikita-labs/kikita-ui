@@ -152,6 +152,11 @@
       background-color: Highlight;
     }
 
+    :root .kui-table__cb:disabled {
+      border-color: GrayText;
+      opacity: 1;
+    }
+
     :root .kui-table__cb:checked::after {
       border-color: HighlightText;
     }

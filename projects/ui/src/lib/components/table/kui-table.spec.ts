@@ -351,4 +351,80 @@ describe('KuiTable', () => {
     expect(boxes().map((box) => box.getAttribute('aria-label'))).toEqual(['aaa', 'cc', 'b']);
     expect(boxes().some((box) => box.checked)).toBe(false);
   });
+
+  it('leaves rows that cannot be selected out of the selection', () => {
+    @Component({
+      imports: [KuiRow, KuiSelectCell, KuiSelectTh, KuiTable],
+      template: `<table
+        kuiTable
+        #table="kuiTable"
+        [data]="rows()"
+        [rowKey]="rowKey"
+        [isRowSelectable]="isRowSelectable"
+        [(selected)]="selected"
+      >
+        <thead>
+          <tr>
+            <th kuiSelectTh></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.sortedData(); track row.id) {
+            <tr kuiRow [value]="row">
+              <td kuiSelectCell></td>
+            </tr>
+          }
+        </tbody>
+      </table>`,
+    })
+    class SelectableHost {
+      readonly rows = signal([
+        { id: 1, locked: false },
+        { id: 2, locked: true },
+        { id: 3, locked: true },
+        { id: 4, locked: false },
+      ]);
+      readonly selected = signal<readonly { id: number; locked: boolean }[]>([
+        { id: 3, locked: true },
+      ]);
+      readonly rowKey = (row: { id: number }) => row.id;
+      readonly isRowSelectable = (row: { locked: boolean }) => !row.locked;
+    }
+
+    TestBed.configureTestingModule({ imports: [SelectableHost] });
+    const fixture = TestBed.createComponent(SelectableHost);
+    const host = fixture.componentInstance;
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const boxes = () => [...element.querySelectorAll<HTMLInputElement>('.kui-table__cb')];
+    const ids = () => host.selected().map((row) => row.id);
+
+    expect(boxes().map((box) => box.disabled)).toEqual([false, false, true, true, false]);
+    expect(boxes().map((box) => box.checked)).toEqual([false, false, false, true, false]);
+    expect(boxes()[0].indeterminate).toBe(false);
+
+    boxes()[1].click();
+    fixture.detectChanges();
+    expect(ids()).toEqual([3, 1]);
+    expect(boxes()[0].indeterminate).toBe(true);
+
+    boxes()[0].click();
+    fixture.detectChanges();
+    expect(ids()).toEqual([3, 1, 4]);
+    expect(boxes()[0].checked).toBe(true);
+    expect(boxes()[0].indeterminate).toBe(false);
+
+    boxes()[0].click();
+    fixture.detectChanges();
+    expect(ids()).toEqual([3]);
+
+    const table = fixture.debugElement.children[0].injector.get(KuiTable);
+    table.toggle(host.rows()[1]);
+    table.toggle(host.rows()[2]);
+    expect(ids()).toEqual([3]);
+
+    host.rows.set([{ id: 2, locked: true }]);
+    fixture.detectChanges();
+    expect(boxes()[0].disabled).toBe(true);
+  });
 });

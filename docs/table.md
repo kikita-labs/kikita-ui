@@ -52,14 +52,15 @@ protected readonly rows = [
 
 ## Inputs: `table[kuiTable]`
 
-| Input      | Type                           | Default | Description                                                                                              |
-| ---------- | ------------------------------ | ------- | -------------------------------------------------------------------------------------------------------- |
-| `data`     | `T[]`                          | `[]`    | Source rows for sorting/selection.                                                                       |
-| `rowKey`   | `(row: T) => unknown`          | -       | Row identity, for example `(row) => row.id`. Rows are compared by reference without it.                  |
-| `selected` | `readonly T[]`                 | -       | Selected rows. Two-way with `[(selected)]`.                                                              |
-| `sort`     | `KuiSortState`                 | -       | Active sort, for example the initial one.                                                                |
-| `size`     | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale.                                                                      |
-| `messages` | `Partial<KuiTableMessages>`    | -       | Text overrides for this instance (row checkboxes and sort buttons). See [Internationalization](i18n.md). |
+| Input             | Type                           | Default | Description                                                                                              |
+| ----------------- | ------------------------------ | ------- | -------------------------------------------------------------------------------------------------------- |
+| `data`            | `T[]`                          | `[]`    | Source rows for sorting/selection.                                                                       |
+| `rowKey`          | `(row: T) => unknown`          | -       | Row identity, for example `(row) => row.id`. Rows are compared by reference without it.                  |
+| `isRowSelectable` | `(row: T) => boolean`          | -       | Tells whether a row can be selected. Every row can without it.                                           |
+| `selected`        | `readonly T[]`                 | -       | Selected rows. Two-way with `[(selected)]`.                                                              |
+| `sort`            | `KuiSortState`                 | -       | Active sort, for example the initial one.                                                                |
+| `size`            | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`  | Table density and typography scale.                                                                      |
+| `messages`        | `Partial<KuiTableMessages>`    | -       | Text overrides for this instance (row checkboxes and sort buttons). See [Internationalization](i18n.md). |
 
 ## Inputs: `th[kuiTh]`
 
@@ -108,6 +109,20 @@ The selection covers more than the rows on screen: select-all changes only the r
 rows picked on other pages stay selected. Set `rowKey` when `data` is reloaded from a server; the
 selection then survives the new objects, and `(selectionChange)` emits the fresh copies.
 
+Set `isRowSelectable` when some rows must not be selected. Their checkbox is disabled, and select-all
+and its state cover only the other rows. A locked row that you put into `selected` yourself stays
+selected.
+
+```html
+<table kuiTable [data]="users()" [isRowSelectable]="canPick" [(selected)]="picked">
+  ...
+</table>
+```
+
+```ts
+protected readonly canPick = (user: User) => !user.locked;
+```
+
 The selection column appears only when `selected` is bound or `(selectionChange)` is observed.
 
 The selection checkboxes are named by the `table.selectRow` and `table.selectAllRows` messages (`Select row`, `Select all rows`) and the sort buttons by `sortAscending`, `sortDescending` and `clearSort`. Use `ariaLabel` on selection cells when the row has a human-readable name:
@@ -153,7 +168,9 @@ Each option resolves as `local input > defaults.table.<option> > built-in defaul
 - Keep real `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, and `<td>` markup.
 - Sortable headers keep `aria-sort` on `<th>` and expose the action through a
   native button.
-- Selection uses native checkboxes with accessible labels.
+- Selection uses native checkboxes with accessible labels. A row that `isRowSelectable` rejects keeps
+  its checkbox with the native `disabled` attribute. When no row can be selected, select-all is
+  disabled too. Say in the row why it cannot be selected when that is not obvious.
 - Add a native `<caption>` in product tables when the surrounding page does not
   already provide a clear table title.
 - Avoid putting complex interactive widgets inside cells unless their focus

@@ -21,4 +21,9 @@ export class KuiSelectCell {
   protected readonly row = inject(KuiRow);
 
   protected readonly visible = computed(() => this.table.selectionObserved);
+
+  protected readonly disabled = computed(() => {
+    const value = this.row.value();
+    return value !== undefined && !this.table.canSelect(value);
+  });
 }

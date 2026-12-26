@@ -53,6 +53,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `kui-avatar`, for teams, bots and projects.
 - `ng-template[kuiAvatarOverflow]` draws the content of the `+N` circle of `kui-avatar-group`, so a
   button can show the hidden people.
+- Table: `isRowSelectable` says which rows can be selected. The checkbox of any other row is
+  disabled, and select-all leaves it as it is.
 
 ### Fixed
 
