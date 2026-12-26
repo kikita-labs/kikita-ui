@@ -57,6 +57,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   disabled, and select-all leaves it as it is.
 - Tree: `ng-template[kuiTreeNodeContent]` draws the content of a row in place of the icon and label;
   the toggle, checkbox, keyboard and ARIA state stay.
+- Stepper: `ng-template[kuiStepIcon]` inside `kui-step` replaces the number in the circle; done and
+  error steps keep the check and the cross.
 
 ### Fixed
 

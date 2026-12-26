@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   Component,
   computed,
+  contentChild,
   inject,
   input,
   ViewEncapsulation,
@@ -11,6 +13,7 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { injectKuiGlyph } from '../icon/inject-kui-glyph';
 import { KUI_GLYPH_CHECK, KUI_GLYPH_X } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
+import { KuiStepIcon, type KuiStepIconContext } from './kui-step-icon';
 import { KUI_STEPPER_CONTEXT } from './kui-stepper-context.token';
 
 /** Visual state of a `kui-step`, derived from its position relative to the stepper's currentIndex. */
@@ -27,7 +30,7 @@ export type KuiStepState = 'done' | 'current' | 'upcoming' | 'disabled' | 'error
  * ```
  */
 @Component({
-  imports: [KuiGlyph],
+  imports: [KuiGlyph, NgTemplateOutlet],
   selector: 'kui-step',
   templateUrl: './kui-step.html',
   host: {
@@ -77,6 +80,17 @@ export class KuiStep {
     if (this.index() === current) return 'current';
     return 'upcoming';
   });
+
+  private readonly icon = contentChild(KuiStepIcon);
+
+  /** The icon template, or `undefined` in a compact stepper, which shows dots. */
+  protected readonly iconTemplate = computed(() =>
+    this.ctx.effectiveCompact() ? undefined : this.icon()?.templateRef,
+  );
+  protected readonly iconContext = computed<KuiStepIconContext>(() => ({
+    $implicit: this.index(),
+    state: this.state(),
+  }));
 
   protected readonly lineBeforeDone = computed(() => this.index() <= this.ctx.currentIndex());
   protected readonly lineAfterDone = computed(() => this.index() < this.ctx.currentIndex());

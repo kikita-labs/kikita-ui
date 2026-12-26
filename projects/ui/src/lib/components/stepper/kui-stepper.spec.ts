@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { KuiStep } from './kui-step';
+import { KuiStepIcon } from './kui-step-icon';
 import { KuiStepper } from './kui-stepper';
 
 @Component({
@@ -88,5 +89,53 @@ describe('KuiStepper', () => {
     const items = steps();
     expect(items[1].getAttribute('data-kui-state')).toBe('error');
     expect(items[2].getAttribute('data-kui-state')).toBe('disabled');
+  });
+});
+
+@Component({
+  imports: [KuiStepper, KuiStep, KuiStepIcon],
+  template: `
+    <kui-stepper [currentIndex]="current()" [linear]="false" [compact]="compact()">
+      @for (label of ['A', 'B', 'C']; track label) {
+        <kui-step [label]="label" [hasError]="label === errorLabel()">
+          <ng-template kuiStepIcon let-index let-state="state">
+            <i class="own">{{ index }}-{{ state }}</i>
+          </ng-template>
+        </kui-step>
+      }
+      <kui-step label="D" />
+    </kui-stepper>
+  `,
+})
+class StepIconHost {
+  readonly current = signal(1);
+  readonly compact = signal(false);
+  readonly errorLabel = signal('');
+}
+
+describe('KuiStepIcon', () => {
+  it('replaces the number and keeps the check and the cross', () => {
+    TestBed.configureTestingModule({ imports: [StepIconHost] });
+    const fixture = TestBed.createComponent(StepIconHost);
+    fixture.detectChanges();
+    const circles = () => [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.kui-step-circle'),
+    ];
+    const own = () => circles().map((circle) => circle.querySelector('.own')?.textContent ?? null);
+
+    expect(own()).toEqual([null, '1-current', '2-upcoming', null]);
+    expect(circles()[0].querySelector('svg')).not.toBeNull();
+    expect(circles()[2].getAttribute('aria-label')).toContain('C');
+    expect(circles()[3].textContent?.trim()).toBe('4');
+
+    fixture.componentInstance.errorLabel.set('B');
+    fixture.detectChanges();
+    expect(own()).toEqual([null, null, '2-disabled', null]);
+    expect(circles()[1].querySelector('svg')).not.toBeNull();
+
+    fixture.componentInstance.errorLabel.set('');
+    fixture.componentInstance.compact.set(true);
+    fixture.detectChanges();
+    expect(own()).toEqual([null, null, null, null]);
   });
 });

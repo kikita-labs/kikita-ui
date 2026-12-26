@@ -5,7 +5,7 @@
 ## Import
 
 ```ts
-import { KuiStepper, KuiStep } from '@kikita-labs/ui';
+import { KuiStepper, KuiStep, KuiStepIcon } from '@kikita-labs/ui';
 ```
 
 ## Usage
@@ -48,6 +48,25 @@ Steps after an errored step automatically render as `disabled`.
   <kui-step label="Invite team" />
 </kui-stepper>
 ```
+
+### Icons
+
+`ng-template[kuiStepIcon]` inside `kui-step` replaces the number in the circle:
+
+```html
+<kui-stepper [(currentIndex)]="step" aria-label="Checkout">
+  <kui-step label="Address">
+    <ng-template kuiStepIcon><kui-icon name="home" size="sm" /></ng-template>
+  </kui-step>
+  <kui-step label="Payment">
+    <ng-template kuiStepIcon><kui-icon name="card" size="sm" /></ng-template>
+  </kui-step>
+</kui-stepper>
+```
+
+The context has the 0-based index (`let-index`) and the state (`let-state="state"`) of the step. A `done`
+step keeps the check and an `error` step the cross, so the state is not shown by color alone. A compact
+stepper shows dots and ignores the template. The icon takes the color of the circle; its size is yours.
 
 ## Inputs - `kui-stepper`
 
@@ -102,6 +121,7 @@ Each option resolves as `local input > defaults.stepper.<option> > built-in defa
 - The current step has `aria-current="step"`.
 - Completed steps (and, when `linear` is `false`, upcoming steps) render their circle as a native `<button>` with an accessible name (`Back to step X` / `Go to step X`).
 - Disabled and non-interactive steps render a plain `<span>`, out of tab order.
+- An icon from `kuiStepIcon` is decoration: keep it without a name of its own, because the label already names the step. Do not put controls inside it.
 - Connector lines are decorative (`aria-hidden="true"`).
 - Pass `aria-label` on the host, for example `aria-label="Progress"`.
 
