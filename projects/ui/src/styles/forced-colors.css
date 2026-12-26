@@ -205,6 +205,23 @@
       color: Highlight;
     }
 
+    /* A compact stepper has only the dots, and their fill is gone. The current one is a ring. */
+    :root
+      .kui-stepper[data-kui-compact]
+      .kui-step:is([data-kui-state='upcoming'], [data-kui-state='disabled'])
+      .kui-step-circle {
+      background-color: GrayText;
+    }
+
+    :root .kui-stepper[data-kui-compact] .kui-step[data-kui-state='current'] .kui-step-circle {
+      border-width: 3px;
+      background-color: Canvas;
+    }
+
+    :root .kui-stepper[data-kui-compact] .kui-step[data-kui-state='error'] .kui-step-circle {
+      background-color: CanvasText;
+    }
+
     :root .kui-listbox-option--selected .kui-listbox-check {
       background-color: HighlightText;
     }

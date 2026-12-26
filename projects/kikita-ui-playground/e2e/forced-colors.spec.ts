@@ -578,3 +578,20 @@ test('a line tab draws no border of its own and the error dot is visible', async
   const dot = page.locator('.kui-tab-error-dot').first();
   expect(await style(dot, 'background-color'), 'error dot').not.toBe(canvas);
 });
+
+test('a compact stepper shows every dot and tells the current one apart', async ({ page }) => {
+  await open(page, '/components/stepper');
+  const dot = (state: string) =>
+    page
+      .locator(`.kui-stepper[data-kui-compact] .kui-step[data-kui-state="${state}"]`)
+      .locator('.kui-step-circle')
+      .first();
+  const canvas = await systemColor(page, 'Canvas');
+
+  expect(await style(dot('done'), 'background-color')).not.toBe(canvas);
+  expect(await style(dot('upcoming'), 'background-color')).not.toBe(canvas);
+  await expectDifferent(dot('done'), dot('upcoming'), 'background-color', 'done and upcoming');
+  expect(await style(dot('current'), 'background-color')).toBe(canvas);
+  expect(await style(dot('current'), 'border-top-width')).toBe('3px');
+  expect(await style(dot('current'), 'border-top-color')).not.toBe(canvas);
+});
