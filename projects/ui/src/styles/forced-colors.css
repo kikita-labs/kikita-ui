@@ -74,6 +74,7 @@
     :root
       .kui-calendar-day--selected:hover:not(.kui-calendar-day--disabled)
       .kui-calendar-day-inner,
+    :root .kui-calendar-picker-cell--active,
     :root .kui-timepicker-opt--selected,
     :root .kui-timepicker-opt--selected:hover {
       background-color: Highlight;
@@ -156,6 +157,38 @@
 
     :root .kui-command__item--active .kui-command__item-label {
       color: HighlightText;
+    }
+
+    /*
+     * The browser paints a Canvas plate behind forced text, which hides HighlightText. These
+     * highlighted parts opt out, and their content takes the color of the part.
+     */
+    :root
+      :is(
+        .kui-calendar-day--selected,
+        .kui-calendar-day--range-start,
+        .kui-calendar-day--range-middle,
+        .kui-calendar-day--range-end
+      )
+      .kui-calendar-day-inner,
+    :root .kui-calendar-picker-cell--active,
+    :root .kui-timepicker-opt--selected,
+    :root .kui-tabs[data-kui-variant='pill'] .kui-tab[data-kui-selected],
+    :root .kui-segment[data-kui-selected],
+    :root .kui-chip--active,
+    :root .kui-listbox-option--selected,
+    :root .kui-command__item--active {
+      forced-color-adjust: none;
+
+      & * {
+        color: inherit;
+      }
+
+      /* Parts with a background of their own stay forced. */
+      & :is(.kui-avatar, .kui-badge, .kui-checkbox, .kui-command__badge, .kui-kbd) {
+        color: CanvasText;
+        forced-color-adjust: auto;
+      }
     }
 
     /* Table row checkbox */
