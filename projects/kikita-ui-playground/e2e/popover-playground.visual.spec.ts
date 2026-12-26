@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expectNoAxeViolations } from './support/axe';
 import { expect, test } from './support/fixtures';
+import { settleAnimations } from './support/page-ready';
 
 const desktopViewport = { width: 1440, height: 1000 };
 const tabletViewport = { width: 768, height: 900 };
@@ -807,3 +808,86 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
 
   throw new Error('Keyboard navigation did not reach the named Popover trigger.');
 }
+
+const tallTriggers = ['Top / center', 'Bottom / center', 'Left / center', 'Right / center'];
+
+/** Edges of the open panel, of its trigger and of the arrow, after every animation. */
+async function readTallPopover(page: Page, trigger: Locator) {
+  await settleAnimations(page);
+  const anchor = await trigger.boundingBox();
+  const panel = await page.locator('.kui-popover').boundingBox();
+  const arrow = await page.locator('.kui-popover-arrow').boundingBox();
+  if (!anchor || !panel || !arrow) throw new Error('The popover should have visible bounds.');
+  return {
+    anchor,
+    panel,
+    arrow,
+    side: await page.locator('.kui-popover').getAttribute('data-side'),
+  };
+}
+
+for (const boxSizing of ['border-box', 'content-box']) {
+  test(`keeps tall content on the screen beside its trigger on a ${boxSizing} page`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    if (boxSizing === 'content-box') {
+      await page.addStyleTag({ content: '.kui-popover { box-sizing: content-box !important; }' });
+    }
+    const group = page.getByRole('group', { name: 'Popover tall content examples', exact: true });
+
+    for (const name of tallTriggers) {
+      const trigger = group.getByRole('button', { name, exact: true });
+      // The middle of the screen leaves room on every side.
+      await trigger.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await trigger.click();
+      const { anchor, panel, arrow, side } = await readTallPopover(page, trigger);
+
+      expect(panel.y, name).toBeGreaterThanOrEqual(7);
+      expect(panel.y + panel.height, name).toBeLessThan(794);
+
+      if (side === 'top' || side === 'bottom') {
+        const gap =
+          side === 'top' ? anchor.y - panel.y - panel.height : panel.y - anchor.y - anchor.height;
+        expect(gap, `${name}: gap`).toBeGreaterThan(8);
+        expect(gap, `${name}: gap`).toBeLessThan(20);
+        expect(
+          Math.abs(arrow.x + arrow.width / 2 - anchor.x - anchor.width / 2),
+          `${name}: arrow`,
+        ).toBeLessThanOrEqual(1.5);
+      } else {
+        expect(
+          Math.abs(arrow.y + arrow.height / 2 - anchor.y - anchor.height / 2),
+          `${name}: arrow`,
+        ).toBeLessThanOrEqual(1.5);
+      }
+
+      const content = page.locator('.kui-popover-scroll');
+      await expect(content).toHaveAttribute('tabindex', '0');
+      expect(await content.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+      await content.focus();
+      await page.keyboard.press('End');
+      await expect
+        .poll(() =>
+          content.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop),
+        )
+        .toBeLessThanOrEqual(1);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.kui-popover')).toHaveCount(0);
+    }
+  });
+}
+
+test('leaves a popover with short content without a height limit', async ({ page }) => {
+  await page.getByRole('button', { name: 'Open default popover', exact: true }).click();
+  const panel = page.locator('.kui-popover');
+  await settleAnimations(page);
+
+  expect(await panel.evaluate((node: HTMLElement) => node.style.maxHeight)).toBe('');
+  await expect(page.locator('.kui-popover-scroll')).not.toHaveAttribute('tabindex');
+  expect(
+    await page
+      .locator('.kui-popover-scroll')
+      .evaluate((node) => node.scrollHeight - node.clientHeight),
+  ).toBe(0);
+});
