@@ -84,8 +84,8 @@ Writing `true` does not move the focus, like a click with the pointer. When the 
 | Input       | Type                                     | Default              | Description                                                                               |
 | ----------- | ---------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------- |
 | `ariaLabel` | `string`                                 | `menu.label` message | Accessible name for the menu panel.                                                       |
-| `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'`           | Preferred side of the trigger. Flips when it does not fit.                                |
-| `menuAlign` | `'start' \| 'end'`                       | `'start'`            | Alignment along the trigger edge.                                                         |
+| `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'`           | Preferred side of the trigger. See [Placement](#placement).                               |
+| `menuAlign` | `'start' \| 'end'`                       | `'start'`            | Preferred alignment along the trigger edge.                                               |
 | `offset`    | `number`                                 | `4`                  | Pixel gap between trigger and menu panel.                                                 |
 | `minWidth`  | `string \| null`                         | `null`               | Optional minimum inline size for the visible menu panel.                                  |
 | `open`      | `boolean` (model)                        | `false`              | Whether the menu is open. Two-way: write `true` or `false` to open or close it from code. |
@@ -135,6 +135,18 @@ providers: [
 | `minWidth`  | `string \| null`                         | Minimum panel width as a CSS length.                                                       |
 
 Each option resolves as `local input > defaults.menu.<option> > built-in default`. See [DI defaults](di-defaults.md).
+
+## Placement
+
+A menu that fits at its `placement` and `menuAlign` stays there. Otherwise it moves:
+
+- `top` and `bottom` take the opposite alignment, and flip to the opposite side.
+- `left` and `right` flip to the opposite side. Without room on either side, the menu goes below its
+  trigger, then above it.
+- A menu that fits at no alignment moves sideways to stay 8 px inside the screen. One that cannot get
+  as narrow as the screen keeps its start edge in reach.
+
+In right-to-left layouts only the flip to the opposite side applies.
 
 ## Accessibility
 

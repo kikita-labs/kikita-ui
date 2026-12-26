@@ -623,3 +623,27 @@ test('opens a menu again while its exit animation runs', async ({ page }) => {
   await expect(menu).not.toHaveClass(/kui-menu--closing/);
   await expect(example.getByText(/The menu is/)).toHaveText('The menu is open');
 });
+
+test('keeps every menu on the screen at 320px', async ({ page }) => {
+  await page.setViewportSize(mobileViewport);
+  await collapseMobileSidebar(page);
+  const menu = page.getByRole('menu');
+
+  for (const name of ['Bottom end', 'Top end', 'Left start', 'Right end', 'End']) {
+    const trigger = page.getByRole('main').getByRole('button', { name, exact: true });
+    await trigger.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await trigger.click();
+    await waitForMenuToSettle(menu);
+
+    const [triggerBox, menuBox] = await getBounds(trigger, menu);
+    expectWithinViewport(page, triggerBox, menuBox);
+
+    // An end-aligned panel has no room to its left here, so it stands at the start of the trigger.
+    if (['Bottom end', 'Top end', 'End'].includes(name)) {
+      expect(Math.abs(menuBox.x - triggerBox.x), `${name} alignment`).toBeLessThanOrEqual(1);
+    }
+
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+  }
+});

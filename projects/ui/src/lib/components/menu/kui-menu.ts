@@ -23,6 +23,7 @@ import {
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { finishKuiExit } from '../../utils/kui-exit-animation.util';
+import { placeFloatingPanel } from '../../utils/kui-floating-fallback.util';
 import {
   clampPanelToAvailableSpace,
   createFloatingPositionStrategy,
@@ -112,6 +113,9 @@ export class KuiMenu implements OnDestroy {
   /** @internal Actual rendered align, tracked separately from `menuAlign` for the same reason. */
   protected readonly renderedAlign = signal<KuiMenuAlign>('start');
 
+  /** @internal Horizontal move, in pixels, of a panel without a fitting alignment. */
+  protected readonly shift = signal(0);
+
   // Wrapper carries the alignment transform; kept separate from the animated `.kui-menu` div
   // so CDK-applied transforms on the overlay pane don't cancel the gap offset -- same reasoning
   // as kui-popover's identical split (see kui-popover.ts).
@@ -127,7 +131,8 @@ export class KuiMenu implements OnDestroy {
         ? 'translateX(-100%)'
         : '';
     const ty = !horizontal ? (align === 'end' ? 'translateY(-100%)' : '') : '';
-    return [tx, ty].filter(Boolean).join(' ') || null;
+    const shift = this.shift();
+    return [tx, ty, shift ? `translateX(${shift}px)` : ''].filter(Boolean).join(' ') || null;
   });
 
   private readonly tplRef = viewChild.required<TemplateRef<void>>('menuTpl');
@@ -273,6 +278,7 @@ export class KuiMenu implements OnDestroy {
     const align = this.effectiveMenuAlign();
     this.renderedSide.set(pref);
     this.renderedAlign.set(align);
+    this.shift.set(0);
 
     const positionStrategy = createFloatingPositionStrategy(
       this.overlay,
@@ -298,6 +304,33 @@ export class KuiMenu implements OnDestroy {
     };
     clampPanel();
 
+    let place = `${pref} ${align}`;
+    /** Takes the preferred place, or the nearest one that is on the screen. */
+    const choosePlace = (): boolean => {
+      const wrapper = overlayEl.querySelector<HTMLElement>('.kui-menu')?.parentElement;
+      // The transform knows no right-to-left layout yet.
+      if (!wrapper || this.overlayRef?.getDirection() === 'rtl') return false;
+
+      const next = placeFloatingPanel(wrapper, anchor, this.document.documentElement.clientWidth, {
+        side: pref,
+        align,
+        aligns: ['start', 'end'],
+        gap,
+      });
+      this.shift.set(next.shift);
+      if (place === `${next.side} ${next.align}`) return false;
+
+      place = `${next.side} ${next.align}`;
+      positionStrategy.withPositions(this.buildPositions(next.side, next.align, gap));
+      return true;
+    };
+    choosePlace();
+
+    const reposition = (): void => {
+      if (choosePlace()) positionStrategy.apply();
+      clampPanel();
+    };
+
     const posSub = positionStrategy.positionChanges.subscribe((change) => {
       const side = this.sideFromPair(change.connectionPair);
       this.renderedSide.set(side);
@@ -307,7 +340,7 @@ export class KuiMenu implements OnDestroy {
 
     const resizeSub = observeViewportResize(this.viewportRuler, () => {
       positionStrategy.apply();
-      clampPanel();
+      reposition();
     });
 
     const dismissSub = wireFloatingPanelDismissal(
@@ -321,7 +354,7 @@ export class KuiMenu implements OnDestroy {
         onEscape: () => this.close(),
         onOutside: () => this.close(false),
         onAnchorOffscreen: () => this.close(false),
-        onReposition: clampPanel,
+        onReposition: reposition,
       },
     );
 

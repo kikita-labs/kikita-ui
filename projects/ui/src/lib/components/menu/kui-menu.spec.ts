@@ -7,9 +7,11 @@ import { afterEach, vi } from 'vitest';
 
 import { KuiSeparator } from '../separator';
 import { KuiMenu } from './kui-menu';
+import type { KuiMenuAlign } from './kui-menu-align.type';
 import { KuiMenuFor } from './kui-menu-for';
 import { KuiMenuHeader } from './kui-menu-header';
 import { KuiMenuItem } from './kui-menu-item';
+import type { KuiMenuPlacement } from './kui-menu-placement.type';
 
 @Component({
   imports: [KuiMenu, KuiMenuFor, KuiMenuHeader, KuiMenuItem, KuiSeparator],
@@ -32,6 +34,20 @@ import { KuiMenuItem } from './kui-menu-item';
 })
 class MenuHost {
   readonly menu = viewChild.required(KuiMenu);
+}
+
+@Component({
+  imports: [KuiMenu, KuiMenuFor, KuiMenuItem],
+  template: `
+    <button type="button" [kuiMenuFor]="menu">Actions</button>
+    <kui-menu #menu [placement]="placement()" [menuAlign]="align()">
+      <button type="button" kuiMenuItem>Rename</button>
+    </kui-menu>
+  `,
+})
+class PlacedMenuHost {
+  readonly placement = signal<KuiMenuPlacement>('bottom');
+  readonly align = signal<KuiMenuAlign>('start');
 }
 
 describe('KuiMenu', () => {
@@ -301,6 +317,34 @@ describe('KuiMenu', () => {
     });
   });
 
+  describe('on a narrow screen', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each([
+      ['bottom', 'start', 'none', 40, 50],
+      ['bottom', 'end', 'none', 40, 50],
+      ['top', 'end', 'none', 40, 50],
+      ['bottom', 'end', 'translateX(-100%)', 200, 50],
+      ['bottom', 'start', 'translateX(-100%)', 260, 50],
+      ['left', 'start', 'none', 100, 120],
+    ] as const)(
+      'moves a %s %s panel by %s at a trigger from %i, %i wide',
+      (placement, align, transform, left, width) => {
+        const fixture = TestBed.createComponent(PlacedMenuHost);
+        fixture.componentInstance.placement.set(placement);
+        fixture.componentInstance.align.set(align);
+        fixture.detectChanges();
+        const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+        mockNarrowScreen(trigger, left, width);
+
+        trigger.click();
+        TestBed.tick();
+
+        expect(getPanel()?.parentElement?.style.transform || 'none').toBe(transform);
+      },
+    );
+  });
+
   it('closes immediately when reduced motion is preferred', () => {
     const view = document.defaultView;
     if (!view) throw new Error('The test document should have a default window.');
@@ -351,6 +395,17 @@ function getTrigger(fixture: ComponentFixture<MenuHost>): HTMLButtonElement {
 
 function getPanel(): HTMLElement | null {
   return document.querySelector('.kui-menu');
+}
+
+/** Lays out a trigger and a 160px wide panel on a screen of 320 by 600 pixels. */
+function mockNarrowScreen(trigger: HTMLElement, left: number, width: number): void {
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320);
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this === trigger ? new DOMRect(left, 100, width, 20) : new DOMRect(0, 0, 160, 40);
+  });
 }
 
 function animationEndEvent(): Event {
