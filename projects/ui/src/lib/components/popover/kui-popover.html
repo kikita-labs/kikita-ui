@@ -18,7 +18,9 @@
       @if (effectiveArrow()) {
         <div class="kui-popover-arrow" aria-hidden="true"></div>
       }
-      <ng-content />
+      <div class="kui-popover-scroll" [attr.tabindex]="_scrolls() ? 0 : null">
+        <ng-content />
+      </div>
     </div>
   </div>
 </ng-template>

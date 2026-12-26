@@ -26,6 +26,7 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import {
+  clampPanelToAvailableSpace,
   createFloatingPositionStrategy,
   observeViewportResize,
   wireFloatingPanelDismissal,
@@ -142,6 +143,8 @@ export class KuiPopover implements OnDestroy {
   protected readonly _side = signal<KuiPopoverPlacement>('bottom');
   protected readonly _align = signal<KuiPopoverAlign>('center');
   protected readonly _closing = signal(false);
+  /** Whether the panel is too low for its content, which then scrolls. */
+  protected readonly _scrolls = signal(false);
 
   protected readonly _alignTransform = computed(() => {
     const side = this._side();
@@ -312,6 +315,7 @@ export class KuiPopover implements OnDestroy {
     this._align.set(aln);
 
     this._overlayRef.attach(new TemplatePortal(this.tplRef(), this.vcr));
+    this._limitHeight();
     this.open.set(true);
     this._closing.set(false);
 
@@ -322,9 +326,13 @@ export class KuiPopover implements OnDestroy {
       const align = this._alignFromPair(change.connectionPair, side);
       this._side.set(side);
       this._align.set(align);
+      this._limitHeight();
     });
 
-    const resizeSub = observeViewportResize(this.viewportRuler, () => posStrategy.apply());
+    const resizeSub = observeViewportResize(this.viewportRuler, () => {
+      posStrategy.apply();
+      this._limitHeight();
+    });
     const dismissSub = wireFloatingPanelDismissal(
       this.document,
       this._overlayRef,
@@ -337,6 +345,7 @@ export class KuiPopover implements OnDestroy {
         onEscape: () => this.close(),
         onOutside: () => this.close(),
         onAnchorOffscreen: () => this.close(),
+        onReposition: () => this._limitHeight(),
         shouldIgnoreOutside: (target) =>
           target.closest(
             '.kui-color-input-popover, .kui-dropdown, .kui-menu, .kui-select, .kui-combobox, .kui-command-palette, .kui-popover',
@@ -348,13 +357,44 @@ export class KuiPopover implements OnDestroy {
 
     if (this.trapFocus()) {
       setTimeout(() => {
-        const panel = overlayEl.querySelector<HTMLElement>('.kui-popover');
-        const first = panel?.querySelector<HTMLElement>(
+        const content = overlayEl.querySelector<HTMLElement>('.kui-popover-scroll');
+        const first = content?.querySelector<HTMLElement>(
           'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
         );
         first?.focus();
       }, 0);
     }
+  }
+
+  /** Limits the panel to the free space and lets its content scroll when that is not enough. */
+  private _limitHeight(): void {
+    const panel = this._overlayRef?.overlayElement.querySelector<HTMLElement>('.kui-popover');
+    const content = panel?.querySelector<HTMLElement>('.kui-popover-scroll');
+    if (!panel || !content) return;
+
+    const { scrollTop } = content;
+    const side = this._side();
+    panel.style.maxHeight = '';
+    clampPanelToAvailableSpace(
+      panel,
+      this.document.documentElement.clientHeight,
+      undefined,
+      this._align() === 'center' && (side === 'left' || side === 'right'),
+    );
+    if (panel.style.maxHeight) {
+      // With `box-sizing: content-box` the padding and the border come on top of `max-height`.
+      const limit = parseFloat(panel.style.maxHeight);
+      const extra = Math.max(0, panel.getBoundingClientRect().height - limit);
+      const room = `${limit - extra}px`;
+      panel.style.maxHeight = `min(var(--kui-popover-max-height, ${room}), ${room})`;
+    }
+
+    // Only a scroll container counts its end padding as content, so measure it as one. The one pixel
+    // allows for rounding.
+    content.style.overflowY = 'auto';
+    this._scrolls.set(content.scrollHeight > content.clientHeight + 1);
+    content.style.overflowY = '';
+    content.scrollTop = scrollTop;
   }
 
   private _buildPositions(

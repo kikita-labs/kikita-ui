@@ -15,6 +15,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Menu has a two-way `open`, like Popover: `[(open)]` opens it at its trigger, closes it, and
   reports every change.
 
+### Fixed
+
+- Popover no longer runs past the edge of the screen: a panel too high for the free space scrolls
+  its content, which is then a tab stop. `--kui-popover-max-height` sets a lower limit.
+
 ## [2.2.0] - 2026-12-25
 
 ### Added

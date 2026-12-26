@@ -419,3 +419,108 @@ describe('KuiPopover - arrow', () => {
     expect(document.querySelector('.kui-popover-arrow')).toBeNull();
   });
 });
+
+describe('KuiPopover - height', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    cleanOverlay();
+  });
+
+  /** jsdom has no layout: gives the panel its edges and the content its heights. */
+  function layout(top: number, bottom: number, scrollHeight: number, clientHeight: number): void {
+    const getRect = Element.prototype.getBoundingClientRect;
+    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      if (!this.classList.contains('kui-popover')) return getRect.call(this);
+      const limit = parseFloat((this as HTMLElement).style.maxHeight);
+      const height = Math.min(bottom - top, limit || Infinity);
+      return new DOMRect(0, top, 200, height);
+    });
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(scrollHeight);
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(clientHeight);
+  }
+
+  function getContent(): HTMLElement {
+    return document.querySelector<HTMLElement>('.kui-popover-scroll')!;
+  }
+
+  it('leaves a panel that fits alone', () => {
+    layout(100, 300, 200, 200);
+    const fixture = createFixture(ClickHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('');
+    expect(getContent().hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('limits a panel that is too high to the free space and makes its content scrollable', () => {
+    layout(100, 900, 800, 492);
+    const fixture = createFixture(ClickHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('min(var(--kui-popover-max-height, 492px), 492px)');
+    expect(getContent().getAttribute('tabindex')).toBe('0');
+  });
+
+  it('makes the content scrollable when only the token limits the panel', () => {
+    layout(100, 300, 800, 200);
+    const fixture = createFixture(ClickHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('');
+    expect(getContent().getAttribute('tabindex')).toBe('0');
+  });
+
+  it('measures again when the page scrolls', () => {
+    layout(100, 900, 800, 492);
+    const fixture = createFixture(ClickHost);
+    const trigger = getTrigger(fixture);
+    trigger.click();
+    fixture.detectChanges();
+
+    vi.restoreAllMocks();
+    layout(20, 220, 200, 200);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(800);
+    Object.defineProperty(trigger, 'getBoundingClientRect', {
+      value: () => new DOMRect(0, 0, 100, 20),
+    });
+    document.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('');
+    expect(getContent().hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('shrinks a panel centered beside its trigger at both ends', () => {
+    @Component({
+      imports: [KuiPopover, KuiPopoverFor],
+      template: `
+        <button [kuiPopoverFor]="pop" id="trigger">Open</button>
+        <kui-popover #pop placement="right"><p>Content</p></kui-popover>
+      `,
+    })
+    class SideHost {}
+    layout(-200, 600, 800, 384);
+    const fixture = createFixture(SideHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+
+    expect(getPanel()?.style.maxHeight).toBe('min(var(--kui-popover-max-height, 384px), 384px)');
+  });
+
+  it('focuses the first control and not the scrollable content with trapFocus', async () => {
+    layout(100, 900, 800, 492);
+    const fixture = createFixture(TrapFocusHost);
+    getTrigger(fixture).click();
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(getContent().getAttribute('tabindex')).toBe('0');
+    expect(document.activeElement).toBe(document.querySelector('#inside'));
+  });
+});

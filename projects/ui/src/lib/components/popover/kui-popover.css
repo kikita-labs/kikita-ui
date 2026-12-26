@@ -149,6 +149,9 @@
   /* Panel */
 
   .kui-popover {
+    display: flex;
+    flex-direction: column;
+    max-height: var(--kui-popover-max-height, none);
     background: var(--kui-popover-bg, var(--kui-color-surface-elevated));
     border: var(--kui-border-width-hairline) solid
       var(--kui-popover-border, var(--kui-color-border));
@@ -161,6 +164,32 @@
     color: var(--kui-popover-color, var(--kui-color-text));
     position: relative;
     z-index: var(--kui-z-popover);
+  }
+
+  /*
+   * The arrow lies outside the panel box, so not the panel but this element scrolls. It covers the panel's
+   * padding with a negative margin of the same size: the panel keeps its size with either box-sizing.
+   */
+  .kui-popover-scroll {
+    min-height: 0;
+    /* Two declarations: a padding token of plain 0 makes its calc() invalid, which must not drop both. */
+    margin-block: calc(-1 * var(--kui-popover-padding-y, var(--kui-space-4)));
+    margin-inline: calc(-1 * var(--kui-popover-padding-x, var(--kui-space-4)));
+    padding: var(--kui-popover-padding-y, var(--kui-space-4))
+      var(--kui-popover-padding-x, var(--kui-space-4));
+    border-radius: inherit;
+  }
+
+  /* Only a panel that is really limited clips its content. */
+  .kui-popover-scroll[tabindex] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .kui-popover-scroll:focus-visible {
+    outline: var(--kui-focus-ring-width-sm) solid
+      var(--kui-popover-focus-ring-color, var(--kui-color-focus));
+    outline-offset: var(--kui-focus-ring-offset-inset);
   }
   /* Entry animations */
 

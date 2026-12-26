@@ -66,16 +66,22 @@ export function createFloatingPositionStrategy(
  * while still overflowing past the top of the screen, if the anchor leaves less room above it
  * than the cap allows -- with no way to scroll to the clipped part. Measure the panel's real
  * rendered position and shrink its `max-height` further, only if it actually overflows.
+ *
+ * `centered` is for a panel whose vertical center stays where it is: it shrinks at both ends.
  */
 export function clampPanelToAvailableSpace(
   panel: HTMLElement,
   viewportHeight: number,
   margin = 8,
+  centered = false,
 ): void {
   const rect = panel.getBoundingClientRect();
   let available = Infinity;
 
-  if (rect.top < margin) {
+  if (centered) {
+    const center = (rect.top + rect.bottom) / 2;
+    available = 2 * (Math.min(center, viewportHeight - center) - margin);
+  } else if (rect.top < margin) {
     available = rect.bottom - margin;
   } else if (rect.bottom > viewportHeight - margin) {
     available = viewportHeight - margin - rect.top;
