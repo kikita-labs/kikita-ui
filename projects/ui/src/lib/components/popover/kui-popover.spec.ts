@@ -426,17 +426,23 @@ describe('KuiPopover - height', () => {
     cleanOverlay();
   });
 
-  /** jsdom has no layout: gives the panel its edges and the content its heights. */
-  function layout(top: number, bottom: number, scrollHeight: number, clientHeight: number): void {
+  /** jsdom has no layout: places a 20px trigger, gives the panel its height and the content its heights. */
+  function layout(
+    triggerTop: number,
+    panelHeight: number,
+    scrollHeight: number,
+    clientHeight: number,
+  ): void {
     const getRect = Element.prototype.getBoundingClientRect;
     vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(800);
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
     ) {
+      if (this.id === 'trigger') return new DOMRect(0, triggerTop, 100, 20);
       if (!this.classList.contains('kui-popover')) return getRect.call(this);
       const limit = parseFloat((this as HTMLElement).style.maxHeight);
-      const height = Math.min(bottom - top, limit || Infinity);
-      return new DOMRect(0, top, 200, height);
+      return new DOMRect(0, 0, 200, Math.min(panelHeight, limit || Infinity));
     });
     vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(scrollHeight);
     vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(clientHeight);
@@ -447,7 +453,7 @@ describe('KuiPopover - height', () => {
   }
 
   it('leaves a panel that fits alone', () => {
-    layout(100, 300, 200, 200);
+    layout(72, 200, 200, 200);
     const fixture = createFixture(ClickHost);
     getTrigger(fixture).click();
     fixture.detectChanges();
@@ -457,7 +463,7 @@ describe('KuiPopover - height', () => {
   });
 
   it('limits a panel that is too high to the free space and makes its content scrollable', () => {
-    layout(100, 900, 800, 492);
+    layout(72, 800, 800, 492);
     const fixture = createFixture(ClickHost);
     getTrigger(fixture).click();
     fixture.detectChanges();
@@ -467,7 +473,7 @@ describe('KuiPopover - height', () => {
   });
 
   it('makes the content scrollable when only the token limits the panel', () => {
-    layout(100, 300, 800, 200);
+    layout(72, 200, 800, 200);
     const fixture = createFixture(ClickHost);
     getTrigger(fixture).click();
     fixture.detectChanges();
@@ -477,18 +483,13 @@ describe('KuiPopover - height', () => {
   });
 
   it('measures again when the page scrolls', () => {
-    layout(100, 900, 800, 492);
+    layout(72, 800, 800, 492);
     const fixture = createFixture(ClickHost);
-    const trigger = getTrigger(fixture);
-    trigger.click();
+    getTrigger(fixture).click();
     fixture.detectChanges();
 
     vi.restoreAllMocks();
-    layout(20, 220, 200, 200);
-    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(800);
-    Object.defineProperty(trigger, 'getBoundingClientRect', {
-      value: () => new DOMRect(0, 0, 100, 20),
-    });
+    layout(0, 200, 200, 200);
     document.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
 
@@ -505,7 +506,7 @@ describe('KuiPopover - height', () => {
       `,
     })
     class SideHost {}
-    layout(-200, 600, 800, 384);
+    layout(190, 800, 800, 384);
     const fixture = createFixture(SideHost);
     getTrigger(fixture).click();
     fixture.detectChanges();
@@ -514,7 +515,7 @@ describe('KuiPopover - height', () => {
   });
 
   it('focuses the first control and not the scrollable content with trapFocus', async () => {
-    layout(100, 900, 800, 492);
+    layout(72, 800, 800, 492);
     const fixture = createFixture(TrapFocusHost);
     getTrigger(fixture).click();
     fixture.detectChanges();

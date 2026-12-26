@@ -26,7 +26,6 @@ import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import { KuiDefaults } from '../../providers/kui-defaults';
 import { finishKuiExit } from '../../utils/kui-exit-animation.util';
 import {
-  clampPanelToAvailableSpace,
   createFloatingPositionStrategy,
   observeViewportResize,
   wireFloatingPanelDismissal,
@@ -50,6 +49,12 @@ function hoverDelayAttribute(value: unknown): number | undefined {
   const parsed = numberAttribute(value, 100);
   return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : 100;
 }
+
+/** Space kept between a limited panel and the edge of the screen, in pixels. */
+const VIEWPORT_MARGIN = 8;
+
+/** A panel is not limited below this height, in pixels, however little room there is. */
+const MIN_LIMITED_HEIGHT = 120;
 
 /**
  * Floating content panel anchored to a trigger element.
@@ -298,7 +303,7 @@ export class KuiPopover implements OnDestroy {
   private _doOpen(anchor: Element): void {
     const pref = this.effectivePlacement();
     const aln = this.effectiveAlign();
-    const gap = this.effectiveOffset() + (this.effectiveArrow() ? 6 : 0);
+    const gap = this._gap();
 
     const posStrategy = createFloatingPositionStrategy(
       this.overlay,
@@ -315,7 +320,6 @@ export class KuiPopover implements OnDestroy {
     this._align.set(aln);
 
     this._overlayRef.attach(new TemplatePortal(this.tplRef(), this.vcr));
-    this._limitHeight();
     this.open.set(true);
     this._closing.set(false);
 
@@ -366,24 +370,21 @@ export class KuiPopover implements OnDestroy {
     }
   }
 
-  /** Limits the panel to the free space and lets its content scroll when that is not enough. */
+  /**
+   * Limits the panel to the free space and lets its content scroll when that is not enough. The first
+   * call comes with the first position, so the side is chosen by the full height of the content.
+   */
   private _limitHeight(): void {
     const panel = this._overlayRef?.overlayElement.querySelector<HTMLElement>('.kui-popover');
     const content = panel?.querySelector<HTMLElement>('.kui-popover-scroll');
-    if (!panel || !content) return;
+    if (!panel || !content || !this._triggerEl) return;
 
     const { scrollTop } = content;
-    const side = this._side();
+    const limit = Math.max(MIN_LIMITED_HEIGHT, this._freeHeight(this._triggerEl));
     panel.style.maxHeight = '';
-    clampPanelToAvailableSpace(
-      panel,
-      this.document.documentElement.clientHeight,
-      undefined,
-      this._align() === 'center' && (side === 'left' || side === 'right'),
-    );
-    if (panel.style.maxHeight) {
+    if (panel.getBoundingClientRect().height > limit) {
+      panel.style.maxHeight = `${limit}px`;
       // With `box-sizing: content-box` the padding and the border come on top of `max-height`.
-      const limit = parseFloat(panel.style.maxHeight);
       const extra = Math.max(0, panel.getBoundingClientRect().height - limit);
       const room = `${limit - extra}px`;
       panel.style.maxHeight = `min(var(--kui-popover-max-height, ${room}), ${room})`;
@@ -395,6 +396,34 @@ export class KuiPopover implements OnDestroy {
     this._scrolls.set(content.scrollHeight > content.clientHeight + 1);
     content.style.overflowY = '';
     content.scrollTop = scrollTop;
+  }
+
+  /**
+   * The room between the trigger and the edge of the screen on the side of the panel. It is measured at
+   * the trigger, because a panel that is too high for its overlay pane stands beside its final place.
+   */
+  private _freeHeight(anchor: Element): number {
+    const { top, bottom } = anchor.getBoundingClientRect();
+    const height = this.document.documentElement.clientHeight;
+    const side = this._side();
+    const align = this._align();
+    const center = (top + bottom) / 2;
+    let room: number;
+
+    if (side === 'top' || side === 'bottom') {
+      room = (side === 'top' ? top : height - bottom) - this._gap() - VIEWPORT_MARGIN;
+    } else if (align === 'center') {
+      room = 2 * (Math.min(center, height - center) - VIEWPORT_MARGIN);
+    } else {
+      room = (align === 'end' ? bottom : height - top) - VIEWPORT_MARGIN;
+    }
+
+    return Math.floor(room);
+  }
+
+  /** Distance between the trigger and the panel. */
+  private _gap(): number {
+    return this.effectiveOffset() + (this.effectiveArrow() ? 6 : 0);
   }
 
   private _buildPositions(

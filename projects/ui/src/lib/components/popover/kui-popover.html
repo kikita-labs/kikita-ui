@@ -1,7 +1,11 @@
 <ng-template #tpl>
   <!-- Wrapper carries the alignment transform; kept separate from the animated element
-       so CDK-applied transforms on the overlay pane don't cancel the gap offset. -->
-  <div [style.transform]="_alignTransform()">
+       so CDK-applied transforms on the overlay pane don't cancel the gap offset. It keeps the
+       height of the panel in a lower pane, so that the transform moves by that height. -->
+  <div
+    [style.align-self]="_side() === 'top' ? 'flex-end' : 'flex-start'"
+    [style.transform]="_alignTransform()"
+  >
     <div
       [id]="panelId"
       class="kui-popover"
