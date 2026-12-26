@@ -561,6 +561,97 @@ describe('KuiSelect', () => {
     });
   });
 
+  describe('single value template', () => {
+    @Component({
+      imports: [KuiField, KuiSelect, KuiSelectValue, KuiDropdown, KuiOption],
+      template: `
+        <kui-field>
+          <input
+            kuiSelect
+            [(value)]="value"
+            [kuiLabelFn]="label"
+            [maxVisibleChips]="0"
+            [readonly]="locked()"
+            placeholder="Pick..."
+          />
+          @if (custom()) {
+            <ng-template kuiSelectValue let-item let-label="label" let-remove="remove">
+              <span class="custom-value">{{ item }}={{ label }}</span>
+              <button type="button" class="custom-remove" (click)="remove()">x</button>
+            </ng-template>
+          }
+          <kui-dropdown>
+            <div kuiOption value="a">Option A</div>
+            <div kuiOption value="b">Option B</div>
+          </kui-dropdown>
+        </kui-field>
+      `,
+    })
+    class SingleTemplateHost {
+      readonly value = signal<string | null>('a');
+      readonly custom = signal(true);
+      readonly locked = signal(false);
+      readonly label = (value: string): string => value && `Option ${value.toUpperCase()}`;
+    }
+
+    const custom = (fixture: ComponentFixture<unknown>): HTMLElement | null =>
+      fixture.nativeElement.querySelector('.custom-value');
+
+    it('renders the template over the hidden text, which stays in the input', () => {
+      const fixture = createFixture(SingleTemplateHost);
+      const input = getInput(fixture);
+
+      expect(custom(fixture)?.textContent).toBe('a=Option A');
+      expect(custom(fixture)?.closest('[inert]')).not.toBeNull();
+      expect(input.value).toBe('Option A');
+      expect(input.hasAttribute('data-kui-has-chips')).toBe(true);
+
+      clickSelectInput(fixture);
+      document.querySelectorAll<HTMLElement>('.kui-listbox-option')[1].click();
+      fixture.detectChanges();
+      expect(custom(fixture)?.textContent).toBe('b=Option B');
+    });
+
+    it.each([null, ''])('shows the placeholder for a value without text (%j)', (value) => {
+      const fixture = createFixture(SingleTemplateHost);
+      fixture.componentInstance.value.set(value);
+      fixture.detectChanges();
+
+      expect(custom(fixture)).toBeNull();
+      expect(getInput(fixture).hasAttribute('data-kui-has-chips')).toBe(false);
+      expect(getInput(fixture).placeholder).toBe('Pick...');
+    });
+
+    it('shows the plain text again when the template goes away', () => {
+      const fixture = createFixture(SingleTemplateHost);
+      fixture.componentInstance.custom.set(false);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.kui-select-chip-layer')).toBeNull();
+      expect(getInput(fixture).hasAttribute('data-kui-has-chips')).toBe(false);
+    });
+
+    it('clears the value through remove, unless the select is locked', () => {
+      const fixture = createFixture(SingleTemplateHost);
+      const remove = (): void => fixture.nativeElement.querySelector('.custom-remove').click();
+
+      fixture.componentInstance.locked.set(true);
+      fixture.detectChanges();
+      remove();
+      expect(fixture.componentInstance.value()).toBe('a');
+
+      fixture.componentInstance.locked.set(false);
+      fixture.detectChanges();
+      remove();
+      expect(fixture.componentInstance.value()).toBeNull();
+    });
+
+    it('keeps the layer of a multiple select interactive', () => {
+      const fixture = createFixture(MultipleTemplateHost);
+      expect(fixture.nativeElement.querySelector('.custom-value').closest('[inert]')).toBeNull();
+    });
+  });
+
   it('finds object values loaded separately with compareWith', () => {
     @Component({
       imports: [KuiField, KuiDropdown, KuiOption, KuiSelect],

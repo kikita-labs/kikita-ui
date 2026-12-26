@@ -22,6 +22,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   edge.
 - Dropdown: `[kuiOptionGroup]` groups options under a visible label in Select, Combobox and
   standalone lists.
+- Select: `ng-template[kuiSelectValue]` also draws the value of a select without `multiple`. A
+  template that was declared there and ignored before now shows.
 
 ### Fixed
 

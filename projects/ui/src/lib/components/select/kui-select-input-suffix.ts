@@ -13,7 +13,7 @@ import { KUI_GLYPH_CHEVRON_DOWN, KUI_GLYPH_X } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
 import type { KuiSelectValueContext } from './kui-select-value';
 
-/** @internal Selected item rendered inside a multiple select control. */
+/** @internal Selected item rendered inside a select control. */
 export interface KuiSelectChipItem {
   readonly value: unknown;
   readonly label: string;
@@ -39,6 +39,8 @@ export class KuiSelectInputSuffix {
   readonly readonly = input(false);
   readonly selectedItems = input<readonly KuiSelectChipItem[]>([]);
   readonly maxVisibleChips = input(3);
+  /** The one selected item belongs to a single select; the chip limit does not apply to it. */
+  readonly single = input(false);
   readonly valueTemplate = input<TemplateRef<KuiSelectValueContext> | null>(null);
   readonly cleared = output<void>();
   readonly removed = output<unknown>();
@@ -67,7 +69,9 @@ export class KuiSelectInputSuffix {
   });
 
   protected readonly visibleItems = computed(() =>
-    this.selectedItems().slice(0, Math.max(0, this.maxVisibleChips())),
+    this.single()
+      ? this.selectedItems()
+      : this.selectedItems().slice(0, Math.max(0, this.maxVisibleChips())),
   );
 
   protected readonly hiddenCount = computed(() =>

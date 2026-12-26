@@ -54,7 +54,7 @@ function optionalNumberAttribute(value: unknown): number | undefined {
     '[attr.disabled]': 'disabled() ? "" : null',
     '[attr.data-has-clear]': 'showClear() ? "" : null',
     '[attr.data-kui-multiple]': 'multiple() ? "" : null',
-    '[attr.data-kui-has-chips]': 'showChipLayer() ? "" : null',
+    '[attr.data-kui-has-chips]': 'showChipLayer() || showValueLayer() ? "" : null',
     '(pointerdown)': 'handlePointerdown()',
     '(click)': 'handleClick($event)',
     '(keydown)': 'handleKeydown($event)',
@@ -188,6 +188,17 @@ export class KuiSelect<T = unknown>
     () => this.multiple() && this.effectiveMultipleDisplay() === 'chips' && this.hasValue(),
   );
 
+  /** A single value drawn by `ng-template[kuiSelectValue]`; a value without text shows the placeholder. */
+  protected readonly showValueLayer = computed(() => {
+    const value = this.value();
+    return (
+      !this.multiple() &&
+      this.hasValue() &&
+      !!this.field?.selectValueTemplate() &&
+      this.labelFor(value as T, this.kuiLabelFn()) !== ''
+    );
+  });
+
   protected readonly effectiveMultipleDisplay = computed(
     () => this.multipleDisplay() ?? this.selectDefaults()?.multipleDisplay ?? 'chips',
   );
@@ -201,8 +212,12 @@ export class KuiSelect<T = unknown>
   });
 
   private readonly selectedChipItems = computed<readonly KuiSelectChipItem[]>(() => {
-    if (!this.showChipLayer()) return [];
     const labelFn = this.kuiLabelFn();
+    if (this.showValueLayer()) {
+      const value = this.value() as T;
+      return [{ value, label: this.labelFor(value, labelFn) }];
+    }
+    if (!this.showChipLayer()) return [];
     return this.selectedValues().map((item) => ({
       value: item,
       label: this.labelFor(item, labelFn),
@@ -255,6 +270,7 @@ export class KuiSelect<T = unknown>
       this.suffixRef.setInput('readonly', this.readonly());
       this.suffixRef.setInput('selectedItems', this.selectedChipItems());
       this.suffixRef.setInput('maxVisibleChips', this.effectiveMaxVisibleChips());
+      this.suffixRef.setInput('single', this.showValueLayer());
       this.suffixRef.setInput('valueTemplate', this.field?.selectValueTemplate() ?? null);
     });
 
@@ -328,7 +344,11 @@ export class KuiSelect<T = unknown>
   }
 
   private removeValue(value: unknown): void {
-    if (!this.multiple() || this.dropdown.locked()) return;
+    if (this.dropdown.locked()) return;
+    if (!this.multiple()) {
+      this.value.set(null);
+      return;
+    }
     this.value.set(this.selectedValues().filter((item) => item !== value));
   }
 

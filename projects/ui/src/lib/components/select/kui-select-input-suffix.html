@@ -1,5 +1,10 @@
 @if (selectedItems().length) {
-  <div class="kui-select-chip-layer">
+  <!-- The input under a single value already says it and takes the clicks, so this copy is inert. -->
+  <div
+    class="kui-select-chip-layer"
+    [class.kui-select-value-layer]="single()"
+    [attr.inert]="single() ? '' : null"
+  >
     @for (item of visibleItems(); track item.value) {
       @if (valueTemplate(); as tpl) {
         <ng-container *ngTemplateOutlet="tpl; context: valueContext(item.value, item.label)" />
