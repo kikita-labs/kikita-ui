@@ -93,6 +93,16 @@
             }
           }
         </defs>
+        @if (lineClip()) {
+          <clipPath [attr.id]="chartId + '-plot'">
+            <rect
+              [attr.x]="plot().x"
+              [attr.y]="plot().y"
+              [attr.width]="plot().width"
+              [attr.height]="plot().height"
+            />
+          </clipPath>
+        }
         <defs kuiChartPatterns [patterns]="patternDefs()"></defs>
         @if (showYAxis()) {
           <g
@@ -117,31 +127,33 @@
           ></g>
         }
 
-        @for (path of linePaths(); track path.seriesId) {
-          @if (path.areaD) {
+        <g [attr.clip-path]="lineClip()">
+          @for (path of linePaths(); track path.seriesId) {
+            @if (path.areaD) {
+              <path
+                aria-hidden="true"
+                [attr.d]="path.areaD"
+                class="kui-chart__area"
+                [attr.fill]="path.areaFill"
+                [style.--_kui-chart-pattern]="path.pattern"
+                [class.kui-chart__series--dimmed]="
+                  hoveredSeriesId() && hoveredSeriesId() !== path.seriesId
+                "
+              />
+            }
             <path
               aria-hidden="true"
-              [attr.d]="path.areaD"
-              class="kui-chart__area"
-              [attr.fill]="path.areaFill"
-              [style.--_kui-chart-pattern]="path.pattern"
+              [attr.d]="path.d"
+              class="kui-chart__line"
+              [style.stroke]="path.seriesColor"
+              [style.--_kui-chart-dash]="path.dash"
+              [attr.data-kui-series]="path.seriesIndex"
               [class.kui-chart__series--dimmed]="
                 hoveredSeriesId() && hoveredSeriesId() !== path.seriesId
               "
             />
           }
-          <path
-            aria-hidden="true"
-            [attr.d]="path.d"
-            class="kui-chart__line"
-            [style.stroke]="path.seriesColor"
-            [style.--_kui-chart-dash]="path.dash"
-            [attr.data-kui-series]="path.seriesIndex"
-            [class.kui-chart__series--dimmed]="
-              hoveredSeriesId() && hoveredSeriesId() !== path.seriesId
-            "
-          />
-        }
+        </g>
 
         <g
           #marksGroup

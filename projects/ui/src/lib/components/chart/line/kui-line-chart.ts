@@ -43,9 +43,10 @@ import {
   toPlotPointer,
 } from '../core/chart-pointer.util';
 import {
+  computeAxisScale,
   computeGroupedDomain,
   computeLoadingGridLines,
-  computeNiceScale,
+  isOnScale,
 } from '../core/chart-scale.util';
 import { KuiChartSession } from '../core/chart-session';
 import {
@@ -136,9 +137,11 @@ interface KuiLineChartMark {
  * scale math, missing-data handling, accessibility, and design limitations.
  *
  * `null` values in a series' `data` are gaps -- the line breaks there instead of connecting
- * across, and the gap is never silently drawn as `0`. The value axis always includes `0` and is
- * never log-scaled or domain-clamped. Hiding a series through the legend does not recompute the
- * axis domain, so the remaining series' scale stays stable across toggles.
+ * across, and the gap is never silently drawn as `0`. The value axis includes `0` unless
+ * `axes.yMin`/`axes.yMax` leave it out, and is never log-scaled. With those bounds the line is cut at
+ * the plot area and a point outside has no marker; the data table still lists it. Hiding a series
+ * through the legend does not recompute the axis domain, so the remaining series' scale stays stable
+ * across toggles.
  *
  * Implements {@link KuiChartLegendSource} -- pass this component (via a template reference
  * variable) to `kui-chart-legend` to render its legend anywhere in the DOM instead of (or as well
@@ -189,7 +192,7 @@ export class KuiLineChart implements KuiChartLegendSource {
     transform: optionalBooleanAttribute,
   });
 
-  /** Axis visibility, titles and grid line configuration. */
+  /** Axis visibility, titles, grid lines, and the ends and step of the value axis. */
   readonly axes = input<KuiChartAxesOptions>({});
 
   /** Formats axis tick labels and legend/tooltip numbers. Defaults to the locale's compact notation (`1.2K` in English). */
@@ -305,7 +308,22 @@ export class KuiLineChart implements KuiChartLegendSource {
 
   /** Axis domain includes hidden series so legend toggles do not move the scale. */
   private readonly domain = computed(() => computeGroupedDomain(this.normalizedSeries()));
-  private readonly scale = computed(() => computeNiceScale(this.domain().min, this.domain().max));
+  private readonly scale = computed(() =>
+    computeAxisScale(
+      this.domain(),
+      { min: this.axes().yMin, max: this.axes().yMax, step: this.axes().yStep },
+      { chart: 'kui-line-chart', axis: 'y' },
+    ),
+  );
+
+  /** Cuts the lines at the plot area. Set only when a value is off the axis. */
+  protected readonly lineClip = computed(() =>
+    this.visibleSeries().some((s) =>
+      s.slots.some((slot) => slot && !isOnScale(this.scale(), slot.y)),
+    )
+      ? `url(#${this.chartId}-plot)`
+      : null,
+  );
 
   protected readonly gridLines = computed(() => this.axes().gridLines ?? 'both');
   protected readonly showXAxis = computed(() => this.axes().x ?? true);
@@ -394,7 +412,7 @@ export class KuiLineChart implements KuiChartLegendSource {
   /** Public {@link KuiChartLegendSource} implementation -- see the class doc. */
   readonly hoveredLegendId: () => string | null = computed(() => this.hoveredSeriesId());
 
-  /** Non-gap visible marks in category-major order. */
+  /** Non-gap visible marks in category-major order; a point off the axis has none. */
   protected readonly marks = computed<readonly KuiLineChartMark[]>(() => {
     const distinct = this.distinctShapes();
     const all = this.normalizedSeries();
@@ -404,7 +422,7 @@ export class KuiLineChart implements KuiChartLegendSource {
     for (let categoryIndex = 0; categoryIndex < this.categories().length; categoryIndex++) {
       visible.forEach((s, seriesIndex) => {
         const slot = s.slots[categoryIndex];
-        if (slot === null || slot === undefined) return;
+        if (!slot || !isOnScale(this.scale(), slot.y)) return;
         result.push({
           key: `${s.seriesId}:${categoryIndex}`,
           seriesId: s.seriesId,
@@ -507,7 +525,9 @@ export class KuiLineChart implements KuiChartLegendSource {
   }
 
   private buildAreaPath(series: KuiChartNormalizedCartesianSeries): string {
-    const baselineY = this.yForValue(0);
+    const { min, max } = this.scale();
+    // The area stands on zero, or on the end of the axis nearest to it.
+    const baselineY = this.yForValue(Math.min(max, Math.max(min, 0)));
     let d = '';
     let segment: { x: number; y: number }[] = [];
     const segments: { x: number; y: number }[][] = [];

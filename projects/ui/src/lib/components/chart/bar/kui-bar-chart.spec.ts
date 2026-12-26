@@ -2,9 +2,13 @@ import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import type { KuiChartCartesianSeries, KuiChartTooltipFormatter } from '../chart.types';
+import type {
+  KuiChartAxesOptions,
+  KuiChartCartesianSeries,
+  KuiChartTooltipFormatter,
+} from '../chart.types';
 import { KuiBarChart } from './kui-bar-chart';
 
 @Component({
@@ -17,6 +21,7 @@ import { KuiBarChart } from './kui-bar-chart';
       [stacked]="stacked()"
       [patterns]="patterns()"
       [loading]="loading()"
+      [axes]="axes()"
       [tooltip]="tooltip()"
     />
   `,
@@ -30,6 +35,7 @@ class HostComponent {
   readonly stacked = signal(false);
   readonly patterns = signal(false);
   readonly loading = signal(false);
+  readonly axes = signal<KuiChartAxesOptions>({});
   readonly tooltip = signal<KuiChartTooltipFormatter | undefined>(undefined);
 }
 
@@ -271,5 +277,45 @@ describe('KuiBarChart', () => {
     );
 
     expect(labels).toEqual(['0', '5', '10', '15', '20', '25', '30']);
+  });
+
+  it.each(['vertical', 'horizontal'] as const)(
+    'extends the value axis of a %s chart to the bounds, in the given step',
+    (orientation) => {
+      const fixture = createFixture();
+      fixture.componentInstance.orientation.set(orientation);
+      const size = () => {
+        const box = bounds(bars(fixture)[2]);
+        return orientation === 'vertical' ? box.height : box.width;
+      };
+      fixture.detectChanges();
+      const before = size();
+
+      fixture.componentInstance.axes.set({ yMax: 60, yStep: 20 });
+      fixture.detectChanges();
+
+      const axis = orientation === 'vertical' ? 'y' : 'x';
+      const labels = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          `.kui-chart__axis-text--${axis}`,
+        ) as NodeListOf<SVGElement>,
+        (label) => label.firstChild?.textContent?.trim(),
+      );
+      expect(labels).toEqual(['0', '20', '40', '60']);
+      expect(size()).toBeCloseTo(before / 2, 0);
+    },
+  );
+
+  it('ignores bounds that would cut a bar or the zero line', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = createFixture();
+    const before = bars(fixture).map((bar) => bar.getAttribute('d'));
+
+    fixture.componentInstance.axes.set({ yMin: 7, yMax: 25 });
+    fixture.detectChanges();
+
+    expect(bars(fixture).map((bar) => bar.getAttribute('d'))).toEqual(before);
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
   });
 });

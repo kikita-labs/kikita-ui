@@ -39,9 +39,10 @@ import {
   toPlotPointer,
 } from '../core/chart-pointer.util';
 import {
+  computeAxisScale,
   computeLoadingGridLines,
-  computeNiceScale,
   computeScatterDomain,
+  isOnScale,
 } from '../core/chart-scale.util';
 import { KuiChartSession } from '../core/chart-session';
 import {
@@ -123,7 +124,8 @@ interface KuiScatterChartMark {
  * Unlike `kui-line-chart`/`kui-bar-chart`, there is no `categories` input -- both axes are
  * independent numeric domains computed from the data's own extent, **not** forced to include `0`
  * (see `computeScatterDomain`'s JSDoc for why this is a deliberate per-type deviation from the
- * line/bar "always include 0" rule).
+ * line/bar "always include 0" rule). `axes.xMin`/`xMax`/`yMin`/`yMax` fix the ends of an axis; a point
+ * outside them has no mark, and the data table still lists it.
  *
  * Implements {@link KuiChartLegendSource} -- see `kui-line-chart`'s matching class doc.
  */
@@ -163,7 +165,7 @@ export class KuiScatterChart implements KuiChartLegendSource {
     transform: optionalBooleanAttribute,
   });
 
-  /** Axis visibility, titles and grid line configuration. */
+  /** Axis visibility, titles, grid lines, and the ends and step of both axes. */
   readonly axes = input<KuiChartAxesOptions>({});
 
   /** Formats axis tick labels and legend/tooltip numbers. Defaults to the locale's compact notation (`1.2K` in English). */
@@ -275,10 +277,18 @@ export class KuiScatterChart implements KuiChartLegendSource {
   private readonly xDomain = computed(() => computeScatterDomain(this.normalizedSeries(), 'x'));
   private readonly yDomain = computed(() => computeScatterDomain(this.normalizedSeries(), 'y'));
   private readonly xScale = computed(() =>
-    computeNiceScale(this.xDomain().min, this.xDomain().max),
+    computeAxisScale(
+      this.xDomain(),
+      { min: this.axes().xMin, max: this.axes().xMax, step: this.axes().xStep },
+      { chart: 'kui-scatter-chart', axis: 'x' },
+    ),
   );
   private readonly yScale = computed(() =>
-    computeNiceScale(this.yDomain().min, this.yDomain().max),
+    computeAxisScale(
+      this.yDomain(),
+      { min: this.axes().yMin, max: this.axes().yMax, step: this.axes().yStep },
+      { chart: 'kui-scatter-chart', axis: 'y' },
+    ),
   );
 
   protected readonly gridLines = computed(() => this.axes().gridLines ?? 'both');
@@ -384,7 +394,7 @@ export class KuiScatterChart implements KuiChartLegendSource {
   readonly hoveredLegendId: () => string | null = computed(() => this.hoveredSeriesId());
 
   /**
-   * One mark per point of every visible series. Series run in order and the points of a series by
+   * One mark per point of every visible series; a point off a fixed axis has none. Series run in order and the points of a series by
    * their x, which is also the order the arrow keys follow.
    */
   protected readonly marks = computed<readonly KuiScatterChartMark[]>(() => {
@@ -392,10 +402,14 @@ export class KuiScatterChart implements KuiChartLegendSource {
     const all = this.normalizedSeries();
     const distinct = this.distinctShapes();
     const baseRadius = this.layout.markRadius();
+    const xScale = this.xScale();
+    const yScale = this.yScale();
 
     this.visibleSeries().forEach((s, seriesIndex) => {
       const shape = markerShapeForSeries(all.indexOf(s), distinct);
-      const indexed = s.points.map((point, index) => ({ point, index }));
+      const indexed = s.points
+        .map((point, index) => ({ point, index }))
+        .filter(({ point }) => isOnScale(xScale, point.x) && isOnScale(yScale, point.y));
       indexed.sort((a, b) => a.point.x - b.point.x || a.point.y - b.point.y || a.index - b.index);
 
       indexed.forEach(({ point, index }, order) => {

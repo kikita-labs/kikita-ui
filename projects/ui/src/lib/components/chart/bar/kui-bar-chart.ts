@@ -40,8 +40,8 @@ import { normalizeCartesianSeries } from '../core/chart-normalize.util';
 import { patternId, patternPaint } from '../core/chart-pattern.util';
 import { keepFocusOnPress, toPlotPointer } from '../core/chart-pointer.util';
 import {
+  computeAxisScale,
   computeGroupedDomain,
-  computeNiceScale,
   computeStackedDomain,
 } from '../core/chart-scale.util';
 import { KuiChartSession } from '../core/chart-session';
@@ -130,6 +130,9 @@ interface KuiBarChartBar {
  * `chart-scale.util.ts`'s `computeStackedDomain` JSDoc for why stacked is the deliberate
  * exception.
  *
+ * The value axis always includes `0` and every bar: `axes.yMin`/`axes.yMax` can extend it, and a bound
+ * that would cut a bar is ignored.
+ *
  * Implements {@link KuiChartLegendSource} -- see `kui-line-chart`'s matching class doc.
  */
 export class KuiBarChart implements KuiChartLegendSource {
@@ -181,7 +184,7 @@ export class KuiBarChart implements KuiChartLegendSource {
     transform: optionalBooleanAttribute,
   });
 
-  /** Axis visibility, titles and grid line configuration. */
+  /** Axis visibility, titles, grid lines, and the ends and step of the value axis. */
   readonly axes = input<KuiChartAxesOptions>({});
 
   /** Formats axis tick labels and legend/tooltip numbers. Defaults to the locale's compact notation (`1.2K` in English). */
@@ -293,7 +296,13 @@ export class KuiBarChart implements KuiChartLegendSource {
       ? computeStackedDomain(series, this.categories().length, this.hiddenSeriesIds())
       : computeGroupedDomain(series);
   });
-  private readonly scale = computed(() => computeNiceScale(this.domain().min, this.domain().max));
+  private readonly scale = computed(() =>
+    computeAxisScale(
+      this.domain(),
+      { min: this.axes().yMin, max: this.axes().yMax, step: this.axes().yStep },
+      { chart: 'kui-bar-chart', axis: 'y', keepDomain: true },
+    ),
+  );
 
   /** `axes.x`/`axes.y` stay semantic while orientation changes their screen placement. */
   protected readonly showCategoryAxis = computed(() => this.axes().x ?? true);

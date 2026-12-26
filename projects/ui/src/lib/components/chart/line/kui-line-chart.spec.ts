@@ -399,4 +399,68 @@ describe('KuiLineChart', () => {
 
     expect(new Set(dashes).size).toBe(2);
   });
+
+  describe('axis bounds', () => {
+    function labels(fixture: ComponentFixture<HostComponent>): (string | undefined)[] {
+      return Array.from(
+        fixture.nativeElement.querySelectorAll(
+          '.kui-chart__axis-text--y',
+        ) as NodeListOf<SVGElement>,
+        (label) => label.firstChild?.textContent?.trim(),
+      );
+    }
+
+    function clipPaths(fixture: ComponentFixture<HostComponent>): NodeListOf<Element> {
+      return fixture.nativeElement.querySelectorAll('clipPath');
+    }
+
+    it('draws the fixed ends and the step, and clips nothing while all points fit', () => {
+      const fixture = createFixture();
+      fixture.componentInstance.axes.set({ yMin: 0, yMax: 100, yStep: 50 });
+      fixture.detectChanges();
+
+      expect(labels(fixture)).toEqual(['0', '50', '100']);
+      expect(marks(fixture)).toHaveLength(3);
+      expect(clipPaths(fixture)).toHaveLength(0);
+      expect(fixture.nativeElement.querySelector('[clip-path]')).toBeNull();
+    });
+
+    it('clips the line and drops the marks outside, but keeps them in the table', () => {
+      const fixture = createFixture();
+      fixture.componentInstance.axes.set({ yMin: 15, yMax: 30 });
+      fixture.detectChanges();
+
+      expect(marks(fixture).map((mark) => mark.getAttribute('aria-label'))).toEqual([
+        'Sessions · Tue: 20',
+        'Sessions · Wed: 30',
+      ]);
+      expect(marks(fixture).filter((mark) => mark.getAttribute('tabindex') === '0')).toHaveLength(
+        1,
+      );
+      const line = fixture.nativeElement.querySelector('.kui-chart__line') as SVGElement;
+      expect(clipPaths(fixture)).toHaveLength(1);
+      expect(line.closest('[clip-path]')?.getAttribute('clip-path')).toBe(
+        `url(#${clipPaths(fixture)[0].id})`,
+      );
+      // The line still leads to the point outside.
+      expect(line.getAttribute('d')?.match(/[ML]/g)).toHaveLength(3);
+
+      (fixture.nativeElement.querySelector('.kui-chart__toolbar button') as HTMLElement).click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('.kui-chart__table tbody tr')).toHaveLength(3);
+      expect(fixture.nativeElement.querySelector('.kui-chart__table')?.textContent).toContain('10');
+    });
+
+    it('stands the area on the end of the axis when zero is off it', () => {
+      const fixture = createFixture();
+      fixture.componentInstance.area.set(true);
+      fixture.componentInstance.axes.set({ yMin: 5 });
+      fixture.detectChanges();
+
+      const area = fixture.nativeElement.querySelector('.kui-chart__area') as SVGElement;
+      const start = Number(area.getAttribute('d')?.match(/^M[^,]+,([\d.]+)/)?.[1]);
+      const axis = fixture.nativeElement.querySelector('.kui-chart__axis-line') as SVGElement;
+      expect(start).toBeCloseTo(Number(axis.getAttribute('y2')), 5);
+    });
+  });
 });

@@ -27,6 +27,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Calendar and Calendar Range: `ng-template[kuiCalendarDay]` draws the content of the day cells, for
   example a price; the button, keyboard and accessible name stay.
 - Charts: `height` input sets the height in pixels and wins over `size`.
+- Charts: `axes.yMin`, `yMax` and `yStep` fix the value axis, and `xMin`, `xMax` and `xStep` the
+  horizontal axis of a scatter chart. A bar chart ignores a bound that would cut a bar.
 
 ### Fixed
 
