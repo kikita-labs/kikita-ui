@@ -4,7 +4,8 @@
   <img
     #imageEl
     class="kui-avatar__image"
-    [src]="image"
+    [attr.loading]="imageLoading()"
+    [attr.src]="image"
     [alt]="imageAlt()"
     (error)="onImageError()"
   />

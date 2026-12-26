@@ -49,6 +49,12 @@ export class KuiAvatar {
   /** Optional image URL. Falls back to initials or icon when loading fails. */
   readonly src = input<string | undefined>();
 
+  /**
+   * Native `loading` attribute of the image: `lazy` puts off an image outside the viewport. Not set by
+   * default, so the browser loads the image at once. For the skeleton use `loading`.
+   */
+  readonly imageLoading = input<'eager' | 'lazy' | undefined>();
+
   /** Human-readable name used for initials, palette hashing, and accessibility. */
   readonly name = input<string | undefined>();
 

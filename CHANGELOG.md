@@ -47,6 +47,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `remove`, `retry` and `previewUrl` in its context. The row keeps its border, focus and keys.
 - `presets` on `kuiColorInput` (and `defaults.colorInput.presets`) replaces the theme seeds in the
   picker with your own named colors; an empty list hides the row.
+- `imageLoading` on `kui-avatar` and `kui-avatar-group` sets the native `loading` attribute of the
+  images.
 
 ### Fixed
 

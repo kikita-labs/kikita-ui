@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -132,6 +132,42 @@ describe('KuiAvatarGroup', () => {
     expect(avatars.length).toBe(2);
     expect(overflow.textContent?.trim()).toBe('+1');
     expect(overflow.getAttribute('aria-label')).toBe('1 more');
+  });
+});
+
+@Component({
+  imports: [KuiAvatar, KuiAvatarGroup],
+  template: `
+    <kui-avatar src="/a.png" name="A" [imageLoading]="imageLoading()" />
+    <kui-avatar-group [avatars]="[{ src: '/b.png', name: 'B' }]" [imageLoading]="imageLoading()" />
+  `,
+})
+class ImageLoadingHost {
+  readonly imageLoading = signal<'eager' | 'lazy' | undefined>(undefined);
+}
+
+describe('KuiAvatar image loading', () => {
+  function images(fixture: ComponentFixture<unknown>): HTMLImageElement[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('img'));
+  }
+
+  it('leaves the loading attribute out by default', () => {
+    for (const image of images(createFixture(ImageLoadingHost))) {
+      expect(image.hasAttribute('loading')).toBe(false);
+    }
+  });
+
+  it('sets the attribute before the source, for an avatar and for a group', () => {
+    const fixture = TestBed.createComponent(ImageLoadingHost);
+    fixture.componentInstance.imageLoading.set('lazy');
+    fixture.detectChanges();
+
+    expect(images(fixture)).toHaveLength(2);
+    for (const image of images(fixture)) {
+      const attributes = image.getAttributeNames();
+      expect(image.getAttribute('loading')).toBe('lazy');
+      expect(attributes.indexOf('loading')).toBeLessThan(attributes.indexOf('src'));
+    }
   });
 });
 

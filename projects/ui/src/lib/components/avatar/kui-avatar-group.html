@@ -1,6 +1,7 @@
 @for (avatar of visibleAvatars(); track avatar.name ?? avatar.src ?? $index) {
   <kui-avatar
     [src]="avatar.src"
+    [imageLoading]="imageLoading()"
     [name]="avatar.name"
     [initials]="avatar.initials"
     [alt]="avatar.alt"

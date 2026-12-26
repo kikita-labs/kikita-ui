@@ -28,6 +28,9 @@ export class KuiAvatarGroup {
   /** Avatar items rendered by the group. */
   readonly avatars = input<readonly KuiAvatarItem[]>([]);
 
+  /** Native `loading` attribute of every image in the group. Not set by default. */
+  readonly imageLoading = input<'eager' | 'lazy' | undefined>();
+
   /**
    * Maximum visible avatars before rendering an overflow counter. Defaults to
    * `defaults.avatarGroup.max`, then `4`. Invalid or less-than-one values resolve to `1`.

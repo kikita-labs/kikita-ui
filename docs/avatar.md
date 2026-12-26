@@ -27,6 +27,14 @@ Import the public stylesheet once:
 Image avatars render a native `<img>`. If the image fails to load, the component falls back to
 initials generated from `name`, then to the icon fallback when no initials are available.
 
+In a long list, `imageLoading="lazy"` leaves the images outside the viewport for later. It is the native
+`loading` attribute; `loading` on the avatar itself is the skeleton state. `kui-avatar-group` takes the same
+input for all its images.
+
+```html
+<kui-avatar src="/users/nikita.png" name="Nikita Repin" imageLoading="lazy" />
+```
+
 ## Sizes And Shapes
 
 ```html
@@ -103,18 +111,20 @@ preserves native keyboard and accessibility behavior.
 | `shape`        | `'circle' \| 'square'`                          | `'circle'`  | Avatar shape.                                                                                                   |
 | `status`       | `'online' \| 'away' \| 'busy' \| 'offline'`     | `undefined` | Optional presence indicator.                                                                                    |
 | `paletteIndex` | `number \| undefined`                           | auto        | Static numeric values are coerced; finite values clamp to palette slots 1–7.                                    |
+| `imageLoading` | `'eager' \| 'lazy' \| undefined`                | `undefined` | Native `loading` attribute of the image.                                                                        |
 | `loading`      | `boolean`                                       | `false`     | Uses `[kuiSkeleton]` internally and hides avatar content.                                                       |
 
 ### `kui-avatar-group`
 
-| Input      | Type                              | Default          | Description                                                                                  |
-| ---------- | --------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
-| `avatars`  | `readonly KuiAvatarItem[]`        | `[]`             | Items rendered by the group.                                                                 |
-| `max`      | `number`                          | `4`              | Maximum visible avatars before overflow; invalid or less-than-one values use `4`.            |
-| `size`     | `KuiAvatarSize`                   | `'md'`           | Size applied to every avatar in the group.                                                   |
-| `shape`    | `KuiAvatarShape`                  | `'circle'`       | Shape applied to every avatar in the group.                                                  |
-| `label`    | `string`                          | `'Avatar group'` | Accessible group label.                                                                      |
-| `messages` | `Partial<KuiAvatarGroupMessages>` | -                | Text overrides for this instance (`label`, `overflow`). See [Internationalization](i18n.md). |
+| Input          | Type                              | Default          | Description                                                                                  |
+| -------------- | --------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
+| `avatars`      | `readonly KuiAvatarItem[]`        | `[]`             | Items rendered by the group.                                                                 |
+| `max`          | `number`                          | `4`              | Maximum visible avatars before overflow; invalid or less-than-one values use `4`.            |
+| `size`         | `KuiAvatarSize`                   | `'md'`           | Size applied to every avatar in the group.                                                   |
+| `shape`        | `KuiAvatarShape`                  | `'circle'`       | Shape applied to every avatar in the group.                                                  |
+| `imageLoading` | `'eager' \| 'lazy' \| undefined`  | `undefined`      | Native `loading` attribute of every image in the group.                                      |
+| `label`        | `string`                          | `'Avatar group'` | Accessible group label.                                                                      |
+| `messages`     | `Partial<KuiAvatarGroupMessages>` | -                | Text overrides for this instance (`label`, `overflow`). See [Internationalization](i18n.md). |
 
 ## Provider Defaults
 
