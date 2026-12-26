@@ -65,6 +65,17 @@ async function expectNoTextPlate(locator: Locator): Promise<void> {
   expect(await style(locator, 'color')).not.toBe(await style(locator, 'background-color'));
 }
 
+/** The value of a system color in the emulated palette. */
+function systemColor(page: Page, name: string): Promise<string> {
+  return page.evaluate((color) => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.color = color;
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, name);
+}
+
 test('checkbox and radio show checked state with a different background', async ({ page }) => {
   await open(page, '/components/checkbox');
   await expectDifferent(
@@ -413,4 +424,25 @@ test('a selected tree row keeps its text readable and its own controls in system
   await expect(row).toHaveAttribute('aria-selected', 'true');
   await expectNoTextPlate(row);
   expect(await style(row.getByRole('button'), 'forced-color-adjust')).not.toBe('none');
+});
+
+test('checkbox, radio and switch keep the mark and show that they are locked', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', 'Safari has no forced-colors mode, so `opacity` shows it.');
+  for (const name of ['checkbox', 'radio', 'switch']) {
+    await open(page, `/components/${name}`);
+    const checked = page.locator(`input.kui-${name}:checked`);
+    const free = checked.and(page.locator(':enabled:not([readonly])')).first();
+    const locked = checked.and(page.locator(':disabled')).first();
+
+    // `currentColor` in a background does not survive the forced palette, so the mark of the
+    // checkbox disappeared: it has to be a system color.
+    const mark = await systemColor(page, 'HighlightText');
+    await expect
+      .poll(() => style(free, 'background-color', '::before'), { message: `${name} mark` })
+      .toBe(mark);
+    await expectDifferent(free, locked, 'background-color', `${name} locked`);
+  }
 });

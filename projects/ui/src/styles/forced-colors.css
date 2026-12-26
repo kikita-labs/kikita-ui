@@ -15,6 +15,8 @@
       color: HighlightText;
     }
 
+    /* `currentColor` in a background does not survive the forced palette. */
+    :root .kui-checkbox::before,
     :root .kui-radio::before {
       background-color: HighlightText;
     }
@@ -31,6 +33,19 @@
     :root :is(.kui-checkbox, .kui-radio, .kui-switch):is(:disabled, [readonly]) {
       border-color: GrayText;
       opacity: 1;
+    }
+
+    /* A checked control that cannot be changed keeps its mark, but not the fill of one in use. */
+    :root
+      :is(.kui-checkbox:is(:checked, :indeterminate), .kui-radio:checked, .kui-switch:checked):is(
+        :disabled,
+        [readonly]
+      ) {
+      background-color: GrayText;
+
+      &::before {
+        background-color: Canvas;
+      }
     }
 
     /* Slider */
