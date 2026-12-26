@@ -228,15 +228,16 @@ export class KuiCombobox<T = unknown>
 
   /**
    * The dropdown closes with an animation and reports `touch` only after it, which is too late for
-   * the button that took focus and submits the form. Focus that goes nowhere while the panel is open
-   * may come from a press inside the panel; the closing panel settles that one.
+   * the button that took focus and submits the form. Focus that goes nowhere comes from a press
+   * inside the panel, which the closing panel settles, or from a press on anything that takes no
+   * focus, such as a button in Safari.
    */
   protected handleFocusout(event: FocusEvent): void {
     const next = event.relatedTarget as Node | null;
-    const dropdown = this.field?.getDropdown();
+    const panel = this.field?.getDropdown()?.getPanel();
     const staysInControl = next
-      ? this.controlElement().contains(next) || dropdown?.getPanel()?.contains(next)
-      : dropdown?.openState();
+      ? this.controlElement().contains(next) || panel?.contains(next)
+      : panel?.matches(':active');
 
     if (!staysInControl && !this.holdsFocus()) this.settleEdit();
   }
@@ -271,6 +272,15 @@ export class KuiCombobox<T = unknown>
 
     if (!edited || !(this.restoreOnBlur() ?? this.comboboxDefaults()?.restoreOnBlur)) return;
     if (this.value() != null || this.el.nativeElement.value === '') return;
+
+    const panel = this.field?.getDropdown()?.getPanel();
+    if (panel) {
+      // The cleared query brings all options back. A panel that grew on its way out would cover the
+      // button being pressed, which then gets no click.
+      panel.style.maxHeight = `${panel.offsetHeight}px`;
+      panel.style.overflow = 'hidden';
+      this.dropdown.close();
+    }
 
     this.value.set(edited.value);
     this.query.set('');

@@ -519,9 +519,12 @@ describe('KuiCombobox', () => {
     it('waits for the panel to close when focus was lost to a press inside it', () => {
       const state = create();
       type('bo');
+      const panel = document.querySelector<HTMLElement>('.kui-dropdown')!;
+      const pressed = vi.spyOn(panel, 'matches').mockReturnValue(true);
 
       input.blur();
       restoreFixture.detectChanges();
+      expect(pressed).toHaveBeenCalledWith(':active');
       expect(input.value).toBe('bo');
 
       document.body.click();
@@ -529,6 +532,20 @@ describe('KuiCombobox', () => {
       finishClose();
       expect(state.value()).toBe('ann');
       expect(input.value).toBe('Name of ann');
+    });
+
+    it('settles at once when a press beside the control moves focus nowhere, as in Safari', () => {
+      const state = create();
+      type('bo');
+
+      input.blur();
+      expect(state.value()).toBe('ann');
+      expect(input.value).toBe('Name of ann');
+
+      restoreFixture.detectChanges();
+      const panel = document.querySelector<HTMLElement>('.kui-dropdown')!;
+      expect(panel.classList).toContain('kui-dropdown--closing');
+      expect(panel.style.maxHeight).toBe(`${panel.offsetHeight}px`);
     });
 
     it('keeps the text while the window is in the background', () => {
