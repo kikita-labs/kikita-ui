@@ -911,3 +911,26 @@ test('captures the Signal Forms required error and the clear affordance @visual'
     animations: 'disabled',
   });
 });
+
+test('offers and accepts only the times of a range over midnight', async ({ page }) => {
+  const input = picker(page, 'Night shift');
+  await input.click();
+  const panel = page.locator('.cdk-overlay-container .kui-timepicker-panel');
+
+  for (const hour of ['22', '23', '00', '06']) {
+    await expect(cell(panel, 'Hours', hour)).not.toHaveAttribute('aria-disabled', 'true');
+  }
+  for (const hour of ['07', '12', '21']) {
+    await expect(cell(panel, 'Hours', hour)).toHaveAttribute('aria-disabled', 'true');
+  }
+  await page.keyboard.press('Escape');
+
+  await input.fill('05:00');
+  await page.keyboard.press('Tab');
+  await expect(input).toHaveValue('05:00');
+  await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+
+  await input.fill('12:00');
+  await page.keyboard.press('Tab');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+});
