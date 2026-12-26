@@ -445,6 +445,113 @@ test('keeps the catalogue within the viewport at desktop, tablet, and phone widt
   }
 });
 
+test('draws page links exactly like page buttons', async ({ page }) => {
+  const read = (nav: Locator) =>
+    nav.locator('a, button').evaluateAll((controls) =>
+      controls.map((control) => {
+        const style = getComputedStyle(control);
+        const box = control.getBoundingClientRect();
+
+        return [
+          ...['color', 'background-color', 'border', 'border-radius', 'font', 'opacity'],
+          ...['text-decoration-line', 'cursor', 'box-shadow', 'display'],
+        ]
+          .map((property) => `${property}: ${style.getPropertyValue(property)}`)
+          .concat(`${box.width} x ${box.height}`);
+      }),
+    );
+  const buttons = getGroup(page, 'Full').getByRole('navigation');
+  const links = page.getByRole('navigation', { name: 'Pages with their own URL', exact: true });
+
+  // Both start on page 1 of 12 or are moved there, so every control has a twin.
+  await page.goto('/components/pagination?page=5');
+  const current = await buttons.locator('[aria-current="page"]').textContent();
+  await page.goto(`/components/pagination?page=${current?.trim()}`);
+  await expect(links.locator('[aria-current="page"]')).toHaveText(current ?? '');
+  await page.mouse.move(0, 0);
+
+  // Both sides are read again on every attempt: a colour transition can still be in flight.
+  await expect(async () => {
+    const expected = await read(buttons);
+    expect(expected.length).toBeGreaterThan(8);
+    expect(await read(links)).toEqual(expected);
+  }).toPass({ timeout: 5000 });
+});
+
+test('navigates with page links and leaves modified clicks to the browser', async ({
+  page,
+  context,
+}) => {
+  const links = page.getByRole('navigation', { name: 'Pages with their own URL', exact: true });
+  const three = links.getByRole('link', { name: 'Page 3', exact: true });
+
+  await three.click();
+  await expect(page).toHaveURL(/\?page=3$/);
+  await expect(links.locator('[aria-current="page"]')).toHaveText('3');
+
+  const four = links.getByRole('link', { name: 'Page 4', exact: true });
+  for (const options of [
+    { modifiers: ['ControlOrMeta' as const] },
+    { button: 'middle' as const },
+  ]) {
+    const opened = context.waitForEvent('page');
+    await four.click(options);
+    const tab = await opened;
+    await expect(tab).toHaveURL(/\?page=4$/);
+    await tab.close();
+    await expect(page).toHaveURL(/\?page=3$/);
+    await expect(links.locator('[aria-current="page"]')).toHaveText('3');
+  }
+
+  await page.goBack();
+  await expect(links.locator('[aria-current="page"]')).toHaveText('1');
+});
+
+test('keeps the keyboard in the page links at the last page', async ({ page }) => {
+  await page.goto('/components/pagination?page=11');
+  const links = page.getByRole('navigation', { name: 'Pages with their own URL', exact: true });
+  const next = links.getByRole('link', { name: 'Next page', exact: true });
+
+  await next.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\?page=12$/);
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await expect(next).not.toHaveAttribute('href');
+  await expect(links.locator('[aria-current="page"]')).toBeFocused();
+
+  const disabled = page.getByRole('navigation', { name: 'Disabled page links', exact: true });
+  await expect(disabled.locator('a[href]')).toHaveCount(0);
+});
+
+test('renders followable page links on the server and hydrates them in place', async ({ page }) => {
+  const held = await openWithHeldScripts(page, '/components/pagination?page=5');
+  const links = page.getByRole('navigation', { name: 'Pages with their own URL', exact: true });
+  const six = links.getByRole('link', { name: 'Page 6', exact: true });
+
+  await expect(links.locator('[aria-current="page"]')).toHaveText('5');
+  await expect(six).toHaveAttribute('href', '/components/pagination?page=6');
+  await six.evaluate((element) => element.setAttribute('data-server-node', ''));
+
+  held.release();
+  await page.waitForFunction(() => document.querySelector('[ngh]') === null);
+  await expect(six).toHaveAttribute('data-server-node', '');
+  await six.click();
+  await expect(page).toHaveURL(/\?page=6$/);
+  await expect(links.locator('[aria-current="page"]')).toHaveText('6');
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('follows a page link from the server markup', async ({ page }) => {
+    const links = page.getByRole('navigation', { name: 'Pages with their own URL', exact: true });
+
+    await links.getByRole('link', { name: 'Page 2', exact: true }).click();
+    await expect(page).toHaveURL(/\?page=2$/);
+    await expect(links.locator('[aria-current="page"]')).toHaveText('2');
+  });
+});
+
 function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => values[key] ?? '');
 }
