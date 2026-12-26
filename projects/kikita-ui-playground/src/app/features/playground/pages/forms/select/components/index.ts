@@ -7,3 +7,4 @@ export { SelectProviderDefaults } from './select-provider-defaults';
 export { SelectSizes } from './select-sizes';
 export { SelectStates } from './select-states';
 export { SelectValidation } from './select-validation';
+export { SelectValueTemplate } from './select-value-template';

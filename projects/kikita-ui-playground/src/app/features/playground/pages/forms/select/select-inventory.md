@@ -100,3 +100,7 @@ Primitive selected values are displayed with `String(value)` unless `kuiLabelFn`
 - [x] No unsupported appearance input, output, provider behavior, or accessibility attribute is implied.
 - [x] Axe's open-overlay landmark limitation is documented; the existing SSR/hydration and desktop/tablet/320px browser checks passed, and the added snapshots were reviewed (23/23 passed twice).
 - [ ] Repeated-request Select SSR/hydration ID regression passes against a fresh server build; the shared test is added and awaits the parent's serialized browser/SSR test slot.
+
+## Latest API case
+
+The last card shows `kuiSelectValue` in a single select at every size, with a long value and disabled. Behavior tests check that the template stands where the text of the input would, and that a press on it opens the panel. `forced-colors.spec.ts` checks that it covers that text.

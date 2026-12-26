@@ -9,7 +9,8 @@
     "fieldDefaults": "Резервное значение провайдера Field",
     "states": "Состояния",
     "keyboard": "Управление с клавиатуры",
-    "validation": "Проверка Signal Forms"
+    "validation": "Проверка Signal Forms",
+    "valueTemplate": "Шаблон одного значения"
   },
   "accessibility": {
     "default": "Пример Select по умолчанию",
@@ -20,7 +21,8 @@
     "fieldDefaults": "Резервное значение провайдера Field для Select",
     "states": "Состояния Select",
     "keyboard": "Пример управления с клавиатуры",
-    "validation": "Пример обязательного поля Select"
+    "validation": "Пример обязательного поля Select",
+    "valueTemplate": "Шаблон одного значения Select"
   },
   "fields": {
     "role": "Роль",
@@ -39,7 +41,8 @@
     "clearable": "Можно очистить",
     "invalid": "Некорректное значение",
     "requiredRole": "Обязательная роль",
-    "keyboard": "Навигация с клавиатуры"
+    "keyboard": "Навигация с клавиатуры",
+    "longValue": "Длинное значение"
   },
   "hints": {
     "chooseRole": "Выберите одну роль.",

@@ -14,6 +14,7 @@ import {
   SelectSizes,
   SelectStates,
   SelectValidation,
+  SelectValueTemplate,
 } from './components';
 
 /** Shows the supported Select values, modes, field compositions, and interactions. */
@@ -31,6 +32,7 @@ import {
     SelectStates,
     SelectValidation,
     TranslocoPipe,
+    SelectValueTemplate,
   ],
   templateUrl: './select.html',
   styleUrl: './select.scss',

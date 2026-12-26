@@ -9,7 +9,8 @@
     "fieldDefaults": "Field provider fallback",
     "states": "States",
     "keyboard": "Keyboard interaction",
-    "validation": "Signal Forms validation"
+    "validation": "Signal Forms validation",
+    "valueTemplate": "Template of a single value"
   },
   "accessibility": {
     "default": "Default select example",
@@ -20,7 +21,8 @@
     "fieldDefaults": "Select Field provider fallback",
     "states": "Select states",
     "keyboard": "Keyboard interaction example",
-    "validation": "Required select validation example"
+    "validation": "Required select validation example",
+    "valueTemplate": "Select single value template"
   },
   "fields": {
     "role": "Role",
@@ -39,7 +41,8 @@
     "clearable": "Clearable",
     "invalid": "Invalid",
     "requiredRole": "Required role",
-    "keyboard": "Keyboard navigation"
+    "keyboard": "Keyboard navigation",
+    "longValue": "Long value"
   },
   "hints": {
     "chooseRole": "Choose one role.",
