@@ -608,3 +608,15 @@ test('the status dot of a round avatar is not cut off', async ({ page }) => {
   if (await image.count())
     expect(await style(image.first(), 'border-top-left-radius')).not.toBe('0px');
 });
+
+test('the splitter shows the line and the handle between the panes', async ({ page }) => {
+  await open(page, '/components/splitter');
+  const canvas = await systemColor(page, 'Canvas');
+  const gutter = page.locator('.kui-splitter-gutter').first();
+  const line = gutter.locator('.kui-splitter-gutter__line');
+
+  await expect.poll(() => style(line, 'background-color')).not.toBe(canvas);
+  expect(await style(gutter.locator('.kui-splitter-gutter__thumb'), 'background-color')).not.toBe(
+    canvas,
+  );
+});

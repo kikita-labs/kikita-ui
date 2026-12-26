@@ -290,6 +290,15 @@
       }
     }
 
+    /* Splitter */
+    :root .kui-splitter-gutter .kui-splitter-gutter__line {
+      background-color: GrayText;
+    }
+
+    :root .kui-splitter-gutter .kui-splitter-gutter__thumb {
+      background-color: ButtonText;
+    }
+
     /* Media Viewer thumbnails */
     :root .kui-media-viewer__thumb {
       border-color: Canvas;
