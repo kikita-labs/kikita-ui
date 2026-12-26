@@ -1,0 +1,28 @@
+<app-playground-example-card [heading]="'pagination.examples.links' | transloco">
+  <div
+    class="pagination-links"
+    role="group"
+    [attr.aria-label]="'pagination.accessibility.links' | transloco"
+  >
+    <kui-pagination
+      variant="full"
+      [totalPages]="12"
+      [currentPage]="page()"
+      [pageHref]="pageHref"
+      [ariaLabel]="'pagination.links.navigation' | transloco"
+      (currentPageChange)="openPage($event)"
+    />
+
+    <kui-pagination
+      disabled
+      [totalPages]="12"
+      [currentPage]="page()"
+      [pageHref]="pageHref"
+      [ariaLabel]="'pagination.links.disabledNavigation' | transloco"
+    />
+
+    <output class="pagination-links__status">
+      {{ 'pagination.links.status' | transloco: { page: page() } }}
+    </output>
+  </div>
+</app-playground-example-card>

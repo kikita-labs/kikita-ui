@@ -186,6 +186,12 @@ plus its snapshots. Registry single-line additions: `PlaygroundRoute.Pagination`
 - Out-of-range `currentPage`, invalid `totalPages`, and static string attributes: not shown (not presented
   as supported states).
 
+## Pages as links
+
+Added after 2.2.0. The component `pagination-links` shows `pageHref`. A navigation whose page comes from the `page` query parameter and a disabled one.
+
+Browser evidence covers same look and size as the buttons, plain, Ctrl and middle click, the keyboard after Next on the last page, server markup with and without JavaScript, hydration in place, and the current page in forced colors.
+
 ## Self-review checklist
 
 - [x] Parent review of the audit passed before implementation.

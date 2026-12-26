@@ -9,7 +9,8 @@
     "boundaries": "Range boundaries",
     "rowsPerPage": "Rows per page and summary",
     "disabled": "Disabled",
-    "table": "With a table"
+    "table": "With a table",
+    "links": "Pages as links"
   },
   "accessibility": {
     "default": "Default pagination example",
@@ -19,7 +20,8 @@
     "boundaries": "Pagination range boundaries",
     "rowsPerPage": "Rows per page examples",
     "disabled": "Disabled pagination examples",
-    "table": "Pagination with a table"
+    "table": "Pagination with a table",
+    "links": "Pagination with links"
   },
   "labels": {
     "compact": "Compact",
@@ -68,5 +70,10 @@
       "pending": "Pending",
       "shipped": "Shipped"
     }
+  },
+  "links": {
+    "navigation": "Pages with their own URL",
+    "disabledNavigation": "Disabled page links",
+    "status": "The URL shows page {{page}}."
   }
 }
