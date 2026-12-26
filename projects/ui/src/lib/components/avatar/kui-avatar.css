@@ -255,6 +255,38 @@
     font-size: var(--kui-avatar-overflow-font-size, var(--kui-text-xs-size));
   }
 
+  .kui-avatar--overflow > :is(button, a) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .kui-avatar--overflow > :is(button, a):hover {
+    background: var(--kui-avatar-overlay-hover);
+  }
+
+  .kui-avatar--overflow > :is(button, a):active {
+    background: var(--kui-avatar-overlay-active);
+  }
+
+  /* Drawn inside, because the circle clips what is outside it. */
+  .kui-avatar--overflow > :is(button, a):focus-visible {
+    outline: var(--kui-avatar-focus-ring-w, var(--kui-focus-ring-width)) solid
+      var(--kui-avatar-focus-ring-color, var(--kui-color-focus));
+    outline-offset: calc(-1 * var(--kui-avatar-focus-ring-w, var(--kui-focus-ring-width)));
+  }
+
   .kui-avatar-action {
     box-sizing: border-box;
     display: inline-flex;

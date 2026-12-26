@@ -51,6 +51,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   images.
 - An `<svg>` or `kui-icon` marked with `kuiAvatarIcon` replaces the initials and the person icon of
   `kui-avatar`, for teams, bots and projects.
+- `ng-template[kuiAvatarOverflow]` draws the content of the `+N` circle of `kui-avatar-group`, so a
+  button can show the hidden people.
 
 ### Fixed
 

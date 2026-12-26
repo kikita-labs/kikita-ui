@@ -18,10 +18,17 @@
     class="kui-avatar kui-avatar--overflow"
     [attr.data-kui-size]="effectiveSize()"
     [attr.data-kui-shape]="effectiveShape()"
-    role="img"
-    [attr.aria-label]="overflowLabel()"
+    [attr.role]="overflowTemplate() ? null : 'img'"
+    [attr.aria-label]="overflowTemplate() ? null : overflowLabel()"
     style="z-index: 1"
   >
-    +{{ overflowCount() }}
+    @if (overflowTemplate(); as template) {
+      <ng-container
+        [ngTemplateOutlet]="template.templateRef"
+        [ngTemplateOutletContext]="overflowContext()"
+      />
+    } @else {
+      +{{ overflowCount() }}
+    }
   </span>
 }

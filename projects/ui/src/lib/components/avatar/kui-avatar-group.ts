@@ -1,4 +1,5 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, contentChild, inject, input } from '@angular/core';
 
 import { injectKuiMessages } from '../../i18n/inject-kui-messages';
 import type { KuiAvatarGroupMessages } from '../../i18n/kui-messages.interface';
@@ -7,13 +8,14 @@ import { injectKuiRootSizeDefault } from '../../providers/kui-defaults.util';
 import { optionalPositiveIntegerAttribute } from '../../utils/kui-input-transform.util';
 import { KuiAvatar } from './kui-avatar';
 import type { KuiAvatarItem } from './kui-avatar-item.interface';
+import { KuiAvatarOverflow, type KuiAvatarOverflowContext } from './kui-avatar-overflow';
 import type { KuiAvatarShape } from './kui-avatar-shape.type';
 import type { KuiAvatarSize } from './kui-avatar-size.type';
 
 /** Renders an overlapping avatar stack with an overflow avatar when items exceed the limit. */
 @Component({
   selector: 'kui-avatar-group',
-  imports: [KuiAvatar],
+  imports: [KuiAvatar, NgTemplateOutlet],
   templateUrl: './kui-avatar-group.html',
   host: {
     class: 'kui-avatar-group',
@@ -81,6 +83,13 @@ export class KuiAvatarGroup {
   protected readonly overflowCount = computed(() =>
     Math.max(0, this.avatars().length - this.visibleAvatars().length),
   );
+
+  protected readonly overflowTemplate = contentChild(KuiAvatarOverflow);
+
+  protected readonly overflowContext = computed<KuiAvatarOverflowContext>(() => ({
+    $implicit: this.overflowCount(),
+    avatars: this.avatars().slice(this.visibleAvatars().length),
+  }));
 
   protected readonly overflowLabel = computed(() =>
     this.t().overflow({ count: this.overflowCount() }),

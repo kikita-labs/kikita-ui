@@ -5,6 +5,8 @@ import { TestBed } from '@angular/core/testing';
 import { KuiAvatar } from './kui-avatar';
 import { KuiAvatarGroup } from './kui-avatar-group';
 import { KuiAvatarIcon } from './kui-avatar-icon';
+import type { KuiAvatarItem } from './kui-avatar-item.interface';
+import { KuiAvatarOverflow } from './kui-avatar-overflow';
 
 @Component({
   imports: [KuiAvatar],
@@ -162,6 +164,55 @@ class IconHost {
   readonly loading = signal(false);
   readonly icon = signal(true);
 }
+
+@Component({
+  imports: [KuiAvatarGroup, KuiAvatarOverflow],
+  template: `
+    <kui-avatar-group [avatars]="avatars()" [max]="2">
+      <ng-template kuiAvatarOverflow let-count let-hidden="avatars">
+        <button type="button">+{{ count }}: {{ names(hidden) }}</button>
+      </ng-template>
+    </kui-avatar-group>
+  `,
+})
+class OverflowTemplateHost {
+  readonly avatars = signal<readonly KuiAvatarItem[]>([
+    { name: 'A' },
+    { name: 'B' },
+    { name: 'C' },
+    { name: 'D' },
+  ]);
+
+  protected names(avatars: readonly KuiAvatarItem[]): string {
+    return avatars.map(({ name }) => name).join(', ');
+  }
+}
+
+describe('KuiAvatarGroup overflow template', () => {
+  it('draws the circle content with the hidden avatars and leaves the name to it', () => {
+    const fixture = createFixture(OverflowTemplateHost);
+    const circle = fixture.nativeElement.querySelector('.kui-avatar--overflow') as HTMLElement;
+    const button = circle.querySelector('button');
+
+    expect(button?.textContent).toBe('+2: C, D');
+    expect(circle.textContent?.trim()).toBe('+2: C, D');
+    expect(circle.hasAttribute('role')).toBe(false);
+    expect(circle.hasAttribute('aria-label')).toBe(false);
+
+    fixture.componentInstance.avatars.update((avatars) => [...avatars, { name: 'E' }]);
+    fixture.detectChanges();
+    expect(circle.querySelector('button')).toBe(button);
+    expect(button?.textContent).toBe('+3: C, D, E');
+  });
+
+  it('is not drawn when every avatar is visible', () => {
+    const fixture = createFixture(OverflowTemplateHost);
+    fixture.componentInstance.avatars.set([{ name: 'A' }]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+});
 
 describe('KuiAvatar projected icon', () => {
   it('replaces the initials and keeps the name', () => {

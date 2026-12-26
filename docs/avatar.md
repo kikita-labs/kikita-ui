@@ -97,6 +97,35 @@ When the number of items exceeds `max`, the group renders a `+N` overflow avatar
 accessible label such as `2 more`. Static numeric values are coerced; `max` below `1` and invalid
 values use the default of `4`.
 
+### Overflow Action
+
+`ng-template[kuiAvatarOverflow]` (import `KuiAvatarOverflow`) draws the content of the `+N` circle, for
+example a button that shows who the others are:
+
+```html
+<kui-avatar-group [avatars]="members" label="Project participants">
+  <ng-template kuiAvatarOverflow let-count>
+    <button type="button" [kuiPopoverFor]="rest" [attr.aria-label]="'+' + count + ' more people'">
+      +{{ count }}
+    </button>
+  </ng-template>
+</kui-avatar-group>
+
+<kui-popover #rest ariaLabel="Other participants">
+  @for (member of members.slice(4); track member.name) {
+  <div>{{ member.name }}</div>
+  }
+</kui-popover>
+```
+
+| Context     | Type                       | Description                 |
+| ----------- | -------------------------- | --------------------------- |
+| `$implicit` | `number`                   | How many avatars are hidden |
+| `avatars`   | `readonly KuiAvatarItem[]` | The hidden avatars          |
+
+A `button` or link at the root of the template fills the circle and has hover, pressed and focus styles.
+The template is drawn only when avatars are hidden.
+
 ## Button-Backed Avatar
 
 Use a native button when the avatar is interactive.
@@ -199,6 +228,8 @@ Each option resolves as `local input > defaults.avatarGroup.<option> > built-in 
 - Initials, a projected icon and the icon fallback expose `role="img"` and `aria-label`.
 - Status is appended to the accessible label, for example `Nikita Repin, online`.
 - The status dot is decorative.
+- With `kuiAvatarOverflow` the circle has no role and no name of its own. Give the button a name that
+  starts with the text it shows, and keep `size` at `md` or larger so that the target is at least 24px.
 - Interactive avatars must use a native `<button>` wrapper with `aria-label`.
 
 ## Tokens
