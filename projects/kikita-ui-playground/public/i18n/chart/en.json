@@ -14,7 +14,8 @@
     "altTable": "Alternative table",
     "dense": "Dense data, narrow containers, titles and patterns",
     "stress": "Stress test",
-    "click": "Choosing a point"
+    "click": "Choosing a point",
+    "heights": "Own height and axis bounds"
   },
   "types": {
     "line": "Line",
@@ -51,7 +52,8 @@
     "monthly": "Monthly",
     "annual": "Annual",
     "gains": "Gains",
-    "losses": "Losses"
+    "losses": "Losses",
+    "uptime": "Uptime"
   },
   "tooltip": {
     "cartesian": "{{series}} on {{category}}: {{value}}",
@@ -118,7 +120,12 @@
     "stressLine": "Line, {{count}} points",
     "stressScatter": "Scatter, {{count}} points",
     "chosen": "{{series}}, {{category}}: {{value}}",
-    "chosenNone": "Nothing chosen yet"
+    "chosenNone": "Nothing chosen yet",
+    "height": "{{type}}, {{height}} px high",
+    "boundsStep": "Axis from 98 to 100, step 0.5",
+    "boundsLine": "Line outside the bounds",
+    "boundsArea": "Area outside the bounds",
+    "boundsScatter": "Scatter, bounds on both axes"
   },
   "charts": {
     "sessions": "Sessions per weekday",
@@ -166,7 +173,12 @@
     "patternsArea": "Sessions and sign-ups per weekday, filled area with hatch patterns",
     "patternsDonut": "Plan mix with hatch patterns",
     "stressLine": "Sessions over many days",
-    "stressScatter": "Age and income for many accounts"
+    "stressScatter": "Age and income for many accounts",
+    "height": "{{type}} chart, {{height}} px high",
+    "boundsStep": "Uptime per weekday, percent, from 98 to 100",
+    "boundsLine": "Sessions per weekday between 140 and 240",
+    "boundsArea": "Sessions per weekday between 140 and 240, filled area",
+    "boundsScatter": "Age and income within fixed bounds"
   },
   "accessibility": {
     "sizeRow": "{{type}} chart sizes",

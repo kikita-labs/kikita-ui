@@ -2,6 +2,8 @@
 export const CHART_SESSIONS: readonly number[] = [120, 180, 150, 220, 260, 210, 300];
 export const CHART_SIGNUPS: readonly number[] = [40, 65, 52, 88, 97, 80, 120];
 export const CHART_TRIALS: readonly number[] = [18, 26, 31, 44, 52, 47, 63];
+/** Percent of a day; every value is close to 100, so a zero-based axis would hide the changes. */
+export const CHART_UPTIME: readonly number[] = [99.9, 99.4, 99.7, 98.6, 99.2, 100, 99.8];
 export const CHART_SESSIONS_WITH_GAPS: readonly (number | null)[] = [
   120,
   180,

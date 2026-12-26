@@ -88,3 +88,9 @@ Verified on 2026-09-29 against the working tree that became the page commit:
 - All Chart captures were opened and reviewed at desktop, 768px, and 320px. Findings recorded above: the bar loading overflow (7), clipped `4200%` axis labels (8, worked around with a short format), and the focus tooltip clipped by its element capture (fixed by focusing a mark whose tooltip stays inside the group). The minimal chart is also captured and visually reviewed in the light theme; its seven data marks and line remain visible against the light surface.
 - Console: no errors during SSR hydration, EN/RU switching, or the interaction tests when keys are pressed after hydration (discrepancy 4 covers the pre-hydration case).
 - Not verified: touch tap-to-pin tooltip, `Escape` dismissal, the below-768px tooltip rule, `prefers-reduced-motion`, forced-colors, and any screen-reader or other assistive-technology behavior. Automated DOM and keyboard evidence does not replace a manual assistive-technology review.
+
+## Chart heights and axis bounds
+
+Added after 2.2.0. The component `chart-height-examples` shows `height` and the `min`, `max` and `step` of `axes`. Line at 80, 120 and 160 px, bar and scatter at 120 px, donut at 80 and 160 px, a 98 to 100 axis with step 0.5, and a line, an area and a scatter chart with values outside the bounds.
+
+Browser evidence covers rendered heights, tick texts, points left out, and hit testing above the plot of a clipped line and area.

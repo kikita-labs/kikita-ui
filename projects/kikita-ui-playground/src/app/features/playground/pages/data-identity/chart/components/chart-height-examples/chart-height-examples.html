@@ -1,0 +1,91 @@
+@let catalogue = data();
+@let lineLabel = 'chart.types.line' | transloco;
+
+<div class="chart-height-examples__grid">
+  @for (height of lineHeights; track height) {
+    <app-chart-example
+      [heading]="'chart.labels.height' | transloco: { type: lineLabel, height: height }"
+    >
+      <kui-line-chart
+        [ariaLabel]="'chart.charts.height' | transloco: { type: lineLabel, height: height }"
+        [series]="catalogue.sessions"
+        [categories]="catalogue.weekdays"
+        [height]="height"
+      />
+    </app-chart-example>
+  }
+
+  @let barLabel = 'chart.types.bar' | transloco;
+  <app-chart-example [heading]="'chart.labels.height' | transloco: { type: barLabel, height: 120 }">
+    <kui-bar-chart
+      [ariaLabel]="'chart.charts.height' | transloco: { type: barLabel, height: 120 }"
+      [series]="catalogue.revenue"
+      [categories]="catalogue.plans"
+      [height]="120"
+    />
+  </app-chart-example>
+
+  @let scatterLabel = 'chart.types.scatter' | transloco;
+  <app-chart-example
+    [heading]="'chart.labels.height' | transloco: { type: scatterLabel, height: 120 }"
+  >
+    <kui-scatter-chart
+      [ariaLabel]="'chart.charts.height' | transloco: { type: scatterLabel, height: 120 }"
+      [series]="catalogue.scatterSingle"
+      [height]="120"
+    />
+  </app-chart-example>
+
+  @let donutLabel = 'chart.types.donut' | transloco;
+  @for (height of donutHeights; track height) {
+    <app-chart-example
+      [heading]="'chart.labels.height' | transloco: { type: donutLabel, height: height }"
+    >
+      <kui-donut-chart
+        [ariaLabel]="'chart.charts.height' | transloco: { type: donutLabel, height: height }"
+        [slices]="catalogue.slices"
+        [height]="height"
+      />
+    </app-chart-example>
+  }
+
+  <app-chart-example [heading]="'chart.labels.boundsStep' | transloco">
+    <kui-line-chart
+      size="sm"
+      [ariaLabel]="'chart.charts.boundsStep' | transloco"
+      [series]="catalogue.uptime"
+      [categories]="catalogue.weekdays"
+      [axes]="{ yMin: 98, yMax: 100, yStep: 0.5 }"
+    />
+  </app-chart-example>
+
+  <app-chart-example [heading]="'chart.labels.boundsLine' | transloco">
+    <kui-line-chart
+      size="sm"
+      [ariaLabel]="'chart.charts.boundsLine' | transloco"
+      [series]="catalogue.sessions"
+      [categories]="catalogue.weekdays"
+      [axes]="{ yMin: 140, yMax: 240, yStep: 20 }"
+    />
+  </app-chart-example>
+
+  <app-chart-example [heading]="'chart.labels.boundsArea' | transloco">
+    <kui-line-chart
+      area
+      size="sm"
+      [ariaLabel]="'chart.charts.boundsArea' | transloco"
+      [series]="catalogue.sessions"
+      [categories]="catalogue.weekdays"
+      [axes]="{ yMin: 140, yMax: 240, yStep: 20 }"
+    />
+  </app-chart-example>
+
+  <app-chart-example [heading]="'chart.labels.boundsScatter' | transloco">
+    <kui-scatter-chart
+      size="sm"
+      [ariaLabel]="'chart.charts.boundsScatter' | transloco"
+      [series]="catalogue.scatterSingle"
+      [axes]="{ xMin: 30, xMax: 50, xStep: 5, yMin: 60000, yMax: 90000, yStep: 10000 }"
+    />
+  </app-chart-example>
+</div>

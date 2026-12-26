@@ -18,4 +18,5 @@ export {
   CHART_SESSIONS_WITH_GAPS,
   CHART_SIGNUPS,
   CHART_TRIALS,
+  CHART_UPTIME,
 } from './chart-values.const';
