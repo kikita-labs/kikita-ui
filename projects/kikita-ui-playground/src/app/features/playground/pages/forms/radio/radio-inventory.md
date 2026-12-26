@@ -93,3 +93,7 @@
       All changed/new desktop and 320px captures were opened and visually inspected. The mobile
       Signal Forms wrapper frames the heading, both choices, and hint within the capture bounds.
 - [ ] Parent's independent visual approval is pending.
+
+## Latest API case
+
+The last card shows `kuiRadioGroup` with a required Signal Form. A behavior test checks the name, the required and the invalid state, the error text and the arrow keys.

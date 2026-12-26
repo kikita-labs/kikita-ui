@@ -3,7 +3,8 @@
   "examples": {
     "default": "Default selection",
     "sizes": "Sizes",
-    "states": "States"
+    "states": "States",
+    "group": "Radio group"
   },
   "groups": {
     "plan": "Billing plan",
@@ -13,15 +14,18 @@
     "fieldSize": "Field size precedence",
     "standaloneInvalid": "Standalone invalid options",
     "payment": "Payment method",
-    "signalPayment": "Signal Forms payment"
+    "signalPayment": "Signal Forms payment",
+    "period": "Billing period"
   },
   "hints": {
     "plan": "Choose one plan.",
-    "payment": "Choose one payment method."
+    "payment": "Choose one payment method.",
+    "period": "Choose one billing period."
   },
   "errors": {
     "paymentRequired": "Select a payment method to continue.",
-    "signalPaymentRequired": "Choose a payment option to continue."
+    "signalPaymentRequired": "Choose a payment option to continue.",
+    "periodRequired": "Choose a billing period to continue."
   },
   "labels": {
     "starter": "Starter",
@@ -34,7 +38,10 @@
     "card": "Card",
     "transfer": "Bank transfer",
     "inheritedSize": "Inherited from Field (lg)",
-    "localOverride": "Local size override (sm)"
+    "localOverride": "Local size override (sm)",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "twoYears": "Every two years"
   },
   "sizes": {
     "xs": "Extra small",
@@ -45,6 +52,7 @@
   "accessibility": {
     "default": "Default radio example",
     "sizes": "Radio sizes",
-    "states": "Radio states"
+    "states": "Radio states",
+    "group": "Radio group example"
   }
 }
