@@ -5,7 +5,12 @@ import { KuiButton, KuiPopover, KuiPopoverFor, KuiText } from '@kikita-labs/ui';
 import { PlaygroundExampleCard } from '@features/playground/components';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { PopoverContentExamples, PopoverFormExamples, PopoverPositionExamples } from './components';
+import {
+  PopoverContentExamples,
+  PopoverFormExamples,
+  PopoverPositionExamples,
+  PopoverTallExamples,
+} from './components';
 
 /** Shows Popover positions, projected content, trigger modes, and dismissal behavior. */
 @Component({
@@ -20,6 +25,7 @@ import { PopoverContentExamples, PopoverFormExamples, PopoverPositionExamples } 
     KuiPopoverFor,
     KuiText,
     TranslocoPipe,
+    PopoverTallExamples,
   ],
   templateUrl: './popover.html',
   styleUrl: './popover.scss',

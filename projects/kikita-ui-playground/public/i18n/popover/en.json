@@ -6,7 +6,8 @@
     "positions": "Placement and alignment",
     "content": "Projected content",
     "form": "Focus-trapped form",
-    "hover": "Hover trigger"
+    "hover": "Hover trigger",
+    "tall": "Tall content"
   },
   "accessibility": {
     "default": "Default click popover examples",
@@ -22,7 +23,9 @@
     "infoPanel": "Plan information",
     "confirmationPanel": "Delete sample view confirmation",
     "formPanel": "Reminder form",
-    "hoverPanel": "Hover details"
+    "hoverPanel": "Hover details",
+    "tall": "Popover tall content examples",
+    "tallPanel": "Release notes"
   },
   "triggers": {
     "default": "Open default popover",
@@ -59,7 +62,9 @@
     "confirmationTitle": "Delete this sample view?",
     "confirmationDescription": "This removes the sample view from this page.",
     "sampleView": "Sample view: Quarterly review",
-    "sampleViewDeleted": "Sample view deleted."
+    "sampleViewDeleted": "Sample view deleted.",
+    "tallTitle": "Release notes",
+    "tallItem": "Change {{number}}"
   },
   "form": {
     "label": "Reminder name",

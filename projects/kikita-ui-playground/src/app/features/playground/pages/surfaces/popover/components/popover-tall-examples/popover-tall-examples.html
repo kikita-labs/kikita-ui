@@ -1,0 +1,25 @@
+<div class="popover-tall-examples">
+  @for (side of sides; track side.placement) {
+    <div class="popover-tall-examples__example">
+      <button kuiButton type="button" size="lg" [kuiPopoverFor]="tallPopover">
+        {{ side.label | transloco }}
+      </button>
+
+      <kui-popover
+        #tallPopover
+        [placement]="side.placement"
+        [arrow]="true"
+        [ariaLabel]="'popover.accessibility.tallPanel' | transloco"
+      >
+        <h2 kuiText variant="heading-sm" class="kui-popover-title">
+          {{ 'popover.content.tallTitle' | transloco }}
+        </h2>
+        @for (item of items; track item) {
+          <p kuiText class="kui-popover-desc">
+            {{ 'popover.content.tallItem' | transloco: { number: item } }}
+          </p>
+        }
+      </kui-popover>
+    </div>
+  }
+</div>

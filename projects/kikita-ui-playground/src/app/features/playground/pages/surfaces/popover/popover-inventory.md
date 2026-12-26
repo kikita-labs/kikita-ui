@@ -118,3 +118,7 @@ other placements. All 41 owned snapshots passed comparison.
 - [x] Scoped formatting, locale parity, SSR/hydration, browser/Axe/responsive checks, and all 41
       screenshot baselines pass and were visually reviewed.
 - [x] Scoped lint and static audit pass on this revision.
+
+## Latest API case
+
+The last card shows content that is higher than the screen on all four sides, with an arrow. Behavior tests check the edges, the gap, the arrow, scrolling with the keyboard, a `content-box` page and that short content gets no limit.
