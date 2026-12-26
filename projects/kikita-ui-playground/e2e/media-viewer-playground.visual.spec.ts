@@ -832,3 +832,127 @@ test('captures the open viewer at 320px @visual', async ({ page }) => {
     animations: 'disabled',
   });
 });
+
+test('puts own buttons before the zoom buttons without giving them the first focus @visual', async ({
+  page,
+}) => {
+  const example = group(page, 'Media Viewer with an own toolbar button');
+  await example.getByRole('button', { name: 'Open with an own button', exact: true }).click();
+  const dialog = viewer(page, { photo: 1, total: 6 });
+  await waitForDialogEntrance(dialog);
+
+  await expect(dialog.getByRole('button', { name: 'Zoom in', exact: true })).toBeFocused();
+  await expect(dialog).toHaveScreenshot('media-viewer-actions-desktop.png', {
+    animations: 'disabled',
+  });
+
+  await page.keyboard.press('ArrowRight');
+  const mark = viewer(page, { photo: 2, total: 6 }).getByRole('button', {
+    name: 'Mark photo 2',
+    exact: true,
+  });
+  await mark.click();
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(example.getByRole('status')).toHaveText('Marked photos: 1');
+});
+
+test('zooms in and out with a double click on the photo', async ({ page }) => {
+  const dialog = await openGridPhoto(page, 2);
+  const image = photo(dialog, 2);
+  const base = await imageBox(image);
+  const scale = async () => (await imageBox(image)).w / base.w;
+
+  await image.dblclick();
+  await expect.poll(scale).toBeCloseTo(2, 1);
+  await image.dblclick();
+  await expect.poll(scale).toBeCloseTo(1, 1);
+
+  // A double click after panning, on the photo that has moved.
+  await image.dblclick();
+  await expect.poll(scale).toBeCloseTo(2, 1);
+  const x = base.x + base.w / 2;
+  const y = base.y + base.h / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + 30, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(scale).toBeCloseTo(2, 1);
+  await page.waitForTimeout(700);
+  await page.mouse.dblclick(x, y);
+  await expect.poll(scale).toBeCloseTo(1, 1);
+  await expect.poll(async () => (await imageBox(image)).x).toBeCloseTo(base.x, 0);
+});
+
+test.describe('single finger', () => {
+  test.use({ hasTouch: true });
+
+  test('zooms in and out with a double tap', async ({ page }) => {
+    const dialog = await openGridPhoto(page, 2);
+    const image = photo(dialog, 2);
+    const base = await imageBox(image);
+    const scale = async () => (await imageBox(image)).w / base.w;
+    const x = base.x + base.w / 2;
+    const y = base.y + base.h / 2;
+
+    for (const expected of [2, 1]) {
+      await page.touchscreen.tap(x, y);
+      await page.touchscreen.tap(x, y);
+      await expect.poll(scale).toBeCloseTo(expected, 1);
+      // Longer than the pause of a double tap, so that the next tap starts a new one.
+      await page.waitForTimeout(400);
+      expect(await scale()).toBeCloseTo(expected, 1);
+    }
+
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(400);
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(200);
+    expect(await scale()).toBeCloseTo(1, 1);
+  });
+
+  test('swipes between photos at zoom 1 only', async ({ page, browserName }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'A real finger movement is dispatched through the Chrome DevTools Protocol, which only Chromium offers.',
+    );
+    const dialog = await openGridPhoto(page, 2);
+    const base = await imageBox(photo(dialog, 2));
+    const cdp = await page.context().newCDPSession(page);
+    const y = base.y + base.h / 2;
+    const swipe = async (dx: number, dy = 0) => {
+      const from = base.x + base.w / 2;
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x: from, y }],
+      });
+      for (const part of [0.25, 0.5, 0.75, 1]) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: from + dx * part, y: y + dy * part }],
+        });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+
+    await swipe(-120);
+    await expect(viewer(page, { photo: 3, total: 6 })).toBeVisible();
+    await swipe(120);
+    await swipe(120);
+    await expect(viewer(page, { photo: 1, total: 6 })).toBeVisible();
+    await swipe(120);
+    await swipe(-30);
+    await swipe(-60, 120);
+    await expect(viewer(page, { photo: 1, total: 6 })).toBeVisible();
+
+    // A zoomed photo is panned instead.
+    const first = viewer(page, { photo: 1, total: 6 });
+    await first.getByRole('button', { name: 'Zoom in', exact: true }).click();
+    const before = await imageBox(photo(first, 1));
+    await swipe(-120);
+    await expect(first).toBeVisible();
+    await expect.poll(async () => (await imageBox(photo(first, 1))).x).toBeLessThan(before.x);
+  });
+});
