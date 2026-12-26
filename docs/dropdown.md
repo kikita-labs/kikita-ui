@@ -133,7 +133,7 @@ The panel also closes itself if the anchor (trigger) scrolls out of the viewport
 | --------------- | ------------------------------------------------------------ |
 | `open()`        | Show panel and attach scroll/outside-click/Escape listeners. |
 | `close()`       | Start close animation and detach listeners.                  |
-| `toggle()`      | Open when closed, close when open.                           |
+| `toggle()`      | Open when closed or closing, close when open.                |
 | `setAnchor(el)` | Set anchor imperatively. Called by field and dropdownFor.    |
 | `getPanel()`    | Return the rendered panel element, if attached.              |
 | `getPanelId()`  | Return the stable panel id for ARIA wiring.                  |

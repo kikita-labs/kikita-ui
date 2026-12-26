@@ -169,6 +169,8 @@ export class KuiDropdown implements OnDestroy {
   readonly panelId = kuiNextId('kui-dropdown');
 
   protected readonly isClosing = signal(false);
+  /** @internal Open and not on its way out: the next press on the trigger closes the panel. */
+  readonly closesOnToggle = computed(() => this.isOpen() && !this.isClosing());
 
   private readonly tplRef = viewChild.required<TemplateRef<void>>('dropdownTpl');
   private readonly overlay = inject(Overlay);
@@ -195,14 +197,10 @@ export class KuiDropdown implements OnDestroy {
 
     effect(() => {
       const requestedOpen = this.openState();
-      const renderedOpen = this.isOpen();
-      const closing = this.isClosing();
+      const shown = this.closesOnToggle();
 
-      if (requestedOpen && !renderedOpen && !closing) {
-        this.open();
-      } else if (!requestedOpen && renderedOpen && !closing) {
-        this.close();
-      }
+      if (requestedOpen && !shown) this.open();
+      else if (!requestedOpen && shown) this.close();
     });
 
     this.destroyRef.onDestroy(() => this._cleanup());
@@ -211,7 +209,8 @@ export class KuiDropdown implements OnDestroy {
   /**
    * Called by KuiField to wire up the anchor element.
    * @param positionEl element used for overlay positioning and minWidth (e.g. the control slot)
-   * @param outsideClickIgnoreEl element that should not close the overlay on document capture click
+   * @param outsideClickIgnoreEl element where a click or focus does not close the overlay; defaults
+   * to `positionEl`, whose own press toggles the panel
    * @param focusReturnTarget resolves the element that receives focus when Escape closes a panel
    * that held focus; defaults to `positionEl`, which only works when that element is focusable
    */
@@ -221,7 +220,7 @@ export class KuiDropdown implements OnDestroy {
     focusReturnTarget?: () => HTMLElement | null,
   ): void {
     this._anchorEl = positionEl;
-    this._outsideClickIgnoreEl = outsideClickIgnoreEl ?? null;
+    this._outsideClickIgnoreEl = outsideClickIgnoreEl ?? positionEl;
     this._focusReturnTarget = focusReturnTarget ?? null;
 
     if (this.openState() && !this.isOpen()) this.open();
@@ -237,15 +236,17 @@ export class KuiDropdown implements OnDestroy {
     return this.panelId;
   }
 
-  /** Opens the panel, or closes an open one. */
+  /** Opens the panel, or closes an open one. A panel that is on its way out opens again. */
   toggle(): void {
-    this.isOpen() ? this.close() : this.open();
+    this.closesOnToggle() ? this.close() : this.open();
   }
 
   /** Opens the panel at its anchor. */
   open(): void {
     const anchor = this._anchorEl;
-    if (!anchor || this.isOpen()) return;
+    if (!anchor || this.closesOnToggle()) return;
+    // The panel that is still leaving makes way for the new one.
+    this._detachOverlay();
 
     const gap = this.effectiveOffset();
     const positionStrategy = createFloatingPositionStrategy(
@@ -413,6 +414,8 @@ export class KuiDropdown implements OnDestroy {
       (this.optionContext?.shouldCloseOnSelect?.() ?? this.effectiveCloseOnSelect()) &&
       target?.closest('.kui-listbox-option:not(.kui-listbox-option--disabled)')
     ) {
+      // Focus moves to the trigger, which must not take the same key press as its own.
+      e.preventDefault();
       this.closeRestoringFocus();
     }
   }

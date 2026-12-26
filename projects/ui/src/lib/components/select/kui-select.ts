@@ -319,7 +319,7 @@ export class KuiSelect<T = unknown>
     const dropdown = this.field?.getDropdown();
     if (!dropdown) return;
 
-    if (!dropdown.isOpen()) {
+    if (!dropdown.closesOnToggle()) {
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
         e.preventDefault();
         this._keyboardOpened = true;

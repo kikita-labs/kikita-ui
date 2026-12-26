@@ -254,8 +254,6 @@ test('lists show the selected and the active entry', async ({ page }) => {
   await open(page, '/components/select');
   await page.getByRole('main').getByRole('combobox').first().click();
   await page.getByRole('option').first().click();
-  // A click while the panel is on its way out does not always open it again.
-  await expect(page.getByRole('option')).toHaveCount(0);
   await page.getByRole('main').getByRole('combobox').first().click();
   await expectDifferent(
     page.locator('.kui-listbox-option--selected'),

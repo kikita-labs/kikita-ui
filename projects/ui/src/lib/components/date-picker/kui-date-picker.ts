@@ -329,7 +329,7 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        if (this.dropdownOpen()) {
+        if (this.dropdown.closesOnToggle()) {
           // ArrowDown has no caret meaning, so it hands over to the grid of the open calendar.
           this.dropdown.focusInPanel('.kui-calendar-day[tabindex="0"]');
         } else {
@@ -338,7 +338,7 @@ export class KuiDatePicker implements OnDestroy, FormValueControl<Date | null> {
         break;
       case 'Enter':
         event.preventDefault();
-        this.dropdownOpen() ? this.dropdown.close() : this.dropdown.open();
+        this.dropdown.toggle();
         break;
       case 'Escape':
         this.dropdown.close();

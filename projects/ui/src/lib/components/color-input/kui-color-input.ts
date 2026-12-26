@@ -401,7 +401,7 @@ export class KuiColorInput implements AfterViewInit, DoCheck, OnDestroy {
     // Mirror that back into our own `open` signal/state when it does.
     effect(
       () => {
-        if (!dropdownRef.instance.isOpen() && this.open()) {
+        if (!dropdownRef.instance.closesOnToggle() && this.open()) {
           this.open.set(false);
           this.syncState();
         }

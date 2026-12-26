@@ -206,6 +206,29 @@ describe('KuiColorInput', () => {
     ).toBe(false);
   });
 
+  it('opens again with a press during the exit animation, whatever closed the picker', () => {
+    const fixture = createFixture(ColorInputHost);
+    const swatch = fixture.nativeElement.querySelector('.kui-color-input__swatch') as HTMLElement;
+    const press = (): void => {
+      swatch.click();
+      fixture.detectChanges();
+    };
+    const closing = (): Element | null => document.querySelector('.kui-dropdown--closing');
+
+    press();
+    press();
+    expect(closing()).not.toBeNull();
+    press();
+    expect(closing()).toBeNull();
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(closing()).not.toBeNull();
+    press();
+    expect(closing()).toBeNull();
+    expect(document.querySelector('.kui-dropdown')).not.toBeNull();
+  });
+
   it('hides the chevron trigger when readonly', () => {
     const fixture = createFixture(ReadonlyColorInputHost);
 

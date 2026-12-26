@@ -60,4 +60,44 @@ describe('KuiDropdownFor', () => {
     );
     expect(document.getElementById(button.getAttribute('aria-controls')!)).not.toBeNull();
   });
+
+  it.each(['button', 'div'])('opens again during the exit from a %s', (tag) => {
+    TestBed.overrideTemplate(
+      DropdownForHost,
+      `<${tag} class="trigger" tabindex="0" [kuiDropdownFor]="menu">Actions</${tag}>
+       <kui-dropdown #menu><button type="button" kuiOption value="edit">Edit</button></kui-dropdown>`,
+    );
+    const fixture = createFixture();
+    document.body.append(fixture.nativeElement);
+    const element = fixture.nativeElement.querySelector('.trigger') as HTMLElement;
+    const closing = (): boolean[] =>
+      Array.from(document.querySelectorAll('.kui-dropdown'), (panel) =>
+        panel.classList.contains('kui-dropdown--closing'),
+      );
+    const click = (): void => {
+      // A press focuses the trigger first, which must not count as leaving the panel.
+      element.focus();
+      element.click();
+      fixture.detectChanges();
+    };
+    const type = (key: string): void => {
+      element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      fixture.detectChanges();
+    };
+
+    click();
+    expect(closing()).toEqual([false]);
+    click();
+    expect(closing()).toEqual([true]);
+    click();
+    expect(closing()).toEqual([false]);
+
+    for (const key of ['ArrowDown', 'ArrowUp', ...(tag === 'div' ? ['Enter', ' '] : [])]) {
+      type('Escape');
+      expect(closing()).toEqual([true]);
+      type(key);
+      expect(closing()).toEqual([false]);
+    }
+    fixture.nativeElement.remove();
+  });
 });

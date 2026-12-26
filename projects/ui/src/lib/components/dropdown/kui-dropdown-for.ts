@@ -31,7 +31,7 @@ export class KuiDropdownFor implements OnInit {
   protected handleClick(): void {
     const dropdown = this.dropdown();
 
-    if (dropdown.isOpen()) {
+    if (dropdown.closesOnToggle()) {
       dropdown.close();
       return;
     }
@@ -49,14 +49,14 @@ export class KuiDropdownFor implements OnInit {
 
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      if (!dropdown.isOpen()) dropdown.open();
+      dropdown.open();
       this.focusOption('first');
       return;
     }
 
     if (event.key === 'ArrowUp') {
       event.preventDefault();
-      if (!dropdown.isOpen()) dropdown.open();
+      dropdown.open();
       this.focusOption('last');
       return;
     }
@@ -67,12 +67,7 @@ export class KuiDropdownFor implements OnInit {
     if (event.key !== 'Enter' && event.key !== ' ') return;
 
     event.preventDefault();
-    if (dropdown.isOpen()) {
-      dropdown.close();
-      return;
-    }
-    dropdown.open();
-    this.focusOption('first');
+    this.handleClick();
   }
 
   /** Moves real DOM focus onto the panel's first/last selectable option, once it has rendered. */

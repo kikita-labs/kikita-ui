@@ -381,7 +381,8 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
    * (`_selectCtx`) to avoid double-handling the same key.
    */
   protected handleKeydown(event: KeyboardEvent): void {
-    if (this._selectCtx() || this._selectDisabled()) return;
+    // A picker prevents the default of a key it handled; its press must not count twice.
+    if (this._selectCtx() || this._selectDisabled() || event.defaultPrevented) return;
     const target = event.target as Node | null;
     const control = this.controlSlot()?.nativeElement;
     if (!target || !control?.contains(target)) return;
@@ -389,7 +390,7 @@ export class KuiField implements KuiOptionContext, KuiFieldHost {
     const dropdown = this.dropdown();
     if (!dropdown) return;
 
-    if (!dropdown.isOpen()) {
+    if (!dropdown.closesOnToggle()) {
       if (!['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) return;
       event.preventDefault();
       dropdown.open();

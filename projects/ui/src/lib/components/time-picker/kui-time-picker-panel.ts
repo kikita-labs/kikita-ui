@@ -204,7 +204,7 @@ export class KuiTimePickerPanel {
 
     if (this.dropdown) {
       // Nested in a `kui-dropdown`: center whenever the *dropdown itself* transitions to open,
-      // not on this component's own construction. Reacting to the dropdown's `isOpen` signal
+      // not on this component's own construction. Reacting to the dropdown's own state
       // (rather than guessing at a construction-vs-open timing relationship) is correct either
       // way, regardless of whether the dropdown recreates a fresh panel instance on every open
       // or reuses one across opens -- both were observed from different dropdown instances on
@@ -212,7 +212,7 @@ export class KuiTimePickerPanel {
       // one macrotask past the synchronous `isOpen.set(true)` in `open()`, since the overlay's
       // embedded view hasn't necessarily painted into the DOM yet at that exact tick.
       effect(() => {
-        if (this.dropdown!.isOpen()) setTimeout(() => this.centerAllSelectedColumns());
+        if (this.dropdown!.closesOnToggle()) setTimeout(() => this.centerAllSelectedColumns());
       });
     } else {
       // Standalone (no `kui-dropdown` ancestor): already visible as soon as constructed, so

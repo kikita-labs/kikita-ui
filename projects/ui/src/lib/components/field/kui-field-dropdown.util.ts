@@ -34,6 +34,9 @@ export interface KuiFieldDropdown {
   /** Whether the dropdown is open. */
   readonly isOpen: Signal<boolean>;
 
+  /** Whether the dropdown is open and not on its way out, so that the next press closes it. */
+  readonly closesOnToggle: Signal<boolean>;
+
   /** Id of the open panel, or `null` while it is closed. */
   readonly panelId: Signal<string | null>;
 
@@ -101,6 +104,7 @@ export function createKuiFieldDropdown(options: KuiFieldDropdownOptions): KuiFie
 
   return {
     isOpen,
+    closesOnToggle: computed(() => field?.getDropdown()?.closesOnToggle() ?? false),
     panelId: computed(() => (isOpen() ? (field?.getDropdown()?.getPanelId() ?? null) : null)),
     clearable,
     showClear: computed(() => clearable() && options.hasValue() && !locked()),

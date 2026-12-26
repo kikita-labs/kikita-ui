@@ -137,6 +137,34 @@ describe('KuiDropdown', () => {
     expect(document.querySelector('.kui-dropdown--closing')).not.toBeNull();
   });
 
+  it('opens again when the controlled model becomes true during the exit animation', () => {
+    const fixture = createFixture();
+    const host = fixture.componentInstance;
+
+    host.dropdown().open();
+    fixture.detectChanges();
+    host.dropdown().close();
+    fixture.detectChanges();
+    host.open.set(true);
+    fixture.detectChanges();
+
+    expect(document.querySelectorAll('.kui-dropdown')).toHaveLength(1);
+    expect(document.querySelector('.kui-dropdown--closing')).toBeNull();
+    expect(host.open()).toBe(true);
+  });
+
+  it('stays closed when it closes before the opening was rendered', () => {
+    const fixture = createFixture();
+    const host = fixture.componentInstance;
+
+    host.dropdown().open();
+    host.dropdown().close();
+    fixture.detectChanges();
+
+    expect(host.open()).toBe(false);
+    expect(document.querySelector('.kui-dropdown--closing')).not.toBeNull();
+  });
+
   it('closes after keyboard option selection in standalone mode', async () => {
     const fixture = createFixture();
     const host = fixture.componentInstance;
