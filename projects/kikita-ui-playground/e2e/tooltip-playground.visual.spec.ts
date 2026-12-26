@@ -408,6 +408,32 @@ test.describe('touch-enabled viewport', () => {
   });
 });
 
+test('shows a template as the tooltip and describes the trigger with it @visual', async ({
+  page,
+}) => {
+  const trigger = page
+    .getByRole('group', { name: 'Tooltip template example', exact: true })
+    .getByRole('button', { name: 'Search', exact: true });
+  const tooltip = page.getByRole('tooltip');
+
+  await trigger.hover();
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip.locator('kbd')).toHaveText(['Ctrl', 'K']);
+  await expect(trigger).toHaveAccessibleDescription(
+    'Search everywhere Ctrl + K Finds pages, people and files.',
+  );
+  // The pointer may rest on the tooltip, also on its own elements.
+  await tooltip.locator('kbd').first().hover();
+  await page.waitForTimeout(400);
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveScreenshot('tooltip-template-desktop.png', {
+    animations: 'disabled',
+  });
+
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
+});
+
 async function expectDescriptionLink(trigger: Locator, tooltip: Locator): Promise<void> {
   const tooltipId = await tooltip.getAttribute('id');
   expect(tooltipId).toBeTruthy();
