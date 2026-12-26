@@ -267,3 +267,17 @@ test('captures each labelled Field catalogue group at desktop and 320px @visual'
     await expect(page.getByRole('group', { name, exact: true })).toHaveScreenshot(mobileScreenshot);
   }
 });
+
+test('shows the error text of the kind of error', async ({ page }) => {
+  const example = page.getByRole('group', { name: 'Field error text by kind', exact: true });
+  const email = example.getByRole('textbox', { name: 'Contact email' });
+
+  await email.focus();
+  await email.blur();
+  await expect(email).toHaveAccessibleDescription('Fill in this field.');
+  await email.fill('abc');
+  await expect(email).toHaveAccessibleDescription('Enter a full email address.');
+  await email.fill('name@example.com');
+  await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(example.getByText('Enter a full email address.')).toHaveCount(0);
+});
