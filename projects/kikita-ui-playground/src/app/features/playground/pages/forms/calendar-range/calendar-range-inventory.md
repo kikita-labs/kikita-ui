@@ -59,3 +59,7 @@ Outputs are only the generated `valueChange` and `viewDateChange`, used through 
 - [x] EN and RU catalogues have identical key sets.
 - [x] Fixed dates (May 2026) and a fixed clock (2026-05-14) make every state reproducible; no page code reads an unseeded `new Date()`.
 - [x] Desktop and 320px captures of every section were opened and inspected; the truncated single 320px page capture was removed in favor of per-section captures.
+
+## Latest API case
+
+The last card shows `kuiCalendarDay` with a price in each day and bounds. A behavior test checks the description of a day and that months and years outside the bounds do nothing.
