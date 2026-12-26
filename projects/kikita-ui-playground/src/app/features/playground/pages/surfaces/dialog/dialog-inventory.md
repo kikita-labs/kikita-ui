@@ -135,3 +135,7 @@ Surfaces route fragment, shared route/sidebar registries, or shared SSR registry
 - [ ] Independent parent review and scoped commit remain pending.
 - [ ] Formal assistive-technology review remains pending; the 28px close target is an inherited
       limitation.
+
+## Latest API case
+
+The last card shows `onConfirm` with a request that succeeds and one that fails first. Behavior tests check that focus stays in the dialog while the request runs, comes back to the confirm button after a failure and to the opener after the dialog closes.

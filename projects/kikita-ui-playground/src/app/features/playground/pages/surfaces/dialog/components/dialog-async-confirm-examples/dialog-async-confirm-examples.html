@@ -1,0 +1,12 @@
+<app-dialog-example-actions>
+  <button kuiButton appearance="danger" type="button" (click)="open(0)">
+    {{ 'dialog.actions.openAsyncConfirm' | transloco }}
+  </button>
+  <button kuiButton shape="outline" type="button" (click)="open(1)">
+    {{ 'dialog.actions.openFailingConfirm' | transloco }}
+  </button>
+</app-dialog-example-actions>
+
+@if (deleted()) {
+  <p kuiText variant="body-sm" role="status">{{ 'dialog.status.deleted' | transloco }}</p>
+}
