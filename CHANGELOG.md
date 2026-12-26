@@ -78,8 +78,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Calendar Range, Time Picker, Tabs, Segmented, Chip, Select, Combobox, Command Palette, Tree,
   Pagination, Checkbox, Radio and Switch; the dots of a compact Stepper, the Avatar status, the
   Splitter line and the colors of Color Input are visible.
-- Menu: a press on the trigger while the menu closes opens it again.
 - Menu and Popover no longer open partly outside the left or right edge of a narrow screen: a panel that does not fit takes another alignment or side, or moves sideways.
+- Select, Combobox, Date Picker, Time Picker, Color Input, `[kuiDropdownFor]` and Menu open again when their trigger is pressed, by pointer or keyboard, while the panel plays its exit animation.
 
 ## [2.2.0] - 2026-12-25
 
