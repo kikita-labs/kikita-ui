@@ -1,0 +1,37 @@
+<section role="group" [attr.aria-label]="'timePicker.accessibility.overnight' | transloco">
+  <app-playground-example-card [heading]="'timePicker.examples.overnight' | transloco">
+    <div class="time-picker-grid">
+      <kui-field
+        [label]="'timePicker.fields.nightShift' | transloco"
+        [hint]="'timePicker.hints.nightShift' | transloco"
+      >
+        <input
+          kuiTimePicker
+          format="24h"
+          [(value)]="shiftTime"
+          [minTime]="minimumTime"
+          [maxTime]="maximumTime"
+        />
+        <kui-dropdown panelRole="dialog" panelWidth="auto" maxHeight="300px">
+          <kui-time-picker-panel />
+        </kui-dropdown>
+      </kui-field>
+
+      <kui-field
+        [label]="'timePicker.fields.nightShift12' | transloco"
+        [hint]="'timePicker.hints.nightShift' | transloco"
+      >
+        <input
+          kuiTimePicker
+          format="12h"
+          [(value)]="emptyTime"
+          [minTime]="minimumTime"
+          [maxTime]="maximumTime"
+        />
+        <kui-dropdown panelRole="dialog" panelWidth="auto" maxHeight="300px">
+          <kui-time-picker-panel />
+        </kui-dropdown>
+      </kui-field>
+    </div>
+  </app-playground-example-card>
+</section>

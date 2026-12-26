@@ -12,6 +12,7 @@ import {
   TimePickerForm,
   TimePickerFormats,
   TimePickerInline,
+  TimePickerOvernight,
   TimePickerSizes,
   TimePickerSteps,
 } from './components';
@@ -31,6 +32,7 @@ import {
     TimePickerSizes,
     TimePickerSteps,
     TranslocoPipe,
+    TimePickerOvernight,
   ],
   // Without a format the Time Picker follows the locale's hour cycle (12-hour in en-US). The page
   // pins 24 hours so its examples read the same in every language; the 12-hour examples set
