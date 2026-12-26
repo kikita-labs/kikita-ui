@@ -31,6 +31,41 @@ Forms owns the value, disabled state, touched/dirty state, and validation pipeli
 inside `kui-field`, the field wrapper reads the descendant `[formField]` and infers the required
 marker and first error message from Angular Signal Forms metadata.
 
+## Auto Height
+
+The browser can grow the control with its text, so `kuiTextarea` has no input for it:
+
+```html
+<kui-field label="Comment">
+  <textarea kuiTextarea class="auto-height"></textarea>
+</kui-field>
+```
+
+```css
+.auto-height {
+  field-sizing: content;
+  min-block-size: 5rem;
+  max-block-size: 12rem;
+  resize: none;
+}
+```
+
+The text scrolls after `max-block-size`. `field-sizing: content` ignores the `rows` attribute, so set the
+smallest height with `min-block-size`. It works in Chrome and Edge 123, Safari 26.2 and Firefox 152; see
+[field-sizing](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/field-sizing). An older
+browser ignores it and keeps the fixed height; leave out `resize: none` if your users have one.
+
+To cover older browsers as well, use the directive of `@angular/cdk`, which is already a peer dependency,
+instead of the CSS:
+
+```ts
+import { CdkTextareaAutosize } from '@angular/cdk/text-field';
+```
+
+```html
+<textarea kuiTextarea cdkTextareaAutosize cdkAutosizeMinRows="3" cdkAutosizeMaxRows="8"></textarea>
+```
+
 ## Inputs
 
 - `size`: `xs | sm | md | lg`. Without it: the `size` set on the parent `kui-field`, then

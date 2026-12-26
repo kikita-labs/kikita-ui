@@ -137,6 +137,52 @@ The selection checkboxes are named by the `table.selectRow` and `table.selectAll
 Add `sticky` to `th[kuiTh]` to pin the header column. Add `sticky` to `td[kuiCell]`
 on matching body cells.
 
+## Empty And Loading States
+
+The rows are yours, so the table needs no option for either state. Write a row that spans all columns in
+the `@empty` block:
+
+```html
+<tbody>
+  @for (row of table.sortedData(); track row.id) {
+  <tr kuiRow [value]="row">
+    <td kuiCell>{{ row.name }}</td>
+    <td kuiCell>{{ row.status }}</td>
+  </tr>
+  } @empty {
+  <tr>
+    <td kuiCell colspan="2">
+      <kui-empty-state context="no-results" heading="No users found" />
+    </td>
+  </tr>
+  }
+</tbody>
+```
+
+While the rows load, draw placeholder rows with `kuiSkeleton` and mark the table as busy:
+
+```html
+<table kuiTable [data]="users()" #table="kuiTable" [attr.aria-busy]="loading() ? 'true' : null">
+  <!-- thead as usual -->
+  <tbody>
+    @if (loading()) { @for (placeholder of [1, 2, 3]; track placeholder) {
+    <tr>
+      <td kuiCell><span kuiSkeleton></span></td>
+      <td kuiCell><span kuiSkeleton shape="badge"></span></td>
+    </tr>
+    } } @else { @for (row of table.sortedData(); track row.id) {
+    <tr kuiRow [value]="row">
+      <td kuiCell>{{ row.name }}</td>
+      <td kuiCell>{{ row.status }}</td>
+    </tr>
+    } }
+  </tbody>
+</table>
+```
+
+Count the selection column in `colspan` when the table has one. Import `KuiEmptyState` and `KuiSkeleton`
+from `@kikita-labs/ui`; see [Empty State](empty-state.md) and [Skeleton](skeleton.md).
+
 ## Provider Defaults
 
 Set `defaults.table` once for the application or for a subtree:
