@@ -98,3 +98,7 @@ Verification note (2026-09-28): the full playground gate failed deterministicall
 - [x] The page implementation has a page-scoped commit (`1d051c4`), followed by the Field-only capture stabilization and evidence commit (`1374f04`).
 
 Assistive-technology note: no external screen-reader or assistive-technology review has been performed; the browser assertions above do not establish AT verification.
+
+## Latest API case
+
+The last card shows `errorMessage` from `provideKuiDefaults`, which picks the text by the kind of error. A behavior test checks both texts and their removal.

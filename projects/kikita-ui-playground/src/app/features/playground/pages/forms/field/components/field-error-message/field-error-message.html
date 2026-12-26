@@ -1,0 +1,13 @@
+<section role="group" [attr.aria-label]="'field.accessibility.errorMessage' | transloco">
+  <app-playground-example-card [heading]="'field.examples.errorMessage' | transloco">
+    <kui-field [label]="'field.fields.errorMessageEmail' | transloco">
+      <input
+        kuiInput
+        type="text"
+        inputmode="email"
+        [formField]="errorForm.email"
+        [placeholder]="'field.placeholders.email' | transloco"
+      />
+    </kui-field>
+  </app-playground-example-card>
+</section>

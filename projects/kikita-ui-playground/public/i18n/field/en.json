@@ -7,7 +7,8 @@
     "validation": "Validation",
     "projected": "Projected content",
     "providers": "Provider defaults",
-    "affixes": "Affixes and actions"
+    "affixes": "Affixes and actions",
+    "errorMessage": "Error text by kind"
   },
   "accessibility": {
     "default": "Default field example",
@@ -18,7 +19,8 @@
     "providers": "Field provider defaults",
     "affixes": "Field affixes and actions",
     "namedControl": "A control with hint only",
-    "controlOnly": "A control without field content"
+    "controlOnly": "A control without field content",
+    "errorMessage": "Field error text by kind"
   },
   "fields": {
     "projectName": "Project name",
@@ -32,7 +34,8 @@
     "providerOverride": "Local override",
     "website": "Website",
     "search": "Search projects",
-    "amount": "Amount"
+    "amount": "Amount",
+    "errorMessageEmail": "Contact email"
   },
   "hints": {
     "workEmail": "Use your work email address.",
@@ -47,7 +50,9 @@
     "hidden": "This explicit error remains invalid while its text is hidden.",
     "providerHidden": "This message is hidden by the provider default.",
     "providerVisible": "Choose a project name to continue.",
-    "domain": "Use lowercase letters and numbers for your workspace URL."
+    "domain": "Use lowercase letters and numbers for your workspace URL.",
+    "kindRequired": "Fill in this field.",
+    "kindEmail": "Enter a full email address."
   },
   "placeholders": {
     "projectName": "New project",
