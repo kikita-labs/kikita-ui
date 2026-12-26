@@ -410,6 +410,8 @@ test('keeps the calendar catalogue inside tablet and 320px layouts @visual', asy
         expect(calendarRight, boundsMessage).toBeLessThanOrEqual(cardRight);
       }
     }
+    // The shell scrolls the page, so only a tall viewport shows every card.
+    await page.setViewportSize({ width: viewport.width, height: 9000 });
     await expect(main).toHaveScreenshot(`calendar-page-${viewport.name}.png`, {
       animations: 'disabled',
     });

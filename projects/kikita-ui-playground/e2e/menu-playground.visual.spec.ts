@@ -370,9 +370,10 @@ test('flips the preferred bottom placement above a trigger near the viewport edg
   expectWithinViewport(page, triggerBounds, menuBounds);
 });
 
+// The shell scrolls the page, so only a tall viewport shows every card.
 for (const viewport of [
-  { width: 320, height: 844, name: '320' },
-  { width: 768, height: 1024, name: '768' },
+  { width: 320, height: 3200, name: '320' },
+  { width: 768, height: 1400, name: '768' },
 ]) {
   test(`captures the closed catalogue without overflow at ${viewport.name}px @visual`, async ({
     page,
@@ -589,7 +590,7 @@ async function countGridColumns(locator: Locator): Promise<number> {
 test('opens a menu from code at its trigger and gives focus back to it', async ({ page }) => {
   const example = page.getByRole('group', { name: 'Menu opened from code example', exact: true });
   const trigger = example.getByRole('button', { name: 'Project actions', exact: true });
-  const status = example.getByText(/^The menu is /);
+  const status = example.getByText(/The menu is/);
   const menu = page.getByRole('menu', { name: 'Project actions', exact: true });
 
   await example.getByRole('button', { name: 'Open from code', exact: true }).click();
@@ -620,5 +621,5 @@ test('opens a menu again while its exit animation runs', async ({ page }) => {
   await waitForMenuToSettle(menu);
   await expect(menu).toBeVisible();
   await expect(menu).not.toHaveClass(/kui-menu--closing/);
-  await expect(example.getByText(/^The menu is /)).toHaveText('The menu is open');
+  await expect(example.getByText(/The menu is/)).toHaveText('The menu is open');
 });

@@ -257,9 +257,12 @@ test('keeps the catalogue and open palette within tablet and 320px layouts @visu
       dimensions.scrollWidth,
       `${viewport.name}: ${JSON.stringify(dimensions)}`,
     ).toBeLessThanOrEqual(dimensions.clientWidth);
+    // The shell scrolls the page, so only a tall viewport shows every card.
+    await page.setViewportSize({ width: viewport.width, height: 2000 });
     await expect(main).toHaveScreenshot(`command-palette-page-${viewport.name}.png`, {
       animations: 'disabled',
     });
+    await page.setViewportSize(viewport);
 
     const example = page.getByRole('group', {
       name: 'Default command palette example',

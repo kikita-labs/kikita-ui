@@ -578,9 +578,12 @@ test('keeps the catalogue and modal within 768px and 320px layouts @visual', asy
         dimensions.scrollWidth,
         viewport.name + ': ' + JSON.stringify(dimensions),
       ).toBeLessThanOrEqual(dimensions.clientWidth);
+      // The shell scrolls the page, so only a tall viewport shows every card.
+      await page.setViewportSize({ width: viewport.width, height: 3200 });
       await expect(main).toHaveScreenshot('dialog-page-' + theme + '-' + viewport.name + '.png', {
         animations: 'disabled',
       });
+      await page.setViewportSize(viewport);
 
       const sizeGroup = page.getByRole('group', { name: 'Dialog size examples', exact: true });
       await sizeGroup.getByRole('button', { name: 'Open default', exact: true }).click();
