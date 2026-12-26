@@ -6,7 +6,8 @@
     "heightAndOffset": "Высота панели и отступ",
     "controlled": "Управляемое состояние открытия",
     "edgePlacement": "Положение у края окна",
-    "anchorDismissal": "Закрытие при прокрутке якоря"
+    "anchorDismissal": "Закрытие при прокрутке якоря",
+    "alignmentAndGroups": "Выравнивание панели и группы пунктов"
   },
   "accessibility": {
     "options": "Пункты Dropdown и поведение выбора",
@@ -16,7 +17,8 @@
     "heightAndOffset": "Примеры высоты и отступа панели Dropdown",
     "controlled": "Пример управляемого состояния Dropdown",
     "edgePlacement": "Пример расположения Dropdown у края окна",
-    "anchorDismissal": "Пример закрытия Dropdown при прокрутке якоря"
+    "anchorDismissal": "Пример закрытия Dropdown при прокрутке якоря",
+    "alignmentAndGroups": "Примеры выравнивания Dropdown и групп пунктов"
   },
   "triggers": {
     "default": "Пункты",
@@ -32,7 +34,9 @@
     "twelveOffset": "Отступ 12 px",
     "controlled": "Управляемый список",
     "edgePlacement": "У края окна",
-    "scrollAnchor": "Прокрутка якоря"
+    "scrollAnchor": "Прокрутка якоря",
+    "alignStart": "По началу",
+    "alignEnd": "По концу"
   },
   "actions": {
     "openFromParent": "Открыть извне",
@@ -62,5 +66,9 @@
     "selected": "Событие выбора: {{value}}",
     "open": "Состояние модели: открыто",
     "closed": "Состояние модели: закрыто"
+  },
+  "groups": {
+    "edit": "Правка",
+    "remove": "Удаление"
   }
 }

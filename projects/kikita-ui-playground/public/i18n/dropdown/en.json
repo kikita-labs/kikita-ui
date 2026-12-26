@@ -6,7 +6,8 @@
     "heightAndOffset": "Panel height and offset",
     "controlled": "Controlled open state",
     "edgePlacement": "Viewport placement",
-    "anchorDismissal": "Anchor scroll dismissal"
+    "anchorDismissal": "Anchor scroll dismissal",
+    "alignmentAndGroups": "Panel alignment and option groups"
   },
   "accessibility": {
     "options": "Dropdown options and selection behavior",
@@ -16,7 +17,8 @@
     "heightAndOffset": "Dropdown panel height and offset examples",
     "controlled": "Controlled Dropdown open state example",
     "edgePlacement": "Dropdown viewport placement example",
-    "anchorDismissal": "Dropdown anchor scroll dismissal example"
+    "anchorDismissal": "Dropdown anchor scroll dismissal example",
+    "alignmentAndGroups": "Dropdown alignment and option group examples"
   },
   "triggers": {
     "default": "Options",
@@ -32,7 +34,9 @@
     "twelveOffset": "12 px offset",
     "controlled": "Controlled listbox",
     "edgePlacement": "Near viewport edge",
-    "scrollAnchor": "Scroll anchor example"
+    "scrollAnchor": "Scroll anchor example",
+    "alignStart": "Align start",
+    "alignEnd": "Align end"
   },
   "actions": {
     "openFromParent": "Open from parent",
@@ -62,5 +66,9 @@
     "selected": "Option event: {{value}}",
     "open": "Model state: open",
     "closed": "Model state: closed"
+  },
+  "groups": {
+    "edit": "Edit",
+    "remove": "Remove"
   }
 }
