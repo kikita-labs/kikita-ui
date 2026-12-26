@@ -174,6 +174,26 @@ describe('KuiTimePickerPanel', () => {
     expect(fixture.componentInstance.value()?.toTimeString()).toContain('09:30:00');
   });
 
+  it('offers a range over midnight when minTime is later than maxTime', () => {
+    fixture.componentInstance.value.set(null);
+    fixture.componentInstance.minTime.set(new Date(2026, 0, 1, 22, 30));
+    fixture.componentInstance.maxTime.set(new Date(2026, 0, 1, 6, 0));
+    fixture.detectChanges();
+
+    const enabled = (column: number) =>
+      Array.from(columns()[column].querySelectorAll('.kui-timepicker-opt'))
+        .filter((cell) => cell.getAttribute('aria-disabled') !== 'true')
+        .map((cell) => cell.textContent?.trim());
+
+    expect(enabled(0)).toEqual(['00', '01', '02', '03', '04', '05', '06', '22', '23']);
+    // The minutes of an empty picker belong to the first hour of the range.
+    expect(enabled(1)[0]).toBe('30');
+
+    cellByLabel(columns()[0], '06')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.value()?.toTimeString()).toContain('06:00:00');
+  });
+
   it('"Now" writes once, on an available time that matches the steps', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 0, 1, 15, 53, 10));

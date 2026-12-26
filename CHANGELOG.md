@@ -70,6 +70,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   disabled in the month and year views.
 - Bar Chart: a vertical chart shows all its value labels and grid lines, not only the first and the
   last.
+- Time Picker: a `minTime` later than `maxTime` is now a range over midnight, for example 22:00 to
+  06:00. Before, it disabled every time.
 
 ## [2.2.0] - 2026-12-25
 

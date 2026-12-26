@@ -20,7 +20,11 @@ import { KuiButton } from '../button/kui-button';
 import { KuiDropdown } from '../dropdown/kui-dropdown';
 import { KUI_FIELD_TIME_PICKER_PANEL, registerKuiFieldPart } from '../field/kui-field-host.token';
 import { KuiSegment, KuiSegmented } from '../segmented';
-import { KuiTimeAvailability, type KuiTimeOfDay } from './kui-time-availability.util';
+import {
+  KuiTimeAvailability,
+  type KuiTimeOfDay,
+  timeOfDaySeconds,
+} from './kui-time-availability.util';
 import { formatTwoDigits } from './kui-time-format.util';
 import type { KuiTimePickerFormat, KuiTimePickerPeriod } from './kui-time-picker.types';
 
@@ -66,11 +70,6 @@ function withTime(date: Date, time: KuiTimeOfDay): Date {
   next.setHours(time.hour, time.minute, time.second, 0);
 
   return next;
-}
-
-/** Seconds since midnight, ignoring the date part -- used to compare against `minTime`/`maxTime`. */
-function timeOfDaySeconds(date: Date): number {
-  return date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
 }
 
 /**
@@ -142,7 +141,8 @@ export class KuiTimePickerPanel {
    * Earliest selectable time-of-day (inclusive; only the hours/minutes/seconds fields are read,
    * the date part is ignored). Auto-wired (push-only). A cell is disabled when no available time
    * contains it: an hour stays available while at least one of its minutes is, and picking it moves
-   * the minutes to the nearest available one.
+   * the minutes to the nearest available one. A `minTime` later than `maxTime` is a range over
+   * midnight: 22:00 to 06:00 offers 22:00-23:59 and 00:00-06:00.
    */
   readonly minTime = model<Date | undefined>(undefined);
   /** Latest selectable time-of-day (inclusive). See {@link minTime}. */

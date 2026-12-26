@@ -417,6 +417,31 @@ describe('KuiTimePicker', () => {
   });
 });
 
+describe('KuiTimePicker over midnight', () => {
+  it('marks only a time between maxTime and minTime as invalid', () => {
+    @Component({
+      imports: [KuiTimePicker],
+      template: `<input kuiTimePicker [(value)]="value" [minTime]="min" [maxTime]="max" />`,
+    })
+    class NightHost {
+      readonly value = signal<Date | null>(null);
+      readonly min = new Date(2026, 0, 1, 22, 0);
+      readonly max = new Date(2026, 0, 1, 6, 0);
+    }
+
+    TestBed.configureTestingModule({ imports: [NightHost] });
+    const fixture = TestBed.createComponent(NightHost);
+    const input = () => (fixture.nativeElement as HTMLElement).querySelector('input')!;
+    const invalidAt = (hour: number): boolean => {
+      fixture.componentInstance.value.set(new Date(2026, 0, 1, hour, 0));
+      fixture.detectChanges();
+      return input().getAttribute('aria-invalid') === 'true';
+    };
+
+    expect([23, 0, 6, 7, 21, 22].map(invalidAt)).toEqual([false, false, false, true, true, false]);
+  });
+});
+
 describe('KuiTimePicker static step attributes', () => {
   afterEach(() => {
     document.querySelector('.cdk-overlay-container')?.replaceChildren();

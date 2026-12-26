@@ -139,7 +139,8 @@ shows something other than its value.
   only the hours/minutes/seconds fields are read), the same convention `kuiDatePicker`'s
   `minDate`/`maxDate` use. Disables every wheel cell that holds no available time: with
   `minTime` 09:30 hour 9 stays available, and picking it moves the minutes to the nearest available
-  one. Typing an
+  one. A `minTime` later than `maxTime` is a range over midnight, as in a native `input type="time"`:
+  22:00 to 06:00 allows 22:00-23:59 and 00:00-06:00. An empty picker then starts at `minTime`. Typing an
   out-of-range time is not rejected, only marked `aria-invalid` (same as `kuiDatePicker`). Also
   auto-wired (push-only).
 - `disabledHours`: `(() => readonly number[]) | undefined` — returns the hours to disable. For a
