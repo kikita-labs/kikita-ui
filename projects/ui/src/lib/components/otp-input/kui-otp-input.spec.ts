@@ -277,6 +277,23 @@ describe('KuiOtpInput', () => {
     expect(fixture.componentInstance.code()).toBe('A');
   });
 
+  it('selects the character of a cell again when a press put the caret into it', () => {
+    const fixture = TestBed.createComponent(OtpInputHost);
+    fixture.componentInstance.code.set('1234');
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    const cell = cells(fixture)[2];
+
+    cell.focus();
+    cell.setSelectionRange(0, 0);
+    const press = new MouseEvent('mouseup', { bubbles: true, cancelable: true });
+    cell.dispatchEvent(press);
+
+    expect([cell.selectionStart, cell.selectionEnd]).toEqual([0, 1]);
+    expect(press.defaultPrevented).toBe(true);
+    fixture.nativeElement.remove();
+  });
+
   it('Backspace on an empty cell clears and refocuses the previous cell', () => {
     const fixture = createFixture();
     const [c0, c1] = cells(fixture);
