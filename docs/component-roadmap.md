@@ -139,7 +139,7 @@ These remain explicit scope limits, not automatic release blockers:
 - Date Picker range mode and mobile bottom-sheet presentation.
 - File Upload Signal Forms integration; upload transport remains consumer-owned.
 - Menu submenus, checkbox/radio items, and context-menu helper.
-- Tree custom icon template slot and virtualization.
+- Tree virtualization.
 - Calendar multiple-date selection; single and range selection are separate primitives.
 - Configurable donut center/geometry, and a real screen-reader and Windows forced-colours pass for
   Chart; see [known gaps](chart.md#known-gaps).

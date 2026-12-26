@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 
 import { KuiTree } from './kui-tree';
 import type { KuiTreeLoadError, KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
+import { KuiTreeNodeContent } from './kui-tree-node-content';
 
 const NODES: KuiTreeNode[] = [
   {
@@ -379,5 +380,83 @@ describe('KuiTree value/selected sync', () => {
     )!;
 
     expect(row.getAttribute('aria-selected')).toBe('true');
+  });
+});
+
+@Component({
+  imports: [KuiTree, KuiTreeNodeContent],
+  template: `
+    <kui-tree
+      ariaLabel="Test tree"
+      [mode]="mode()"
+      [data]="nodes"
+      [(value)]="selected"
+      [(checkedIds)]="checkedIds"
+      [(expandedIds)]="expandedIds"
+    >
+      <ng-template kuiTreeNodeContent let-node let-level="level" let-expanded="expanded">
+        <b class="text">{{ node.label }}|{{ level }}|{{ expanded }}</b>
+        <button type="button" class="action" (click)="removed.push(node.id)">Remove</button>
+      </ng-template>
+    </kui-tree>
+  `,
+})
+class TreeContentHost {
+  readonly mode = signal<KuiTreeMode>('display');
+  readonly nodes: KuiTreeNode[] = [
+    { id: 'src', label: 'src', icon: 'folder', children: [{ id: 'main', label: 'main.ts' }] },
+  ];
+  readonly selected = signal<string | null>(null);
+  readonly checkedIds = signal<string[]>([]);
+  readonly expandedIds = signal<string[]>(['src']);
+  readonly removed: string[] = [];
+}
+
+describe('KuiTree content template', () => {
+  function setup(): { fixture: ComponentFixture<TreeContentHost>; rows: HTMLElement[] } {
+    TestBed.configureTestingModule({ imports: [TreeContentHost] });
+    const fixture = TestBed.createComponent(TreeContentHost);
+    fixture.detectChanges();
+    const rows = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.kui-tree-row'),
+    ];
+    return { fixture, rows };
+  }
+
+  it('draws the template instead of the icon and the label at every level', () => {
+    const { fixture, rows } = setup();
+
+    expect(rows.map((row) => row.querySelector('.text')?.textContent)).toEqual([
+      'src|1|true',
+      'main.ts|2|false',
+    ]);
+    expect(fixture.nativeElement.querySelector('.kui-tree-icon, .kui-tree-label')).toBeNull();
+    expect(rows[0].querySelector('.kui-tree-toggle')).not.toBeNull();
+    expect(rows[0].getAttribute('aria-expanded')).toBe('true');
+
+    fixture.componentInstance.mode.set('checkable');
+    fixture.detectChanges();
+    expect(rows[1].querySelector('.kui-checkbox')?.getAttribute('aria-label')).toBe('main.ts');
+  });
+
+  it('leaves clicks and keys of a control in the template to that control', () => {
+    const { fixture, rows } = setup();
+    const host = fixture.componentInstance;
+    const action = rows[0].querySelector<HTMLButtonElement>('.action')!;
+
+    action.click();
+    expect(host.removed).toEqual(['src']);
+    expect(host.selected()).toBeNull();
+
+    for (const key of ['Enter', ' ', 'ArrowLeft']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      action.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(host.selected()).toBeNull();
+    expect(host.expandedIds()).toEqual(['src']);
+
+    rows[0].querySelector<HTMLElement>('.text')!.click();
+    expect(host.selected()).toBe('src');
   });
 });

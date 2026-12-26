@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import type { ElementRef } from '@angular/core';
 import {
   Component,
@@ -21,6 +22,11 @@ import {
 import { KuiGlyph } from '../icon/kui-glyph';
 import { KUI_TREE_CONTEXT } from './kui-tree-context.token';
 import type { KuiTreeNode } from './kui-tree-node.interface';
+import type { KuiTreeNodeContentContext } from './kui-tree-node-content';
+
+/** Controls that the consumer can put into `ng-template[kuiTreeNodeContent]`. */
+const KUI_TREE_CONTENT_CONTROL =
+  'a[href], button, input, select, textarea, label, summary, [contenteditable], [tabindex]';
 
 /**
  * @internal Recursive row/group renderer for `kui-tree`. Reads all state and
@@ -29,7 +35,7 @@ import type { KuiTreeNode } from './kui-tree-node.interface';
  */
 @Component({
   selector: 'kui-tree-node',
-  imports: [KuiTreeRow, KuiGlyph],
+  imports: [KuiTreeRow, KuiGlyph, NgTemplateOutlet],
   templateUrl: './kui-tree-row.html',
   encapsulation: ViewEncapsulation.None,
 })
@@ -67,6 +73,13 @@ export class KuiTreeRow {
   protected readonly selected = computed(() => this.ctx.isSelected(this.node().id));
   protected readonly checkedState = computed(() => this.ctx.checkedState(this.node()));
 
+  protected readonly contentContext = computed<KuiTreeNodeContentContext>(() => ({
+    $implicit: this.node(),
+    level: this.level(),
+    expanded: this.expanded(),
+  }));
+
+  private readonly contentRef = viewChild<ElementRef<HTMLElement>>('content');
   private readonly checkboxRef = viewChild<ElementRef<HTMLInputElement>>('checkbox');
 
   constructor() {
@@ -76,7 +89,8 @@ export class KuiTreeRow {
     });
   }
 
-  protected onRowClick(): void {
+  protected onRowClick(event: Event): void {
+    if (this.isFromContentControl(event)) return;
     this.ctx.onRowClick(this.node());
   }
 
@@ -89,6 +103,15 @@ export class KuiTreeRow {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
+    if (this.isFromContentControl(event)) return;
     this.ctx.onKeydown(event, this.node());
+  }
+
+  /** Whether the event belongs to a control of the content template, not to the row. */
+  private isFromContentControl(event: Event): boolean {
+    const content = this.contentRef()?.nativeElement;
+    const control = (event.target as Element).closest(KUI_TREE_CONTENT_CONTROL);
+
+    return !!content && !!control && content.contains(control);
   }
 }

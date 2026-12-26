@@ -55,6 +55,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   button can show the hidden people.
 - Table: `isRowSelectable` says which rows can be selected. The checkbox of any other row is
   disabled, and select-all leaves it as it is.
+- Tree: `ng-template[kuiTreeNodeContent]` draws the content of a row in place of the icon and label;
+  the toggle, checkbox, keyboard and ARIA state stay.
 
 ### Fixed
 

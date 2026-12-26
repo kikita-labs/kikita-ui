@@ -2,6 +2,7 @@ import {
   booleanAttribute,
   Component,
   computed,
+  contentChild,
   effect,
   ElementRef,
   inject,
@@ -19,6 +20,7 @@ import type { KuiSize } from '../../types';
 import type { KuiTreeCheckedState, KuiTreeContext } from './kui-tree-context.token';
 import { KUI_TREE_CONTEXT } from './kui-tree-context.token';
 import type { KuiTreeLoadError, KuiTreeMode, KuiTreeNode } from './kui-tree-node.interface';
+import { KuiTreeNodeContent } from './kui-tree-node-content';
 import { KuiTreeRow } from './kui-tree-row';
 
 interface KuiTreeFlatEntry {
@@ -110,6 +112,11 @@ export class KuiTree implements KuiTreeContext {
    * Emitted when `loadChildren` fails. The node stays collapsed, so expanding it again retries.
    */
   readonly loadError = output<KuiTreeLoadError>();
+
+  private readonly nodeContent = contentChild(KuiTreeNodeContent);
+
+  /** @internal */
+  readonly contentTemplate = computed(() => this.nodeContent()?.templateRef);
 
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly rootDefaultSize = injectKuiRootSizeDefault();

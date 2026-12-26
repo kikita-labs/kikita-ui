@@ -5,7 +5,7 @@ export type KuiTreeMode = 'display' | 'checkable';
  * A single node in a `kui-tree` data source.
  *
  * `icon` only supports the built-in folder/file glyphs from the Kikita Design
- * Tree spec; a custom per-node icon template is not implemented.
+ * Tree spec. Use `ng-template[kuiTreeNodeContent]` for any other content.
  */
 export interface KuiTreeNode<T = unknown> {
   /** Unique node id, stable across renders. */
