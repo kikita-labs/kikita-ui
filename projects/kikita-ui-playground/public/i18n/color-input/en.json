@@ -4,7 +4,8 @@
     "default": "Default",
     "sizes": "Sizes",
     "values": "Color values",
-    "states": "Field states"
+    "states": "Field states",
+    "presets": "Presets"
   },
   "fields": {
     "basicLabel": "Color value",
@@ -16,7 +17,9 @@
     "readonlyLabel": "Read-only",
     "focusedLabel": "Focused",
     "invalidLabel": "Invalid",
-    "invalidError": "Choose a supported color value."
+    "invalidError": "Choose a supported color value.",
+    "labelColor": "Label color",
+    "withoutPresets": "Without presets"
   },
   "sizes": {
     "xs": "Extra small",
@@ -31,6 +34,19 @@
     "defaultGroup": "Default color input",
     "sizesGroup": "Color input sizes",
     "valuesGroup": "Color input value formats",
-    "statesGroup": "Color input field states"
+    "statesGroup": "Color input field states",
+    "presetsGroup": "Color input presets"
+  },
+  "presets": {
+    "red": "Red",
+    "orange": "Orange",
+    "yellow": "Yellow",
+    "green": "Green",
+    "teal": "Teal",
+    "blue": "Blue",
+    "violet": "Violet",
+    "pink": "Pink",
+    "black": "Black",
+    "white": "White"
   }
 }

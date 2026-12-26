@@ -1,0 +1,25 @@
+<app-playground-example-card [heading]="'colorInput.examples.presets' | transloco">
+  <div
+    class="color-input-presets__examples"
+    role="group"
+    [attr.aria-label]="'colorInput.accessibility.presetsGroup' | transloco"
+  >
+    <kui-field [label]="'colorInput.fields.labelColor' | transloco">
+      <input
+        kuiColorInput
+        value="#1570ef"
+        [presets]="palette()"
+        [swatchLabel]="'colorInput.actions.swatch' | transloco"
+      />
+    </kui-field>
+
+    <kui-field [label]="'colorInput.fields.withoutPresets' | transloco">
+      <input
+        kuiColorInput
+        value="#1570ef"
+        [presets]="noPresets"
+        [swatchLabel]="'colorInput.actions.swatch' | transloco"
+      />
+    </kui-field>
+  </div>
+</app-playground-example-card>
