@@ -65,6 +65,39 @@ async function expectNoTextPlate(locator: Locator): Promise<void> {
   expect(await style(locator, 'color')).not.toBe(await style(locator, 'background-color'));
 }
 
+/** `expectNoTextPlate` for the fill, and the text color of the fill for all text inside it. */
+async function expectReadableFill(fill: Locator): Promise<void> {
+  await expectNoTextPlate(fill);
+  const unreadable = await fill.evaluate((element) => {
+    if (!CSS.supports('forced-color-adjust', 'none')) return [];
+    const color = getComputedStyle(element).color;
+    const surfaces = 'a, button, input, .kui-avatar, .kui-badge, .kui-kbd, .kui-command__badge';
+
+    return [...element.querySelectorAll('*')]
+      .filter((node) => [...node.childNodes].some((child) => child.nodeType === Node.TEXT_NODE))
+      .filter((node) => node.textContent?.trim())
+      .filter((node) => {
+        const own = node.closest(surfaces);
+        return !own || own === element || !element.contains(own);
+      })
+      .filter((node) => {
+        const computed = getComputedStyle(node);
+        return (
+          computed.color !== color || computed.getPropertyValue('forced-color-adjust') !== 'none'
+        );
+      })
+      .map((node) => node.textContent);
+  });
+  expect(unreadable, 'text that does not take the color of the fill').toEqual([]);
+}
+
+async function expectSameColor(first: Locator, second: Locator): Promise<void> {
+  // Polled: the color can be in transition.
+  await expect
+    .poll(async () => (await style(first, 'color')) === (await style(second, 'color')))
+    .toBe(true);
+}
+
 /** The value of a system color in the emulated palette. */
 function systemColor(page: Page, name: string): Promise<string> {
   return page.evaluate((color) => {
@@ -221,6 +254,8 @@ test('lists show the selected and the active entry', async ({ page }) => {
   await open(page, '/components/select');
   await page.getByRole('main').getByRole('combobox').first().click();
   await page.getByRole('option').first().click();
+  // A click while the panel is on its way out does not always open it again.
+  await expect(page.getByRole('option')).toHaveCount(0);
   await page.getByRole('main').getByRole('combobox').first().click();
   await expectDifferent(
     page.locator('.kui-listbox-option--selected'),
@@ -445,4 +480,70 @@ test('checkbox, radio and switch keep the mark and show that they are locked', a
       .toBe(mark);
     await expectDifferent(free, locked, 'background-color', `${name} locked`);
   }
+});
+
+test('the content of selected and active parts takes the color of the part', async ({ page }) => {
+  await open(page, '/components/tree');
+  const row = page
+    .getByRole('group', { name: 'Tree with own row content', exact: true })
+    .getByRole('treeitem', { name: /Workspace/ });
+  await row.getByText('Workspace', { exact: true }).click();
+  await expect(row).toHaveAttribute('aria-selected', 'true');
+  await expectReadableFill(row);
+  await expectSameColor(row.locator('.kui-tree-toggle'), row);
+
+  await open(page, '/components/select');
+  const select = page.getByRole('main').getByRole('combobox').first();
+  await select.click();
+  await page.getByRole('option').first().click();
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await select.click();
+  const option = page.locator('.kui-listbox-option--selected').first();
+  await expectReadableFill(option);
+  // The ring of the active option is drawn inside the fill.
+  expect(await style(option, 'outline-color')).toBe(await style(option, 'color'));
+
+  await open(page, '/components/calendar-range');
+  for (const part of ['start', 'middle', 'end']) {
+    await expectReadableFill(page.locator(`.kui-calendar-day--range-${part}`).first());
+  }
+
+  await open(page, '/components/tabs');
+  await expectReadableFill(
+    page.locator('.kui-tabs[data-kui-variant="pill"] .kui-tab[data-kui-selected]').first(),
+  );
+
+  await open(page, '/components/segmented');
+  await expectReadableFill(page.locator('.kui-segment[data-kui-selected]').first());
+});
+
+test('a pressed chip keeps its fill while hovered', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari has no forced-colors mode.');
+  await open(page, '/components/chip');
+  // The class is public, but the page has no pressed chip.
+  const pressed = page.locator('button.kui-chip:not(:disabled)').first();
+  await pressed.evaluate((element) => element.classList.add('kui-chip--active'));
+  // Polled: the chip changes its colors with a transition.
+  const fill = await systemColor(page, 'Highlight');
+  await expect.poll(() => style(pressed, 'background-color')).toBe(fill);
+  await expectReadableFill(pressed);
+  await pressed.hover();
+  await settleAnimations(page);
+  expect(await style(pressed, 'background-color')).toBe(fill);
+
+  const removable = page.locator('.kui-chip:has(.kui-chip-remove)').first();
+  await removable.evaluate((element) => element.classList.add('kui-chip--active'));
+  await expectSameColor(removable.locator('.kui-chip-remove'), removable);
+});
+
+test('the match of a command is readable in a dark palette', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari has no forced-colors mode.');
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
+  await open(page, '/components/command-palette');
+  await page.getByRole('button', { name: 'Open command palette', exact: true }).first().click();
+  await page.keyboard.type('o');
+
+  const match = page.locator('.kui-command__item:not(.kui-command__item--active) mark').first();
+  await expect(match).toBeVisible();
+  expect(await style(match, 'color')).toBe(await systemColor(page, 'CanvasText'));
 });

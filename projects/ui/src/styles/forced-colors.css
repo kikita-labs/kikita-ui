@@ -84,16 +84,74 @@
       stroke: Highlight;
     }
 
-    /* Selected cells and items */
-    :root .kui-calendar-day--selected .kui-calendar-day-inner,
+    /*
+     * Selected and active parts. The browser paints a Canvas plate behind forced text, which hides
+     * HighlightText, so the parts opt out of the forced palette. That brings the author colors of
+     * their content back, and the content takes the color of the part instead.
+     * `:is()` gives every part the weight of the longest selector, so hover rules lose to it.
+     */
     :root
-      .kui-calendar-day--selected:hover:not(.kui-calendar-day--disabled)
-      .kui-calendar-day-inner,
-    :root .kui-calendar-picker-cell--active,
-    :root .kui-timepicker-opt--selected,
-    :root .kui-timepicker-opt--selected:hover {
+      :is(
+        .kui-calendar-day--selected .kui-calendar-day-inner,
+        .kui-calendar-day--range-start,
+        .kui-calendar-day--range-middle,
+        .kui-calendar-day--range-end,
+        .kui-calendar-day--range-start .kui-calendar-day-inner,
+        .kui-calendar-day--range-middle .kui-calendar-day-inner,
+        .kui-calendar-day--range-end .kui-calendar-day-inner,
+        .kui-calendar-picker-cell--active,
+        .kui-timepicker-opt--selected,
+        .kui-tabs[data-kui-variant='pill'] .kui-tab[data-kui-selected],
+        .kui-segment[data-kui-selected],
+        .kui-chip--active,
+        .kui-listbox-option--selected,
+        .kui-tree-row[aria-selected='true'],
+        .kui-command__item--active,
+        .kui-pagination__page[aria-current='page']
+      ) {
+      forced-color-adjust: none;
+      border-color: Highlight;
       background-color: Highlight;
       color: HighlightText;
+      outline-color: CanvasText;
+
+      /* The focus ring of these is inside the fill. */
+      &:is(.kui-listbox-option, .kui-tree-row) {
+        outline-color: HighlightText;
+      }
+
+      /* `!important` because content from application templates has styles outside this layer. */
+      & * {
+        color: inherit !important;
+        outline-color: currentColor;
+      }
+
+      & mark {
+        background: none;
+      }
+
+      /* Parts with a background of their own stay forced. */
+      &
+        :is(
+          a,
+          button:not(.kui-chip-remove, .kui-tree-toggle),
+          input,
+          select,
+          textarea,
+          .kui-avatar,
+          .kui-badge,
+          .kui-chip,
+          .kui-command__badge,
+          .kui-kbd
+        ) {
+        color: CanvasText !important;
+        forced-color-adjust: auto;
+      }
+    }
+
+    /* The forced color of `mark` is black in every palette. */
+    :root :is(.kui-command__item mark, .kui-combobox-highlight) {
+      color: CanvasText;
     }
 
     :root .kui-calendar-day--today .kui-calendar-day-inner {
@@ -105,25 +163,9 @@
       background-color: Highlight;
     }
 
-    :root .kui-tabs[data-kui-variant='pill'] .kui-tab[data-kui-selected] {
-      background-color: Highlight;
-      color: HighlightText;
-    }
-
     /* Segmented */
     :root .kui-segmented .kui-segmented__thumb {
       background-color: Highlight;
-    }
-
-    :root .kui-segment[data-kui-selected] {
-      color: HighlightText;
-    }
-
-    /* Chip pressed */
-    :root .kui-chip--active {
-      border-color: Highlight;
-      background-color: Highlight;
-      color: HighlightText;
     }
 
     /* Stepper */
@@ -146,81 +188,14 @@
       color: Highlight;
     }
 
-    /* Selected options, tree rows and the active command */
-    :root .kui-listbox-option--selected,
-    :root .kui-tree-row[aria-selected='true'],
-    :root .kui-command__item--active {
-      background-color: Highlight;
-      color: HighlightText;
-    }
-
-    /*
-     * Without `forced-color-adjust` the browser paints a Canvas plate behind the row text, which
-     * hides it. Controls inside own row content keep their system colors.
-     */
-    :root .kui-tree-row[aria-selected='true'] {
-      forced-color-adjust: none;
-    }
-
-    :root .kui-tree-row[aria-selected='true'] :is(a, button, input, select, textarea) {
-      forced-color-adjust: auto;
-    }
-
     :root .kui-listbox-option--selected .kui-listbox-check {
       background-color: HighlightText;
-    }
-
-    :root .kui-command__item--active .kui-command__item-label {
-      color: HighlightText;
-    }
-
-    /*
-     * The browser paints a Canvas plate behind forced text, which hides HighlightText. These
-     * highlighted parts opt out, and their content takes the color of the part.
-     */
-    :root
-      :is(
-        .kui-calendar-day--selected,
-        .kui-calendar-day--range-start,
-        .kui-calendar-day--range-middle,
-        .kui-calendar-day--range-end
-      )
-      .kui-calendar-day-inner,
-    :root .kui-calendar-picker-cell--active,
-    :root .kui-timepicker-opt--selected,
-    :root .kui-tabs[data-kui-variant='pill'] .kui-tab[data-kui-selected],
-    :root .kui-segment[data-kui-selected],
-    :root .kui-chip--active,
-    :root .kui-listbox-option--selected,
-    :root .kui-command__item--active {
-      forced-color-adjust: none;
-
-      & * {
-        color: inherit;
-      }
-
-      /* Parts with a background of their own stay forced. */
-      & :is(.kui-avatar, .kui-badge, .kui-checkbox, .kui-command__badge, .kui-kbd) {
-        color: CanvasText;
-        forced-color-adjust: auto;
-      }
     }
 
     /* Table row checkbox */
     :root .kui-table__cb:is(:checked, :indeterminate) {
       border-color: Highlight;
       background-color: Highlight;
-    }
-
-    /*
-     * The current page is told apart by its fill alone, whether it is a button or a link. Without
-     * `forced-color-adjust` the browser paints a Canvas plate behind the number, which hides it.
-     */
-    :root .kui-pagination__page[aria-current='page'] {
-      forced-color-adjust: none;
-      border-color: Highlight;
-      background-color: Highlight;
-      color: HighlightText;
     }
 
     :root .kui-table__cb:disabled {
@@ -243,20 +218,6 @@
 
     :root .kui-table__cb:indeterminate::after {
       background-color: HighlightText;
-    }
-
-    /* Calendar range */
-    :root .kui-calendar-day:is(.kui-calendar-day--range-start, .kui-calendar-day--range-end),
-    :root .kui-calendar-day--range-middle,
-    :root
-      .kui-calendar-day:is(
-        .kui-calendar-day--range-start,
-        .kui-calendar-day--range-middle,
-        .kui-calendar-day--range-end
-      )
-      .kui-calendar-day-inner {
-      background-color: Highlight;
-      color: HighlightText;
     }
 
     /* Carousel dots */
