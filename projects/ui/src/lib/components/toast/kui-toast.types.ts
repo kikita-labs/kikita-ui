@@ -30,9 +30,14 @@ export interface KuiToastConfig {
   duration?: number;
   /** Keep the toast until the user closes it explicitly. Accepts a reactive signal. Defaults to `false`. */
   persistent?: boolean | Signal<boolean>;
+  /**
+   * Icon of this toast in place of the icon of its appearance. It also gives `neutral` an icon.
+   * It is decorative, so the text has to carry the meaning. Hidden by `showIcon: false`.
+   */
+  icon?: KuiIconGlyph;
   /** Show the × close button. Defaults to `true`. */
   closable?: boolean;
-  /** Show the appearance icon. Neutral appearance has no icon. Defaults to `true`. */
+  /** Show the icon. Neutral appearance has one only with `icon`. Defaults to `true`. */
   showIcon?: boolean;
   /** Show a progress bar that tracks time until auto-dismiss. Defaults to `false`. */
   showProgress?: boolean;

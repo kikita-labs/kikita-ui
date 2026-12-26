@@ -28,6 +28,7 @@ import {
 } from '../icon/kui-chrome-glyphs';
 import { KuiGlyph } from '../icon/kui-glyph';
 import type { KuiIconGlyph } from '../icon/kui-icon-glyph.type';
+import { pickKuiGlyph } from '../icon/kui-icon-glyph.util';
 import type {
   KuiToastAppearance,
   KuiToastConfig,
@@ -261,7 +262,12 @@ export class KuiToastRegion implements OnDestroy {
     this.dismiss(toast.id);
   }
 
-  protected statusGlyph(appearance: KuiToastAppearance | undefined): KuiIconGlyph {
+  /** The icon of the toast itself; an invalid one falls back to the icon of the appearance. */
+  protected iconGlyph(config: KuiToastConfig): KuiIconGlyph {
+    return pickKuiGlyph([config.icon], this.statusGlyph(config.appearance));
+  }
+
+  private statusGlyph(appearance: KuiToastAppearance | undefined): KuiIconGlyph {
     switch (appearance) {
       case 'success':
         return this.successGlyph();

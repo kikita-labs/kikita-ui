@@ -31,6 +31,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   horizontal axis of a scatter chart. A bar chart ignores a bound that would cut a bar.
 - Toast: a config accepts a `template` in place of `message`, for a link, a list or bold text. Its
   context holds the toast reference.
+- Toast: `icon` in the config replaces the icon of the appearance for one toast and gives a neutral
+  toast one.
 
 ### Fixed
 

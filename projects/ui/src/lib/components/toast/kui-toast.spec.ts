@@ -5,8 +5,9 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { KuiDefaults } from '../../providers/kui-defaults';
+import type { KuiIconGlyph } from '../icon/kui-icon-glyph.type';
 import { KuiToast } from './kui-toast';
-import type { KuiToastTemplateContext } from './kui-toast.types';
+import type { KuiToastConfig, KuiToastTemplateContext } from './kui-toast.types';
 
 @Component({
   template: `
@@ -154,6 +155,31 @@ describe('KuiToast', () => {
       vi.advanceTimersByTime(200);
       TestBed.inject(ApplicationRef).tick();
       expect(document.querySelectorAll('.kui-toast')).toHaveLength(1);
+    });
+  });
+
+  describe('icon', () => {
+    const DIAMOND: KuiIconGlyph = { node: [['path', { d: 'M12 2 22 12 12 22 2 12Z' }]] };
+
+    function iconPath(config: Partial<KuiToastConfig>): string | null | undefined {
+      vi.useFakeTimers();
+      service = TestBed.inject(KuiToast);
+      service.open({ title: 'Toast', persistent: true, ...config });
+      TestBed.inject(ApplicationRef).tick();
+      return document.querySelector('.kui-toast-icon path')?.getAttribute('d');
+    }
+
+    it('replaces the icon of the appearance', () => {
+      expect(iconPath({ appearance: 'success', icon: DIAMOND })).toBe('M12 2 22 12 12 22 2 12Z');
+    });
+
+    it('gives a neutral toast an icon', () => {
+      expect(iconPath({ icon: DIAMOND })).toBe('M12 2 22 12 12 22 2 12Z');
+    });
+
+    it('stays hidden with `showIcon: false`', () => {
+      expect(iconPath({ icon: DIAMOND, showIcon: false })).toBeUndefined();
+      expect(document.querySelector('.kui-toast-icon')).toBeNull();
     });
   });
 
