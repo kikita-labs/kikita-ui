@@ -559,3 +559,22 @@ test('the range before the second click is visible', async ({ page }) => {
   await expect(days.nth(10)).toHaveClass(/kui-calendar-day--preview/);
   expect(await style(days.nth(10), 'border-top-style')).toBe('dashed');
 });
+
+test('a line tab draws no border of its own and the error dot is visible', async ({ page }) => {
+  await open(page, '/components/tabs');
+  const canvas = await systemColor(page, 'Canvas');
+  for (const [tabs, side] of [
+    ['.kui-tabs:not([data-kui-inverted], [data-kui-orientation="vertical"])', 'bottom'],
+    ['.kui-tabs[data-kui-inverted]:not([data-kui-orientation="vertical"])', 'top'],
+    ['.kui-tabs[data-kui-orientation="vertical"]:not([data-kui-inverted])', 'right'],
+    ['.kui-tabs[data-kui-orientation="vertical"][data-kui-inverted]', 'left'],
+  ]) {
+    const tab = page
+      .locator(`${tabs}:not([data-kui-variant="pill"]) .kui-tab:not([data-kui-selected])`)
+      .first();
+    expect(await style(tab, `border-${side}-color`), `${side} border`).toBe(canvas);
+  }
+
+  const dot = page.locator('.kui-tab-error-dot').first();
+  expect(await style(dot, 'background-color'), 'error dot').not.toBe(canvas);
+});

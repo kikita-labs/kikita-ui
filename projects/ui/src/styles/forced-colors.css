@@ -163,7 +163,19 @@
       border-block: 2px dashed Highlight;
     }
 
-    /* Tabs */
+    /* Tabs: the transparent border of a tab would be drawn, so every tab looked selected. */
+    :root .kui-tabs[data-kui-variant='line'] .kui-tab {
+      border-color: Canvas;
+    }
+
+    :root .kui-tab-error-dot {
+      background-color: CanvasText;
+    }
+
+    :root .kui-tabs[data-kui-variant='pill'] [data-kui-selected] .kui-tab-error-dot {
+      background-color: HighlightText;
+    }
+
     :root .kui-tabs .kui-tab-indicator {
       background-color: Highlight;
     }
