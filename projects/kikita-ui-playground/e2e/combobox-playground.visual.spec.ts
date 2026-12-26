@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import { expect, test } from './support/fixtures';
 import { kuiMessage, loadKuiCatalogue } from './support/kui-catalogue';
 
@@ -481,4 +483,81 @@ test('keeps the Combobox catalogue within tablet and 320px layouts @visual', asy
       );
     }
   }
+});
+
+test.describe('Combobox that restores its value', () => {
+  const readForm = (page: Page) => {
+    const form = page.getByRole('group', { name: 'Combobox that restores its value', exact: true });
+    return {
+      form,
+      input: form.getByRole('combobox', { name: 'Backup assignee', exact: true }),
+      save: form.getByRole('button', { name: 'Save', exact: true }),
+    };
+  };
+
+  test.beforeEach(async ({ page }) => {
+    // WebKit fills a field without scrolling to it.
+    await readForm(page).form.evaluate((form) => form.scrollIntoView({ block: 'center' }));
+  });
+
+  test('puts the value back on Tab and keeps an emptied field empty', async ({ page }) => {
+    const { input } = readForm(page);
+    await input.fill('zz');
+    // The first Tab stops at the clear action, which belongs to the control.
+    await page.keyboard.press('Tab');
+    await expect(input).toHaveValue('zz');
+    await page.keyboard.press('Tab');
+    await expect(input).toHaveValue('Daniel Kowalski');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+
+    await input.fill('');
+    await page.keyboard.press('Tab');
+    await expect(input).toHaveValue('');
+  });
+
+  test('submits the value it puts back', async ({ page }) => {
+    const { form, input, save } = readForm(page);
+    await input.fill('zz');
+    // The open panel can lie over the upper part of the button, as a user would see it.
+    const height = (await save.boundingBox())?.height ?? 0;
+    await save.click({ position: { x: 16, y: height - 4 } });
+    await expect(form.getByRole('status')).toHaveText('Saved: Daniel Kowalski');
+    await expect(input).toHaveValue('Daniel Kowalski');
+  });
+
+  test('submits the value it puts back when the press gives no focus', async ({ page }) => {
+    const { form, input } = readForm(page);
+    // A label takes no focus and passes the click on, like a pressed button in Safari.
+    await form.evaluate((element) => {
+      const label = document.createElement('label');
+      element.querySelector('button[type="submit"]')?.setAttribute('id', 'save');
+      label.htmlFor = 'save';
+      label.textContent = 'Press without focus';
+      label.style.cssText = 'position: fixed; inset: 100px auto auto 0; z-index: 1';
+      element.append(label);
+    });
+    await input.fill('zz');
+    await page.getByText('Press without focus', { exact: true }).click();
+    await expect(form.getByRole('status')).toHaveText('Saved: Daniel Kowalski');
+  });
+
+  test('keeps the text while the panel is pressed and takes a chosen person', async ({ page }) => {
+    const { form, input, save } = readForm(page);
+    await input.fill('zz');
+    await page.getByText('No matches', { exact: true }).click();
+    await expect(input).toHaveValue('zz');
+
+    await input.fill('Amelia');
+    await page.getByRole('option', { name: 'Amelia Novak', exact: true }).click();
+    await expect(input).toHaveValue('Amelia Novak');
+    await save.click();
+    await expect(form.getByRole('status')).toHaveText('Saved: Amelia Novak');
+  });
+
+  test('puts the value back after a press beside the control', async ({ page }) => {
+    const { input } = readForm(page);
+    await input.fill('zz');
+    await page.getByRole('heading', { name: 'Combobox', level: 1 }).click();
+    await expect(input).toHaveValue('Daniel Kowalski');
+  });
 });
