@@ -20,6 +20,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dropdown: `panelAlign` (also `defaults.dropdown.panelAlign`) lines the panel up with the `start`
   or `end` of its anchor. A panel that does not fit on the screen at one edge now uses the opposite
   edge.
+- Dropdown: `[kuiOptionGroup]` groups options under a visible label in Select, Combobox and
+  standalone lists.
 
 ### Fixed
 

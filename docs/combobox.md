@@ -119,6 +119,21 @@ loadReviewers(query: string): void {
 Use `mode="async"` as documentation of intent when filtering is remote. The mode keeps filtering
 outside the directive.
 
+## Option Groups
+
+Options can sit in `[kuiOptionGroup]`, as in [Select](select.md#option-groups). The application
+filters the options, so hide a group without matches with `@if`:
+
+```html
+@for (team of filteredTeams(); track team.name) { @if (team.people.length) {
+<div kuiOptionGroup [label]="team.name">
+  @for (person of team.people; track person.id) {
+  <button kuiOption [value]="person">{{ person.name }}</button>
+  }
+</div>
+} }
+```
+
 ## Free Input
 
 ```html

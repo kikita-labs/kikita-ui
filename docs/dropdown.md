@@ -13,7 +13,7 @@ selection follows the same `closeOnSelect` rule as pointer selection.
 ## Import
 
 ```ts
-import { KuiDropdown, KuiDropdownFor, KuiOption } from '@kikita-labs/ui';
+import { KuiDropdown, KuiDropdownFor, KuiOption, KuiOptionGroup } from '@kikita-labs/ui';
 ```
 
 ## Usage
@@ -154,6 +154,29 @@ state classes, and Enter/Space selection. Selection state comes from
 the owning Select, Combobox, Menu, or Field integration. That coordination token
 is internal and is not part of the public dropdown API.
 
+## `KuiOptionGroup` API
+
+`[kuiOptionGroup]` groups options under a visible label, in the panel of a Select, a Combobox or a
+standalone listbox dropdown.
+
+| Input   | Type     | Description                                                     |
+| ------- | -------- | --------------------------------------------------------------- |
+| `label` | `string` | Required. Visible label of the group, also its accessible name. |
+
+```html
+<kui-dropdown>
+  <div kuiOptionGroup label="Frontend">
+    <div kuiOption value="ng">Angular</div>
+  </div>
+  <div kuiOptionGroup label="Backend">
+    <div kuiOption value="node">Node</div>
+  </div>
+</kui-dropdown>
+```
+
+The label cannot be selected or focused. Arrow keys, `Home`, `End` and typeahead run through the
+options of every group.
+
 ## Provider Defaults
 
 Set `defaults.dropdown` once for the application or for a subtree:
@@ -190,6 +213,7 @@ Each option resolves as `local input > defaults.dropdown.<option> > built-in def
 - Select-style hosts should expose `role="combobox"`, `aria-expanded`,
   `aria-controls`, and `aria-describedby` through their own directive.
 - Options use `role="option"` inside the dropdown `role="listbox"` panel.
+- A `kuiOptionGroup` is a `role="group"` named by its visible label.
 - Escape closes the panel. Enter/Space selects an option and, by default, closes
   it. Tab closes a listbox panel and moves on to the element next to the trigger.
 

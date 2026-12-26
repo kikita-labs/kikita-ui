@@ -13,6 +13,7 @@ import {
   KuiDropdown,
   KuiField,
   KuiOption,
+  KuiOptionGroup,
   KuiSelect,
   KuiSelectValue,
   provideKuiDefaults,
@@ -59,6 +60,26 @@ Use `kuiLabelFn` when the selected value is an object.
 ```ts
 user = signal<User | null>(null);
 userLabel = (user: User) => user.name;
+```
+
+## Option Groups
+
+Put options into `[kuiOptionGroup]` to show them under a label. The value and the keyboard work the
+same as in a flat list.
+
+```html
+<kui-field label="Skill">
+  <input kuiSelect [(value)]="skill" />
+  <kui-dropdown>
+    @for (group of skillGroups; track group.name) {
+    <div kuiOptionGroup [label]="group.name">
+      @for (item of group.items; track item) {
+      <div kuiOption [value]="item">{{ item }}</div>
+      }
+    </div>
+    }
+  </kui-dropdown>
+</kui-field>
 ```
 
 ## Multiple Values
@@ -220,6 +241,7 @@ and automatic error messages from the projected form field.
 
 - The input uses `role="combobox"`, `aria-haspopup="listbox"`, and `aria-expanded`.
 - The dropdown panel uses `role="listbox"`.
+- A `kuiOptionGroup` uses `role="group"` and is named by its visible label.
 - Each `kuiOption` uses `role="option"`, `aria-selected`, and `aria-disabled`.
 - The clear button is a native button with `aria-label="Clear"`.
 - Multiple selected values render as chips with a remove button inside the field. A disabled or
