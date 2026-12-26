@@ -1,0 +1,21 @@
+@layer app.components {
+  .file-upload-own-rows__row {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kui-space-2);
+    min-inline-size: 0;
+  }
+
+  .file-upload-own-rows__name {
+    flex: 1 1 8rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .file-upload-own-rows__caption {
+    flex: 1 1 8rem;
+    min-inline-size: 0;
+  }
+}

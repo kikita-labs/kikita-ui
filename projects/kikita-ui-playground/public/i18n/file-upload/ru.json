@@ -9,7 +9,8 @@
     "states": "Состояния списка файлов",
     "sizes": "Размеры",
     "disabled": "Отключенные средства выбора",
-    "field": "В составе поля"
+    "field": "В составе поля",
+    "ownRows": "Своё содержимое строк"
   },
   "accessibility": {
     "default": "Загрузка файла по умолчанию",
@@ -20,7 +21,8 @@
     "states": "Состояния списка файлов",
     "sizes": "Размеры File Upload",
     "disabled": "Отключенные средства выбора File Upload",
-    "field": "File Upload внутри поля"
+    "field": "File Upload внутри поля",
+    "ownRows": "Строки File Upload по шаблону"
   },
   "labels": {
     "dropzoneMultiple": "Зона загрузки · несколько файлов",
@@ -31,7 +33,8 @@
     "sizeMd": "Средний (md)",
     "sizeLg": "Большой (lg)",
     "disabledDropzone": "Отключенная зона с существующим файлом",
-    "disabledCompact": "Отключенный компактный выбор с существующим файлом"
+    "disabledCompact": "Отключенный компактный выбор с существующим файлом",
+    "caption": "Подпись к файлу {{name}}"
   },
   "hints": {
     "anyFormats": "PNG, JPG или PDF",
@@ -41,11 +44,15 @@
     "imageWildcard": "Изображения (image/*)",
     "unavailable": "Временно недоступно",
     "pdfLimit": "PDF до 10 МБ",
-    "document": "Документ PDF размером до 10 МБ."
+    "document": "Документ PDF размером до 10 МБ.",
+    "caption": "Добавьте подпись"
   },
   "actions": {
     "startUpload": "Начать загрузку",
-    "finishUpload": "Завершить загрузку"
+    "finishUpload": "Завершить загрузку",
+    "retry": "Повторить",
+    "remove": "Убрать",
+    "removeFile": "Убрать {{name}}"
   },
   "fields": {
     "verification": "Документ, подтверждающий личность"
