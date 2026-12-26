@@ -1,4 +1,4 @@
-import type { OverlayRef } from '@angular/cdk/overlay';
+import type { ConnectedPosition, OverlayRef } from '@angular/cdk/overlay';
 import { Overlay } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { ViewportRuler } from '@angular/cdk/scrolling';
@@ -34,6 +34,15 @@ import {
 import { KuiTypeahead } from '../../utils/kui-typeahead.util';
 import { KUI_FIELD_DROPDOWN, registerKuiFieldPart } from '../field/kui-field-host.token';
 import { KUI_OPTION_CONTEXT } from '../field/kui-option-context.token';
+import type { KuiDropdownAlign } from './kui-dropdown-options.interface';
+
+/** Below and above the anchor at the preferred edge, then the same at the opposite edge. */
+function dropdownPositions(align: KuiDropdownAlign, gap: number): ConnectedPosition[] {
+  return [align, align === 'start' ? ('end' as const) : ('start' as const)].flatMap((x) => [
+    { originX: x, originY: 'bottom', overlayX: x, overlayY: 'top', offsetY: gap },
+    { originX: x, originY: 'top', overlayX: x, overlayY: 'bottom', offsetY: -gap },
+  ]);
+}
 
 /**
  * Floating listbox panel rendered in an Angular CDK overlay.
@@ -96,6 +105,9 @@ export class KuiDropdown implements OnDestroy {
   private readonly effectivePanelWidth = computed(
     () => this.panelWidth() ?? this.dropdownDefaults()?.panelWidth ?? 'anchor',
   );
+  private readonly effectivePanelAlign = computed(
+    () => this.panelAlign() ?? this.dropdownDefaults()?.panelAlign ?? 'start',
+  );
 
   /** Gap in px between the anchor and the panel edge. Defaults to `defaults.dropdown.offset`, then `4`. */
   readonly offset = input<number | undefined, unknown>(undefined, {
@@ -133,6 +145,13 @@ export class KuiDropdown implements OnDestroy {
    *   (e.g. `kui-color-input`'s picker).
    */
   readonly panelWidth = input<'anchor' | 'content' | 'auto' | undefined>();
+
+  /**
+   * Edge of the anchor that the panel lines up with, in the text direction. A panel that does not
+   * fit on the screen there uses the opposite edge. Without effect on a panel exactly as wide as its
+   * anchor. Defaults to `defaults.dropdown.panelAlign`, then `start`.
+   */
+  readonly panelAlign = input<KuiDropdownAlign | undefined>();
 
   /**
    * Explicit panel width (any valid CSS width, e.g. `'320px'`, `'20rem'`). When set, this
@@ -229,10 +248,11 @@ export class KuiDropdown implements OnDestroy {
     if (!anchor || this.isOpen()) return;
 
     const gap = this.effectiveOffset();
-    const positionStrategy = createFloatingPositionStrategy(this.overlay, anchor, [
-      { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: gap },
-      { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -gap },
-    ]);
+    const positionStrategy = createFloatingPositionStrategy(
+      this.overlay,
+      anchor,
+      dropdownPositions(this.effectivePanelAlign(), gap),
+    );
 
     const explicitWidth = this.width();
 

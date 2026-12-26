@@ -17,6 +17,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Command Palette items accept `glyph`, an SVG icon as glyph data, next to the text `icon`.
 - Combobox: `restoreOnBlur` (also `defaults.combobox.restoreOnBlur`) puts the previous value and its
   label back when focus leaves after an edit that chose no option.
+- Dropdown: `panelAlign` (also `defaults.dropdown.panelAlign`) lines the panel up with the `start`
+  or `end` of its anchor. A panel that does not fit on the screen at one edge now uses the opposite
+  edge.
 
 ### Fixed
 

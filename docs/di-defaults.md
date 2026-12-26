@@ -160,7 +160,7 @@ Anchored overlays share `KuiOverlayPositionOptions` (`placement`, `offset`); eac
 | ---------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
 | `popover`  | `placement`, `offset`, `align`, `arrow`, `triggerType`, `hoverDelay`   | `bottom`, `8`, `center`, `false`, `click`, `100` |
 | `menu`     | `placement`, `offset`, `menuAlign`, `minWidth`                         | `bottom`, `4`, `start`, none                     |
-| `dropdown` | `maxHeight`, `offset`, `closeOnSelect`, `panelWidth`                   | `240px`, `4`, `true`, `anchor`                   |
+| `dropdown` | `maxHeight`, `offset`, `closeOnSelect`, `panelWidth`, `panelAlign`     | `240px`, `4`, `true`, `anchor`, `start`          |
 | `tooltip`  | `triggerType`, `placement`                                             | `auto`, `top`                                    |
 | `dialog`   | `size`, `appearance`, `dismissable`, `closable` (per `kuiDialog` call) | `md`, `default`, `true`, `true`                  |
 | `drawer`   | `side`, `size`, `closeOnBackdropClick`, `closeOnEscape`, `closable`    | `right`, `md`, `true`, `true`, `true`            |

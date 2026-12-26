@@ -81,6 +81,7 @@ imperative integrations.
 | `closeOnSelect` | `boolean`                                 | `true`                                  | Closes the panel after an enabled option is selected with a pointer or Enter/Space.                                                                                                                                                                                                                                                                                                                                                         |
 | `panelRole`     | `'listbox' \| 'dialog' \| 'grid' \| null` | `'listbox'`                             | ARIA role on the panel. Set to `'dialog'` for non-listbox content, e.g. `kui-calendar`.                                                                                                                                                                                                                                                                                                                                                     |
 | `panelWidth`    | `'anchor' \| 'content' \| 'auto'`         | `'anchor'`                              | `'anchor'` matches the trigger's width exactly (listboxes). `'content'` grows with the panel's own content but never _below_ the trigger's width, so it isn't clipped by a narrower trigger, e.g. `kui-calendar` in a date picker. `'auto'` ignores the trigger's width entirely and sizes purely to content, for panels that are their own small fixed-size widget regardless of how wide the trigger is, e.g. `kui-color-input`'s picker. |
+| `panelAlign`    | `'start' \| 'end'`                        | `'start'`                               | Edge of the anchor that the panel lines up with, in the text direction. Falls back to `defaults.dropdown.panelAlign`.                                                                                                                                                                                                                                                                                                                       |
 | `width`         | `string \| null`                          | `null`                                  | Explicit panel width (any CSS width, e.g. `'320px'`). Overrides `panelWidth` entirely for a panel that's deliberately wider or narrower than its trigger, with no per-component workaround needed.                                                                                                                                                                                                                                          |
 
 ### Option Text And Panel Width
@@ -100,6 +101,22 @@ Use `panelWidth="content"` or an explicit `width` when menu-like labels should
 remain fully visible. Only use one-line ellipsis for a deliberately constrained
 surface, with a dedicated text wrapper, a safe line-height, and visual checks
 for descenders, focus state, selected checkmarks, and zoomed text.
+
+### Panel Alignment
+
+`panelAlign` matters for a panel wider than its anchor (`panelWidth="content"`, `panelWidth="auto"`
+or an explicit `width`). Use `end` for a trigger at the end of a toolbar or a table row:
+
+```html
+<button type="button" [kuiDropdownFor]="columns">Columns</button>
+
+<kui-dropdown #columns width="320px" panelAlign="end">
+  <div kuiOption value="name">Name</div>
+</kui-dropdown>
+```
+
+A panel that does not fit on the screen at the chosen edge uses the opposite one. `start` and `end`
+follow the text direction.
 
 ### Viewport-Safe By Default
 
@@ -163,6 +180,7 @@ providers: [
 | `offset`        | `number`                          | Gap in px between the anchor and the panel edge.              |
 | `closeOnSelect` | `boolean`                         | Closes the panel when a selectable option is clicked.         |
 | `panelWidth`    | `'anchor' \| 'content' \| 'auto'` | Panel width relative to the anchor.                           |
+| `panelAlign`    | `'start' \| 'end'`                | Edge of the anchor that the panel lines up with.              |
 
 Each option resolves as `local input > defaults.dropdown.<option> > built-in default`. See [DI defaults](di-defaults.md).
 
@@ -188,8 +206,8 @@ Each option resolves as `local input > defaults.dropdown.<option> > built-in def
 ## Internals
 
 - Uses Angular CDK `OverlayRef` and `TemplatePortal`.
-- Uses `FlexibleConnectedPositionStrategy` with bottom-first, top fallback, and
-  `withPush(false)`.
+- Uses `FlexibleConnectedPositionStrategy` with bottom-first, top fallback, then
+  the same two at the opposite edge of the anchor, and `withPush(false)`.
 - Uses `scrollStrategies.noop()` plus a document capture scroll listener that
   reapplies the position strategy. This covers ordinary scroll containers that
   are not registered as `CdkScrollable`. Scroll events originating from inside
