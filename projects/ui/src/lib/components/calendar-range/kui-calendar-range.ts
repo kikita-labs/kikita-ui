@@ -82,9 +82,9 @@ export class KuiCalendarRange {
   readonly showFooter = input<boolean | undefined, unknown>(undefined, {
     transform: optionalBooleanAttribute,
   });
-  /** Earliest selectable date (inclusive). Dates before it are disabled. */
+  /** Earliest selectable date (inclusive). Dates before it are disabled, months and years too. */
   readonly minDate = input<Date | undefined>(undefined);
-  /** Latest selectable date (inclusive). Dates after it are disabled. */
+  /** Latest selectable date (inclusive). Dates after it are disabled, months and years too. */
   readonly maxDate = input<Date | undefined>(undefined);
   /** Individual dates to disable, or a predicate called with each rendered date. */
   readonly disabledDates = input<readonly Date[] | KuiCalendarDisabledPredicate | undefined>(

@@ -96,6 +96,7 @@
         class="{{ cell.cls }}"
         type="button"
         [tabIndex]="cell.active ? 0 : -1"
+        [attr.aria-disabled]="cell.ariaDisabled"
         (click)="cell.onClick()"
         (keydown)="engine.onPickerKeyDown($event)"
       >
@@ -112,6 +113,7 @@
         class="{{ cell.cls }}"
         type="button"
         [tabIndex]="cell.active ? 0 : -1"
+        [attr.aria-disabled]="cell.ariaDisabled"
         (click)="cell.onClick()"
         (keydown)="engine.onPickerKeyDown($event)"
       >

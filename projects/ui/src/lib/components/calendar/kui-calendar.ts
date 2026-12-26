@@ -82,12 +82,12 @@ export class KuiCalendar implements OnInit {
     transform: optionalBooleanAttribute,
   });
   /**
-   * Earliest selectable date (inclusive). Dates before it are disabled. A `model` (not a
+   * Earliest selectable date (inclusive). Dates before it are disabled, months and years too. A `model` (not a
    * plain `input`) so `input[kuiDatePicker]` can auto-wire it from its own `minDate`, the
    * same way it auto-wires `value`/`viewDate` — see {@link value}.
    */
   readonly minDate = model<Date | undefined>(undefined);
-  /** Latest selectable date (inclusive). Dates after it are disabled. See {@link minDate}. */
+  /** Latest selectable date (inclusive). Dates after it are disabled, months and years too. See {@link minDate}. */
   readonly maxDate = model<Date | undefined>(undefined);
   /** Individual dates to disable, or a predicate called with each rendered date. */
   readonly disabledDates = input<readonly Date[] | KuiCalendarDisabledPredicate | undefined>(

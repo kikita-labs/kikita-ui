@@ -98,7 +98,8 @@ Same `Intl`-driven locale resolution as `kui-calendar` — see [Calendar > Local
 - `showWeekend`: `boolean` (default: `true`). Renders Saturday/Sunday in a muted color.
 - `showFooter`: `boolean` (default: `false`). Renders the built-in value + "Today" footer.
 - `showPrevNav` / `showNextNav`: `boolean` (default: `true`). Hide a header nav button.
-- `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled.
+- `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled, and so are the cells of
+  the month and year views that have no day inside it.
 - `disabledDates`: `readonly Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
 - `dayClass`: `(date: Date) => string | null | undefined` (`KuiCalendarDayClass`). Extra classes of single day buttons, same as [Calendar > Per-Date Classes](./calendar.md#per-date-classes).
 - `firstDayOfWeek`: `number | undefined`. First day of the week, from 0 (Sunday) to 6 (Saturday). Defaults to the week start of the locale.
@@ -143,6 +144,7 @@ Each option resolves as `local input > defaults.calendarRange.<option> > built-i
 
 - The day grid is a complete ARIA grid, structured as in `kui-calendar`: `role="grid"`, a weekday header row of `role="columnheader"` cells, and a `role="rowgroup"` of six week `role="row"`s holding seven `role="gridcell"`s, each wrapping one day `<button>`.
 - `aria-selected` on the gridcells of the range endpoints (and any single committed day), `aria-current="date"` on today, `aria-disabled` on disabled dates.
+- In the month and year views, a month or year with no day between `minDate` and `maxDate` has `aria-disabled` and does nothing when activated. It stays focusable, like a disabled day. `disabledDates` does not affect these views.
 - Roving tabindex: one day cell is in the tab order at a time (the focused date); arrow keys, `Home`/`End`, `PageUp`/`PageDown` move focus without leaving the grid.
 - Month/year changes are announced through an `aria-live="polite"` region.
 

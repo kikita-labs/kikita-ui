@@ -222,7 +222,7 @@
     text-align: center;
     font-family: inherit;
   }
-  .kui-calendar-picker-cell:hover {
+  .kui-calendar-picker-cell:hover:not(.kui-calendar-picker-cell--disabled) {
     background: var(--kui-calendar-day-hover-bg, var(--kui-color-state-hover));
   }
   .kui-calendar-picker-cell:focus-visible {
@@ -237,6 +237,13 @@
   }
   .kui-calendar-picker-cell--muted {
     color: var(--kui-calendar-picker-cell-color-muted, var(--kui-color-text-secondary));
+  }
+  .kui-calendar-picker-cell--disabled {
+    opacity: var(--kui-opacity-disabled);
+    cursor: not-allowed;
+  }
+  .kui-calendar-picker-cell--disabled:not(.kui-calendar-picker-cell--active) {
+    color: var(--kui-calendar-disabled-color, var(--kui-color-text-disabled));
   }
 
   .kui-calendar[data-kui-size='sm'] {

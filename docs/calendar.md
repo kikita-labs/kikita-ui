@@ -160,7 +160,8 @@ Or override it for a single instance with the `locale` input, which takes preced
 - `showWeekend`: `boolean` (default: `true`). Renders the weekend days of the locale (Saturday and Sunday in `en-US`) in a muted color.
 - `showFooter`: `boolean` (default: `false`). Renders the built-in value + "Today" footer.
 - `showPrevNav` / `showNextNav`: `boolean` (default: `true`). Hide a header nav button.
-- `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled.
+- `minDate` / `maxDate`: `Date | undefined`. Dates outside the range are disabled, and so are the cells of
+  the month and year views that have no day inside it.
 - `disabledDates`: `readonly Date[] | ((date: Date) => boolean) | undefined`. Individual exceptions.
 - `dayClass`: `(date: Date) => string | null | undefined` (`KuiCalendarDayClass`). Extra classes of single
   day buttons. See [Per-Date Classes](#per-date-classes). Also on `kui-calendar-range`.
@@ -206,6 +207,7 @@ Each option resolves as `local input > defaults.calendar.<option> > built-in def
 
 - The day grid is a complete ARIA grid: `role="grid"` containing the weekday header `role="row"` (with `role="columnheader"` cells that carry the full weekday name as `abbr`) and a `role="rowgroup"` of six `role="row"` week rows, each holding seven `role="gridcell"` elements. Each gridcell wraps one day `<button>`.
 - `aria-selected` on the selected gridcell (not on the button), `aria-current="date"` on today, `aria-disabled` on disabled dates.
+- In the month and year views, a month or year with no day between `minDate` and `maxDate` has `aria-disabled` and does nothing when activated. It stays focusable, like a disabled day. `disabledDates` does not affect these views.
 - Roving tabindex: one day cell is in the tab order at a time (the focused date). On initial render, the selected date receives focus when it is in the displayed month; otherwise today is used when visible, then the first day of the displayed month. Arrow keys, `Home`/`End`, and `PageUp`/`PageDown` move DOM focus to the new roving cell without leaving the grid.
 - Month/year changes are announced through an `aria-live="polite"` region.
 
