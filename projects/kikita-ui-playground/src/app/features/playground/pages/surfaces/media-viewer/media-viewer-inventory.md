@@ -160,6 +160,12 @@ Shared files the parent must update at integration (not edited by this page): `d
 `projects/kikita-ui-playground/.agents/component-page-rollout.md` (Surfaces table), and
 `projects/kikita-ui-playground/e2e/component-pages.spec.ts` (the h1 will read `Media viewer`).
 
+## Own toolbar buttons and touch
+
+Added after 2.2.0. The component `media-viewer-actions-example` shows `actions`. A toolbar button that marks the photo on screen.
+
+Browser evidence covers the first focus on Zoom in, the state kept between photos, double click (also on a panned photo), double tap, and swipes at zoom 1 only. The finger movement of a swipe runs in Chromium only.
+
 ## Self-review checklist
 
 - [x] Every public field of `KuiMediaViewerData` and `KuiMediaViewerItem` is mapped or has an omission reason.
