@@ -74,6 +74,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   last.
 - Time Picker: a `minTime` later than `maxTime` is now a range over midnight, for example 22:00 to
   06:00. Before, it disabled every time.
+- Pagination, Tree: the current page and the text of a selected row are readable in forced colors.
 
 ## [2.2.0] - 2026-12-25
 
