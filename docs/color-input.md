@@ -37,14 +37,43 @@ The value may be a hex color as well:
 </kui-field>
 ```
 
+## Presets
+
+The picker ends with a row of swatches: the seeds of the default Kikita theme. `presets` replaces them
+with your own colors:
+
+```html
+<kui-field label="Label color">
+  <input kuiColorInput [presets]="palette" />
+</kui-field>
+```
+
+```ts
+import type { KuiColorPreset } from '@kikita-labs/ui';
+
+protected readonly palette: readonly (string | KuiColorPreset)[] = [
+  { value: '#d92d20', name: 'Urgent' },
+  { value: 'oklch(0.7 0.15 150)', name: 'Done' },
+  '#475467',
+];
+```
+
+- Give each color a `name`: it is read as `Urgent: #d92d20` and shown in the tooltip. Without it only
+  the hex value is read.
+- An empty list hides the row.
+- A value outside Supported Values is skipped. Choosing a swatch writes a hex value, like the rest of the
+  picker.
+- `defaults.colorInput.presets` sets one list for the application or a subtree.
+
 ## Inputs
 
-| Input         | Type                           | Default                         | Notes                                                                  |
-| ------------- | ------------------------------ | ------------------------------- | ---------------------------------------------------------------------- |
-| `size`        | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'`                          | Control height from Kikita size tokens.                                |
-| `invalid`     | `boolean`                      | `false`                         | Applies error border. Also inherited from parent `kui-field` error.    |
-| `id`          | `string`                       | none                            | Id override. Falls back to `kui-field` control id when inside a field. |
-| `swatchLabel` | `string`                       | `colorInput.openPicker` message | Accessible label prefix for the swatch button.                         |
+| Input         | Type                                    | Default                         | Notes                                                                  |
+| ------------- | --------------------------------------- | ------------------------------- | ---------------------------------------------------------------------- |
+| `size`        | `'xs' \| 'sm' \| 'md' \| 'lg'`          | `'md'`                          | Control height from Kikita size tokens.                                |
+| `invalid`     | `boolean`                               | `false`                         | Applies error border. Also inherited from parent `kui-field` error.    |
+| `id`          | `string`                                | none                            | Id override. Falls back to `kui-field` control id when inside a field. |
+| `swatchLabel` | `string`                                | `colorInput.openPicker` message | Accessible label prefix for the swatch button.                         |
+| `presets`     | `readonly (string \| KuiColorPreset)[]` | seeds of the default theme      | Swatches at the end of the picker. See [Presets](#presets).            |
 
 Standard native input attributes (`value`, `disabled`, `readonly`, `placeholder`,
 `autocomplete`, `[formField]`, `[(ngModel)]`, and reactive forms bindings) stay
@@ -67,7 +96,7 @@ Empty input is treated as neutral, not invalid. Unsupported non-empty strings se
 - The swatch and chevron open a Kikita popover picker.
 - Typing in the text input never opens or closes the picker.
 - The popover includes a 2D lightness/chroma surface, hue slider, L/C/H inputs,
-  large swatch, hex input, seed presets, and copy action.
+  large swatch, hex input, presets, and copy action.
 - Picking from the popover writes a hex value to the input and dispatches native
   `input` and `change` events.
 - Disabled and readonly inputs disable the swatch button.
@@ -110,10 +139,11 @@ providers: [
 ];
 ```
 
-| Option        | Values                         | Description                                                                                                                    |
-| ------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `size`        | `'xs' \| 'sm' \| 'md' \| 'lg'` | Component size. Takes precedence over the global `defaults.size`.                                                              |
-| `chevronIcon` | `KuiIconGlyph`                 | Icon of the options toggle. Takes precedence over `defaults.icons.pickerChevron`. See [Structural Icons](structural-icons.md). |
+| Option        | Values                                  | Description                                                                                                                    |
+| ------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `size`        | `'xs' \| 'sm' \| 'md' \| 'lg'`          | Component size. Takes precedence over the global `defaults.size`.                                                              |
+| `chevronIcon` | `KuiIconGlyph`                          | Icon of the options toggle. Takes precedence over `defaults.icons.pickerChevron`. See [Structural Icons](structural-icons.md). |
+| `presets`     | `readonly (string \| KuiColorPreset)[]` | Swatches of the picker. An empty list hides the row.                                                                           |
 
 Each option resolves as `local input > defaults.colorInput.<option> > built-in default`. See [DI defaults](di-defaults.md).
 
@@ -125,6 +155,7 @@ Each option resolves as `local input > defaults.colorInput.<option> > built-in d
 - The chevron is a native button and rotates while the picker is open.
 - The 2D surface exposes slider semantics and supports arrow-key changes.
 - The hue control is a native range input.
+- A preset is a native button named by its `name` and hex value.
 - The swatch focus ring is visible and does not shift layout.
 - Invalid state is exposed through `aria-invalid`.
 - Place the input inside `kui-field` for label and description wiring.

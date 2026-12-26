@@ -206,7 +206,8 @@ Every remaining primitive has a key. Each option resolves as `local input > defa
 | Key                                                                          | Options                                            |
 | ---------------------------------------------------------------------------- | -------------------------------------------------- |
 | `badge`, `breadcrumbs`, `chip`, `emptyState`, `loader`, `segmented`, `table` | `size`                                             |
-| `input`, `textarea`, `checkbox`, `radio`, `switch`, `colorInput`             | `size`                                             |
+| `input`, `textarea`, `checkbox`, `radio`, `switch`                           | `size`                                             |
+| `colorInput`                                                                 | `size`, `presets`                                  |
 | `numberInput`                                                                | `size`, `variant`                                  |
 | `slider`, `progress`                                                         | `size`, `color`                                    |
 | `accordion`                                                                  | `size`, `mode`, `appearance`                       |

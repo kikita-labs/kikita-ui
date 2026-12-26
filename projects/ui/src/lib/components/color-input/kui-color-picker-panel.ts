@@ -7,6 +7,7 @@ import { createKuiGlyphElement } from '../icon/kui-glyph-dom.util';
 import {
   KUI_COLOR_INPUT_MAX_CHROMA,
   type KuiParsedColor,
+  type KuiResolvedColorPreset,
   normalizeOklch,
   parseColor,
 } from './kui-color-input-color.util';
@@ -23,6 +24,9 @@ export interface KuiColorPickerPanelOptions {
 
   /** The colour the picker shows now. */
   readonly color: () => KuiParsedColor;
+
+  /** The swatches to offer, or `undefined` for the seeds of the default theme. */
+  readonly presets: () => readonly KuiResolvedColorPreset[] | undefined;
 
   /** Applies a colour the user chose; the colour input writes it to its native input. */
   readonly commit: (color: KuiParsedColor) => void;
@@ -42,7 +46,7 @@ export interface KuiColorPickerPanelOptions {
 
 /**
  * The content of the colour picker popover: the lightness and chroma surface, the hue slider, the
- * L, C and H fields, the hex field with its preview, the theme presets and the copy button. It builds
+ * L, C and H fields, the hex field with its preview, the presets and the copy button. It builds
  * its DOM once, updates it when the colour changes and reports every choice through `commit`; the
  * colour input keeps the value, the native input and the popover.
  */
@@ -56,9 +60,13 @@ export class KuiColorPickerPanel {
   private hInputEl: HTMLInputElement | null = null;
   private hexInputEl: HTMLInputElement | null = null;
   private previewFillEl: HTMLElement | null = null;
+  private presetsEl: HTMLElement | null = null;
+  private copyBtnEl: HTMLElement | null = null;
+  private renderedPresets: readonly KuiResolvedColorPreset[] | undefined;
   private built = false;
   private dragAbort: (() => void) | null = null;
   private readonly unlisten: (() => void)[] = [];
+  private readonly presetUnlisten: (() => void)[] = [];
 
   constructor(private readonly options: KuiColorPickerPanelOptions) {}
 
@@ -154,8 +162,8 @@ export class KuiColorPickerPanel {
 
     this.renderNumberInputs(panel);
     this.renderPreviewRow(panel);
-    this.renderPresets(panel);
     this.renderCopyButton(panel);
+    this.renderPresets(panel);
     this.built = true;
   }
 
@@ -189,6 +197,7 @@ export class KuiColorPickerPanel {
     if (this.hexInputEl && active !== this.hexInputEl) {
       this.renderer.setProperty(this.hexInputEl, 'value', this.lastValid.hex);
     }
+    if (this.options.presets() !== this.renderedPresets) this.renderPresets(this.options.panel);
     if (this.previewFillEl) {
       this.renderer.setStyle(this.previewFillEl, 'background', this.lastValid.hex);
     }
@@ -253,11 +262,45 @@ export class KuiColorPickerPanel {
     );
   }
 
+  /** Draws the row of presets, in place of the one drawn before. An empty list has no row. */
   private renderPresets(panel: HTMLElement): void {
-    // The default theme seeds (primary/neutral/success/warning/danger/info), so the swatches read
-    // as theme-seed shortcuts and follow DEFAULT_KUI_THEME instead of a second copy of its colors.
+    const presets = this.options.presets();
+    this.renderedPresets = presets;
+    if (this.presetsEl) this.options.hideTooltip();
+    this.clearPresets();
+
+    const shown = presets ?? this.themePresets();
+    if (shown.length === 0) return;
+
+    const row = this.renderer.createElement('div') as HTMLElement;
+    this.renderer.addClass(row, 'kui-color-input-presets');
+    for (const { hex, label } of shown) {
+      const btn = this.renderer.createElement('button');
+      this.renderer.addClass(btn, 'kui-color-input-preset');
+      this.renderer.setAttribute(btn, 'type', 'button');
+      this.renderer.setAttribute(btn, 'aria-label', label);
+      this.renderer.setStyle(btn, 'background', hex);
+      this.renderer.appendChild(row, btn);
+      this.presetUnlisten.push(
+        this.renderer.listen(btn, 'click', () => this.commitText(hex)),
+        this.renderer.listen(btn, 'mouseenter', () => this.options.showTooltip(btn, label)),
+        this.renderer.listen(btn, 'mouseleave', () => this.options.leaveTooltip()),
+        this.renderer.listen(btn, 'focusin', () => this.options.showTooltipOnFocus(btn, label)),
+        this.renderer.listen(btn, 'focusout', () => this.options.hideTooltip()),
+      );
+    }
+    this.renderer.insertBefore(panel, row, this.copyBtnEl);
+    this.presetsEl = row;
+  }
+
+  /**
+   * The default theme seeds (primary/neutral/success/warning/danger/info), so the swatches read as
+   * theme-seed shortcuts and follow DEFAULT_KUI_THEME instead of a second copy of its colors.
+   */
+  private themePresets(): readonly KuiResolvedColorPreset[] {
     const seeds = DEFAULT_KUI_THEME.seeds.color;
-    const presets: readonly [name: string, hex: string][] = (
+
+    return (
       [
         [this.t.presetPrimary, seeds.primary],
         [this.t.presetNeutral, seeds.neutral],
@@ -266,30 +309,12 @@ export class KuiColorPickerPanel {
         [this.t.presetDanger, seeds.danger],
         [this.t.presetInfo, seeds.info],
       ] as const
-    ).flatMap(([name, seed]) =>
-      seed ? [[name, parseColor(seed)?.hex ?? seed] as [string, string]] : [],
-    );
-    const row = this.renderer.createElement('div');
-    this.renderer.addClass(row, 'kui-color-input-presets');
-    for (const [name, preset] of presets) {
-      const btn = this.renderer.createElement('button');
-      this.renderer.addClass(btn, 'kui-color-input-preset');
-      this.renderer.setAttribute(btn, 'type', 'button');
-      const presetLabel = this.t.preset({ name, value: preset });
-      this.renderer.setAttribute(btn, 'aria-label', presetLabel);
-      this.renderer.setStyle(btn, 'background', preset);
-      this.renderer.appendChild(row, btn);
-      this.unlisten.push(
-        this.renderer.listen(btn, 'click', () => this.commitText(preset)),
-        this.renderer.listen(btn, 'mouseenter', () => this.options.showTooltip(btn, presetLabel)),
-        this.renderer.listen(btn, 'mouseleave', () => this.options.leaveTooltip()),
-        this.renderer.listen(btn, 'focusin', () =>
-          this.options.showTooltipOnFocus(btn, presetLabel),
-        ),
-        this.renderer.listen(btn, 'focusout', () => this.options.hideTooltip()),
-      );
-    }
-    this.renderer.appendChild(panel, row);
+    ).flatMap(([name, seed]) => {
+      if (!seed) return [];
+      const hex = parseColor(seed)?.hex ?? seed;
+
+      return [{ hex, label: this.t.preset({ name, value: hex }) }];
+    });
   }
 
   private renderCopyButton(panel: HTMLElement): void {
@@ -305,6 +330,7 @@ export class KuiColorPickerPanel {
     );
     this.renderer.appendChild(btn, this.renderer.createText(this.t.copyValue));
     this.renderer.appendChild(panel, btn);
+    this.copyBtnEl = btn;
     this.unlisten.push(
       this.renderer.listen(btn, 'click', () => {
         void navigator.clipboard?.writeText(this.lastValid.hex).catch(() => undefined);
@@ -400,5 +426,13 @@ export class KuiColorPickerPanel {
     this.options.hideTooltip();
     this.unlisten.forEach((fn) => fn());
     this.unlisten.length = 0;
+    this.clearPresets();
+  }
+
+  private clearPresets(): void {
+    this.presetUnlisten.forEach((fn) => fn());
+    this.presetUnlisten.length = 0;
+    this.presetsEl?.remove();
+    this.presetsEl = null;
   }
 }

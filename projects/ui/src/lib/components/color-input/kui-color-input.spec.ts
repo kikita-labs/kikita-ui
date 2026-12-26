@@ -1,10 +1,12 @@
-import { Component, PLATFORM_ID } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
+import { provideKikitaUi } from '../../root';
 import { KuiField } from '../field';
 import { KuiColorInput } from './kui-color-input';
+import type { KuiColorPreset } from './kui-color-preset.interface';
 
 @Component({
   imports: [KuiColorInput],
@@ -27,6 +29,79 @@ class ReadonlyColorInputHost {}
   `,
 })
 class FieldColorInputHost {}
+
+@Component({
+  imports: [KuiColorInput],
+  template: '<input kuiColorInput value="#5b4fe0" [presets]="presets()" />',
+})
+class PresetsHost {
+  readonly presets = signal<readonly (string | KuiColorPreset)[] | undefined>(undefined);
+}
+
+describe('KuiColorInput presets', () => {
+  function open(fixture: ComponentFixture<PresetsHost>): void {
+    fixture.nativeElement.querySelector('.kui-color-input__swatch').click();
+    fixture.detectChanges();
+  }
+
+  function labels(): (string | null)[] {
+    return Array.from(document.querySelectorAll('.kui-color-input-preset'), (el) =>
+      el.getAttribute('aria-label'),
+    );
+  }
+
+  it('offers the theme seeds by default', () => {
+    open(createFixture(PresetsHost));
+
+    expect(labels()).toHaveLength(6);
+    expect(labels()[0]).toMatch(/^Primary seed: #/);
+  });
+
+  it('offers the given colours by name, skips unknown ones and writes the choice as hex', () => {
+    const fixture = createFixture(PresetsHost);
+    fixture.componentInstance.presets.set([
+      { value: '#F00', name: 'Brand red' },
+      'oklch(1 0 0)',
+      'tomato',
+    ]);
+    fixture.detectChanges();
+    open(fixture);
+
+    expect(labels()).toEqual(['Brand red: #ff0000', '#ffffff']);
+
+    document.querySelector<HTMLButtonElement>('.kui-color-input-preset')!.click();
+    expect(fixture.nativeElement.querySelector('input').value).toBe('#ff0000');
+  });
+
+  it('follows a change while the picker is open and keeps the row for an equal list', () => {
+    const fixture = createFixture(PresetsHost);
+    fixture.componentInstance.presets.set(['#ff0000']);
+    fixture.detectChanges();
+    open(fixture);
+    const row = document.querySelector('.kui-color-input-presets');
+
+    fixture.componentInstance.presets.set(['#FF0000']);
+    fixture.detectChanges();
+    expect(document.querySelector('.kui-color-input-presets')).toBe(row);
+
+    fixture.componentInstance.presets.set([]);
+    fixture.detectChanges();
+    expect(document.querySelector('.kui-color-input-presets')).toBeNull();
+  });
+
+  it('reads defaults.colorInput.presets and lets the input win', () => {
+    TestBed.configureTestingModule({
+      providers: [provideKikitaUi({ defaults: { colorInput: { presets: ['#00ff00'] } } })],
+    });
+    const fixture = createFixture(PresetsHost);
+    open(fixture);
+    expect(labels()).toEqual(['#00ff00']);
+
+    fixture.componentInstance.presets.set(['#0000ff']);
+    fixture.detectChanges();
+    expect(labels()).toEqual(['#0000ff']);
+  });
+});
 
 describe('KuiColorInput', () => {
   it('wraps the native input with a swatch and size state', () => {
