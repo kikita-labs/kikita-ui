@@ -595,3 +595,16 @@ test('a compact stepper shows every dot and tells the current one apart', async 
   expect(await style(dot('current'), 'border-top-width')).toBe('3px');
   expect(await style(dot('current'), 'border-top-color')).not.toBe(canvas);
 });
+
+test('the status dot of a round avatar is not cut off', async ({ page }) => {
+  await open(page, '/components/avatar');
+  const avatar = page.locator('.kui-avatar[data-kui-shape="circle"]:has(.kui-avatar__status)');
+  expect(await style(avatar.first(), 'overflow-x')).toBe('visible');
+  // An avatar without a status still cuts its image to the circle.
+  expect(
+    await style(page.locator('.kui-avatar:not(:has(.kui-avatar__status))').first(), 'overflow-x'),
+  ).toBe('hidden');
+  const image = page.locator('.kui-avatar:has(.kui-avatar__status) > .kui-avatar__image');
+  if (await image.count())
+    expect(await style(image.first(), 'border-top-left-radius')).not.toBe('0px');
+});

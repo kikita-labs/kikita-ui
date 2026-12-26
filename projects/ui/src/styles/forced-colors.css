@@ -281,6 +281,15 @@
       background-color: Canvas;
     }
 
+    /* A round avatar cuts the dot off, and without its fill too little of the dot is left to see. */
+    :root .kui-avatar:has(> .kui-avatar__status) {
+      overflow: visible;
+
+      & > .kui-avatar__image {
+        border-radius: inherit;
+      }
+    }
+
     /* Media Viewer thumbnails */
     :root .kui-media-viewer__thumb {
       border-color: Canvas;
